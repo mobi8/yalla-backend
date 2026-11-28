@@ -16,6 +16,8 @@ m=scene(unity/'Assets/YallaDrop/Scenes/WorldJourneyScene.unity');mapview=next(d 
 config_dir=backend/'config/dev'
 world_config=json.loads((config_dir/'world.json').read_text())
 building_config=json.loads((config_dir/'world-buildings.json').read_text())
+remote_data=unity/'Assets/YallaDrop/Resources/MyShelterRemoteWorlds.json'
+remote_thumbnails={entry['id'] for entry in json.loads(remote_data.read_text())['worlds'] if entry.get('thumbnail')}
 refs={}
 def key(ref):
  if not ref or not ref.get('guid'):return None
@@ -30,7 +32,7 @@ for world,art in arts.items():
 for world in world_config['data']['worlds']:
  id=world['id'];preview=previews.get(world['order'])
  thumbnail=thumbs.get(id) or (preview and preview['thumbnail'])
- if thumbnail and (id in sets or world['enabled']):
+ if thumbnail and id not in remote_thumbnails and (id in sets or world['enabled']):
   world['thumbnailAssetKey']=key(thumbnail)
  if id in sets:
   if world['objectSetKey'] is None:world['objectSetKey']=id

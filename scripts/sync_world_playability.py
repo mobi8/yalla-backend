@@ -94,7 +94,8 @@ for world_id in args.register_remote:
     entry = next((entry for entry in world["worlds"] if entry["id"] == world_id), None)
     assert entry and world_id != "dunes", f"Unknown or local-only world: {world_id}"
     background, stages = artwork(entry)
-    remote_worlds[world_id] = {"id": world_id, "background": background, "stages": stages}
+    remote_worlds[world_id] = {"id": world_id, "background": background, "stages": stages,
+                              "thumbnail": entry["thumbnailAssetKey"]}
 
 rows = []
 
@@ -109,12 +110,23 @@ for entry in sorted(world["worlds"], key=lambda value: value["order"]):
             f"{world_id}: confirm the existing {local_amount} YP policy or align server/local reward handling first"
         )
     remote = remote_worlds.get(world_id)
+    if playable and entry["order"] > 1:
+        assert remote and remote.get("thumbnail"), f"{world_id}: post-release worlds require remote content"
     if playable or remote:
-        background_key, stage_keys = artwork(entry)
+        # A staged remote registration can precede the Config editing step.
+        background_key, stage_keys = artwork(entry) if playable or not remote else (remote["background"], remote["stages"])
         background = sprite(background_key, remote is not None)
-        assert entry["thumbnailAssetKey"] != entry["fallbackAssetKey"], f"{world_id}: placeholder thumbnail"
-        thumbnail = sprite(entry["thumbnailAssetKey"])
-        assert map_refs.get(world_id, map_previews.get(entry["order"])) == thumbnail, f"{world_id}: missing local map thumbnail"
+        if remote and remote.get("thumbnail"):
+            if playable:
+                assert remote["thumbnail"] == entry["thumbnailAssetKey"], f"{world_id}: Config thumbnail differs"
+                assert entry["thumbnailAssetKey"] != entry["fallbackAssetKey"], f"{world_id}: placeholder thumbnail"
+            thumbnail = sprite(remote["thumbnail"], True)
+            assert thumbnail not in [background, *(sprite(key, True) for key in stage_keys)], f"{world_id}: shared thumbnail texture"
+        else:
+            assert not remote, f"{world_id}: missing remote thumbnail"
+            assert entry["thumbnailAssetKey"] != entry["fallbackAssetKey"], f"{world_id}: placeholder thumbnail"
+            thumbnail = sprite(entry["thumbnailAssetKey"])
+            assert map_refs.get(world_id, map_previews.get(entry["order"])) == thumbnail, f"{world_id}: missing local map thumbnail"
         if not remote:
             assert raid_refs.get(world_id) == background, f"{world_id}: missing Attack/Raid background"
         stages = [sprite(key, remote is not None) for key in stage_keys]
