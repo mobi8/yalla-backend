@@ -4,6 +4,20 @@ from pathlib import Path
 p=argparse.ArgumentParser();p.add_argument('--name',required=True,choices=['bingo','collection','journey','jackpot','raid','world','world-buildings','world-rewards']);p.add_argument('--profile',required=True);p.add_argument('--region',default='ap-south-1');p.add_argument('--replace-etag',help='Explicit optimistic replacement; increment JSON version first')
 p.add_argument("--release-targets", help="Registry of supported iOS Players and publication proofs")
 a=p.parse_args();root=Path(__file__).resolve().parents[1];source=root/'config/dev'/(a.name+'.json')
+if a.name != 'bingo':
+ validation = '''
+import {parseConfig} from './dist/game-config.js';
+import {validateWorldBoxMappings} from './dist/world-config.js';
+import {readFileSync} from 'node:fs';
+const read = name => parseConfig(name, readFileSync('config/dev/' + name + '.json', 'utf8'), 'dev').data;
+validateWorldBoxMappings(read('world').worlds, read('world-rewards'));
+'''
+ subprocess.run(['node','--input-type=module','-e',validation],cwd=root,check=True)
+ active_key = 'game-config/dev/v1/economy-release.json'
+ active = subprocess.check_output(['aws','s3api','list-objects-v2','--bucket','yalla-result-pools-533266967583',
+   '--prefix',active_key,'--max-keys','1','--query','Contents[0].Key','--output','text','--profile',a.profile,'--region',a.region],text=True).strip()
+ if active == active_key:
+  raise SystemExit('Economy release is active. Publish this config through the bundled release workflow.')
 if a.name in ('world','world-buildings','world-rewards'):
  subprocess.run(['python3',str(root/'scripts/sync_world_playability.py'),'--check'],cwd=root,check=True)
  subprocess.run(['python3',str(root/'scripts/verify_myshelter_activation.py'),

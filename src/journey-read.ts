@@ -235,6 +235,12 @@ export class JourneyReadService {
       }
       const event: ReturnType<typeof privateActivity> = row.SK.startsWith('ACTIVITY_FEED#')
         ? item.event : privateActivity(player, row.SK, item);
+      if (item.event?.type === 'COSTUME_GIFT') {
+        if (item.event.recipientId !== player) return;
+        const until = displayUntil(item.event.occurredAt);
+        if (until > now) return { event: item.event, until, social: true as const };
+        return;
+      }
       if (!event) return;
       const until = displayUntil(event.occurredAt);
       if (until > now) return { event, until, social: false as const };

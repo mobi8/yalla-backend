@@ -8,7 +8,7 @@ import { currentVillageDamage, type Principal } from './model.js';
 import { ApiError, decodeProgress, playerKey, type PlayerRepository } from './repository.js';
 import { canHelpDamage, buildingIds } from './world-config.js';
 import { friendsRankQuery, type FriendsRankingService } from './friends-ranking.js';
-import { helperBotTarget, type FriendHelpService } from './friend-help.js';
+import { type FriendHelpService } from './friend-help.js';
 import type { FriendsStore, Item, Write } from './friends-store.js';
 
 const alphabet = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
@@ -211,7 +211,7 @@ export class FriendsService {
       if (damagedBuildingCount > 0) return { ...await this.profile(other), targetId: other, damagedBuildingCount };
     }));
     return {
-      entries: [...entries.filter(entry => entry !== undefined), ...(!cursor && this.friendHelp ? [helperBotTarget] : [])],
+      entries: [...entries.filter(entry => entry !== undefined), ...(!cursor && this.friendHelp ? await this.friendHelp.helperBots() : [])],
       nextCursor: rows.length > limit ? rows[limit - 1]!.SK.slice(prefix.length) : null,
     };
   }
@@ -239,9 +239,15 @@ export class FriendsService {
     switch (route) {
       case 'GET /friends/code': return { code: await this.code(player) };
       case 'GET /friends/search': {
+        if (query && typeof query === 'object' && 'playerId' in query) {
+          const { playerId } = parse(z.strictObject({ playerId: z.uuid().transform(id => id.toLowerCase()) }), query);
+          const profile = await this.store.get(playerKey(playerId, 'PROFILE'));
+          if (profile?.playerId !== playerId || profile.accountType !== 'guest') return fail(404, 'PLAYER_NOT_FOUND');
+          return { playerId, nickname: profile.nickname, avatarId: profile.avatarId, type: 'PLAYER', me: player === playerId };
+        }
         const {code} = parse(z.strictObject({code: friendCode}),query);
         const other = await this.target(code);
-        return { ...await this.profile(other), me: player === other, status: (await this.state(player,other))?.state ?? null };
+        return { ...await this.profile(other), ...(isBot(other)?{}:{playerId:other}), me: player === other, status: (await this.state(player,other))?.state ?? null };
       }
       case 'GET /friends/requests/incoming': return this.list(player,'IN',parse(pageInput,query));
       case 'GET /friends/requests/outgoing': return this.list(player,'OUT',parse(pageInput,query));

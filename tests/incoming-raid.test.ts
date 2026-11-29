@@ -106,6 +106,55 @@ describe('incoming raid worker',()=>{
   expect(f.values.get('INCOMING#SCHEDULE').sequence).toBe(1);
  });
 
+ it('checks independent actions and counts shield blocks and zero-YP raids toward separate UTC-day caps', async () => {
+  const settings = structuredClone(config);
+  settings.offlinePolicy!.walletRaid!.minimumTargetYP = 0;
+  settings.offlinePolicy!.actions = {
+    ATTACK: { enabled: true, checkIntervalMinutes: 15, cooldownMinutes: 30, dailyLimit: 2 },
+    RAID: { enabled: true, checkIntervalMinutes: 30, cooldownMinutes: 0, dailyLimit: 1 },
+  };
+  let now = t;
+  const save = newSave(new Date(t).toISOString());
+  const rows = new Map<string, any>([
+    ['PROFILE', { playerId: DEV_RAID_PLAYER }],
+    ['ACTIVITY', { lastActiveAt: new Date(t - 360000).toISOString() }],
+    ['COLLECTION', { ...newCollection(new Date(t).toISOString()), shieldCount: 3 }],
+    ['WALLET', { ...save.wallet, yallaPoint: 0 }],
+  ]);
+  const slots = new Map<string, number>();
+  const worker = new IncomingRaidService({
+    due: async () => [],
+    offline: async function* () { yield DEV_RAID_PLAYER; },
+    get: async (_player, key) => structuredClone(rows.get(key)),
+    slotUsed: async (slot, action) => (slots.get(action ?? 'legacy') ?? -1) >= slot,
+    commit: async (_player, writes, guard) => {
+      for (const write of writes) rows.set(write.sk, structuredClone(write.value));
+      if (guard?.slot !== undefined && writes.length > 1) slots.set(guard.slotAction ?? 'legacy', guard.slot);
+    },
+  }, { load: async () => settings }, () => now);
+  const raidReceipts = () => [...rows.keys()].filter(key => key.startsWith(WALLET_RAID_PREFIX));
+  await worker.run(t);
+  expect(rows.get('COLLECTION').shieldCount).toBe(2);
+  expect(rows.get(raidReceipts()[0]!)).toMatchObject({ outcome: 'MISS', stolenYP: 0 });
+  expect(rows.get('INCOMING#SCHEDULE').actions).toMatchObject({ ATTACK: { dayCount: 1 }, RAID: { dayCount: 1 } });
+  now = t + 15 * 60_000;
+  await worker.run(now);
+  expect(rows.get('COLLECTION').shieldCount).toBe(2); // Same-action cooldown.
+  now = t + 30 * 60_000;
+  await worker.run(now);
+  expect(rows.get('COLLECTION').shieldCount).toBe(1);
+  expect(raidReceipts()).toHaveLength(1); // Zero-YP raid counted.
+  now = t + 60 * 60_000;
+  await worker.run(now);
+  expect(rows.get('COLLECTION').shieldCount).toBe(1); // Both shield blocks counted.
+  settings.offlinePolicy!.actions.ATTACK!.enabled = false;
+  settings.offlinePolicy!.actions.RAID!.dailyLimit = null;
+  now = t + 90 * 60_000;
+  await worker.run(now);
+  expect(rows.get('COLLECTION').shieldCount).toBe(1);
+  expect(raidReceipts()).toHaveLength(2);
+ });
+
  it('uses strict five-minute and inclusive 24-hour activity boundaries',()=>{
   expect(isRaidCandidate(undefined,t)).toBe(false);
   expect(isRaidCandidate(new Date(t-300000).toISOString(),t)).toBe(false);

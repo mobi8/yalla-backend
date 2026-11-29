@@ -1,7 +1,8 @@
+import { randomInt } from 'node:crypto';
 import type { BingoEvent } from './bingo-config.js';
 import type { DropStore, Write } from './drop.js';
 import { recharge, rollJourneyReward } from './drop-economy.js';
-import { cloverState } from './friend-help.js';
+import { grantClover } from './friend-help.js';
 import type { ConfigData, ConfigSource, GameConfig } from './game-config.js';
 import { walletSchema, type Principal } from './model.js';
 import { ApiError, type PlayerRepository } from './repository.js';
@@ -28,6 +29,26 @@ const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 const day = (now: string) => now.slice(0, 10);
 export function bingoLines(complete: ReadonlySet<number>) {
   return lines.flatMap((line, i) => line.every(position => complete.has(position)) ? [i] : []);
+}
+
+export function bingoBoxItems(reward: Extract<Reward, { presentationType: 'BingoBox' }>, roll = () => randomInt(10000)): Item[] {
+  if (reward.rewardItems[0]!.weightBps === undefined) {
+    return reward.rewardItems.map(({ rewardType, rewardAmount }) =>
+      ({ rewardType, rewardAmount: rewardAmount * reward.rewardAmount }));
+  }
+  const paid: Item[] = [];
+  for (let box = 0; box < reward.rewardAmount; box++) {
+    let ticket = roll();
+    const item = reward.rewardItems.find(item => {
+      ticket -= item.weightBps!;
+      return ticket < 0;
+    });
+    if (!item) throw new Error('Invalid Bingo Box roll');
+    const previous = paid.find(entry => entry.rewardType === item.rewardType);
+    if (previous) previous.rewardAmount += item.rewardAmount;
+    else paid.push({ rewardType: item.rewardType, rewardAmount: item.rewardAmount });
+  }
+  return paid;
 }
 
 export class BingoMission {
@@ -147,27 +168,16 @@ export class BingoService extends BingoMission {
       const wallet = recharge(before, Date.parse(now));
       const items: Item[] = reward.presentationType === 'JourneyChest'
         ? Array.from({ length: reward.rewardAmount }, () => rollJourneyReward(reward.journey!))
-        : reward.presentationType === 'BingoBox' ? reward.rewardItems.map(item => ({
-          ...item, rewardAmount: item.rewardAmount * reward.rewardAmount,
-        })) : [reward];
+        : reward.presentationType === 'BingoBox' ? bingoBoxItems(reward) : [reward];
       const extras: Write[] = [];
       const cloverAmount = items.reduce((sum, item) => sum + (item.rewardType === 'Clover' ? item.rewardAmount : 0), 0);
-      let cloverGranted = 0;
       if (cloverAmount) {
         const sk = 'FRIEND_HELP_CLOVER';
         const stored = await this.store.get(player, sk);
-        const current = cloverState(stored, Date.parse(now));
-        cloverGranted = Math.min(cloverAmount, current.capacity - current.remaining);
-        const remaining = current.remaining + cloverGranted;
-        extras.push({ sk, expectedVersion: stored?.version, value: { remaining,
-          anchor: remaining === current.capacity ? null : current.anchor, version: (stored?.version ?? 0) + 1 } });
+        extras.push({ sk, expectedVersion: stored?.version, value: grantClover(stored, Date.parse(now), cloverAmount) });
       }
       reward.paidItems = items.map(({ rewardType, rewardAmount }) => {
-        if (rewardType === 'Clover') {
-          const granted = Math.min(rewardAmount, cloverGranted);
-          cloverGranted -= granted;
-          return { rewardType, rewardAmount: granted };
-        }
+        if (rewardType === 'Clover') return { rewardType, rewardAmount };
         if (rewardType === 'Energy') wallet.energy += rewardAmount;
         else if (rewardType === 'CostumePoint') wallet.costumePoint += rewardAmount;
         else wallet.yallaPoint += rewardAmount;

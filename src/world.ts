@@ -1,6 +1,7 @@
 import { BotsConfigs, type BotsSource } from './bots-config.js';
 import { newBonusState, syncRaidBots } from './raid-bots.js';
-import { createHash } from 'node:crypto';
+import { changeCostumeQuantity } from './costume-inventory.js';
+import { createHash, randomInt } from 'node:crypto';
 import { z } from 'zod';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import { DynamoDBDocumentClient } from '@aws-sdk/lib-dynamodb';
@@ -20,7 +21,7 @@ type WorldAction='upgrade'|'repair'|'complete'|'select';
 const hash=(v:unknown)=>createHash('sha256').update(JSON.stringify(v)).digest('hex');
 const meta=(now:string,version=1)=>({schemaVersion:1,version,updatedAt:now});
 export class WorldService {
- constructor(private players:PlayerRepository,private db:DropStore,private drops:DropService,private configs:ConfigSource,private clock=Date.now,private botsConfig:BotsSource=new BotsConfigs()){}
+ constructor(private players:PlayerRepository,private db:DropStore,private drops:DropService,private configs:ConfigSource,private clock=Date.now,private botsConfig:BotsSource=new BotsConfigs(),private roll=()=>randomInt(10000)){}
  private now(){return new Date(this.clock()).toISOString();}
  private async owner(p:Principal){const id=await this.players.find(p);if(!id)throw new ApiError(404,'PLAYER_NOT_FOUND');return id;}
  private async retry<T>(fn:()=>Promise<T>):Promise<T>{for(let i=0;i<5;i++)try{return await fn();}catch(e){if(!(e instanceof Error)||!['TransactionCanceledException','ConditionalCheckFailedException'].includes(e.name))throw e;}throw new ApiError(409,'STATE_CHANGED_RETRY_SAME_REQUEST');}
@@ -56,7 +57,7 @@ export class WorldService {
     return attackId?[{buildingId:building.id,attackId,cost:villageRepairCost(p,building)}]:[];
    });
    return {...drop,worldState:{...current.value,levels:current.value.levels,worldRunId:p.worldRunId,village:p.village,repairs},unlockedWorldIds:unlocks.value.worldIds,
-    currentWorld:definition,catalog:{...catalog,worlds:catalog.worlds.map(({buildings,...w})=>w)}};
+    currentWorld:definition,catalog:{releaseId:catalog.releaseId,revision:catalog.revision,versions:catalog.versions,hashes:catalog.hashes,worlds:catalog.worlds.map(({buildings,...w})=>w)}};
   }
   throw new ApiError(409,'STATE_CHANGED_RETRY_SAME_REQUEST');
  }
@@ -70,13 +71,23 @@ export class WorldService {
   return receipt;
  }
  private async prepare(player:string,type:string,input:Item):Promise<Item>{
-  const requestHash=hash({type,...input}),key=`WORLD#REQUEST#${input.requestId}`;
-  const old=await this.db.get(player,key);
+  const requestHash=hash({type,...input}),requestKey=`WORLD#REQUEST#${input.requestId}`;
+  // Keep request-keyed completion intents readable for clients resuming a pre-box command.
+  const old=await this.db.get(player,requestKey);
   if(old){if(old.requestHash!==requestHash)throw new ApiError(409,'IDEMPOTENCY_CONFLICT');return old;}
+  const key=type==='complete'?`WORLD#COMPLETE_INTENT#${input.worldId}`:requestKey;
+  if(type==='complete'){
+   const frozen=await this.db.get(player,key);
+   if(frozen){
+    if(frozen.input.requestId===input.requestId&&frozen.requestHash!==requestHash)throw new ApiError(409,'IDEMPOTENCY_CONFLICT');
+    return frozen;
+   }
+  }
   const catalog=await this.catalog();if(catalog.revision!==input.configRevision)throw new ApiError(409,'CONFIG_CHANGED');
   const ctx=await this.context(player),p=ctx.save.progress;
   const w=catalog.worlds.find(w=>w.id===input.worldId);if(!w)throw new ApiError(409,'WORLD_CONTENT_NOT_READY');this.playable(w);
   const current=await this.current(player,p);
+  let costumeReward: {boxId: string; itemId: string; completionRewards: {type: string; amount: number}[]} | undefined;
   let cost=0;
   if(type==='upgrade'){
    this.checkCurrent(p,input.worldId);
@@ -98,6 +109,13 @@ export class WorldService {
    this.checkCurrent(p,input.worldId);
    this.checkUndamaged(p);
    if(p.facilityLevels.some(l=>l!==5))throw new ApiError(409,'WORLD_NOT_MAX');
+   const box = w.boxId && catalog.boxes?.[w.boxId];
+   if (!w.boxId || !box) throw new ApiError(503,'WORLD_COSTUME_BOX_NOT_CONFIGURED');
+   let roll = this.roll();
+   const prize = box.pool.find(entry => (roll -= entry.weight) < 0)!;
+   costumeReward = {boxId:w.boxId,itemId:prize.itemId,completionRewards:[
+    {type:'ENERGY',amount:box.energy},{type:'COSTUME_POINT',amount:box.costumePoint},{type:'YALLA_POINT',amount:box.yallaPoint},
+   ]};
   }else{
    if(!p.worldRunComplete)throw new ApiError(409,'COMPLETE_CURRENT_WORLD_FIRST');
    this.checkUndamaged(p);
@@ -105,10 +123,10 @@ export class WorldService {
    const unlocks=await this.unlocks(player,p,catalog.worlds.length);
    if(source.nextWorldId!==input.worldId||!unlocks.value.worldIds.includes(input.worldId)||(w.unlockAfterWorldId&&(p.worldCompletionCounts[w.unlockAfterWorldId]??0)<1)||p.worldCompletionCounts[input.worldId])throw new ApiError(409,'WORLD_SELECTION_FORBIDDEN');
   }
-  const intent={...meta(this.now()),requestHash,type,input,cost,definition:w,fromWorldId:p.worldId,fromWorldRunId:p.worldRunId,fromVillage:p.village,
+  const intent={...meta(this.now()),requestHash,type,input,cost,...(costumeReward?{costumeReward}:{}),definition:w,fromWorldId:p.worldId,fromWorldRunId:p.worldRunId,fromVillage:p.village,
    configVersions:catalog.versions,configHashes:catalog.hashes,catalogRevision:catalog.revision,catalogLength:catalog.worlds.length};
   // Accepted commands retain the exact price/rewards across retries and config updates. No currency mutation yet.
-  try{await this.db.commit(player,[{sk:key,value:intent}]);}catch(e){const winner=await this.db.get(player,key);if(!winner)throw e;if(winner.requestHash!==requestHash)throw new ApiError(409,'IDEMPOTENCY_CONFLICT');return winner;}
+  try{await this.db.commit(player,[{sk:key,value:intent}]);}catch(e){const winner=await this.db.get(player,key);if(!winner)throw e;if((type!=='complete'||winner.input.requestId===input.requestId)&&winner.requestHash!==requestHash)throw new ApiError(409,'IDEMPOTENCY_CONFLICT');return winner;}
   return intent;
  }
  async execute(principal:Principal,type:WorldAction,input:z.infer<typeof worldCommand>|z.infer<typeof upgradeCommand>|z.infer<typeof repairCommand>){
@@ -171,13 +189,26 @@ export class WorldService {
     this.checkUndamaged(p);
     if(p.facilityLevels.some(l=>l!==5))throw new ApiError(409,'WORLD_NOT_MAX');
     if(p.worldRunComplete||(p.worldCompletionCounts[p.worldId]??0)>0)throw new ApiError(409,'WORLD_ALREADY_COMPLETE');
-    for(const reward of def.completionRewards){if(reward.type==='ENERGY')w.energy+=reward.amount!;else if(reward.type==='YALLA_POINT')w.yallaPoint+=reward.amount!;else if(reward.type==='DIAMOND')w.diamond+=reward.amount!;else throw new ApiError(409,'WORLD_REWARD_UNSUPPORTED');}
+    const frozen = intent.costumeReward;
+    const completionRewards = frozen?.completionRewards ?? def.completionRewards;
+    const prize = frozen ? {boxId:frozen.boxId,costumeId:frozen.itemId} : {};
+    if (frozen) {
+     const inventory = await this.db.get(player,'COSTUME');
+     extras.push(changeCostumeQuantity(inventory,frozen.itemId,1,now));
+    }
+    for(const reward of completionRewards){
+     if(reward.type==='ENERGY')w.energy+=reward.amount!;
+     else if(reward.type==='YALLA_POINT')w.yallaPoint+=reward.amount!;
+     else if(reward.type==='COSTUME_POINT')w.costumePoint+=reward.amount!;
+     else if(reward.type==='DIAMOND')w.diamond+=reward.amount!; // Prepared legacy reward.
+     else throw new ApiError(409,'WORLD_REWARD_UNSUPPORTED');
+    }
     if(w.energy>=50)w.energyRechargeAnchor='0';
     p.worldRunComplete=true;p.worldCompletionCounts[p.worldId]=1;
     const unlocked=[...unlock.value.worldIds];if(def.nextWorldId&&!unlocked.includes(def.nextWorldId))unlocked.push(def.nextWorldId);
     if(def.nextWorldId)p.highestUnlockedWorld=Math.max(p.highestUnlockedWorld,worldIndex(def.nextWorldId));
-    result={...result,completionRewards:def.completionRewards,nextWorldId:def.nextWorldId};
-    extras.push({sk:`WORLD#${p.worldId}`,value:{...current.value,...meta(now,(current.stored?.version??0)+1),levels:[...p.facilityLevels],status:'COMPLETE',rewardClaimed:true,completionRewards:def.completionRewards,completedAt:now,configVersions:intent.configVersions,configHashes:intent.configHashes},expectedVersion:current.stored?.version},
+    result={...result,...prize,completionRewards,nextWorldId:def.nextWorldId};
+    extras.push({sk:`WORLD#${p.worldId}`,value:{...current.value,...meta(now,(current.stored?.version??0)+1),levels:[...p.facilityLevels],status:'COMPLETE',rewardClaimed:true,...prize,completionRewards,completedAt:now,configVersions:intent.configVersions,configHashes:intent.configHashes},expectedVersion:current.stored?.version},
      {sk:'WORLD#UNLOCKS',value:{...meta(now,(unlock.stored?.version??0)+1),worldIds:unlocked},expectedVersion:unlock.stored?.version});
    }else{
     if(!p.worldRunComplete||!unlock.value.worldIds.includes(input.worldId)||(p.worldCompletionCounts[input.worldId]??0)>0)throw new ApiError(409,'WORLD_SELECTION_FORBIDDEN');
@@ -198,8 +229,8 @@ export class WorldService {
    p.version++;p.updatedAt=now;progressSchema.parse(p);
    w.version++;w.updatedAt=now;walletSchema.parse(w);
    const operationId=`world:${input.requestId}`,causeKey=type==='complete'?`world-complete:${input.worldId}`:`world-${type}:${input.requestId}`;
-   receipt={...meta(now),operationId,operationType:`world-${type}`,requestHash,causeKey,configVersion:Object.values(intent.configVersions).join(':'),configVersions:intent.configVersions,configHashes:intent.configHashes,configSnapshot:{definition:def,cost:intent.cost},
-    deltas:{energy:w.energy-before.wallet.energy,yallaPoint:w.yallaPoint-before.wallet.yallaPoint,diamond:w.diamond-before.wallet.diamond},balancesBefore:before.wallet,balancesAfter:w,walletVersionAfter:w.version,result,committedAt:now};
+   receipt={...meta(now),operationId,operationType:`world-${type}`,requestHash,causeKey,configVersion:Object.values(intent.configVersions).join(':'),configVersions:intent.configVersions,configHashes:intent.configHashes,configSnapshot:{definition:def,cost:intent.cost,...(intent.costumeReward?{costumeReward:intent.costumeReward}:{})},
+    deltas:{energy:w.energy-before.wallet.energy,yallaPoint:w.yallaPoint-before.wallet.yallaPoint,diamond:w.diamond-before.wallet.diamond,costumePoint:w.costumePoint-before.wallet.costumePoint},balancesBefore:before.wallet,balancesAfter:w,walletVersionAfter:w.version,result,committedAt:now};
    await this.db.commit(player,[this.lock(ctx.session),{sk:'PROGRESS',value:p,expectedVersion:before.progress.version},{sk:'WALLET',value:w,expectedVersion:before.wallet.version},...extras,
     {sk:`ECONOMY#OP#${operationId}`,value:receipt},{sk:`ECONOMY#CAUSE#${causeKey}`,value:{operationId,requestHash}}]);
   });

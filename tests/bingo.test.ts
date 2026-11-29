@@ -153,14 +153,31 @@ describe('daily Bingo Mission', () => {
     expect(presented.bingo.rewards[3]?.status).toBe('presented');
   });
 
-  it('uses the existing Clover cap and does not count a Bingo Box as a Journey Chest', async () => {
+  it('pays only the selected item from a weighted box and retains earned odds across config changes', async () => {
+    const { service, record, all, items, config, changeConfig } = fixture();
+    const initial = config();
+    initial.data.rewards[3].rewardItems = initial.data.rewards[3].rewardItems.map((item: object, index: number) =>
+      ({ ...item, weightBps: index === 1 ? 10000 : 0 }));
+    await record(...all);
+    const updated = structuredClone(initial);
+    updated.data.rewards[3].rewardItems = updated.data.rewards[3].rewardItems.map((item: object, index: number) =>
+      ({ ...item, weightBps: index === 0 ? 10000 : 0 }));
+    changeConfig(updated);
+    const first = await service.claim(principal, firstDay, 'lines-8');
+    const replay = await service.claim(principal, firstDay, 'lines-8');
+    expect(first.result.items).toEqual([{ rewardType: 'Energy', rewardAmount: 10 }]);
+    expect(replay.result).toEqual(first.result);
+    expect(items.get('WALLET')).toMatchObject({ energy: 60, yallaPoint: 0, costumePoint: 0 });
+  });
+
+  it('grants Clover over the recharge cap and does not count a Bingo Box as a Journey Chest', async () => {
     const { service, record, all, items, advance } = fixture();
     await record(...all);
     advance(1000);
     const box = await service.claim(principal, firstDay, 'lines-8');
-    expect(box.result.items).toContainEqual({ rewardType: 'Clover', rewardAmount: 0 });
+    expect(box.result.items).toContainEqual({ rewardType: 'Clover', rewardAmount: 1 });
     const presented = await service.acknowledgeReward(principal, firstDay, 'lines-8');
-    expect(items.get('FRIEND_HELP_CLOVER').remaining).toBe(5);
+    expect(items.get('FRIEND_HELP_CLOVER').remaining).toBe(6);
     expect(presented.bingo.missions[6]?.progress).toBe(0);
   });
 

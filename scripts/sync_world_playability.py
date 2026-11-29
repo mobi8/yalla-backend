@@ -105,7 +105,9 @@ for entry in sorted(world["worlds"], key=lambda value: value["order"]):
     playable = entry["enabled"] and entry["contentState"] == "READY"
     if entry["enabled"]:
         assert playable, f"{world_id}: enabled worlds must be READY"
-    if playable:
+    if playable and "boxes" in rewards:
+        assert reward.get("boxId") in rewards["boxes"], f"{world_id}: missing costume box mapping"
+    elif playable:
         assert reward["confirmed"] and reward["completionRewards"] == local_policy, (
             f"{world_id}: confirm the existing {local_amount} YP policy or align server/local reward handling first"
         )

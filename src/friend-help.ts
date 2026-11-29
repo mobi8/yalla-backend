@@ -1,7 +1,8 @@
+import { repairDiscountBands, repairDiscountWeight } from './friend-repair-config.js';
 import { activityExpiry, activityDisplayUntil, loadActivityPolicy, type ActivityPolicy } from './activity-policy.js';
 import { randomInt, randomUUID } from 'node:crypto';
 import { z } from 'zod';
-import { DEFAULT_BOTS } from './bots-config.js';
+import { DEFAULT_BOTS, defaultFriendHelp, type BotsSource } from './bots-config.js';
 import { recharge } from './drop-economy.js';
 import type { FriendsStore, Item, Key, Write } from './friends-store.js';
 import type { ConfigSource } from './game-config.js';
@@ -14,9 +15,9 @@ const eventInput = z.strictObject({ eventId: z.uuid() });
 const helperBot = DEFAULT_BOTS.bots[0]!;
 export const helperBotTarget = {
   targetId: `bot-${helperBot.id}`, code: `bot-${helperBot.id}`,
-  nickname: helperBot.id, avatarId: helperBot.avatarId, type: 'BOT', damagedBuildingCount: 3,
+  nickname: helperBot.id, avatarId: helperBot.avatarId, type: 'BOT', damagedBuildingCount: defaultFriendHelp.damagedBuildingsPerBot,
 } as const;
-const visitInput = z.strictObject({ targetId: z.union([z.uuid(), z.literal(helperBotTarget.targetId)]) });
+const visitInput = z.strictObject({ targetId: z.union([z.uuid(), z.string().regex(/^bot-player_10\d{2}$/)]) });
 const helpInput = visitInput.extend({ requestId: z.uuid() });
 const interval = 4 * 60 * 60 * 1000;
 const capacity = 5;
@@ -25,23 +26,10 @@ const thanksPrefix = 'FRIEND_HELP_THANKS#';
 const unreadPrefix = 'FRIEND_HELP_UNREAD#';
 const conflict = () => new ApiError(409, 'STATE_CHANGED_RETRY_SAME_REQUEST');
 
-const repairDiscountBands = [
-  { min: 1, max: 1, weight: 1 },
-  { min: 2, max: 2, weight: 1 },
-  { min: 3, max: 5, weight: 45 },
-  { min: 6, max: 10, weight: 30 },
-  { min: 11, max: 15, weight: 13 },
-  { min: 16, max: 20, weight: 6 },
-  { min: 21, max: 25, weight: 3 },
-  { min: 26, max: 30, weight: 1 },
-] as const;
-
-const repairDiscountWeight = repairDiscountBands.reduce((total, band) => total + band.weight, 0);
-if (repairDiscountWeight !== 100) throw new Error('Friend HELP discount weights must sum to 100');
-
-export function rollRepairDiscount(roll: (max: number) => number = randomInt): number {
-  let ticket = roll(repairDiscountWeight);
-  for (const { min, max, weight } of repairDiscountBands) {
+export function rollRepairDiscount(roll: (max: number) => number = randomInt, weightsBps?: readonly number[]): number {
+  let ticket = roll(weightsBps ? 10000 : repairDiscountWeight);
+  for (const [index, { min, max, weight: legacyWeight }] of repairDiscountBands.entries()) {
+    const weight = weightsBps ? weightsBps[index]! : legacyWeight;
     if (ticket < weight) return min === max ? min : min + roll(max - min + 1);
     ticket -= weight;
   }
@@ -52,9 +40,17 @@ export function cloverState(row: Record<string, unknown> | undefined, now: numbe
   const previous = Number(row?.remaining ?? capacity);
   const anchor = typeof row?.anchor === 'number' ? row.anchor : now;
   const charges = Math.max(0, Math.floor((now - anchor) / interval));
-  const remaining = Math.min(capacity, previous + charges);
-  const nextAnchor = remaining === capacity ? null : anchor + charges * interval;
+  const remaining = previous >= capacity ? previous : Math.min(capacity, previous + charges);
+  const nextAnchor = remaining >= capacity ? null : anchor + charges * interval;
   return { remaining, capacity, anchor: nextAnchor, nextAt: nextAnchor === null ? null : new Date(nextAnchor + interval).toISOString() };
+}
+
+export function grantClover(row: Record<string, unknown> | undefined, now: number, amount: number) {
+  const current = cloverState(row, now);
+  const remaining = current.remaining + amount;
+  if (!Number.isSafeInteger(remaining)) throw new ApiError(409, 'CLOVER_BALANCE_OVERFLOW');
+  return { remaining, anchor: remaining >= current.capacity ? null : current.anchor,
+    version: Number(row?.version ?? 0) + 1 };
 }
 
 function indexedEvent(player: string, prefix: string, event: {eventId: string; occurredAt: string} & Record<string, unknown>, policy: ActivityPolicy): Item {
@@ -64,7 +60,24 @@ function indexedEvent(player: string, prefix: string, event: {eventId: string; o
 
 export class FriendHelpService {
   constructor(private store: FriendsStore, private configs: ConfigSource, private clock = Date.now,
-    private roll = randomInt, private activityPolicy = loadActivityPolicy()) {}
+    private roll = randomInt, private activityPolicy = loadActivityPolicy(),
+    private bots: BotsSource = { load: async () => DEFAULT_BOTS }) {}
+
+  async helperBots() {
+    const config = await this.bots.load();
+    const policy = { ...defaultFriendHelp, ...config.friendHelp };
+    if (!config.friendHelp) return [helperBotTarget];
+    return config.bots.slice(0, policy.visibleBotCount).map(bot => ({
+      targetId: `bot-${bot.id}`, code: `bot-${bot.id}`,
+      nickname: bot.id, avatarId: bot.avatarId, type: 'BOT' as const, damagedBuildingCount: policy.damagedBuildingsPerBot,
+    }));
+  }
+
+  private async helperBotFor(targetId: string) {
+    const bot = (await this.helperBots()).find(entry => entry.targetId === targetId);
+    if (!bot) throw new ApiError(404, 'FRIEND_HELP_BOT_UNAVAILABLE');
+    return bot;
+  }
 
   private async party(id: string) {
     const profile = await this.store.get(playerKey(id, 'PROFILE'));
@@ -114,23 +127,24 @@ export class FriendHelpService {
     return { clover: cloverState(row, now), serverTime: new Date(now).toISOString() };
   }
 
-  private async botVillage(player: string) {
+  private async botVillage(player: string, bot: Awaited<ReturnType<FriendHelpService['helperBotFor']>>) {
     const [catalog, row] = await Promise.all([this.catalog(), this.store.get(playerKey(player, 'PROGRESS'))]);
     const progress = row ? decodeProgress(row) : null;
     const world = catalog.worlds.find(entry => entry.id === progress?.worldId) ?? catalog.worlds[0]!;
-    const repairs = world.buildings.slice(0, helperBotTarget.damagedBuildingCount).map(building => ({
+    const repairs = world.buildings.slice(0, bot.damagedBuildingCount).map(building => ({
       buildingId: building.id, attackId: `help-bot:${building.id}`,
       cost: Math.ceil((building.levels[1]?.upgradeCost ?? 0) / 2), name: building.displayName,
       eligible: true, levelBefore: 3,
     }));
-    return { world, levels: [2, 2, 2, 3, 3], worldRunId: helperBotTarget.targetId,
+    return { world, levels: world.buildings.map((_, index) => index < bot.damagedBuildingCount ? 2 : 3), worldRunId: bot.targetId,
       village: progress?.village ?? 1, repairs };
   }
 
   private async visit(player: string, targetId: string) {
-    if (targetId === helperBotTarget.targetId) {
-      const [village, balance] = await Promise.all([this.botVillage(player), this.clover(player)]);
-      const { targetId: id, type, nickname, avatarId } = helperBotTarget;
+    if (targetId.startsWith('bot-')) {
+      const bot = await this.helperBotFor(targetId);
+      const [village, balance] = await Promise.all([this.botVillage(player, bot), this.clover(player)]);
+      const { targetId: id, type, nickname, avatarId } = bot;
       return { ...village, friend: {id, type, nickname, avatarId}, equippedCostume: {}, ...balance };
     }
     const target = await this.target(player, targetId);
@@ -150,10 +164,11 @@ export class FriendHelpService {
         if (receipt.targetId !== targetId) throw new ApiError(409, 'IDEMPOTENCY_CONFLICT');
         return receipt.result;
       }
-      const target = targetId === helperBotTarget.targetId ? null : await this.target(player, targetId);
+      const bot = targetId.startsWith('bot-') ? await this.helperBotFor(targetId) : undefined;
+      const target = bot ? null : await this.target(player, targetId);
       const now = this.clock(), occurredAt = new Date(now).toISOString();
       const [village, row, sender, storedWallet] = await Promise.all([
-        target ? this.village(target.progress) : this.botVillage(player), this.store.get(cloverKey), this.party(player), this.store.get(walletKey),
+        bot ? this.botVillage(player, bot) : this.village(target!.progress), this.store.get(cloverKey), this.party(player), this.store.get(walletKey),
       ]);
       const eligible = village.repairs.filter(repair => repair.eligible);
       const current = cloverState(row, now);
@@ -163,7 +178,10 @@ export class FriendHelpService {
       }
       if (!storedWallet) throw new ApiError(404, 'PLAYER_NOT_FOUND');
       const selected = eligible[this.roll(eligible.length)]!;
-      percent ??= rollRepairDiscount(this.roll);
+      if (percent === undefined) {
+        const { data } = await this.configs.load('collection');
+        percent = rollRepairDiscount(this.roll, data.friendRepairWeightsBps);
+      }
       const wallet = recharge(decodeWallet(storedWallet), now);
       const walletVersion = wallet.version++;
       wallet.energy += percent;

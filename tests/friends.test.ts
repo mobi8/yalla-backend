@@ -69,7 +69,7 @@ function seedAcceptedBot(store: Memory, player: string, time: number) {
 const localConfig = <K extends ConfigName>(name: K) =>
   parseConfig(name, readFileSync(new URL(`../config/dev/${name}.json`, import.meta.url), 'utf8'), 'dev');
 
-function fixture(mint?: () => string, withHelp = false) {
+function fixture(mint?: () => string, withHelp = false, friendRepairWeightsBps?: number[], friendHelp?: { visibleBotCount: number; damagedBuildingsPerBot: number }) {
   const store = new Memory();
   let now = today;
   const distances = new Map([[a,'30.0001'],[b,'20'],[bot,'20']]);
@@ -83,7 +83,14 @@ function fixture(mint?: () => string, withHelp = false) {
       period: rankingPeriod(now,7),
       distances: new Map(ids.filter(id => distances.has(id)).map(id => [id,distances.get(id)!])),
     })}, {load: async () => DEFAULT_BOTS},() => now,mint,
-    withHelp ? new FriendHelpService(store, { load: async name => localConfig(name) }, () => now, n => n - 1) : undefined);
+    withHelp ? new FriendHelpService(store, { load: async name => {
+      const config = localConfig(name);
+      if (name === 'collection' && friendRepairWeightsBps) {
+        return parseConfig(name, JSON.stringify({ ...config, contentHash: undefined,
+          data: { ...config.data, friendRepairWeightsBps } }), 'dev');
+      }
+      return config;
+    } }, () => now, n => n - 1, undefined, { load: async () => ({ ...DEFAULT_BOTS, friendHelp }) }) : undefined);
   const api = async (player: string, route: string, query = {}, body = {}): Promise<any> => service.route(principal(player),route,query,() => body);
   const send = async (sender: string, target: string, requestId = randomUUID(), referral = false) =>
     api(sender,'POST /friends/requests',{}, {code: target,requestId,referral});
@@ -92,8 +99,8 @@ function fixture(mint?: () => string, withHelp = false) {
   return { store, service, api, send, action, distances, clock: () => now, tick: (ms:number) => {now += ms;} };
 }
 
-async function helpFixture(buildingCount = 2) {
-  const f = fixture(undefined, true);
+async function helpFixture(buildingCount = 2, weights?: number[]) {
+  const f = fixture(undefined, true, weights);
   const [ownerCode, helperCode] = await Promise.all([f.service.code(b), f.service.code(a)]);
   const request = await f.send(a, ownerCode);
   await f.action(b, helperCode, request.requestId, 'accept');
@@ -161,6 +168,42 @@ describe('Friend help cycle', () => {
     expect(await f.repair(requestId)).toEqual(repair);
     expect(await f.store.get(wallet)).toMatchObject({energy:80,version:2});
     expect((await f.visit()).clover.remaining).toBe(4);
+  });
+
+  it('uses the configured BPS band through the repair route while settling the same clover and rewards', async () => {
+    const f = await helpFixture(2, [0, 10000, 0, 0, 0, 0, 0, 0]);
+    const id = randomUUID();
+    const result = await f.repair(id);
+    expect(result).toMatchObject({ event: { percent: 2, savedYP: 1 }, energyReward: 2, clover: { remaining: 4 } });
+    expect(await f.repair(id)).toEqual(result);
+    expect(await f.store.get(playerKey(a, 'WALLET'))).toMatchObject({ energy: 52, version: 2 });
+  });
+
+  it('hides all helper bots at zero and exposes distinct villages with configured damage otherwise', async () => {
+    const hidden = fixture(undefined, true, undefined, { visibleBotCount: 0, damagedBuildingsPerBot: 3 });
+    expect((await hidden.api(a, 'GET /friends/help')).entries).toEqual([]);
+    await expect(hidden.api(a, 'GET /friends/help/visit', { targetId: bot }))
+      .rejects.toMatchObject({ code: 'FRIEND_HELP_BOT_UNAVAILABLE' });
+    const listed = fixture(undefined, true, undefined, { visibleBotCount: 2, damagedBuildingsPerBot: 4 });
+    const list = await listed.api(a, 'GET /friends/help');
+    expect(list.entries.map((entry: {targetId: string; damagedBuildingCount: number}) =>
+      [entry.targetId, entry.damagedBuildingCount])).toEqual([[bot, 4], ['bot-player_1002', 4]]);
+    const village = await listed.api(a, 'GET /friends/help/visit', { targetId: 'bot-player_1002' });
+    expect(village).toMatchObject({ friend: { id: 'bot-player_1002' }, levels: [2, 2, 2, 2, 3] });
+    expect(village.repairs).toHaveLength(4);
+  });
+
+  it('preserves excess clovers during reads and spending and restarts recharge only below five', async () => {
+    const f = await helpFixture(3);
+    const clover = playerKey(a, 'FRIEND_HELP_CLOVER');
+    f.store.rows.set(key(clover), { ...clover, remaining: 7, anchor: null, version: 1 });
+    f.tick(24 * 60 * 60_000);
+    expect((await f.visit()).clover).toMatchObject({ remaining: 7, nextAt: null });
+    expect((await f.repair()).clover).toMatchObject({ remaining: 6, nextAt: null });
+    expect((await f.repair()).clover).toMatchObject({ remaining: 5, nextAt: null });
+    expect((await f.repair()).clover).toMatchObject({
+      remaining: 4, nextAt: new Date(f.clock() + 4 * 60 * 60_000).toISOString(),
+    });
   });
 
   it('keeps Wallet and Clover unchanged when repair fails', async () => {
@@ -400,7 +443,7 @@ describe('Friends API', () => {
     expect(new Set([mine,theirs]).size).toBe(2);
     expect(await service.code(a)).toBe(mine);
     expect(await api(a,'GET /friends/search',{ code: ' ' + theirs.toLowerCase() + ' ' }))
-      .toEqual({ code:theirs,nickname:'Camel 1',avatarId:'camel',type:'PLAYER',me:false,status:null });
+      .toEqual({ code:theirs,playerId:b,nickname:'Camel 1',avatarId:'camel',type:'PLAYER',me:false,status:null });
     expect(await service.invite(theirs)).toEqual({ code:theirs,nickname:'Camel 1' });
   });
 

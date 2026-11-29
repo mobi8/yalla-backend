@@ -166,12 +166,22 @@ class ContentStore:
 
     def world_config(self, temp):
         try:
-            payloads = {}
-            for name in ("world", "world-buildings", "world-rewards"):
-                path = temp / f"server-{name}.json"
-                self.aws("s3api", "get-object", "--bucket", CONFIG_BUCKET,
-                         "--key", f"game-config/dev/v1/{name}.json", str(path))
-                payloads[name] = json.loads(path.read_text())["data"]
+            names = ("world", "world-buildings", "world-rewards")
+            key = "game-config/dev/v1/economy-release.json"
+            active = self.aws("s3api", "list-objects-v2", "--bucket", CONFIG_BUCKET, "--prefix", key,
+                              "--max-keys", "1", "--query", "Contents[0].Key", "--output", "text").strip()
+            if active == key:
+                path = temp / "server-economy-release.json"
+                self.aws("s3api", "get-object", "--bucket", CONFIG_BUCKET, "--key", key, str(path))
+                configs = json.loads(path.read_text())["configs"]
+                payloads = {name: configs[name]["data"] for name in names}
+            else:
+                payloads = {}
+                for name in names:
+                    path = temp / f"server-{name}.json"
+                    self.aws("s3api", "get-object", "--bucket", CONFIG_BUCKET,
+                             "--key", f"game-config/dev/v1/{name}.json", str(path))
+                    payloads[name] = json.loads(path.read_text())["data"]
             versions = {item["releaseId"] for item in payloads.values()}
             if len(versions) != 1:
                 raise RuntimeError("dev world configuration release mismatch")
@@ -192,9 +202,10 @@ class ContentStore:
                 playable = (world["enabled"] and world["contentState"] == "READY" and ready and
                             override.get("backgroundAssetKey", world["backgroundAssetKey"]) and
                             world["thumbnailAssetKey"] and world["thumbnailAssetKey"] != world["fallbackAssetKey"] and
-                            reward["confirmed"] and all(r["type"] in {"ENERGY", "YALLA_POINT", "DIAMOND"} and
+                            (reward.get("boxId") in payloads["world-rewards"]["boxes"]
+                             if "boxes" in payloads["world-rewards"] else reward["confirmed"] and all(r["type"] in {"ENERGY", "YALLA_POINT", "DIAMOND"} and
                                                         "amount" in r and not r.get("itemId")
-                                                        for r in reward["completionRewards"]))
+                                                        for r in reward["completionRewards"])))
                 entries.append({"id": world["id"], "open": bool(playable)})
             return {"configRelease": versions.pop(), "config": entries, "configError": ""}
         except (RuntimeError, OSError, subprocess.CalledProcessError, ValueError, KeyError, IndexError, TypeError) as error:

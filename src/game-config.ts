@@ -1,5 +1,7 @@
+import { friendRepairWeightsSchema } from './friend-repair-config.js';
+import { playerWalletRaidConfigSchema } from './player-wallet-raid.js';
 import { createHash } from 'node:crypto';
-import { S3Client, GetObjectCommand } from '@aws-sdk/client-s3';
+import { S3Client, GetObjectCommand, ListObjectsV2Command } from '@aws-sdk/client-s3';
 import { z } from 'zod';
 import { ApiError } from './repository.js';
 import { worldConfigSchema,worldBuildingsSchema,worldRewardsSchema } from './world-config.js';
@@ -9,6 +11,7 @@ const amount = z.number().int().min(0).max(2147483647), positive = amount.min(1)
 const botIds = ['player_1001','player_1002','player_1003','player_1005','player_1006','player_1007'] as const;
 const letter = (y: number, al: number) => z.strictObject({ Y: positive.max(y), A: positive.max(al), L: positive.max(al) });
 export const collectionConfigSchema = z.strictObject({
+  friendRepairWeightsBps: friendRepairWeightsSchema.optional(),
   crown: z.strictObject({ required: positive.max(3), rewardType: z.literal('JackpotTicket'), rewardAmount: positive,
     maximumTickets: amount, overflow: z.literal('REJECT') }),
   yalla: z.strictObject({ required: z.strictObject({Y:z.literal(1),A:z.literal(2),L:z.literal(2)}), maximumLetters: letter(5, 10), rewardType: z.literal('RaidTicket'),
@@ -17,10 +20,21 @@ export const collectionConfigSchema = z.strictObject({
   camel: z.strictObject({ required: positive.max(5), rewardType: z.literal('Shield'), rewardAmount: positive.max(3),
     maximumShields: amount.max(3), overflowRewardType: z.literal('Energy'), overflowRewardAmount: amount }),
 }).refine(v => ['Y','A','L'].every(k => v.yalla.required[k as 'Y'] <= v.yalla.maximumLetters[k as 'Y']), 'Letter requirement exceeds capacity');
-const journeyBase = { distancePerChest: decimalString.refine(v => /[1-9]/.test(v)), repeat: z.enum(['REPEATING','ONCE']) };
+export const defaultJourneyRates = {
+  yallaPoint: 10, distance: { Y: 5, A: 5, L: 5, Star: 10, Crown: 20, Camel: 30 },
+  multipliers: { miss: 1, match: 2, gold: 8 },
+};
+const journeyRatesSchema = z.strictObject({
+  yallaPoint: amount.max(10000),
+  distance: z.strictObject({ Y: amount.max(1000), A: amount.max(1000), L: amount.max(1000),
+    Star: amount.max(1000), Crown: amount.max(1000), Camel: amount.max(1000) }),
+  multipliers: z.strictObject({ miss: positive.max(100), match: positive.max(100), gold: positive.max(100) }),
+});
+const journeyBase = { rates: journeyRatesSchema.optional(), distancePerChest: decimalString.refine(v => /[1-9]/.test(v)), repeat: z.enum(['REPEATING','ONCE']) };
+const journeyRewardType = z.enum(['Energy', 'YallaPoint', 'Clover', 'CostumePoint']);
 export const journeyConfigSchema = z.union([
-  z.strictObject({ ...journeyBase, rewardType: z.enum(['Energy', 'YallaPoint']), rewardAmount: amount }),
-  z.strictObject({ ...journeyBase, rewards: z.array(z.strictObject({ rewardType: z.enum(['Energy', 'YallaPoint']),
+  z.strictObject({ ...journeyBase, rewardType: journeyRewardType, rewardAmount: amount }),
+  z.strictObject({ ...journeyBase, rewards: z.array(z.strictObject({ rewardType: journeyRewardType,
     rewardAmount: positive, weight: positive.max(10000) })).min(1).max(100) })
     .refine(v => v.rewards.reduce((sum, reward) => sum + reward.weight, 0) === 10000, 'Journey weights must sum to 10000'),
 ]);
@@ -28,6 +42,8 @@ export const jackpotConfigSchema = z.strictObject({ ticketCost: z.literal(1), we
   rewards: z.array(amount).length(6), rewardType: z.literal('YallaPoint') })
   .refine(v => v.weights.reduce((a,b) => a+b,0) === 10000, 'Jackpot weights must sum to 10000');
 export const raidConfigSchema = z.strictObject({ ticketCost: z.literal(1), multiplier: positive, shieldMaximum: amount.max(3),
+  playerWalletRaid: playerWalletRaidConfigSchema.optional(),
+  playerAttackBuildingPriceBps: amount.max(10000).optional(),
   attackWeight: amount.max(10000).optional(),
   bags: z.strictObject({count: positive.max(12), winners: positive.max(12), picks: positive.max(12),
     minGold: positive, maxGold: positive, goldCap: positive, costumePointPerWin: amount})
@@ -41,19 +57,81 @@ export const configSchemas = { bingo: bingoConfigSchema, world:worldConfigSchema
 export type ConfigName = keyof typeof configSchemas;
 export type ConfigData = { [K in ConfigName]: z.infer<typeof configSchemas[K]> };
 export interface GameConfig<K extends ConfigName> { schemaVersion: 1; environment: string; version: string; contentHash: string; data: ConfigData[K] }
-export interface ConfigSource { load<K extends ConfigName>(name: K): Promise<GameConfig<K>> }
+export const economyNames = ['world', 'world-buildings', 'world-rewards', 'journey', 'raid', 'collection', 'jackpot'] as const;
+export type EconomyName = typeof economyNames[number];
+export type ConfigDocument<K extends ConfigName> = Omit<GameConfig<K>, 'contentHash'>;
+export const economyObject = 'economy-release.json';
+export const economyLimit = 1_000_000;
+export const configJson = (value: unknown) => JSON.stringify(value);
+export type EconomyDocuments = { [K in EconomyName]: ConfigDocument<K> };
+export type EconomyConfigs = { [K in EconomyName]: GameConfig<K> };
+export interface ConfigSource {
+  load<K extends ConfigName>(name: K): Promise<GameConfig<K>>;
+  loadWorldBundle?(): Promise<[GameConfig<'world'>, GameConfig<'world-buildings'>, GameConfig<'world-rewards'>]>;
+}
 export function parseConfig<K extends ConfigName>(name: K, text: string, environment: string): GameConfig<K> {
   const parsed = z.strictObject({ schemaVersion: z.literal(1), environment: z.literal(environment),
     version: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$/), data: configSchemas[name] }).parse(JSON.parse(text));
   return { ...parsed, contentHash: createHash('sha256').update(text).digest('hex') } as GameConfig<K>;
 }
+export function parseEconomyRelease(text: string, environment: string) {
+  const envelope = z.strictObject({
+    schemaVersion: z.literal(1), environment: z.literal(environment), releaseId: z.uuid(),
+    configs: z.strictObject(Object.fromEntries(economyNames.map(name => [name, z.unknown()]))),
+  }).parse(JSON.parse(text));
+  const configs = Object.fromEntries(economyNames.map(name =>
+    [name, parseConfig(name, configJson(envelope.configs[name]), environment)])) as EconomyConfigs;
+  if (new Set([configs.world.data.releaseId, configs['world-buildings'].data.releaseId,
+    configs['world-rewards'].data.releaseId]).size !== 1) throw new Error('WORLD_CONFIG_RELEASE_MISMATCH');
+  return { releaseId: envelope.releaseId, configs };
+}
+
 export class GameConfigs implements ConfigSource {
   private cache = new Map<ConfigName, { value: GameConfig<any>; expires: number }>();
   private loading = new Map<ConfigName, Promise<GameConfig<any>>>();
+  private release?: { value: EconomyConfigs | undefined; expires: number };
+  private loadingRelease?: Promise<EconomyConfigs | undefined>;
   constructor(private s3 = new S3Client({}), private bucket = process.env.GAME_CONFIG_BUCKET ?? '',
     private environment = process.env.ENVIRONMENT ?? '', private clock = Date.now) {}
   async load<K extends ConfigName>(name: K): Promise<GameConfig<K>> {
     if (!['dev','staging','prod'].includes(this.environment) || !this.bucket) throw new ApiError(503, 'GAME_CONFIG_NOT_CONFIGURED');
+    if ((economyNames as readonly string[]).includes(name)) {
+      const release = await this.loadRelease();
+      if (release) return structuredClone(release[name as EconomyName]) as GameConfig<K>;
+    }
+    return this.loadLegacy(name);
+  }
+  async loadWorldBundle(): Promise<[GameConfig<'world'>, GameConfig<'world-buildings'>, GameConfig<'world-rewards'>]> {
+    const release = await this.loadRelease();
+    if (release) return structuredClone([release.world, release['world-buildings'], release['world-rewards']]);
+    return Promise.all([this.loadLegacy('world'), this.loadLegacy('world-buildings'), this.loadLegacy('world-rewards')]);
+  }
+  private async loadRelease() {
+    if (this.release && this.release.expires > this.clock()) return this.release.value;
+    this.loadingRelease ??= this.readRelease().finally(() => { this.loadingRelease = undefined; });
+    return this.loadingRelease;
+  }
+  private async readRelease() {
+    if (!['dev','staging','prod'].includes(this.environment) || !this.bucket) throw new ApiError(503, 'GAME_CONFIG_NOT_CONFIGURED');
+    const key = `game-config/${this.environment}/v1/${economyObject}`;
+    let text: string | undefined;
+    try {
+      const page = await this.s3.send(new ListObjectsV2Command({ Bucket: this.bucket, Prefix: key, MaxKeys: 1 }));
+      if (page.Contents?.some(object => object.Key === key)) {
+        const object = await this.s3.send(new GetObjectCommand({ Bucket: this.bucket, Key: key }));
+        if (!object.Body || !object.ContentLength || object.ContentLength > economyLimit) throw new Error();
+        text = await object.Body.transformToString();
+      }
+    } catch { throw new ApiError(503, 'GAME_CONFIG_UNAVAILABLE'); }
+    let value: EconomyConfigs | undefined;
+    if (text !== undefined) {
+      try { value = parseEconomyRelease(text, this.environment).configs; }
+      catch { console.error(JSON.stringify({ event: 'GAME_CONFIG_INVALID', key })); throw new ApiError(503, 'GAME_CONFIG_INVALID'); }
+    }
+    this.release = { value, expires: this.clock() + 60000 };
+    return value;
+  }
+  private async loadLegacy<K extends ConfigName>(name: K): Promise<GameConfig<K>> {
     const cached = this.cache.get(name); if (cached && cached.expires > this.clock()) return structuredClone(cached.value);
     let pending = this.loading.get(name);
     if (!pending) { pending = this.read(name).finally(() => this.loading.delete(name)); this.loading.set(name, pending); }

@@ -146,10 +146,13 @@ for prefix in ["Auth", "Player"]:
              "Condition": {"StringLike": {"s3:prefix": "result-pools/v1/*"}}},
             {"Effect": "Allow", "Action": ["s3:GetObject"], "Resource": ["arn:aws:s3:::yalla-result-pools-533266967583/result-pools/v1/*",
               sub("arn:aws:s3:::yalla-result-pools-533266967583/game-config/${Environment}/v1/*")]}]
+    statements.append({"Effect": "Allow", "Action": ["s3:ListBucket"],
+        "Resource": "arn:aws:s3:::yalla-result-pools-533266967583",
+        "Condition": {"StringEquals": {"s3:prefix": sub("game-config/${Environment}/v1/economy-release.json")}}})
     if prefix == "Auth":
         statements.append({"Effect": "Allow", "Action": ["s3:GetObject"], "Resource": [
             sub("arn:aws:s3:::yalla-result-pools-533266967583/game-config/${Environment}/v1/" + name + ".json")
-            for name in ("raid", "bots")]})
+            for name in ("raid", "bots", "economy-release")]})
         statements.append({"Effect": "Allow", "Action": ["cognito-idp:AdminCreateUser", "cognito-idp:AdminGetUser",
                            "cognito-idp:AdminSetUserPassword", "cognito-idp:AdminInitiateAuth"], "Resource": arn("UserPool")})
     resources[prefix + "Role"] = {"Type": "AWS::IAM::Role", "Properties": {
@@ -190,6 +193,7 @@ routes += [("BonusGet", "GET /bonuses", "Player"), ("BonusEnsure", "POST /bonuse
            ("RaidBegin", "POST /bonuses/raids", "Player"), ("RaidRevenge", "GET /bonuses/raids/revenge", "Player"), ("RaidAttack", "POST /bonuses/raids/{operationId}/attack", "Player"),
            ("RaidPick", "POST /bonuses/raids/{operationId}/pick", "Player"), ("CostumePurchase", "POST /bonuses/costumes/purchase", "Player"),
            ("CostumeEquip", "POST /bonuses/costumes/equip", "Player"),
+           ("CostumeGift", "POST /bonuses/costumes/gift", "Player"),
            ("RaidAck", "POST /bonuses/raids/{operationId}/ack", "Player"), ("RaidCancel", "POST /bonuses/raids/{operationId}/cancel", "Player")]
 routes += [("BingoState", "GET /bingo/state", "Player"), ("BingoClaim", "POST /bingo/claim", "Player"),
            ("BingoAck", "POST /bingo/ack", "Player"), ("BingoChest", "POST /bingo/chest", "Player")]

@@ -6,6 +6,12 @@ const count = z.number().int().min(1).max(10000);
 const asset = z.string().regex(/^bingo_ui_icon_[a-z_]+$/);
 const currency = z.enum(['YallaPoint', 'Energy', 'Gold', 'Clover', 'CostumePoint']);
 const item = z.strictObject({ rewardType: currency, rewardAmount: count });
+const boxItems = z.array(item.extend({ weightBps: z.number().int().min(0).max(10000).optional() }))
+  .min(1).max(4)
+  .refine(items => items.every(item => item.weightBps === undefined) ||
+    (items.every(item => item.weightBps !== undefined) &&
+      items.reduce((sum, item) => sum + (item.weightBps ?? 0), 0) === 10000),
+  'Bingo Box weights must all be set and sum to 10000');
 const display = {
   rewardId: z.string().regex(/^[a-z][a-z0-9-]{0,39}$/),
   displayName: z.string().min(1).max(32),
@@ -23,7 +29,7 @@ export const bingoConfigSchema = z.strictObject({
     z.strictObject({ ...display, presentationType: z.literal('JourneyChest'),
       rewardType: z.literal('JourneyChest'), rewardAmount: count.max(20) }),
     z.strictObject({ ...display, presentationType: z.literal('BingoBox'), rewardType: z.literal('BingoBox'),
-      rewardAmount: count.max(20), rewardItems: z.array(item).min(1).max(4) }),
+      rewardAmount: count.max(20), rewardItems: boxItems }),
   ])).length(4),
 }).refine(({ missions, rewards }) => new Set(missions.map(m => m.missionId)).size === 9 &&
   new Set(missions.map(m => m.gridPosition)).size === 9 &&

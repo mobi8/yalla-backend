@@ -3,18 +3,18 @@ import { DEFAULT_BOTS } from '../src/bots-config.js';
 import { IncomingRaidService, newIncomingSchedule } from '../src/incoming-raid.js';
 import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
-import { GameConfigs,parseConfig,type ConfigSource,type ConfigName } from '../src/game-config.js';
-import { BonusService,jackpotSegment,mirrorBots,type BonusStore } from '../src/bonus.js';
+import { GameConfigs,economyNames,parseConfig,type ConfigSource,type ConfigName,type ConfigData } from '../src/game-config.js';
+import { BonusService,costumeGiftInput,jackpotSegment,mirrorBots,type BonusStore } from '../src/bonus.js';
 import { privateActivity } from '../src/journey-read-keys.js';
 import { DropService,type Write } from '../src/drop.js';
 import { currentVillageDamage, newSave,type Principal,type Save } from '../src/model.js';
 import { newCollection,settle } from '../src/drop-economy.js';
 import type { PlayerRepository } from '../src/repository.js';
-import type { S3Client } from '@aws-sdk/client-s3';
+import { ListObjectsV2Command, type S3Client } from '@aws-sdk/client-s3';
 const load=<K extends ConfigName>(name:K)=>parseConfig(name,readFileSync(new URL(`../config/dev/${name}.json`,import.meta.url),'utf8'),'dev');
 process.env.ENVIRONMENT='dev';process.env.RESULT_POLICY='PERMISSIVE';
 const p:Principal={provider:'guest',subject:'owner'};
-async function fixture(kind:'Jackpot'|'Raid'='Jackpot',count=2) {
+async function fixture(kind:'Jackpot'|'Raid'='Jackpot',count=2, raidOverrides: Partial<ConfigData['raid']> = {}) {
   const save=newSave('2026-11-17T00:00:00.000Z'),items=new Map<string,any>([['PROFILE',save.profile],['PROGRESS',save.progress],['WALLET',save.wallet]]);
   const player=save.profile.playerId;
   const partitions = new Map<string, Map<string, any>>([[player, items]]);
@@ -45,7 +45,11 @@ async function fixture(kind:'Jackpot'|'Raid'='Jackpot',count=2) {
     partitions.get(principal.subject)?.has('PROFILE') ? principal.subject : undefined,
     read:async id=>structuredClone({profile:partition(id).get('PROFILE'),progress:partition(id).get('PROGRESS'),
       wallet:partition(id).get('WALLET')}) as Save,create:async()=>{}};
-  const configs:ConfigSource={load:async name=>load(name)};
+  const configs:ConfigSource={load:async name=>{
+    const result = load(name);
+    if (name === 'raid') Object.assign(result.data, raidOverrides);
+    return result;
+  }};
   const drops=new DropService(players,db,{pick:async()=>{throw new Error('No pool needed');}},()=>Date.parse(save.wallet.updatedAt),undefined,configs);
   await drops.open(p);
   const c=newCollection(save.wallet.updatedAt);c[kind==='Jackpot'?'jackpotTickets':'raidTickets']=count;items.set('COLLECTION',c);
@@ -64,7 +68,11 @@ describe('versioned S3 game config',()=>{
   });
   it('caches for 60 seconds and fails closed on invalid updates without serving stale settings',async()=>{
     let now=0,calls=0,invalid=false;
-    const s3={send:async()=>{calls++;return {ContentLength:100,Body:{transformToString:async()=>invalid?'{}':readFileSync(new URL('../config/dev/journey.json',import.meta.url),'utf8')}};}} as unknown as S3Client;
+    const s3={send:async(command: unknown)=>{
+      if (command instanceof ListObjectsV2Command) return {Contents:[]};
+      calls++;
+      return {ContentLength:100,Body:{transformToString:async()=>invalid?'{}':readFileSync(new URL('../config/dev/journey.json',import.meta.url),'utf8')}};
+    }} as unknown as S3Client;
     const configs=new GameConfigs(s3,'bucket','dev',()=>now);
     await Promise.all([configs.load('journey'),configs.load('journey')]);expect(calls).toBe(1);
     await configs.load('journey');expect(calls).toBe(1);now=60001;invalid=true;
@@ -79,6 +87,28 @@ describe('versioned S3 game config',()=>{
     now=60001; const updated=await configs.load('journey');
     expect(updated.version).toBe('journey-v3'); expect(updated.contentHash).not.toBe(first.contentHash);
     expect('rewards' in updated.data && updated.data.rewards[0]!.rewardAmount).toBe(123);
+  });
+  it('reads all world definitions from one cached release and never falls back when an active release is invalid', async () => {
+    const configs = Object.fromEntries(economyNames.map(name => [name,
+      JSON.parse(readFileSync(new URL(`../config/dev/${name}.json`, import.meta.url), 'utf8'))]));
+    let text = JSON.stringify({ schemaVersion: 1, environment: 'dev', releaseId: randomUUID(), configs });
+    let now = 0, reads = 0;
+    const key = 'game-config/dev/v1/economy-release.json';
+    const s3 = { send: async (command: { input: { Key?: string; Prefix?: string } }) => {
+      if (command instanceof ListObjectsV2Command) return { Contents: [{ Key: key }] };
+      expect(command.input.Key).toBe(key);
+      reads++;
+      return { ContentLength: Buffer.byteLength(text), Body: { transformToString: async () => text } };
+    } } as unknown as S3Client;
+    const source = new GameConfigs(s3, 'bucket', 'dev', () => now);
+    const [world, buildings, rewards] = await source.loadWorldBundle();
+    expect(new Set([world.data.releaseId, buildings.data.releaseId, rewards.data.releaseId]).size).toBe(1);
+    expect((await source.load('raid')).version).toBe('raid-v4');
+    expect(reads).toBe(1);
+    now = 60000;
+    text = '{}';
+    await expect(source.loadWorldBundle()).rejects.toMatchObject({ code: 'GAME_CONFIG_INVALID' });
+    expect(reads).toBe(2);
   });
   it('reproduces each jackpot probability bucket for all 10000 rolls',()=>{
     const j=load('jackpot'),counts=[0,0,0,0,0,0];for(let roll=0;roll<10000;roll++)counts[jackpotSegment(j.data.weights,roll)]!++;
@@ -439,8 +469,8 @@ describe('player attack targets', () => {
     expect(f.items.get('COLLECTION').raidTickets).toBe(2);
   });
 
-  it('changes targets for free and atomically settles shields, damage, Activity and revenge across both accounts', async () => {
-    const f = await fixture('Raid', 3);
+  it.each([[undefined, 100], [5000, 50]] as const)('settles shields, damage and revenge with PvP base rate %s', async (rate, expectedReward) => {
+    const f = await fixture('Raid', 3, rate === undefined ? {} : {playerAttackBuildingPriceBps:rate});
     const attacker = f.save.profile.playerId;
     const remote = newSave(f.save.wallet.updatedAt);
     const defender = remote.profile.playerId;
@@ -505,7 +535,8 @@ describe('player attack targets', () => {
       .toMatchObject({attackAvailability:{available:false,reason:'COOLDOWN'}});
     f.advance(1);
     await f.bonus.beginRaid(p,repeat);
-    await f.bonus.attack(p,repeat.requestId,{...strike,facilityId:2});
+    const hit = await f.bonus.attack(p,repeat.requestId,{...strike,facilityId:2});
+    expect(hit.result!.result.rewardAmount).toBe(expectedReward);
     await f.bonus.acknowledge(p,'Raid',repeat.requestId);
     expect((await f.bonus.revengeTargets(defenderPrincipal)).entries.map(row => row?.playerId))
       .toEqual([attacker,older.playerId]);
@@ -531,8 +562,12 @@ describe('player attack targets', () => {
 });
 
 describe('player wallet RAID', () => {
-  it('uses configurable bags, transfers conserved YP once, and limits each target for a rolling hour', async () => {
-    const f = await fixture('Raid', 2);
+  it.each([false, true])('settles player wallet raids once and preserves target cooldown with remote policy %s', async configured => {
+    const policy = configured ? { bagWeightsBps:[0, 1500, 1000, 0, 0] as [number,number,number,number,number],
+      minimumTargetYP:900, protectedBalanceBps:7500 } : undefined;
+    const firstBag = configured ? 150 : 200;
+    const reward = firstBag + 100;
+    const f = await fixture('Raid', 2, {playerWalletRaid:policy});
     const attacker = f.save.profile.playerId;
     const target = newSave(f.save.wallet.updatedAt);
     const targetId = target.profile.playerId;
@@ -550,13 +585,18 @@ describe('player wallet RAID', () => {
     const input = {requestId:randomUUID(),targetPlayerId:targetId,replaceRaidId:bot.result!.operation.raidId};
     await expect(f.bonus.beginRaid(p,input)).rejects.toMatchObject({code:'RAID_TARGET_ONLINE_OR_INACTIVE'});
     f.advance(6*60_000);
+    if (configured) {
+      rows.set('WALLET',{...target.wallet,yallaPoint:899});
+      await expect(f.bonus.beginRaid(p,input)).rejects.toMatchObject({code:'RAID_TARGET_BALANCE_TOO_LOW'});
+      rows.set('WALLET',{...target.wallet,yallaPoint:1000});
+    }
     const opened = await f.bonus.beginRaid(p,input);
     expect(JSON.stringify(opened)).not.toContain('bagGold');
     expect(f.items.get('COLLECTION').raidTickets).toBe(2);
     const id = input.requestId;
     const values = f.items.get(`RAID#${id}`).bagGold as number[];
-    expect([...values].sort((a,b)=>a-b)).toEqual([0,0,0,100,200]);
-    const ids = [values.indexOf(100),values.indexOf(200),values.indexOf(0)];
+    expect([...values].sort((a,b)=>a-b)).toEqual([0,0,0,100,firstBag]);
+    const ids = [values.indexOf(100),values.indexOf(firstBag),values.indexOf(0)];
     const pick = (bagId: number) => f.bonus.pick(p,id,{requestId:randomUUID(),bagId});
     await pick(ids[0]!);
     expect(rows.get('WALLET').yallaPoint).toBe(1000);
@@ -566,25 +606,79 @@ describe('player wallet RAID', () => {
     const before = f.items.get('WALLET').yallaPoint;
     const command = {requestId:randomUUID(),bagId:ids[2]!};
     const [settled,replay] = await Promise.all([f.bonus.pick(p,id,command),f.bonus.pick(p,id,command)]);
-    expect(settled.result!.result).toMatchObject({rewardAmount:300,outcome:'HIT'});
+    expect(settled.result!.result).toMatchObject({rewardAmount:reward,outcome:'HIT'});
     expect(replay.result!.result).toEqual(settled.result!.result);
-    expect(f.items.get('WALLET').yallaPoint-before).toBe(300);
-    expect(rows.get('WALLET').yallaPoint).toBe(700);
+    expect(f.items.get('WALLET').yallaPoint-before).toBe(reward);
+    expect(rows.get('WALLET').yallaPoint).toBe(1000-reward);
     expect((await f.bonus.revengeTargets(targetPrincipal,'RAID')).entries.map(row=>row?.playerId)).toEqual([attacker]);
     expect((await f.bonus.revengeTargets(targetPrincipal,'ATTACK')).entries).toEqual([]);
     const receiptKey = `INCOMING#PLAYER_RAID#${id}`;
-    expect(privateActivity(targetId,receiptKey,rows.get(receiptKey))).toMatchObject({type:'RAID',direction:'INCOMING',stolenYP:300});
-    expect(privateActivity(attacker,`RAID#${id}`,f.items.get(`RAID#${id}`))).toMatchObject({type:'RAID',direction:'OUTGOING',stolenYP:300});
+    expect(privateActivity(targetId,receiptKey,rows.get(receiptKey))).toMatchObject({type:'RAID',direction:'INCOMING',stolenYP:reward});
+    expect(privateActivity(attacker,`RAID#${id}`,f.items.get(`RAID#${id}`))).toMatchObject({type:'RAID',direction:'OUTGOING',stolenYP:reward});
     await f.bonus.acknowledge(p,'Raid',id);
     const second = {requestId:randomUUID(),targetPlayerId:targetId};
     f.advance(60*60_000-1);
     await expect(f.bonus.beginRaid(p,second)).rejects.toMatchObject({code:'RAID_TARGET_COOLDOWN'});
     f.advance(1);
+    if (configured) rows.set('WALLET',{...rows.get('WALLET'),yallaPoint:1000});
     await f.bonus.beginRaid(p,second);
     rows.set('ACTIVITY',{lastActiveAt:new Date(Date.parse(f.save.wallet.updatedAt)+66*60_000).toISOString()});
     for (const bagId of [0,1,2]) await f.bonus.pick(p,second.requestId,{requestId:randomUUID(),bagId});
     expect(f.items.get(`RAID#${second.requestId}`).result).toMatchObject({rewardAmount:0,targetUnavailable:true});
-    expect(rows.get('WALLET').yallaPoint).toBe(700);
+    expect(rows.get('WALLET').yallaPoint).toBe(configured ? 1000 : 1000 - reward);
     expect(rows.get('PLAYER_RAID#COOLDOWN').version).toBe(1);
+  });
+});
+
+describe('costume gift settlement', () => {
+  const itemId = 'camel_hat_star_cap' as const;
+  it('moves only a spare, replays after response loss, and records one Activity event', async () => {
+    const f = await fixture();
+    const recipient = newSave(f.save.profile.createdAt).profile;
+    const target = f.partition(recipient.playerId);
+    target.set('PROFILE', recipient);
+    target.set('COSTUME', { version: 1, ownedIds: [itemId], equipped: { HEAD: itemId } });
+    f.items.set('COSTUME', { version: 1, ownedIds: [itemId], quantities: { [itemId]: 2 }, equipped: { HEAD: itemId } });
+    const input = { itemId, recipientId: recipient.playerId, requestId: randomUUID() };
+    const competing = { ...input, requestId: randomUUID() };
+    const commit = f.db.commit.bind(f.db);
+    let loseResponse = true;
+    f.db.commit = async (player, writes) => {
+      await commit(player, writes);
+      if (loseResponse) { loseResponse = false; throw new Error('response lost'); }
+    };
+    await expect(f.bonus.giftCostume(p, input)).rejects.toThrow('response lost');
+    const [replayed, rejected] = await Promise.allSettled([f.bonus.giftCostume(p, input), f.bonus.giftCostume(p, competing)]);
+    expect(replayed).toMatchObject({ status: 'fulfilled', value: {
+      costume: { quantities: { [itemId]: 1 }, equipped: { HEAD: itemId } },
+    } });
+    expect(rejected).toMatchObject({ status: 'rejected', reason: { code: 'COSTUME_GIFT_NO_DUPLICATE' } });
+    expect(target.get('COSTUME')).toMatchObject({ quantities: { [itemId]: 2 }, equipped: { HEAD: itemId } });
+    const activity = [...target.values()].filter(row => row.event?.type === 'COSTUME_GIFT');
+    expect(activity).toHaveLength(1);
+    expect(activity[0].event).toMatchObject({ sender: { id: f.save.profile.playerId }, itemId, occurredAt: expect.any(String) });
+  });
+
+  it('handles simultaneous sends to an unowned recipient and rejects invalid targets', async () => {
+    const f = await fixture();
+    const recipient = newSave(f.save.profile.createdAt).profile;
+    const target = f.partition(recipient.playerId);
+    target.set('PROFILE', recipient);
+    f.items.set('COSTUME', { version: 1, ownedIds: [itemId], quantities: { [itemId]: 2 } });
+    const input = { itemId, recipientId: recipient.playerId, requestId: randomUUID() };
+    await expect(f.bonus.giftCostume(p, {...input, recipientId:f.save.profile.playerId})).rejects.toMatchObject({code:'COSTUME_GIFT_SELF'});
+    await expect(f.bonus.giftCostume(p, {...input, recipientId:randomUUID()})).rejects.toMatchObject({code:'PLAYER_NOT_FOUND'});
+    expect(costumeGiftInput.safeParse({...input, recipientId:'bot-player_1001'}).success).toBe(false);
+    expect(costumeGiftInput.safeParse({...input, itemId:'fake-costume'}).success).toBe(false);
+    const commit = f.db.commit.bind(f.db);
+    f.db.commit = async () => { throw new Error('write failed'); };
+    await expect(f.bonus.giftCostume(p, input)).rejects.toThrow('write failed');
+    expect(f.items.get('COSTUME').quantities[itemId]).toBe(2);
+    expect(target.has('COSTUME')).toBe(false);
+    f.db.commit = commit;
+    const results = await Promise.allSettled([f.bonus.giftCostume(p, input), f.bonus.giftCostume(p, {...input, requestId:randomUUID()})]);
+    expect(results.filter(result => result.status==='fulfilled')).toHaveLength(1);
+    expect(f.items.get('COSTUME').quantities[itemId]).toBe(1);
+    expect(target.get('COSTUME')).toMatchObject({ownedIds:[itemId], quantities:{[itemId]:1}});
   });
 });

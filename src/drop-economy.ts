@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { randomInt } from 'node:crypto';
 import { walletSchema, progressSchema, type Wallet, type Progress } from './model.js';
-import type { ConfigData } from './game-config.js';
+import { defaultJourneyRates, type ConfigData } from './game-config.js';
 import type { Outcome } from './pools.js';
 export const collectionSchema = z.strictObject({ schemaVersion: z.literal(1), version: z.number().int().positive(), updatedAt: z.string(),
   crownProgress: z.number().int().min(0).max(2), yallaYCount: z.number().int().min(0).max(5),
@@ -26,7 +26,8 @@ export function recharge(input: Wallet, now: number): Wallet {
   }
   w.energyRechargeAnchor = String(anchor); w.energyRechargeHighWater = String(time); return w;
 }
-export const multiplier = (prediction: string, actual: string) => prediction === actual ? actual === 'GOLD' ? 8 : 2 : 1;
+export const multiplier = (prediction: string, actual: string, rates = defaultJourneyRates.multipliers) =>
+  prediction === actual ? actual === 'GOLD' ? rates.gold : rates.match : rates.miss;
 const SCALE = 10n ** 28n;
 export const scaled = (s: string) => { const [a, b = ''] = s.split('.'); return BigInt(a!) * SCALE + BigInt(b.padEnd(28, '0')); };
 export const decimal = (n: bigint) => `${n / SCALE}.${String(n % SCALE).padStart(28, '0')}`.replace(/\.?0+$/, '');
@@ -41,8 +42,9 @@ export function settle(wallet: Wallet, progress: Progress, collection: Collectio
   prediction: string, energy: number, now: string, rules: ConfigData['collection'], journey: ConfigData['journey'],
   checkpoint?: { processedDistance: string; claimedChestCount: string }, roll: () => number = () => randomInt(10000)) {
   const w = structuredClone(wallet), p = structuredClone(progress), c = structuredClone(collection);
-  const m = multiplier(prediction, actual.color), yallaPoint = 10 * m * energy;
-  const distance = ({ Y: 5, A: 5, L: 5, Star: 10, Crown: 20, Camel: 30 }[actual.symbol]) * m * energy;
+  const rates = journey.rates ?? defaultJourneyRates;
+  const m = multiplier(prediction, actual.color, rates.multipliers), yallaPoint = rates.yallaPoint * m * energy;
+  const distance = rates.distance[actual.symbol] * m * energy;
   p.distance = decimal(scaled(p.distance) + BigInt(distance) * SCALE);
   // Absolute processed distance, rather than a version-specific ordinal, prevents retroactive rewards on config changes.
   const step = scaled(journey.distancePerChest), before = scaled(progress.distance);
@@ -52,12 +54,14 @@ export function settle(wallet: Wallet, progress: Progress, collection: Collectio
   let count = scaled(p.distance) / step >= first ? scaled(p.distance) / step - first + 1n : 0n;
   const claimed = BigInt(checkpoint?.claimedChestCount ?? progress.lastDistanceMilestone);
   if (journey.repeat === 'ONCE') count = claimed > 0n ? 0n : count > 0n ? 1n : 0n;
-  const rewards: { milestone: string; rewardType: 'Energy' | 'YallaPoint'; rewardAmount: number }[] = [];
+  const rewards: { milestone: string; rewardType: ReturnType<typeof rollJourneyReward>['rewardType']; rewardAmount: number }[] = [];
   for (let i = 0n; i < count; i++) {
     rewards.push({ milestone: String(first + i), ...rollJourneyReward(journey, roll) });
   }
   const distanceEnergy = rewards.reduce((sum, r) => sum + (r.rewardType === 'Energy' ? r.rewardAmount : 0), 0);
   const distanceYallaPoint = rewards.reduce((sum, r) => sum + (r.rewardType === 'YallaPoint' ? r.rewardAmount : 0), 0);
+  const distanceClover = rewards.reduce((sum, r) => sum + (r.rewardType === 'Clover' ? r.rewardAmount : 0), 0);
+  const distanceCostumePoint = rewards.reduce((sum, r) => sum + (r.rewardType === 'CostumePoint' ? r.rewardAmount : 0), 0);
   const milestone = scaled(p.distance) / step;
   p.lastDistanceMilestone = String(milestone > BigInt(p.lastDistanceMilestone) ? milestone : BigInt(p.lastDistanceMilestone));
   let collectionEnergy = 0, jackpot = 0, raid = 0, shields = 0, overflow = 0, starCompletions = 0, camelCompletions = 0;
@@ -80,12 +84,13 @@ export function settle(wallet: Wallet, progress: Progress, collection: Collectio
   }
   if ((c.jackpotTickets > rules.crown.maximumTickets && c.jackpotTickets > collection.jackpotTickets) || (c.raidTickets > rules.yalla.maximumTickets && c.raidTickets > collection.raidTickets)) throw new Error('Collection ticket capacity exceeded');
   w.yallaPoint += yallaPoint + distanceYallaPoint; w.energy += distanceEnergy + collectionEnergy;
+  w.costumePoint += distanceCostumePoint;
   if (w.energy >= 50) w.energyRechargeAnchor = '0';
   for (const item of [w, p, c]) { item.version++; item.updatedAt = now; }
   return { wallet: walletSchema.parse(w), progress: progressSchema.parse(p), collection: collectionSchema.parse(c),
     journeyCheckpoint: { processedDistance: p.distance, claimedChestCount: String(claimed + count) },
     journeyAward: { count: String(count), firstMilestone: String(first), distancePerChest: journey.distancePerChest,
-      ...('rewardType' in journey ? { rewardType: journey.rewardType, rewardAmount: journey.rewardAmount, total: distanceEnergy + distanceYallaPoint } : {}), rewards },
-    reward: { yallaPoint, distanceYallaPoint, distance: String(distance), distanceEnergy, collectionEnergy, jackpotTickets: jackpot,
+      ...('rewardType' in journey ? { rewardType: journey.rewardType, rewardAmount: journey.rewardAmount, total: distanceEnergy + distanceYallaPoint + distanceClover + distanceCostumePoint } : {}), rewards },
+    reward: { yallaPoint, distanceYallaPoint, distance: String(distance), distanceEnergy, ...(distanceClover > 0 ? { distanceClover } : {}), distanceCostumePoint, collectionEnergy, jackpotTickets: jackpot,
       raidTickets: raid, shields, overflowShields: overflow, multiplier: m, crownCompletions: jackpot / rules.crown.rewardAmount, yallaCompletions: raid / rules.yalla.rewardAmount, starCompletions, camelCompletions } };
 }

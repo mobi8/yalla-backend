@@ -76,6 +76,14 @@ def verify_world_opening(worlds, registrations, release_targets, digest_for_url)
         require(digest_for_url(marker_url) == proof["markerSha256"], "Catalog changed during the opening check")
 
 
+def https_sha256(url):
+    with urlopen(url, timeout=30) as response:
+        require(response.status == 200 and response.geturl() == url, f"Unexpected response: {url}")
+        digest = hashlib.sha256()
+        for chunk in iter(lambda: response.read(1024 * 1024), b""):
+            digest.update(chunk)
+        return digest.hexdigest()
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--release-targets", type=Path, help="JSON registry of every supported Player and its proof")
@@ -87,14 +95,6 @@ def main():
         for target in json.loads(a.release_targets.read_text())["targets"]:
             proof = (a.release_targets.parent / target["proof"]).resolve()
             releases.append((target, json.loads(proof.read_text())))
-
-    def https_sha256(url):
-        with urlopen(url, timeout=30) as response:
-            require(response.status == 200 and response.geturl() == url, f"Unexpected response: {url}")
-            digest = hashlib.sha256()
-            for chunk in iter(lambda: response.read(1024 * 1024), b""):
-                digest.update(chunk)
-            return digest.hexdigest()
 
     verify_world_opening(rows, registrations, releases, https_sha256)
     print("MyShelter remote world opening check passed.")

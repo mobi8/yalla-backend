@@ -1,3 +1,4 @@
+import { grantClover } from './friend-help.js';
 import { loadActivityPolicy } from './activity-policy.js';
 import { BingoMission } from './bingo.js';
 import type { BingoEvent } from './bingo-config.js';
@@ -88,7 +89,7 @@ export class DropService {
   private receipt(type: string, id: string, cause: string, before: Wallet, after: Wallet, result: unknown, requestHash: string, now: string): Write[] {
     const value = { schemaVersion: 1, version: 1, updatedAt: now, operationId: id, operationType: type, causeKey: cause,
       requestHash, configVersion: 'energy-drop-v1:collection-v3', committedAt: now,
-      deltas: { energy: after.energy - before.energy, yallaPoint: after.yallaPoint - before.yallaPoint, diamond: 0 },
+      deltas: { energy: after.energy - before.energy, yallaPoint: after.yallaPoint - before.yallaPoint, costumePoint: after.costumePoint - before.costumePoint, diamond: 0 },
       balancesBefore: before, balancesAfter: after, walletVersionAfter: after.version, result };
     return [{ sk: `ECONOMY#OP#${id}`, value }, { sk: `ECONOMY#CAUSE#${cause}`, value: { operationId: id, requestHash } }];
   }
@@ -170,7 +171,7 @@ export class DropService {
       const [assigned, collectionConfig, journeyConfig] = await Promise.all([this.pools.pick(), this.configs.load('collection'), this.configs.load('journey')]);
       const roundId = this.uuid();
       const r: Round = { ...assigned, collectionConfig, journeyConfig, schemaVersion: 1, version: 1, updatedAt: now, sessionId, roundId, roundNumber: s.nextRound,
-        status: 'ISSUED', prediction: input.prediction, energyCost: input.energyCost, multiplier: multiplier(input.prediction, assigned.expected.color),
+        status: 'ISSUED', prediction: input.prediction, energyCost: input.energyCost, multiplier: multiplier(input.prediction, assigned.expected.color, journeyConfig.data.rates?.multipliers),
         issuedAt: now, cancelAfter: new Date(nowMs + 120_000).toISOString(), policy: 'PERMISSIVE' };
       const next = { ...s, pendingRoundId: roundId, version: s.version + 1, updatedAt: now };
       await this.db.commit(player, [{ sk: 'WALLET', value: w, expectedVersion: save.wallet.version },
@@ -199,12 +200,19 @@ export class DropService {
       const journeyConfig = r.journeyConfig ?? await this.configs.load('journey');
       const chestState = await this.db.get(player, 'JOURNEY#CHESTS');
       const result = settle(recharge(save.wallet, nowMs), save.progress, oldCollection, input.actual, r.prediction, r.energyCost, now,
-        collectionConfig.data, journeyConfig.data, chestState as { processedDistance: string; claimedChestCount: string } | undefined);
+        collectionConfig.data, { ...journeyConfig.data, rates: r.journeyConfig?.data.rates }, chestState as { processedDistance: string; claimedChestCount: string } | undefined);
+      const cloverWrites: Write[] = [];
+      if (result.reward.distanceClover !== undefined) {
+        const sk = 'FRIEND_HELP_CLOVER';
+        const stored = await this.db.get(player, sk);
+        cloverWrites.push({ sk, expectedVersion: stored?.version,
+          value: grantClover(stored, nowMs, result.reward.distanceClover) });
+      }
       // The complete expected/actual triple is retained even when physicsVersion differs.
       const matchStatus = sameOutcome(r.expected, input.actual) && r.physicsVersion === input.physicsVersion ? 'MATCH' : 'MISMATCH';
       const next: Round & { journeyAward: typeof result.journeyAward } = { ...r, status: 'SETTLED', actual: input.actual, actualPhysicsVersion: input.physicsVersion, matchStatus,
         reward: result.reward, collectionConfig, journeyConfig, journeyAward: result.journeyAward, settledAt: now, version: r.version + 1, updatedAt: now };
-      const writes: Write[] = [{ sk: 'WALLET', value: result.wallet, expectedVersion: save.wallet.version },
+      const writes: Write[] = [...cloverWrites, { sk: 'WALLET', value: result.wallet, expectedVersion: save.wallet.version },
         { sk: 'PROGRESS', value: result.progress, expectedVersion: save.progress.version },
         { sk: 'JOURNEY#CHESTS', value: { ...result.journeyCheckpoint, schemaVersion: 1, version: (chestState?.version ?? 0) + 1,
           updatedAt: now, configVersion: journeyConfig.version, configHash: journeyConfig.contentHash }, expectedVersion: chestState?.version },

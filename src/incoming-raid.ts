@@ -46,11 +46,11 @@ function scheduledSlot(at: number, scheduleMinutes: number) {
 
 type IncomingAction = 'ATTACK' | 'RAID';
 type IncomingWrite = {sk: string; value: Record<string, any>; expectedVersion?: number};
-type RaidGuard = { oldest: string; latest: string; slot?: number };
+type RaidGuard = { oldest: string; latest: string; slot?: number; slotAction?: IncomingAction };
 
 export interface IncomingStore {
   offline?(oldest: string, latest: string): AsyncIterable<string>;
-  slotUsed?(slot: number): Promise<boolean>;
+  slotUsed?(slot: number, action?: IncomingAction): Promise<boolean>;
   due(now:string, shard:string):Promise<{playerId:string}[]>;
   get(player:string, sk:string):Promise<Record<string,any>|undefined>;
   commit(player:string,writes:IncomingWrite[],guard?: RaidGuard):Promise<void>;
@@ -65,20 +65,41 @@ export class IncomingRaidService {
       const now = this.clock();
       const policy = config.offlinePolicy;
       const slot = policy ? scheduledSlot(scheduledAt ?? now, policy.scheduleMinutes) : undefined;
-      if (slot !== undefined && await this.store.slotUsed?.(slot)) return;
       const weights = policy?.attackRaidWeights ?? { ATTACK: 1, RAID: 0 };
-      const total = weights.ATTACK + weights.RAID;
-      if (!total) return;
-      // EventBridge supplies the same random event ID when retrying a scheduled invocation.
-      const action = fraction(`bot-slot:${eventId ?? slot ?? now}`) * total < weights.ATTACK ? 'ATTACK' : 'RAID';
-      if (policy) console.info(JSON.stringify({event:'INCOMING_ACTION_SELECTED', slot, action, weights}));
+      const actions = ['ATTACK', 'RAID'] as const;
+      const checks: { action: IncomingAction; slotAction?: IncomingAction }[] = [];
+      const inheritedWeights = { ATTACK: 0, RAID: 0 };
+      for (const action of actions) {
+        const override = policy?.actions?.[action];
+        if (override?.enabled === false) continue;
+        const interval = override?.checkIntervalMinutes ??
+          (override?.enabled === true ? policy?.scheduleMinutes : undefined);
+        if (interval !== undefined) {
+          if (slot !== undefined && slot % interval === 0) checks.push({ action, slotAction: action });
+        } else inheritedWeights[action] = weights[action];
+      }
+      const total = inheritedWeights.ATTACK + inheritedWeights.RAID;
+      if (total) {
+        // EventBridge supplies the same random event ID when retrying a scheduled invocation.
+        const action = fraction(`bot-slot:${eventId ?? slot ?? now}`) * total < inheritedWeights.ATTACK ? 'ATTACK' : 'RAID';
+        checks.push({ action });
+      }
+      const pendingChecks = [];
+      for (const check of checks) {
+        if (slot === undefined || !await this.store.slotUsed?.(slot, check.slotAction)) pendingChecks.push(check);
+      }
+      if (!pendingChecks.length) return;
       if (policy || config.devFastMode) await this.rechargeDevBots(DEV_RAID_PLAYER, config, now);
       if (config.devFastMode && await this.store.slotUsed?.(Math.floor(now / MINUTE))) return;
       const {oldest, latest} = offlineWindow(now, policy);
-      for await (const player of this.store.offline(oldest, latest)) {
-        if (await this.execute(player, config, slot, action)) return;
+      for (const {action, slotAction} of pendingChecks) {
+        if (policy) console.info(JSON.stringify({event:'INCOMING_ACTION_SELECTED', slot, action, weights, slotAction}));
+        let settled = false;
+        for await (const player of this.store.offline(oldest, latest)) {
+          if (await this.execute(player, config, slot, action, slotAction)) { settled = true; break; }
+        }
+        if (policy && action === 'RAID' && !settled) console.info(JSON.stringify({event:'INCOMING_WALLET_RAID_SKIPPED',slot}));
       }
-      if (policy && action === 'RAID') console.info(JSON.stringify({event:'INCOMING_WALLET_RAID_SKIPPED',slot}));
       return;
     }
     if(config.incomingRaid.allowedPlayerIds.length) {
@@ -108,9 +129,11 @@ export class IncomingRaidService {
     }
   }
 
-  async execute(player:string,config?:BotsConfig, slot?: number, action: IncomingAction = 'ATTACK') {
+  async execute(player:string,config?:BotsConfig, slot?: number, action: IncomingAction = 'ATTACK', slotAction?: IncomingAction) {
     const c=config??await this.configs.load();
-    if(!c.incomingRaid.enabled || (action === 'ATTACK' && (c.offlinePolicy?.attackRaidWeights?.ATTACK ?? 1) === 0) ||
+    const actionPolicy = c.offlinePolicy?.actions?.[action];
+    if(!c.incomingRaid.enabled || actionPolicy?.enabled === false ||
+        (action === 'ATTACK' && !slotAction && (c.offlinePolicy?.attackRaidWeights?.ATTACK ?? 1) === 0) ||
         (c.incomingRaid.allowedPlayerIds.length && !c.incomingRaid.allowedPlayerIds.includes(player)) ||
         (c.devFastMode && !c.incomingRaid.targetOffline && player !== DEV_RAID_PLAYER) || !profileSchema.shape.playerId.safeParse(player).success) return;
     const active = c.bots.filter(bot => bot.attackEnabled);
@@ -127,7 +150,7 @@ export class IncomingRaidService {
         const currentSlot = slot ?? (policy ? scheduledSlot(now, policy.scheduleMinutes) : undefined);
         const guard = offline ? {
           ...offlineWindow(now, policy),
-          slot: currentSlot ?? (c.devFastMode ? Math.floor(now / MINUTE) : undefined),
+          slot: currentSlot ?? (c.devFastMode ? Math.floor(now / MINUTE) : undefined), slotAction,
         } : undefined;
         if (guard) {
           const lastActiveAt = (await this.store.get(player, ACTIVITY_KEY))?.lastActiveAt;
@@ -139,11 +162,16 @@ export class IncomingRaidService {
         const storedSchedule = await this.store.get(player, 'INCOMING#SCHEDULE');
         if (!storedSchedule && !offline) return;
         const schedule = storedSchedule ?? {...newIncomingSchedule(player, now), version: 0, dueAt: iso};
+        const actionHistory = schedule.actions?.[action];
         if (policy) {
-          if (policy.perPlayerCooldownMinutes > 0 && schedule.lastSettledAt &&
-              now - Date.parse(schedule.lastSettledAt) < policy.perPlayerCooldownMinutes * MINUTE) return;
+          const cooldown = actionPolicy?.cooldownMinutes ?? policy.perPlayerCooldownMinutes;
+          const lastSettledAt = actionPolicy?.cooldownMinutes === undefined ? schedule.lastSettledAt : actionHistory?.lastSettledAt;
+          if (cooldown > 0 && lastSettledAt && now - Date.parse(lastSettledAt) < cooldown * MINUTE) return;
         } else if (Date.parse(schedule.dueAt)>now) return;
         const day=iso.slice(0,10), count=schedule.day===day?schedule.dayCount:0;
+        const actionCount = actionHistory?.day === day ? actionHistory.dayCount : 0;
+        const limit = actionPolicy?.dailyLimit === undefined ? policy?.dailyLimit : actionPolicy.dailyLimit;
+        const limitedCount = actionPolicy?.dailyLimit === undefined ? count : actionCount;
         const nextAt = policy ? now : c.devFastMode ? (Math.floor(now / MINUTE) + 1) * MINUTE :
           nextAttackAt(player, Math.max(now, Date.parse(schedule.dueAt)), c.incomingRaid.averageAttacksPerDay);
         const next={...schedule,version:schedule.version+1,updatedAt:iso,dueAt:new Date(nextAt).toISOString(),
@@ -151,7 +179,11 @@ export class IncomingRaidService {
         const writes:IncomingWrite[]=[
           {sk:'INCOMING#SCHEDULE',value:next,expectedVersion:storedSchedule?.version}
         ];
-        if(policy ? policy.dailyLimit === null || count < policy.dailyLimit : c.devFastMode || count<c.incomingRaid.maximumAttacksPerDay) {
+        const trackAction = () => ({
+          lastSettledAt: iso,
+          actions: {...schedule.actions, [action]: {day, dayCount: actionCount + 1, lastSettledAt: iso}},
+        });
+        if(policy ? limit == null || limitedCount < limit : c.devFastMode || count<c.incomingRaid.maximumAttacksPerDay) {
           if (action === 'RAID') {
             const stored = await this.store.get(player, 'WALLET');
             if (!stored) return;
@@ -166,7 +198,7 @@ export class IncomingRaidService {
             const eventId = `RAID:${player}:${sequence}`;
             const bot = active[digest(`${player}:${sequence}:bot`).readUInt32BE(0) % active.length]!;
             next.dayCount = count + 1;
-            Object.assign(next, {lastSettledAt: iso});
+            Object.assign(next, trackAction());
             writes.push(
               {sk:'WALLET', expectedVersion:wallet.version, value:{...wallet,
                 yallaPoint:balanceAfter, version:wallet.version+1, updatedAt:iso}},
@@ -221,7 +253,7 @@ export class IncomingRaidService {
           }
           if (blocked || hit) {
             next.dayCount=count+1;
-            if (policy) Object.assign(next, {lastSettledAt: iso});
+            if (policy) Object.assign(next, trackAction());
             // Pin the shield check against concurrent Collection changes even on an unblocked hit.
             writes.push({sk:'COLLECTION',value:{...collection,shieldCount:collection.shieldCount-Number(blocked),
               version:collection.version+1,updatedAt:iso},expectedVersion:collection.version});
@@ -237,7 +269,7 @@ export class IncomingRaidService {
         return writes.length > 1;
       } catch(e) {
         if(!(e instanceof Error) || !['TransactionCanceledException','ConditionalCheckFailedException'].includes(e.name)) throw e;
-        if (slot !== undefined && await this.store.slotUsed?.(slot)) return true;
+        if (slot !== undefined && await this.store.slotUsed?.(slot, slotAction)) return true;
         if (c.incomingRaid.targetOffline && c.devFastMode && await this.store.slotUsed?.(Math.floor(this.clock() / MINUTE))) return true;
       }
     }
@@ -268,9 +300,11 @@ export class DynamoIncomingStore implements IncomingStore {
       cursor = page.LastEvaluatedKey;
     } while (cursor);
   }
-  private readonly slotKey = {PK: 'SYSTEM#INCOMING', SK: 'MINUTE'};
-  async slotUsed(slot: number) {
-    const {Item} = await this.client.send(new GetCommand({TableName: this.table, Key: this.slotKey, ConsistentRead: true}));
+  private slotKey(action?: IncomingAction) {
+    return {PK: 'SYSTEM#INCOMING', SK: action ? `MINUTE#${action}` : 'MINUTE'};
+  }
+  async slotUsed(slot: number, action?: IncomingAction) {
+    const {Item} = await this.client.send(new GetCommand({TableName: this.table, Key: this.slotKey(action), ConsistentRead: true}));
     return typeof Item?.slot === 'number' && Item.slot >= slot;
   }
   async commit(player:string,writes:IncomingWrite[],guard?: RaidGuard) {
@@ -287,7 +321,7 @@ export class DynamoIncomingStore implements IncomingStore {
         ConditionExpression: 'lastActiveAt BETWEEN :oldest AND :latest',
         ExpressionAttributeValues: {':oldest': guard.oldest, ':latest': guard.latest}}}] : []),
       ...(guard?.slot === undefined || writes.length === 1 ? [] : [{Put: {TableName: this.table,
-        Item: {...this.slotKey, slot: guard.slot},
+        Item: {...this.slotKey(guard.slotAction), slot: guard.slot},
         ConditionExpression: 'attribute_not_exists(#slot) OR #slot < :slot',
         ExpressionAttributeNames: {'#slot': 'slot'}, ExpressionAttributeValues: {':slot': guard.slot}}}]),
     ]}));

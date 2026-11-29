@@ -839,6 +839,20 @@
                 {
                   "Effect": "Allow",
                   "Action": [
+                    "s3:ListBucket"
+                  ],
+                  "Resource": "arn:aws:s3:::yalla-result-pools-533266967583",
+                  "Condition": {
+                    "StringEquals": {
+                      "s3:prefix": {
+                        "Fn::Sub": "game-config/${Environment}/v1/economy-release.json"
+                      }
+                    }
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
                     "s3:GetObject"
                   ],
                   "Resource": [
@@ -847,6 +861,9 @@
                     },
                     {
                       "Fn::Sub": "arn:aws:s3:::yalla-result-pools-533266967583/game-config/${Environment}/v1/bots.json"
+                    },
+                    {
+                      "Fn::Sub": "arn:aws:s3:::yalla-result-pools-533266967583/game-config/${Environment}/v1/economy-release.json"
                     }
                   ]
                 },
@@ -1115,6 +1132,20 @@
                       "Fn::Sub": "arn:aws:s3:::yalla-result-pools-533266967583/game-config/${Environment}/v1/*"
                     }
                   ]
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "s3:ListBucket"
+                  ],
+                  "Resource": "arn:aws:s3:::yalla-result-pools-533266967583",
+                  "Condition": {
+                    "StringEquals": {
+                      "s3:prefix": {
+                        "Fn::Sub": "game-config/${Environment}/v1/economy-release.json"
+                      }
+                    }
+                  }
                 },
                 {
                   "Effect": "Allow",
@@ -2059,6 +2090,33 @@
           "Ref": "Api"
         },
         "RouteKey": "POST /bonuses/costumes/equip",
+        "Target": {
+          "Fn::Join": [
+            "/",
+            [
+              "integrations",
+              {
+                "Ref": "PlayerIntegration"
+              }
+            ]
+          ]
+        },
+        "AuthorizationType": "JWT",
+        "AuthorizerId": {
+          "Ref": "JwtAuthorizer"
+        },
+        "AuthorizationScopes": [
+          "aws.cognito.signin.user.admin"
+        ]
+      }
+    },
+    "CostumeGiftRoute": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "Api"
+        },
+        "RouteKey": "POST /bonuses/costumes/gift",
         "Target": {
           "Fn::Join": [
             "/",

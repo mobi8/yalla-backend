@@ -148,6 +148,24 @@ describe('Journey read APIs',()=>{
     expect(attackWrites[1]!.Put!.ConditionExpression).toBe('attribute_not_exists(PK)');
     expect(send).toHaveBeenCalledTimes(2);
   });
+  it('shows received costume gifts with sender profile and expires them in the existing Activity window', async () => {
+    let time = now;
+    const {a,b,put,read} = fixture(loadActivityPolicy(), () => time);
+    const occurredAt = new Date(time).toISOString();
+    const eventId = `COSTUME_GIFT:${b}:request`;
+    const key = `ACTIVITY_FEED#${eventId}`;
+    put(a,key,{
+      journeyPK:`FEED#${a}`, journeySK:`${occurredAt}#${eventId}#${key}`,
+      event:{eventId,type:'COSTUME_GIFT',recipientId:a,itemId:'camel_hat_star_cap',
+        sender:{id:b,type:'PLAYER'},occurredAt},
+    });
+    expect((await read.activity(signedIn(a),{})).events).toMatchObject([{
+      eventId,itemId:'camel_hat_star_cap',occurredAt,sender:{id:b,nickname:'Guest 0002'},
+    }]);
+    expect((await read.activity(signedIn(b),{})).events).toEqual([]);
+    time += 24 * 3600000;
+    expect((await read.activity(signedIn(a),{})).events).toEqual([]);
+  });
   it('uses rolling millisecond boundaries across UTC midnight and applies configurable limits', async () => {
     let time = Date.parse('2026-11-19T00:00:01.000Z');
     const policy: ActivityPolicy = {activityDisplayHours:24, activityMaxDisplayCount:50, activityRetentionDays:30};

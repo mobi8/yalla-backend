@@ -15,10 +15,13 @@ parser.add_argument('--environment', required=True, choices=['dev', 'staging', '
 parser.add_argument('--profile', required=True)
 parser.add_argument('--region', default='ap-south-1')
 parser.add_argument('--isolated-player', type=uuid.UUID, help='Limit DEV bot targeting to a test guest')
+parser.add_argument('--preserve-dev-bots', action='store_true', help='Use the current DEV bots.json without writing it')
 parser.add_argument('--notification-rollout', action='store_true', help='Review DEV change set before executing; preserve live bot config')
 args = parser.parse_args()
 if args.notification_rollout and (args.environment != 'dev' or args.isolated_player):
     parser.error('--notification-rollout requires DEV and cannot alter the bot allowlist')
+if args.preserve_dev_bots and (args.environment != 'dev' or args.isolated_player):
+    parser.error('--preserve-dev-bots requires DEV and cannot alter the bot allowlist')
 if args.isolated_player and args.environment != 'dev':
     parser.error('--isolated-player is DEV-only')
 if args.environment == 'dev' and args.profile != 'yalla-dev':
@@ -40,7 +43,12 @@ dev_policy = None
 if args.environment == 'dev':
     if identity['Account'] != '533266967583' or args.region != 'ap-south-1':
         raise RuntimeError('Unexpected DEV account or region')
-    dev_policy = json.loads((root / 'config/dev/bots.json').read_text())
+    if args.preserve_dev_bots:
+        preserved_bots = aws('s3', 'cp', 's3://yalla-result-pools-533266967583/game-config/dev/v1/bots.json',
+                             '-', '--only-show-errors', capture=True)
+        dev_policy = json.loads(preserved_bots)
+    else:
+        dev_policy = json.loads((root / 'config/dev/bots.json').read_text())
     if args.isolated_player:
         dev_policy['incomingRaid']['allowedPlayerIds'] = [str(args.isolated_player)]
     template = json.loads((root / 'infra/bundle1.json').read_text())
@@ -79,7 +87,7 @@ with tempfile.TemporaryDirectory(prefix='yalla-package-') as temp:
     digest = hashlib.sha256(archive.read_bytes()).hexdigest()
     key = f'bundle1/{digest}.zip'
     aws('s3', 'cp', str(archive), f's3://{bucket}/{key}', '--only-show-errors')
-    if dev_policy is not None and not args.notification_rollout:
+    if dev_policy is not None and not (args.notification_rollout or args.preserve_dev_bots):
         if args.isolated_player:
             rule = json.loads(aws('cloudformation', 'describe-stack-resource', '--stack-name',
                 'yalla-dev-bundle1', '--logical-resource-id', 'IncomingRule',
@@ -145,6 +153,8 @@ with tempfile.TemporaryDirectory(prefix='yalla-package-') as temp:
         actual_sha = json.loads(aws('lambda', 'get-function-configuration', '--function-name',
             'yalla-dev-player' if args.notification_rollout else 'yalla-dev-incoming-raid', '--query', 'CodeSha256', capture=True))
         expected_sha = base64.b64encode(bytes.fromhex(digest)).decode()
+        if args.preserve_dev_bots and deployed.read_text() != preserved_bots:
+            raise RuntimeError('DEV bots.json changed during deployment')
         if (not args.notification_rollout and json.loads(deployed.read_text()) != dev_policy) or actual_sha != expected_sha:
             raise RuntimeError('DEV runtime config or Lambda package differs from deployment input')
         print(f"Verified {live['Arn']} at {expected_rate}", flush=True)

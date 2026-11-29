@@ -1,3 +1,7 @@
+import { costumeIds } from './costume-catalog.js';
+import { changeCostumeQuantity, costumeQuantities, costumeQuantity } from './costume-inventory.js';
+import { activityExpiry, loadActivityPolicy } from './activity-policy.js';
+import { activityPartition } from './journey-read-keys.js';
 import { ACTIVITY_KEY, INACTIVE_AFTER_MS, OFFLINE_AFTER_MS } from './player-activity.js';
 import { loadPlayerWalletRaidPolicy } from './player-wallet-raid.js';
 import { startWalletRaid, walletRaidDebit, WALLET_RAID_PREFIX } from './incoming-wallet-raid.js';
@@ -26,6 +30,7 @@ export const costumePurchaseInput = bonusInput.extend({
   itemId: z.string().regex(/^[a-z0-9_-]{1,100}$/),
   expectedPrice: z.number().int().positive().max(2147483647).optional(),
 });
+export const costumeGiftInput = bonusInput.extend({ recipientId: z.uuid().transform(id => id.toLowerCase()), itemId: z.enum(costumeIds) });
 const costumeSlotPrefixes={HEAD:'camel_hat_',GLASS:'camel_glasses_',NECK:'camel_neck_',BODY:'camel_back_',FEET:'camel_shoes_',TAIL:'camel_tail_'} as const;
 export const costumeEquipInput=bonusInput.extend({
   slot:z.enum(['HEAD','GLASS','NECK','BODY','FEET','TAIL']),
@@ -126,7 +131,7 @@ export class BonusService {
       if (drop.collection?.version !== latestCollection?.version) continue;
       if (walletRaid.length && (await this.db.get(player,'WALLET'))?.version !== drop.save.wallet.version) continue;
       return {...drop,bonus:visibleState,incomingRaid,incomingActivity,bagRaid:publicRaidReceipt(bagRaid)??null,
-        costume:{ownedIds:costume?.ownedIds??[],equipped:costume?.equipped??{},prices:currentRaidConfig.data.costumePrices??{}},settings:{jackpot:jackpotConfig,raid:raidConfig,
+        costume:{ownedIds:costume?.ownedIds??[],quantities:costumeQuantities(costume),equipped:costume?.equipped??{},prices:currentRaidConfig.data.costumePrices??{}},settings:{jackpot:jackpotConfig,raid:raidConfig,
         collection:await this.configs.load('collection'),journey:await this.configs.load('journey')}};
     }
     throw new ApiError(409,'STATE_CHANGED_RETRY_SAME_REQUEST');
@@ -269,7 +274,7 @@ export class BonusService {
       collectionVersion: collection?.version as number | undefined };
   }
 
-  private async eligibleWalletTarget(target: string) {
+  private async eligibleWalletTarget(target: string, policyMinimum: number) {
     const cooldownKey = 'PLAYER_RAID#COOLDOWN';
     const [row, activity, cooldown, settings] = await Promise.all([
       this.db.get(target,'WALLET'), this.db.get(target,ACTIVITY_KEY),
@@ -285,7 +290,7 @@ export class BonusService {
     if (cooldown && now - Date.parse(cooldown.updatedAt) < this.walletRaid.cooldownMs)
       throw new ApiError(409, 'RAID_TARGET_COOLDOWN');
     const wallet = row && decodeWallet(row);
-    if (!wallet || wallet.yallaPoint < this.walletRaid.minimumTargetYP)
+    if (!wallet || wallet.yallaPoint < policyMinimum)
       throw new ApiError(409, 'RAID_TARGET_BALANCE_TOO_LOW');
     return { wallet, lastActiveAt: lastActiveAt as string, cooldown, cooldownKey };
   }
@@ -325,7 +330,8 @@ export class BonusService {
       const now=this.clock();
       const eventType=state.run.eventTypes?.[state.run.completed] ?? 'ATTACK';
       const target = input.targetPlayerId && await this.playerTarget(player, input.targetPlayerId, eventType);
-      const walletTarget = input.targetPlayerId && eventType === 'RAID' && await this.eligibleWalletTarget(input.targetPlayerId);
+      const walletPolicy = config.data.playerWalletRaid ?? this.walletRaid;
+      const walletTarget = input.targetPlayerId && eventType === 'RAID' && await this.eligibleWalletTarget(input.targetPlayerId, walletPolicy.minimumTargetYP);
       const bots=syncRaidBots(ctx.save.progress,config,botSettings,state.raid.bots,now);
       const eligible=bots.filter(b=>b.worldId===ctx.save.progress.worldId && b.village===ctx.save.progress.village &&
         botSettings.bots.some(t=>t.id===b.profileTemplateId && t.defenseEnabled));
@@ -354,8 +360,8 @@ export class BonusService {
         configurationVersion:config.version,ticketCost:config.data.ticketCost,multiplier:config.data.multiplier,
         eligibleCosts:costs,config,
         ...(playerTarget ? {playerTarget} : {}),
-        ...(walletTarget ? {bagCount:5,pickLimit:3} : bags ? {bagCount:bags.count,pickLimit:bags.picks} : {})};
-      const bagGold=walletTarget ? startWalletRaid(walletTarget.wallet.yallaPoint,this.walletRaid.bagWeightsBps).bags : bags && Array.from({length:bags.count},(_,i)=>i<bags.winners?randomInt(bags.minGold,bags.maxGold+1):0);
+        ...(walletTarget ? {bagCount:5,pickLimit:3,walletPolicy} : bags ? {bagCount:bags.count,pickLimit:bags.picks} : {})};
+      const bagGold=walletTarget ? startWalletRaid(walletTarget.wallet.yallaPoint,walletPolicy.bagWeightsBps).bags : bags && Array.from({length:bags.count},(_,i)=>i<bags.winners?randomInt(bags.minGold,bags.maxGold+1):0);
       if(bagGold && !walletTarget)for(let i=bagGold.length-1;i>0;i--){
         const j=randomInt(i+1);
         [bagGold[i],bagGold[j]]=[bagGold[j]!,bagGold[i]!];
@@ -438,12 +444,13 @@ export class BonusService {
     const attackId = BigInt(`0x${id.replaceAll('-', '')}`).toString();
     const levelAfter = levelBefore - Number(!blocked);
     let reward = op.eligibleCosts[facility] * op.multiplier;
-    if (blocked) {
+    const buildingPriceBps = (op.config as GameConfig<'raid'>).data.playerAttackBuildingPriceBps;
+    if (blocked || buildingPriceBps !== undefined) {
       const catalog = await loadWorldCatalog(this.configs);
       const building = catalog.worlds.find(world => world.id === progress.worldId)?.buildings[facility];
       const price = building?.levels[Math.min(levelBefore, 4) - 1]?.upgradeCost;
       if (price == null) throw new ApiError(503, 'ATTACK_BUILDING_PRICE_UNAVAILABLE');
-      reward = Math.floor(price / 10);
+      reward = blocked ? Math.floor(price / 10) : Math.floor(price * (buildingPriceBps ?? 0) / 10000) * op.multiplier;
     }
     const result = {
       raidId:id, attackerId:player, defenderId:defender, attackerEntityType:'LocalPlayer', defenderEntityType:'RemotePlayer',
@@ -507,12 +514,12 @@ export class BonusService {
       await this.write(player,state,{...state,raid:{...state.raid,activeRaid:null}},ctx,[{sk:`RAID#${id}`,value:{...record,...meta(this.now(),record.version+1),status:'CANCELLED'},expectedVersion:record.version}]);
     });return this.snapshot(principal);
   }
-  private async settleWalletRaid(player: string, target: string, id: string, selected: number, now: string) {
+  private async settleWalletRaid(player: string, target: string, id: string, selected: number, now: string, policy: Pick<ReturnType<typeof loadPlayerWalletRaidPolicy>, 'minimumTargetYP' | 'protectedBalanceBps'>) {
     const writes: Write[] = [];
     let access, eligible;
     try {
       access = await this.playerTarget(player,target,'RAID');
-      eligible = await this.eligibleWalletTarget(target);
+      eligible = await this.eligibleWalletTarget(target, policy.minimumTargetYP);
     } catch (error) {
       if (error instanceof ApiError && ['RAID_TARGET_NOT_ALLOWED','RAID_TARGET_NOT_FOUND',
         'RAID_TARGET_ONLINE_OR_INACTIVE','RAID_TARGET_COOLDOWN','RAID_TARGET_BALANCE_TOO_LOW'].includes(error.code))
@@ -520,7 +527,7 @@ export class BonusService {
       throw error;
     }
     const {wallet, lastActiveAt, cooldown, cooldownKey} = eligible;
-    const rewardAmount = walletRaidDebit(selected,wallet.yallaPoint,this.walletRaid.protectedBalanceBps);
+    const rewardAmount = walletRaidDebit(selected,wallet.yallaPoint,policy.protectedBalanceBps);
     if (!rewardAmount) return {rewardAmount,writes,unavailable:false};
     const revengeKey=this.revengeKey(player,'RAID');
     const revenge = await this.db.get(target,revengeKey);
@@ -567,7 +574,7 @@ export class BonusService {
       const writes:Write[]=[{sk:key,value:next,expectedVersion:record.version}];
       if(nextPicks.length===(op.pickLimit ?? rules.picks)){
         const selected = nextPicks.reduce((sum,p)=>sum+p.gold,0);
-        const transfer = op.playerTarget && await this.settleWalletRaid(player, op.playerTarget.playerId, id, Math.min(selected, 2147483647 - ctx.save.wallet.yallaPoint), now);
+        const transfer = op.playerTarget && await this.settleWalletRaid(player, op.playerTarget.playerId, id, Math.min(selected, 2147483647 - ctx.save.wallet.yallaPoint), now, op.walletPolicy ?? this.walletRaid);
         const rewardAmount = transfer ? transfer.rewardAmount : Math.min(rules.goldCap, selected);
         const costumePoint = transfer && !rewardAmount ? 0 :
           nextPicks.filter(p=>p.outcome==='GOLD').length*rules.costumePointPerWin;
@@ -609,11 +616,56 @@ export class BonusService {
       const wallet=walletSchema.parse({...before,...meta(now,before.version+1),costumePoint:before.costumePoint-price});
       await this.write(player,state,{...state},ctx,[
         {sk:'WALLET',value:wallet,expectedVersion:before.version},
-        {sk:'COSTUME',value:{...inventory,...meta(now,(inventory?.version??0)+1),ownedIds:[...ownedIds,input.itemId]},expectedVersion:inventory?.version},
+        changeCostumeQuantity(inventory,input.itemId,1,now),
         ...this.receipt(opId,'costume-purchase',opId,config,ctx,wallet,result,requestHash)]);
       return result;
     });
     return {...await this.snapshot(principal),result};
+  }
+  async giftCostume(principal: Principal, input: z.infer<typeof costumeGiftInput>) {
+    const player = await this.owner(principal);
+    const { recipientId, itemId, requestId } = input;
+    if (recipientId === player) throw new ApiError(409, 'COSTUME_GIFT_SELF');
+    const operationId = `costume-gift:${requestId}`;
+    const key = `ECONOMY#OP#${operationId}`;
+    const requestHash = hash(input);
+    const replay = async () => {
+      const receipt = await this.db.get(player, key);
+      if (receipt && receipt.requestHash !== requestHash) throw new ApiError(409, 'IDEMPOTENCY_CONFLICT');
+      return receipt?.result;
+    };
+    const result = await this.retry(async () => {
+      const previous = await replay();
+      if (previous) return previous;
+      // Only real accounts have a canonical UUID and a matching persisted PROFILE.
+      const [recipient, inventory, targetInventory] = await Promise.all([
+        this.db.get(recipientId, 'PROFILE'), this.db.get(player, 'COSTUME'), this.db.get(recipientId, 'COSTUME'),
+      ]);
+      if (recipient?.playerId !== recipientId || recipient.accountType !== 'guest')
+        throw new ApiError(404, 'PLAYER_NOT_FOUND');
+      if (costumeQuantity(inventory, itemId) < 2) {
+        const concurrent = await replay();
+        if (concurrent) return concurrent;
+        throw new ApiError(409, 'COSTUME_GIFT_NO_DUPLICATE');
+      }
+      const now = this.now();
+      const result = { itemId, recipientId, sentAt: now };
+      const eventId = `COSTUME_GIFT:${player}:${requestId}`;
+      const sk = `ACTIVITY_FEED#${eventId}`;
+      await this.db.commit(player, [
+        changeCostumeQuantity(inventory, itemId, -1, now),
+        { ...changeCostumeQuantity(targetInventory, itemId, 1, now), owner: recipientId },
+        { sk: key, value: { ...meta(now), operationId, operationType: 'costume-gift', requestHash, result, committedAt: now } },
+        { sk, owner: recipientId, value: {
+          event: { eventId, type: 'COSTUME_GIFT', occurredAt: now, sender: { id: player, type: 'PLAYER' }, recipientId, itemId },
+          journeyPK: activityPartition(recipientId), journeySK: `${now}#${eventId}#${sk}`,
+          activityExpiresAt: activityExpiry(now, loadActivityPolicy()),
+        } },
+      ]);
+      return result;
+    });
+    const inventory = await this.db.get(player, 'COSTUME');
+    return { result, costume: { ownedIds: inventory?.ownedIds ?? [], quantities: costumeQuantities(inventory), equipped: inventory?.equipped ?? {} } };
   }
   async equipCostume(principal:Principal,input:z.infer<typeof costumeEquipInput>) {
     const player=await this.owner(principal),key=`COSTUME#EQUIP#${input.requestId}`,requestHash=hash(input);

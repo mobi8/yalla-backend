@@ -11,7 +11,7 @@ import { PlayerActivity } from './player-activity.js';
 import { z } from 'zod';
 import { createWorldService,worldCommand,upgradeCommand,repairCommand,type WorldService } from './world.js';
 import { GameConfigs } from './game-config.js';
-import { createBonusService, bonusInput, kindInput, raidBeginInput, attackInput, pickInput, costumePurchaseInput, costumeEquipInput, type BonusService } from './bonus.js';
+import { createBonusService, bonusInput, kindInput, raidBeginInput, attackInput, pickInput, costumePurchaseInput, costumeEquipInput, costumeGiftInput, type BonusService } from './bonus.js';
 import { DynamoDropStore, createDropService, beginSchema, resultSchema, cancelSchema, type DropService } from './drop.js';
 import type { Principal } from './model.js';
 import { ApiError, createDynamoRepository, playerNumberOptions } from './repository.js';
@@ -162,6 +162,7 @@ export function createHandler(service: PlayerService, authenticate: Authenticate
         if(route==='POST /bonuses/jackpot/spins')return response(200,await bonuses.spin(principal,parse(bonusInput)));
         if(route==='POST /bonuses/raids')return response(200,await bonuses.beginRaid(principal,parse(raidBeginInput)));
         if(route==='POST /bonuses/costumes/purchase')return response(200,await bonuses.purchaseCostume(principal,parse(costumePurchaseInput)));
+        if(route==='POST /bonuses/costumes/gift')return response(200,await bonuses.giftCostume(principal,parse(costumeGiftInput)));
         if(route==='POST /bonuses/costumes/equip')return response(200,await bonuses.equipCostume(principal,parse(costumeEquipInput)));
         const m=/^\/bonuses\/(jackpot|raids)\/([a-f0-9-]{36})\/(ack|attack|pick|cancel)$/.exec(event.rawPath);
         if(m && event.requestContext.http.method==='POST') {
@@ -256,8 +257,9 @@ export async function handler(event: HttpEvent | z.infer<typeof opsNicknameReque
     const journey = createJourneyReadService(table, players);
     const friendsClient = DynamoDBDocumentClient.from(new DynamoDBClient({}), { unmarshallOptions: playerNumberOptions });
     const friendsStore = new DynamoFriendsStore(friendsClient, table);
-    const friends = new FriendsService(friendsStore, players, journey, new BotsConfigs(), undefined, undefined,
-      new FriendHelpService(friendsStore, configs), new FriendsRankingService(new DynamoFriendsRankingStore(friendsClient, table)));
+    const bots = new BotsConfigs();
+    const friends = new FriendsService(friendsStore, players, journey, bots, undefined, undefined,
+      new FriendHelpService(friendsStore, configs, undefined, undefined, undefined, bots), new FriendsRankingService(new DynamoFriendsRankingStore(friendsClient, table)));
     configured = createHandler(new PlayerService(players), cognitoContext,
     new CognitoGuestIdentity(new CognitoIdentityProviderClient({ region: process.env.AWS_REGION ?? 'ap-south-1' }),
       process.env.USER_POOL_ID, process.env.USER_POOL_CLIENT_ID), drops, createBonusService(process.env.PLAYER_TABLE, drops, configs),createWorldService(process.env.PLAYER_TABLE,drops,configs), async principal => {

@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {randomUUID} from 'node:crypto';
 import {newSave,type Save,type Principal,progressSchema} from '../src/model.js';
 import {parseConfig,type ConfigName,type ConfigSource} from '../src/game-config.js';
-import {loadWorldCatalog,worldConfigSchema,worldRewardsSchema} from '../src/world-config.js';
+import {loadWorldCatalog,worldConfigSchema,worldRewardsSchema,costumeBoxIds} from '../src/world-config.js';
 import {WorldService} from '../src/world.js';
 import {IncomingRaidService,newIncomingSchedule} from '../src/incoming-raid.js';
 import {DEFAULT_BOTS} from '../src/bots-config.js';
@@ -14,11 +14,19 @@ process.env.ENVIRONMENT='dev';process.env.RESULT_POLICY='PERMISSIVE';
 const principal:Principal={provider:'guest',subject:'owner'};
 const read=<K extends ConfigName>(name:K)=>parseConfig(name,readFileSync(new URL(`../config/dev/${name}.json`,import.meta.url),'utf8'),'dev');
 const worlds=read('world').data.worlds.map(world=>world.id);
-async function fixture(world=1,allReady=false){
+async function fixture(world=1,allReady=false,legacy=false,roll=()=>0){
  const save=newSave('2026-11-17T00:00:00Z');save.wallet.yallaPoint=1000;save.progress.worldId=worlds[world-1]!;save.progress.highestUnlockedWorld=world-1;
  const items=new Map<string,any>([['PROFILE',save.profile],['PROGRESS',save.progress],['WALLET',save.wallet]]);
  const live=new Map<ConfigName,any>(Object.keys((await import('../src/game-config.js')).configSchemas).map(k=>[k as ConfigName,read(k as ConfigName)]));
- if(allReady){for(const w of live.get('world').data.worlds){w.enabled=true;w.contentState='READY';w.objectSetKey??='dunes';w.thumbnailAssetKey='fixture-thumbnail';}for(const r of live.get('world-rewards').data.worlds)r.confirmed=true;}
+ if(allReady){for(const w of live.get('world').data.worlds){w.enabled=true;w.contentState='READY';w.objectSetKey??='dunes';w.thumbnailAssetKey='fixture-thumbnail';}}
+ if (!legacy) {
+  const rewards=live.get('world-rewards').data;
+  const box={energy:0,costumePoint:0,yallaPoint:100,pool:[{itemId:'camel_hat_star_cap',weight:10000}]};
+  rewards.boxes=Object.fromEntries(costumeBoxIds.map(id=>[id,structuredClone(box)]));
+  rewards.worlds=live.get('world').data.worlds.map((entry: {id:string;order:number;enabled:boolean})=>({
+   worldId:entry.id,...(entry.enabled?{boxId:costumeBoxIds[(entry.order-1)%3]}:{}),
+  }));
+ }
  const configs:ConfigSource={load:async name=>structuredClone(live.get(name))};
  const db:BonusStore={get:async(p,sk)=>p===save.profile.playerId?structuredClone(items.get(sk)):undefined,
  list:async(_p,prefix)=>[...items].filter(([k])=>k.startsWith(prefix)).map(([k,v])=>({...structuredClone(v),_key:k})),
@@ -27,7 +35,7 @@ async function fixture(world=1,allReady=false){
  const drops=new DropService(players,db,{pick:async()=>{throw new Error();}},()=>Date.parse(save.wallet.updatedAt),undefined,configs);
  await drops.open(principal);
  const service=new WorldService(players,db,drops,configs,()=>Date.parse(save.wallet.updatedAt),
-  {load:async()=>structuredClone(DEFAULT_BOTS)});
+  {load:async()=>structuredClone(DEFAULT_BOTS)},roll);
  const cmd=async(id=items.get('PROGRESS').worldId)=>({requestId:randomUUID(),worldId:id,configRevision:(await service.state(principal)).catalog.revision});
  return{service,items,configs,live,db,cmd};
 }
@@ -41,7 +49,7 @@ describe('World 100 catalog and compatibility',()=>{
   expect([...f.items.keys()].filter(k=>k.startsWith('WORLD#'))).toHaveLength(0);
  });
  it('rejects unconfirmed or unsupported rewards and cross-file release mismatch',async()=>{
-  const f=await fixture();f.items.get('PROGRESS').facilityLevels=[5,5,5,5,5];
+  const f=await fixture(1,false,true);f.items.get('PROGRESS').facilityLevels=[5,5,5,5,5];
   f.live.get('world-rewards').data.worlds[0].completionRewards=[{type:'COSTUME_ITEM',amount:1,itemId:'unimplemented'}];
   await expect(f.service.execute(principal,'complete',await f.cmd())).rejects.toMatchObject({code:'WORLD_REWARD_UNSUPPORTED'});
   expect(f.items.get('WALLET').yallaPoint).toBe(1000);
@@ -191,18 +199,79 @@ describe('World economy and one-way progress',()=>{
   await expect(f.service.state({...principal,subject:'other'})).rejects.toMatchObject({code:'PLAYER_NOT_FOUND'});
   await expect(f.service.execute(principal,'select',await f.cmd('world-016'))).rejects.toMatchObject({code:'WORLD_DISABLED'});
  });
- it('supports distinct multiple currency rewards only in test fixtures, never invents live future rewards',async()=>{
+ it('maps by World ID and applies both sides of a BPS boundary',async()=>{
+  for(const [roll,expected] of [[3499,'camel_hat_star_cap'],[3500,'camel_hat_turkey']] as const){
+   const f=await fixture(3,false,false,()=>roll);
+   f.items.get('PROGRESS').facilityLevels=[5,5,5,5,5];
+   const rewards=f.live.get('world-rewards').data;
+   rewards.worlds.reverse();
+   rewards.boxes.gold.pool=[{itemId:'camel_hat_star_cap',weight:3500},{itemId:'camel_hat_turkey',weight:6500}];
+   const result=await f.service.execute(principal,'complete',await f.cmd());
+   expect(result.currentWorld.boxId).toBe('gold');
+   expect(result.result).toMatchObject({boxId:'gold',costumeId:expected});
+  }
+ });
+ it('grants all configured currencies and keeps duplicate costumes and equipment across worlds',async()=>{
   const f=await fixture();f.items.get('PROGRESS').facilityLevels=[5,5,5,5,5];
-  f.live.get('world-rewards').data.worlds[0].completionRewards=[{type:'ENERGY',amount:2},{type:'YALLA_POINT',amount:3},{type:'DIAMOND',amount:4}];
-  const first=await f.service.execute(principal,'complete',await f.cmd());expect(first.save.wallet).toMatchObject({energy:52,yallaPoint:1003,diamond:4});
-  await f.service.execute(principal,'select',await f.cmd('canyon'));f.items.get('PROGRESS').facilityLevels=[5,5,5,5,5];f.items.get('WORLD#canyon').levels=[5,5,5,5,5];
-  const second=await f.service.execute(principal,'complete',await f.cmd());expect(second.save.wallet.yallaPoint).toBe(1103);
+  const boxes=f.live.get('world-rewards').data.boxes;
+  Object.assign(boxes.bronze,{energy:2,costumePoint:4,yallaPoint:3});
+  const itemId='camel_hat_star_cap';
+  f.items.set('COSTUME',{version:1,ownedIds:[itemId],equipped:{HEAD:itemId}});
+  const first=await f.service.execute(principal,'complete',await f.cmd());
+  expect(first.save.wallet).toMatchObject({energy:52,yallaPoint:1003,costumePoint:4,diamond:0});
+  expect(first.currentWorld.boxId).toBe('bronze');
+  expect(first.result).toMatchObject({boxId:'bronze',costumeId:itemId});
+  expect(first.worldState).toMatchObject({boxId:'bronze',costumeId:itemId});
+  const moved=await f.service.execute(principal,'select',await f.cmd('canyon'));
+  expect(moved.currentWorld.boxId).toBe('silver');
+  f.items.get('PROGRESS').facilityLevels=[5,5,5,5,5];f.items.get('WORLD#canyon').levels=[5,5,5,5,5];
+  const second=await f.service.execute(principal,'complete',await f.cmd());
+  expect(second.save.wallet.yallaPoint).toBe(1103);
+  expect(second.result.boxId).toBe('silver');
+  expect(f.items.get('COSTUME')).toMatchObject({ownedIds:[itemId],quantities:{[itemId]:3},equipped:{HEAD:itemId}});
   await expect(f.service.execute(principal,'select',await f.cmd('dunes'))).rejects.toMatchObject({code:'WORLD_SELECTION_FORBIDDEN'});
+ });
+ it('blocks new legacy grants but honors a prepared legacy command through migration',async()=>{
+  const f=await fixture(1,false,true);
+  f.items.get('PROGRESS').facilityLevels=[5,5,5,5,5];
+  const command=await f.cmd();
+  await expect(f.service.execute(principal,'complete',command)).rejects.toMatchObject({code:'WORLD_COSTUME_BOX_NOT_CONFIGURED'});
+  const state=await f.service.state(principal);
+  const {createHash}=await import('node:crypto');
+  const requestHash=createHash('sha256').update(JSON.stringify({type:'complete',...command})).digest('hex');
+  f.items.set(`WORLD#REQUEST#${command.requestId}`,{
+   requestHash,definition:state.currentWorld,fromWorldId:'dunes',fromWorldRunId:state.worldState.worldRunId,
+   fromVillage:state.worldState.village,configVersions:state.catalog.versions,configHashes:state.catalog.hashes,
+   catalogLength:state.catalog.worlds.length,cost:0,
+  });
+  f.live.set('world-rewards',(await fixture()).live.get('world-rewards'));
+  const result=await f.service.execute(principal,'complete',command);
+  expect(result.save.wallet.yallaPoint).toBe(1100);
+  expect(result.result.completionRewards).toEqual([{type:'YALLA_POINT',amount:100}]);
+  expect(f.items.has('COSTUME')).toBe(false);
+ });
+ it('reuses the world-scoped prize after a failed settlement and new request ID',async()=>{
+  const f=await fixture();
+  f.items.get('PROGRESS').facilityLevels=[5,5,5,5,5];
+  const commit=f.db.commit.bind(f.db);
+  f.db.commit=async(player,writes)=>{
+   if(writes.some(write=>write.sk==='WALLET'))throw new Error('before settlement');
+   return commit(player,writes);
+  };
+  await expect(f.service.execute(principal,'complete',await f.cmd())).rejects.toThrow('before settlement');
+  const rewards=f.live.get('world-rewards');
+  rewards.contentHash='e'.repeat(64);
+  rewards.data.worlds.find((row: {worldId:string})=>row.worldId==='dunes').boxId='gold';
+  rewards.data.boxes.gold.pool=[{itemId:'camel_hat_turkey',weight:10000}];
+  f.db.commit=commit;
+  const result=await f.service.execute(principal,'complete',await f.cmd());
+  expect(result.result).toMatchObject({boxId:'bronze',costumeId:'camel_hat_star_cap'});
+  expect(f.items.get('COSTUME').quantities).toEqual({camel_hat_star_cap:1});
  });
  it('does not regrant completed world rewards after config changes',async()=>{
   const f=await fixture();f.items.get('PROGRESS').facilityLevels=[5,5,5,5,5];
   const first=await f.service.execute(principal,'complete',await f.cmd());
-  f.live.get('world-rewards').version='reward-v2';f.live.get('world-rewards').contentHash='f'.repeat(64);f.live.get('world-rewards').data.worlds[0].completionRewards[0].amount=999;
+  f.live.get('world-rewards').version='reward-v2';f.live.get('world-rewards').contentHash='f'.repeat(64);f.live.get('world-rewards').data.boxes.bronze.yallaPoint=999;
   const duplicate=await f.service.execute(principal,'complete',await f.cmd());
   expect(duplicate.save.wallet.yallaPoint).toBe(1100);expect(duplicate.result.completionRewards).toEqual(first.result.completionRewards);
  });
@@ -219,7 +288,7 @@ describe('World economy and one-way progress',()=>{
   await expect(f.service.execute(principal,'upgrade',second)).rejects.toMatchObject({name:'TimeoutError'});
   expect((await f.service.execute(principal,'upgrade',second)).save.wallet.yallaPoint).toBe(980);
  });
- it('advances the actual dev bundle from World 07 through 15 and blocks 16',async()=>{
+ it('advances dev world content with synthetic boxes from World 07 through 15 and blocks 16',async()=>{
   const f=await fixture(7);
   const p=f.items.get('PROGRESS');
   f.items.get('WALLET').yallaPoint=2000;
@@ -260,7 +329,7 @@ describe('World economy and one-way progress',()=>{
   expect((await f.service.state(principal)).catalog.worlds[7]).toMatchObject({playable:false,blockedReason:'WORLD_CONTENT_NOT_READY'});
   entries[99].nextWorldId='world-101';
   entries.push({...entries[99],id:'world-101',order:101,rewardKey:'world-101',unlockAfterWorldId:'world-100',nextWorldId:null});
-  f.live.get('world-rewards').data.worlds.push({worldId:'world-101',confirmed:false,completionRewards:[]});
+  f.live.get('world-rewards').data.worlds.push({worldId:'world-101'});
   expect(worldConfigSchema.parse(f.live.get('world').data).worlds).toHaveLength(101);
   expect(worldRewardsSchema.parse(f.live.get('world-rewards').data).worlds).toHaveLength(101);
   expect((await loadWorldCatalog(f.configs)).worlds[100]).toMatchObject({id:'world-101',playable:false});

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { once } from 'node:events';
 import { createServer } from 'node:http';
-import { parseConfig, type ConfigSource, type ConfigName } from '../src/game-config.js';
+import { defaultJourneyRates, parseConfig, type ConfigSource, type ConfigName } from '../src/game-config.js';
 import { describe, it, expect } from 'vitest';
 import { DropService, type DropStore, type Write, type Session } from '../src/drop.js';
 import { newSave, type Principal, type Save } from '../src/model.js';
@@ -19,7 +19,7 @@ const input = (id = '11111111-1111-4111-8111-111111111111') => ({ requestId: id,
 const actual = { ball: 'Ball010', color: 'BLUE' as const, symbol: 'A' as const };
 const poolText = JSON.stringify(Array.from({ length: 1_000 }, (_, i) => ({ ...actual, setId: i + 1, order: Array.from({ length: 25 }, (_, j) => j) })));
 const assigned = validatePool(poolText, 'result-pools/v1/result_pool_1000.json')[0]!;
-function fixture(rollEvent?: () => number) {
+function fixture(rollEvent?: () => number, source = configs) {
   let time = Date.parse('2026-11-17T00:00:00Z');
   const save = newSave(new Date(time).toISOString()), player = save.profile.playerId;
   const items = new Map<string, any>([['PROFILE', save.profile], ['PROGRESS', save.progress], ['WALLET', save.wallet]]);
@@ -33,7 +33,7 @@ function fixture(rollEvent?: () => number) {
   const players: PlayerRepository = { find: async p => p.subject === 'p' ? player : undefined,
     read: async () => structuredClone({ profile: items.get('PROFILE'), progress: items.get('PROGRESS'), wallet: items.get('WALLET') }) as Save,
     create: async () => {} };
-  const service = new DropService(players, db, { pick: async () => structuredClone(assigned) }, () => time, undefined, configs, rollEvent);
+  const service = new DropService(players, db, { pick: async () => structuredClone(assigned) }, () => time, undefined, source, rollEvent);
   return { service, items, db, advance: (ms: number) => { time += ms; } };
 }
 describe('server drop economy', () => {
@@ -61,6 +61,26 @@ describe('server drop economy', () => {
   });
 });
 describe('drop transaction lifecycle', () => {
+  it('pins remote distance and point rates when a round is issued', async () => {
+    let yallaPoint = 10;
+    const source: ConfigSource = { load: async name => {
+      const document = await configs.load(name);
+      if (name === 'journey') Object.assign(document.data, {
+        rates: { ...defaultJourneyRates, yallaPoint,
+          distance: { ...defaultJourneyRates.distance, A: 12 }, multipliers: { miss: 3, match: 2, gold: 8 } },
+      });
+      return document;
+    } };
+    const { service } = fixture(undefined, source);
+    const session = (await service.open(principal)).session!.sessionId;
+    const issued = (await service.begin(principal, session, input())).round!;
+    expect(issued.multiplier).toBe(3);
+    yallaPoint = 99;
+    const settled = await service.submit(principal, session, issued.roundId, {
+      requestId: input().requestId, actual, physicsVersion: assigned.physicsVersion,
+    });
+    expect(settled.round.reward).toMatchObject({ yallaPoint: 90, distance: '108', multiplier: 3 });
+  });
   it('persists one ordered event per YALLA set and reuses the batch on resubmission', async () => {
     const rolls = [4999, 5000];
     const f = fixture(() => {
@@ -78,6 +98,32 @@ describe('drop transaction lifecycle', () => {
     expect(f.items.get('COLLECTION')).toMatchObject({ raidTickets: 2, yallaYCount: 0, yallaACount: 0, yallaLCount: 0 });
     expect(rolls).toEqual([]);
   });
+  it.each(['Clover', 'CostumePoint'] as const)('settles distance chest %s once', async rewardType => {
+    const source: ConfigSource = { load: async name => name === 'journey'
+      ? parseConfig(name, JSON.stringify({schemaVersion: 1, environment: 'dev', version: 'extra-chest',
+        data: {distancePerChest: '300', repeat: 'REPEATING', rewards: [{rewardType, rewardAmount: 2, weight: 10000}]} }), 'dev')
+      : configs.load(name) };
+    const f = fixture(undefined, source);
+    f.items.get('PROGRESS').distance = '295';
+    if (rewardType === 'Clover') f.items.set('FRIEND_HELP_CLOVER', {remaining: 4, version: 1, anchor: Date.parse('2026-11-17')});
+    const session = (await f.service.open(principal)).session!.sessionId;
+    const round = (await f.service.begin(principal, session, input())).round!;
+    const command = { requestId: input().requestId, actual, physicsVersion: assigned.physicsVersion };
+    const [settled, replay] = await Promise.all([
+      f.service.submit(principal, session, round.roundId, command), f.service.submit(principal, session, round.roundId, command),
+    ]);
+    expect(settled.round.journeyAward.rewards).toEqual([{ milestone: '1', rewardType, rewardAmount: 2 }]);
+    expect(settled.round.journeyAward).toEqual(replay.round.journeyAward);
+    if (rewardType === 'Clover') {
+      expect(settled.round.reward.distanceClover).toBe(2);
+      expect(f.items.get('FRIEND_HELP_CLOVER')).toMatchObject({remaining: 6, anchor: null, version: 2});
+    } else {
+      expect(settled.round.reward.distanceCostumePoint).toBe(2);
+      expect(f.items.get('WALLET').costumePoint).toBe(2);
+      expect(f.items.get(`ECONOMY#OP#settle:${round.roundId}`).deltas.costumePoint).toBe(2);
+    }
+  });
+
   it('persists the same chest draw and wallet credit for concurrent and repeated settlement', async () => {
     const f = fixture(); f.items.get('PROGRESS').distance = '295';
     const sid = (await f.service.open(principal)).session!.sessionId;

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { costumeIds } from './costume-catalog.js';
 import { createHash } from 'node:crypto';
 import { legacyWorlds, worldIdSchema, worldIndex } from './world-ids.js';
 import type { ConfigSource } from './game-config.js';
@@ -12,10 +13,42 @@ export const worldConfigSchema=z.strictObject({releaseId:z.string().min(1),world
 export const worldBuildingsSchema=z.strictObject({releaseId:z.string().min(1),defaults:z.strictObject({initialLevel:z.literal(1),maxLevel:z.literal(5),upgradePrices:prices,buildings:z.array(z.strictObject({id:z.enum(buildingIds),displayName:z.string().min(1),order:z.number().int().min(1).max(5),purchaseCondition:z.literal('PREVIOUS_LEVEL'),levels:z.array(z.strictObject({level:z.number().int().min(1).max(5),spriteSlot:z.number().int().min(0).max(4),prefabAssetKey:asset.nullable()})).length(5).refine(v=>v.every((l,i)=>l.level===i+1)),layout:layout.nullable()})).length(5).refine(b=>new Set(b.map(v=>v.id)).size===5 && new Set(b.map(v=>v.order)).size===5)}),
  objectSets:z.record(z.string().min(1),z.strictObject({backgroundAssetKey:asset,buildings:z.array(z.array(asset.nullable()).length(5)).length(5)})),
  worldOverrides:z.partialRecord(id,z.strictObject({upgradePrices:prices.optional(),buildingOverrides:z.partialRecord(z.enum(buildingIds),z.strictObject({displayName:z.string().min(1).optional(),upgradePrices:prices.optional(),layout:layout.optional(),levelAssetKeys:z.array(asset.nullable()).length(5).optional()})).optional()}))});
-export const worldRewardsSchema=z.strictObject({releaseId:z.string().min(1),worlds:z.array(z.strictObject({worldId:id,confirmed:z.boolean(),completionRewards:z.array(z.strictObject({type:z.string().regex(/^[A-Z][A-Z0-9_]{0,63}$/),amount:amount.optional(),itemId:z.string().min(1).max(100).optional()})).max(20)})).min(legacyWorlds.length)}).refine(v=>new Set(v.worlds.map(w=>w.worldId)).size===v.worlds.length);
+export const costumeBoxIds = ['bronze', 'silver', 'gold'] as const;
+const costumeBoxId = z.enum(costumeBoxIds);
+const costumeBoxSchema = z.strictObject({
+ energy: amount, costumePoint: amount, yallaPoint: amount,
+ pool: z.array(z.strictObject({
+  itemId: z.enum(costumeIds), weight: z.number().int().min(1).max(10000),
+ })).min(1).max(costumeIds.length),
+}).refine(box => new Set(box.pool.map(entry => entry.itemId)).size === box.pool.length,
+ 'Duplicate costume ID in box').refine(box => box.pool.reduce((sum, entry) => sum + entry.weight, 0) === 10000,
+ 'Costume box weights must total 10,000 BPS');
+const legacyReward = z.strictObject({
+ type: z.string().regex(/^[A-Z][A-Z0-9_]{0,63}$/), amount: amount.optional(), itemId: z.string().min(1).max(100).optional(),
+});
+const boxMapping = z.strictObject({worldId: id, boxId: costumeBoxId.optional()});
+const legacyMapping = z.strictObject({worldId: id, confirmed: z.boolean(), completionRewards: z.array(legacyReward).max(20)});
+export const worldRewardsSchema = z.strictObject({
+ releaseId: z.string().min(1),
+ boxes: z.record(costumeBoxId, costumeBoxSchema).optional(),
+ worlds: z.array(z.union([boxMapping, legacyMapping])).min(legacyWorlds.length),
+}).superRefine((data, ctx) => {
+ if (new Set(data.worlds.map(w => w.worldId)).size !== data.worlds.length)
+  ctx.addIssue({code: 'custom', path: ['worlds'], message: 'Duplicate reward World ID'});
+ if (data.worlds.some(row => ('confirmed' in row) === !!data.boxes))
+  ctx.addIssue({code: 'custom', path: ['worlds'], message: 'Use one reward format across the world catalog'});
+});
+
+export function validateWorldBoxMappings(worlds: {id: string; enabled: boolean}[], rewards: z.infer<typeof worldRewardsSchema>) {
+ const boxByWorld = new Map(rewards.worlds.map(row => [row.worldId, 'boxId' in row ? row.boxId : undefined]));
+ const missing = worlds.filter(world => world.enabled && !boxByWorld.get(world.id)).map(world => world.id);
+ if (missing.length) throw new Error(`Costume box required for active worlds: ${missing.join(', ')}`);
+ if (!rewards.boxes) throw new Error('Costume box definitions are required');
+}
 export async function loadWorldCatalog(configs:ConfigSource) {
- const [world,buildings,rewards]=await Promise.all([configs.load('world'),configs.load('world-buildings'),configs.load('world-rewards')]);
+ const [world,buildings,rewards]=await (configs.loadWorldBundle?.() ?? Promise.all([configs.load('world'),configs.load('world-buildings'),configs.load('world-rewards')]));
  if(new Set([world.data.releaseId,buildings.data.releaseId,rewards.data.releaseId]).size!==1)throw new Error('WORLD_CONFIG_RELEASE_MISMATCH');
+ if(rewards.data.boxes)validateWorldBoxMappings(world.data.worlds,rewards.data);
  const rewardById=new Map(rewards.data.worlds.map(reward=>[reward.worldId,reward]));
  if(rewardById.size!==world.data.worlds.length)throw new Error('World reward catalog does not match');
  const worlds=world.data.worlds.map(w=>{
@@ -23,7 +56,10 @@ export async function loadWorldCatalog(configs:ConfigSource) {
   const reward=rewardById.get(w.id);if(!reward)throw new Error('Missing World reward entry');
   const setKey=w.overrides.objectSetKey??w.objectSetKey,art=setKey?buildings.data.objectSets[setKey]:undefined;
   const fallback=buildings.data.objectSets[w.fallbackObjectSetKey];if(!fallback)throw new Error('Missing fallback object set');
-  const supported=reward.completionRewards.every(r=>['ENERGY','YALLA_POINT','DIAMOND'].includes(r.type)&&r.amount!==undefined&&!r.itemId);
+  const completionRewards='completionRewards' in reward?reward.completionRewards:[];
+  const boxId='boxId' in reward?reward.boxId:undefined;
+  const rewardConfirmed='confirmed' in reward?reward.confirmed:!!boxId;
+  const supported=completionRewards.every(r=>['ENERGY','YALLA_POINT','DIAMOND'].includes(r.type)&&r.amount!==undefined&&!r.itemId);
   const override=buildings.data.worldOverrides[w.id];
   const resolved=buildings.data.defaults.buildings.map(b=>{
    const own=override?.buildingOverrides?.[b.id];const costs=own?.upgradePrices??override?.upgradePrices??buildings.data.defaults.upgradePrices;
@@ -31,8 +67,8 @@ export async function loadWorldCatalog(configs:ConfigSource) {
   });
   const backgroundAssetKey=w.overrides.backgroundAssetKey??w.backgroundAssetKey;
   const artReady=!!art&&!!backgroundAssetKey&&!!w.thumbnailAssetKey&&w.thumbnailAssetKey!==w.fallbackAssetKey&&resolved.every(b=>b.levels.slice(1).every(l=>!!l.spriteAssetKey));
-  const playable=w.enabled&&w.contentState==='READY'&&artReady&&reward.confirmed&&supported;
-  return {...w,backgroundAssetKey,playable,blockedReason:!w.enabled?'WORLD_DISABLED':w.contentState!=='READY'||!artReady?'WORLD_CONTENT_NOT_READY':!reward.confirmed?'WORLD_REWARD_UNCONFIRMED':!supported?'WORLD_REWARD_UNSUPPORTED':null,completionRewards:reward.completionRewards,rewardConfirmed:reward.confirmed,buildings:resolved};
+  const playable=w.enabled&&w.contentState==='READY'&&artReady&&rewardConfirmed&&supported;
+  return {...w,backgroundAssetKey,playable,blockedReason:!w.enabled?'WORLD_DISABLED':w.contentState!=='READY'||!artReady?'WORLD_CONTENT_NOT_READY':!rewardConfirmed?'WORLD_REWARD_UNCONFIRMED':!supported?'WORLD_REWARD_UNSUPPORTED':null,completionRewards,...(boxId?{boxId}:{}),rewardConfirmed,buildings:resolved};
  }).sort((a,b)=>a.order-b.order);
  const byId=new Map(worlds.map(w=>[w.id,w]));
  const visited=new Set<string>();
@@ -48,7 +84,7 @@ export async function loadWorldCatalog(configs:ConfigSource) {
  }
  if(visited.size!==worlds.length)throw new Error('Disconnected World chain');
  return {releaseId:world.data.releaseId,revision:createHash('sha256').update([world.contentHash,buildings.contentHash,rewards.contentHash].join(':')).digest('hex'),
-  versions:{world:world.version,buildings:buildings.version,rewards:rewards.version},hashes:{world:world.contentHash,buildings:buildings.contentHash,rewards:rewards.contentHash},worlds};
+  versions:{world:world.version,buildings:buildings.version,rewards:rewards.version},hashes:{world:world.contentHash,buildings:buildings.contentHash,rewards:rewards.contentHash},boxes:rewards.data.boxes,worlds};
 }
 export type WorldCatalog=Awaited<ReturnType<typeof loadWorldCatalog>>;
 
