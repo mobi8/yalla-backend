@@ -245,7 +245,16 @@ describe('atomic bonus lifecycle',()=>{
     expect(a.result).toEqual(b.result);
     expect((await f.bonus.get(p)).costume.ownedIds).toEqual([itemId]);
     expect(f.items.get('WALLET')).toMatchObject({yallaPoint:900,costumePoint:1});
-    await expect(f.bonus.purchaseCostume(p,{...purchase,requestId:randomUUID()})).rejects.toMatchObject({code:'COSTUME_ALREADY_OWNED'});
+    await expect(f.bonus.purchaseCostume(p,{...purchase,requestId:randomUUID()})).rejects.toMatchObject({code:'INSUFFICIENT_COSTUME_POINT'});
+    f.items.get('WALLET').costumePoint = 2;
+    const repeat = {...purchase,requestId:randomUUID()};
+    await Promise.all([f.bonus.purchaseCostume(p,repeat), f.bonus.purchaseCostume(p,repeat)]);
+    expect(f.items.get('WALLET').costumePoint).toBe(0);
+    expect((await f.bonus.get(p)).costume).toMatchObject({ownedIds:[itemId],quantities:{[itemId]:2}});
+    const recipient = newSave(f.save.profile.createdAt).profile;
+    f.partition(recipient.playerId).set('PROFILE', recipient);
+    expect((await f.bonus.giftCostume(p,{itemId,recipientId:recipient.playerId,requestId:randomUUID()}))
+      .costume.quantities[itemId]).toBe(1);
   });
   it('prices every DEV wearable at one CP and persists one owned item per slot after reconnect', async () => {
     const f=await fixture();
@@ -267,7 +276,7 @@ describe('atomic bonus lifecycle',()=>{
       await f.bonus.purchaseCostume(p,{requestId:randomUUID(),itemId});
     expect(f.items.get('WALLET').costumePoint).toBe(0);
     await expect(f.bonus.purchaseCostume(p,{requestId:randomUUID(),itemId:loadout.HEAD}))
-      .rejects.toMatchObject({code:'COSTUME_ALREADY_OWNED'});
+      .rejects.toMatchObject({code:'INSUFFICIENT_COSTUME_POINT'});
     await expect(f.bonus.equipCostume(p,{requestId:randomUUID(),slot:'BODY',itemId:loadout.HEAD}))
       .rejects.toMatchObject({code:'COSTUME_SLOT_MISMATCH'});
     for(const slot of Object.keys(loadout) as (keyof typeof loadout)[])
@@ -632,12 +641,12 @@ describe('player wallet RAID', () => {
 
 describe('costume gift settlement', () => {
   const itemId = 'camel_hat_star_cap' as const;
-  it('moves only a spare, replays after response loss, and records one Activity event', async () => {
+  it('moves only a spare, replays after response loss, and records one Activity event per player', async () => {
     const f = await fixture();
     const recipient = newSave(f.save.profile.createdAt).profile;
     const target = f.partition(recipient.playerId);
     target.set('PROFILE', recipient);
-    target.set('COSTUME', { version: 1, ownedIds: [itemId], equipped: { HEAD: itemId } });
+    target.set('COSTUME', { version: 1, ownedIds: [itemId], equipped: {HEAD:itemId} });
     f.items.set('COSTUME', { version: 1, ownedIds: [itemId], quantities: { [itemId]: 2 }, equipped: { HEAD: itemId } });
     const input = { itemId, recipientId: recipient.playerId, requestId: randomUUID() };
     const competing = { ...input, requestId: randomUUID() };
@@ -653,10 +662,20 @@ describe('costume gift settlement', () => {
       costume: { quantities: { [itemId]: 1 }, equipped: { HEAD: itemId } },
     } });
     expect(rejected).toMatchObject({ status: 'rejected', reason: { code: 'COSTUME_GIFT_NO_DUPLICATE' } });
-    expect(target.get('COSTUME')).toMatchObject({ quantities: { [itemId]: 2 }, equipped: { HEAD: itemId } });
+    expect(target.get('COSTUME')).toMatchObject({ quantities: { [itemId]: 2 }, equipped: {HEAD:itemId} });
+    expect(f.items.get('COSTUME#GIFT_DAILY').count).toBe(1);
     const activity = [...target.values()].filter(row => row.event?.type === 'COSTUME_GIFT');
     expect(activity).toHaveLength(1);
     expect(activity[0].event).toMatchObject({ sender: { id: f.save.profile.playerId }, itemId, occurredAt: expect.any(String) });
+    const sent = [...f.items.values()].filter(row => row.event?.type === 'COSTUME_GIFT_SENT');
+    expect(sent).toHaveLength(1);
+    expect(sent[0].event).toMatchObject({ eventId: activity[0].event.eventId, itemId,
+      senderId: f.save.profile.playerId, recipient: { id: recipient.playerId, type: 'PLAYER' } });
+    const resent = await f.bonus.giftCostume({provider:'guest',subject:recipient.playerId},
+      {itemId,recipientId:f.save.profile.playerId,requestId:randomUUID()});
+    expect(resent.costume.quantities[itemId]).toBe(1);
+    expect(f.items.get('COSTUME').quantities[itemId]).toBe(2);
+    expect(resent.giftDaily.remaining).toBe(4);
   });
 
   it('handles simultaneous sends to an unowned recipient and rejects invalid targets', async () => {
@@ -664,7 +683,7 @@ describe('costume gift settlement', () => {
     const recipient = newSave(f.save.profile.createdAt).profile;
     const target = f.partition(recipient.playerId);
     target.set('PROFILE', recipient);
-    f.items.set('COSTUME', { version: 1, ownedIds: [itemId], quantities: { [itemId]: 2 } });
+    f.items.set('COSTUME', { version: 1, ownedIds: [itemId], quantities: { [itemId]: 3 } });
     const input = { itemId, recipientId: recipient.playerId, requestId: randomUUID() };
     await expect(f.bonus.giftCostume(p, {...input, recipientId:f.save.profile.playerId})).rejects.toMatchObject({code:'COSTUME_GIFT_SELF'});
     await expect(f.bonus.giftCostume(p, {...input, recipientId:randomUUID()})).rejects.toMatchObject({code:'PLAYER_NOT_FOUND'});
@@ -673,12 +692,54 @@ describe('costume gift settlement', () => {
     const commit = f.db.commit.bind(f.db);
     f.db.commit = async () => { throw new Error('write failed'); };
     await expect(f.bonus.giftCostume(p, input)).rejects.toThrow('write failed');
-    expect(f.items.get('COSTUME').quantities[itemId]).toBe(2);
+    expect(f.items.get('COSTUME').quantities[itemId]).toBe(3);
     expect(target.has('COSTUME')).toBe(false);
+    expect(f.items.has('COSTUME#GIFT_DAILY')).toBe(false);
     f.db.commit = commit;
     const results = await Promise.allSettled([f.bonus.giftCostume(p, input), f.bonus.giftCostume(p, {...input, requestId:randomUUID()})]);
-    expect(results.filter(result => result.status==='fulfilled')).toHaveLength(1);
+    expect(results.filter(result => result.status==='fulfilled')).toHaveLength(2);
     expect(f.items.get('COSTUME').quantities[itemId]).toBe(1);
-    expect(target.get('COSTUME')).toMatchObject({ownedIds:[itemId], quantities:{[itemId]:1}});
+    expect(target.get('COSTUME')).toMatchObject({ownedIds:[itemId], quantities:{[itemId]:2}});
+    expect(f.items.get('COSTUME#GIFT_DAILY').count).toBe(2);
+  });
+
+  it('enforces a shared daily quota atomically, honors replay, and resets at UTC midnight', async () => {
+    const f = await fixture();
+    const targets = Array.from({length:2}, () => newSave(f.save.profile.createdAt).profile);
+    for (const target of targets) f.partition(target.playerId).set('PROFILE', target);
+    const secondItem = 'camel_back_ivory_angel';
+    f.items.set('COSTUME', { version:1, ownedIds:[itemId,secondItem], quantities:{[itemId]:8,[secondItem]:8} });
+    const send = (index:number): Parameters<BonusService['giftCostume']>[1] => ({recipientId:targets[index % 2]!.playerId,
+      itemId:index % 2 ? secondItem : itemId, requestId:randomUUID()});
+    f.advance(24 * 3600 * 1000 - 1);
+    expect((await f.bonus.get(p)).giftDaily).toMatchObject({day:'2026-11-17',limit:5,remaining:5});
+    const first = send(0);
+    await f.bonus.giftCostume(p, first);
+    for (const index of [1,2,3]) await f.bonus.giftCostume(p, send(index));
+    const contested = await Promise.allSettled([f.bonus.giftCostume(p,send(4)), f.bonus.giftCostume(p,send(5))]);
+    expect(contested.filter(r=>r.status==='fulfilled')).toHaveLength(1);
+    expect(contested.find(r=>r.status==='rejected')).toMatchObject({reason:{code:'COSTUME_GIFT_DAILY_LIMIT'}});
+    expect((await f.bonus.giftCostume(p,first)).giftDaily).toMatchObject({used:5,remaining:0});
+    expect(f.items.get('COSTUME#GIFT_DAILY').count).toBe(5);
+    await expect(f.bonus.giftCostume(p,{...first,recipientId:targets[1]!.playerId})).rejects.toMatchObject({code:'IDEMPOTENCY_CONFLICT'});
+    f.advance(1);
+    expect((await f.bonus.get(p)).giftDaily).toMatchObject({day:'2026-11-18',remaining:5});
+    expect((await f.bonus.giftCostume(p,send(6))).giftDaily).toMatchObject({day:'2026-11-18',used:1,remaining:4});
+  });
+
+  it('uses the live Config limit without resetting the number already sent today', async () => {
+    const policy = { costumeGiftDailyLimit: 1 };
+    const f = await fixture('Jackpot',2,policy);
+    const recipient = newSave(f.save.profile.createdAt).profile;
+    f.partition(recipient.playerId).set('PROFILE', recipient);
+    f.items.set('COSTUME', { version:1, ownedIds:[itemId], quantities:{[itemId]:4} });
+    const send = () => f.bonus.giftCostume(p,{itemId,recipientId:recipient.playerId,requestId:randomUUID()});
+    expect((await send()).giftDaily).toMatchObject({limit:1,remaining:0});
+    await expect(send()).rejects.toMatchObject({code:'COSTUME_GIFT_DAILY_LIMIT'});
+    policy.costumeGiftDailyLimit = 3;
+    expect((await send()).giftDaily).toMatchObject({limit:3,used:2,remaining:1});
+    policy.costumeGiftDailyLimit = 0;
+    await expect(send()).rejects.toMatchObject({code:'COSTUME_GIFT_DAILY_LIMIT'});
+    expect((await f.bonus.get(p)).giftDaily).toMatchObject({limit:0,used:2,remaining:0});
   });
 });

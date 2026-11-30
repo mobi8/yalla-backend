@@ -24,6 +24,13 @@ function fixture(policy = loadActivityPolicy(), clock = () => now) {
   }
   const store:JourneyReadStore = {
     get: async (id,key)=>items.get(`PLAYER#${id}/${key}`),
+    sentGiftReceipts: async (player, limit, after) => {
+      const receipts = [...items.values()].filter(row => row.PK === `PLAYER#${player}` &&
+        row.SK.startsWith('ECONOMY#OP#costume-gift:') && (!after || row.SK > after))
+        .sort((left, right) => left.SK.localeCompare(right.SK));
+      const rows = receipts.slice(0, limit).map(row => ({ SK: row.SK as string, result: row.result }));
+      return { rows, next: receipts.length > limit ? rows.at(-1)?.SK : undefined };
+    },
     index: async ({partition,bounds,limit,count,start}) => {
       const rows = [...items.values()].filter(row=>row.journeyPK===partition &&
         (!start || row.journeySK<start.journeySK) &&
@@ -148,6 +155,23 @@ describe('Journey read APIs',()=>{
     expect(attackWrites[1]!.Put!.ConditionExpression).toBe('attribute_not_exists(PK)');
     expect(send).toHaveBeenCalledTimes(2);
   });
+  it('pages older sent gifts from authenticated player receipts without an Activity event', async () => {
+    const {a,b,put,read} = fixture();
+    const result = { itemId: 'camel_back_ivory_angel', recipientId: b, sentAt: '2026-10-01T12:00:00.000Z' };
+    const prefix = 'ECONOMY#OP#costume-gift:';
+    put(a,prefix+'first',{result});
+    put(a,prefix+'second',{result});
+    put(b,prefix+'other',{result:{...result,recipientId:a}});
+    const page = await read.activity(signedIn(a), {scope:'sent-gifts',limit:1});
+    expect(page.events).toMatchObject([{eventId:`COSTUME_GIFT:${a}:first`,occurredAt:result.sentAt,
+      recipient:{id:b,nickname:'Guest 0002'}}]);
+    expect(page.nextCursor).toBeTruthy();
+    expect((await read.activity(signedIn(a), {scope:'sent-gifts',cursor:page.nextCursor!})).events)
+      .toMatchObject([{eventId:`COSTUME_GIFT:${a}:second`}]);
+    await expect(read.activity(signedIn(b), {scope:'sent-gifts',cursor:page.nextCursor!}))
+      .rejects.toMatchObject({code:'CURSOR_SCOPE_CHANGED'});
+  });
+
   it('shows received costume gifts with sender profile and expires them in the existing Activity window', async () => {
     let time = now;
     const {a,b,put,read} = fixture(loadActivityPolicy(), () => time);
@@ -162,7 +186,14 @@ describe('Journey read APIs',()=>{
     expect((await read.activity(signedIn(a),{})).events).toMatchObject([{
       eventId,itemId:'camel_hat_star_cap',occurredAt,sender:{id:b,nickname:'Guest 0002'},
     }]);
-    expect((await read.activity(signedIn(b),{})).events).toEqual([]);
+    put(b,key,{
+      journeyPK:`FEED#${b}`, journeySK:`${occurredAt}#${eventId}#${key}`,
+      event:{eventId,type:'COSTUME_GIFT_SENT',senderId:b,itemId:'camel_hat_star_cap',
+        recipient:{id:a,type:'PLAYER'},occurredAt},
+    });
+    expect((await read.activity(signedIn(b),{})).events).toMatchObject([{
+      eventId,type:'COSTUME_GIFT_SENT',recipient:{id:a,nickname:'Guest 0001'},
+    }]);
     time += 24 * 3600000;
     expect((await read.activity(signedIn(a),{})).events).toEqual([]);
   });

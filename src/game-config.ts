@@ -41,6 +41,7 @@ export const journeyConfigSchema = z.union([
 export const jackpotConfigSchema = z.strictObject({ ticketCost: z.literal(1), weights: z.array(amount.max(10000)).length(6),
   rewards: z.array(amount).length(6), rewardType: z.literal('YallaPoint') })
   .refine(v => v.weights.reduce((a,b) => a+b,0) === 10000, 'Jackpot weights must sum to 10000');
+export const defaultCostumeGiftDailyLimit = 5;
 export const raidConfigSchema = z.strictObject({ ticketCost: z.literal(1), multiplier: positive, shieldMaximum: amount.max(3),
   playerWalletRaid: playerWalletRaidConfigSchema.optional(),
   playerAttackBuildingPriceBps: amount.max(10000).optional(),
@@ -48,6 +49,7 @@ export const raidConfigSchema = z.strictObject({ ticketCost: z.literal(1), multi
   bags: z.strictObject({count: positive.max(12), winners: positive.max(12), picks: positive.max(12),
     minGold: positive, maxGold: positive, goldCap: positive, costumePointPerWin: amount})
     .refine(b => b.winners <= b.count && b.picks <= b.count && b.minGold <= b.maxGold, 'Invalid RAID bag rules').optional(),
+  costumeGiftDailyLimit: amount.optional(),
   costumePrices: z.record(z.string().regex(/^[a-z0-9_-]{1,100}$/), positive).optional(),
   initialFacilityLevels: z.array(positive.max(5)).length(5), initialShieldCounts: z.array(amount.max(3)).length(6),
   eligibleUpgradeCost: positive, levelSource: z.literal('CONFIG_INITIAL'), shieldRule: z.literal('CONSUME_ONE_BLOCK_ALL'),

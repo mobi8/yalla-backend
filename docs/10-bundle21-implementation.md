@@ -2,6 +2,22 @@
 
 2026-11-17, Asia/Dubai. Backend `/Users/lewis/Developer/yalla-backend`, Unity `/Users/lewis/Developer/YallaJourney`.
 
+## 코스튬 상점과 선물
+
+- **구매** — `POST /bonuses/costumes/purchase`는 현재 판매 SKU, 충분한 CP, 제출한 가격 견적의 일치 여부를 검증한다. 이미 보유한 코스튬도 반복 구매할 수 있다. 성공 시 판매 가격만큼 CP를 차감하고 보유 수량에 1개를 더한다. 착용은 별도 API로 처리한다.
+- **선물** — `POST /bonuses/costumes/gift`는 실제 계정 간에 코스튬 1개를 이동한다. 동일 코스튬을 보유한 상대도 받을 수 있다. 재선물과 구매한 중복분도 허용하며, 발송 후 최소 1개가 남아야 한다. 자기 자신에게는 발송할 수 없다. 선물이나 감사 인사에 별도 시스템 보상은 없다.
+- **일일 한도** — `raid.data.costumeGiftDailyLimit`는 계정당 일일 발송 건수다. 생략 시 5, 0이면 발송 중단이다. 서버 UTC 00:00에 초기화되고, 아이템과 상대를 합산해 성공한 발송만 센다. 수신 횟수에는 한도를 적용하지 않는다. `GET /bonuses`와 성공한 선물 응답은 `giftDaily`로 한도와 잔여 횟수를 제공한다.
+- **저장과 재시도** — 구매는 CP·수량·요청 영수증을 함께 확정한다. 선물은 송수신 재고·발송 카운터·요청 영수증·양쪽 Activity를 한 DynamoDB 트랜잭션으로 확정한다. 같은 요청 UUID의 재시도는 기존 결과를 반환하고, 동시 발송은 버전 조건으로 재검증한다. 수신 코스튬은 확정 시 지급된다.
+- **기록** — 받은 기록과 감사는 기존 Activity를 사용한다. `GET /players/me/activity?scope=sent-gifts`는 인증된 송신자의 전송 영수증을 페이지로 반환하며, 이전에 보낸 기록도 조회할 수 있다. [Activity API](distance-ranking-and-activity.md)
+
+### 확인 상태
+
+| 구분 | 상태 |
+|---|---|
+| 구현 | 백엔드, Unity 및 LiveOps 소스에 반영 |
+| 검증 | 백엔드 테스트 214개 통과·1개 스킵, 타입 검사·빌드 통과. LiveOps 테스트 10개 통과. Unity C# 정적 컴파일 통과, Editor·iOS 종단간 미검증 |
+| 배포 | DEV Player Lambda에 중복 보유 허용·일일 한도·반복 구매 정책이 배포됐다. 활성 DEV 경제 릴리스의 발송 한도는 5다. 배포 패키지·API 인증 경로·Config를 확인했다. 새 Unity 클라이언트 배포 및 로그인 계정 종단간 검증은 미완료 |
+
 ## 완료 범위와 기준 상태
 
 시작 시 Backend `555c933`, Unity `67083d5`, 양쪽 main의 origin/main과 차이 0/0을 확인했다. 기존 Bundle 2와 Unity의 미추적 백업/캐시/중복 문서는 보존했다. 이번 변경은 작업 트리에 있으며 추가 커밋/푸시는 실행하지 않았다.

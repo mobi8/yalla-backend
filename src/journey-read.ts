@@ -2,6 +2,7 @@ import { activityCutoff, activityDisplayUntil, loadActivityPolicy } from './acti
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import { DynamoDBDocumentClient, GetCommand, QueryCommand, type QueryCommandInput } from '@aws-sdk/lib-dynamodb';
 import { z } from 'zod';
+import { costumeIds } from './costume-catalog.js';
 import { ApiError, decodeProgress, playerKey, playerNumberOptions, type PlayerRepository } from './repository.js';
 import { decimal, scaled } from './drop-economy.js';
 import { activityPartition, deltaPartition, distanceOrder, journeyIndex, privateActivity, totalPartition } from './journey-read-keys.js';
@@ -15,7 +16,12 @@ type Query = {
   partition: string; bounds?: Bounds; limit?: number; count?: boolean;
   start?: Pick<Row, 'PK' | 'SK' | 'journeySK'>;
 };
+const sentGiftPrefix = 'ECONOMY#OP#costume-gift:';
+const sentGiftReceipt = z.object({ itemId: z.enum(costumeIds), recipientId: z.uuid(), sentAt: z.iso.datetime() });
+type SentGiftRow = { SK: string; result?: unknown };
+
 export interface JourneyReadStore {
+  sentGiftReceipts?(player: string, limit: number, after?: string): Promise<{ rows: SentGiftRow[]; next?: string }>;
   get(player: string, key: string): Promise<Record<string, any> | undefined>;
   index(input: Query): Promise<{ rows: Row[]; count: number }>;
 }
@@ -27,6 +33,18 @@ export class DynamoJourneyReadStore implements JourneyReadStore {
       TableName: this.table, Key: playerKey(player, key), ConsistentRead: true,
     }))).Item;
   }
+  async sentGiftReceipts(player: string, limit: number, after?: string) {
+    const { PK } = playerKey(player, '');
+    const result = await this.client.send(new QueryCommand({
+      TableName: this.table, ConsistentRead: true, Limit: limit,
+      KeyConditionExpression: 'PK = :pk AND begins_with(SK, :prefix)',
+      ExpressionAttributeValues: { ':pk': PK, ':prefix': sentGiftPrefix },
+      ProjectionExpression: 'SK, #result', ExpressionAttributeNames: { '#result': 'result' },
+      ExclusiveStartKey: after ? { PK, SK: after } : undefined,
+    }));
+    return { rows: (result.Items ?? []) as SentGiftRow[], next: result.LastEvaluatedKey?.SK as string | undefined };
+  }
+
   async index({ partition, bounds, limit, count, start }: Query) {
     const condition = 'journeyPK = :pk';
     const values: Record<string, string> = { ':pk': partition };
@@ -65,7 +83,9 @@ const page = {
 export const rankingQuery = z.strictObject({
   ...page, scope: z.enum(['total', 'period']).default('total'), periodStart: z.iso.datetime().optional(),
 });
-export const activityQuery = z.strictObject({ ...page, limit: z.coerce.number().int().min(1).optional() });
+export const activityQuery = z.strictObject({
+  ...page, limit: z.coerce.number().int().min(1).optional(), scope: z.literal('sent-gifts').optional(),
+});
 type RankingQuery = z.infer<typeof rankingQuery>;
 type ActivityQuery = z.infer<typeof activityQuery>;
 const cursorData = z.tuple([z.string(), z.string().max(500)]);
@@ -198,8 +218,32 @@ export class JourneyReadService {
     };
   }
 
+  private async sentGiftHistory(player: string, query: ActivityQuery) {
+    const scope = `sent-gifts:${player}`;
+    const after = before(query.cursor, scope);
+    if (after && !after.startsWith(sentGiftPrefix)) throw new ApiError(400, 'INVALID_CURSOR');
+    if (!this.store.sentGiftReceipts) throw new ApiError(503, 'GIFT_HISTORY_UNAVAILABLE');
+    const { rows, next } = await this.store.sentGiftReceipts(player, Math.min(query.limit ?? 50, 50), after);
+    const gifts = rows.flatMap(row => {
+      const result = sentGiftReceipt.safeParse(row.result);
+      if (!result.success || !row.SK.startsWith(sentGiftPrefix)) return [];
+      return [{ ...result.data, requestId: row.SK.slice(sentGiftPrefix.length) }];
+    });
+    const profiles = await this.profiles(gifts.map(gift => gift.recipientId));
+    return {
+      playerId: player,
+      events: gifts.map<Record<string, unknown>>(gift => ({
+        eventId: `COSTUME_GIFT:${player}:${gift.requestId}`, type: 'COSTUME_GIFT_SENT',
+        occurredAt: gift.sentAt, itemId: gift.itemId,
+        recipient: { id: gift.recipientId, type: 'PLAYER', nickname: profiles.get(gift.recipientId)?.nickname ?? null },
+      })),
+      nextCursor: cursorFor(scope, next),
+    };
+  }
+
   async activity(principal: Principal, query: ActivityQuery) {
     const player = await this.owner(principal);
+    if (query.scope === 'sent-gifts') return this.sentGiftHistory(player, query);
     const partition = activityPartition(player);
     const cursor = before(query.cursor, partition);
     const now = this.clock();
@@ -227,7 +271,7 @@ export class JourneyReadService {
       const expiry = typeof item.activityExpiresAt === 'number' ? item.activityExpiresAt : undefined;
       const displayUntil = (occurredAt: unknown) => activityDisplayUntil(occurredAt, policy, expiry);
       if (/^FRIEND_HELP(?:_THANKS)?#/.test(row.SK) && item.recipientId === player &&
-          (item.type === 'FRIEND_HELP_REPAIR' || item.type === 'FRIEND_HELP_THANKS')) {
+          (item.type === 'FRIEND_HELP_REPAIR' || item.type === 'FRIEND_HELP_THANKS' || item.type === 'COSTUME_GIFT_THANKS')) {
         const { PK, SK, version, journeyPK, journeySK, activityExpiresAt, ...event } = item;
         const until = displayUntil(event.occurredAt);
         if (until > now) return { event, until, social: true as const };
@@ -235,8 +279,9 @@ export class JourneyReadService {
       }
       const event: ReturnType<typeof privateActivity> = row.SK.startsWith('ACTIVITY_FEED#')
         ? item.event : privateActivity(player, row.SK, item);
-      if (item.event?.type === 'COSTUME_GIFT') {
-        if (item.event.recipientId !== player) return;
+      if (item.event?.type === 'COSTUME_GIFT' || item.event?.type === 'COSTUME_GIFT_SENT') {
+        const owner = item.event.type === 'COSTUME_GIFT_SENT' ? item.event.senderId : item.event.recipientId;
+        if (owner !== player) return;
         const until = displayUntil(item.event.occurredAt);
         if (until > now) return { event: item.event, until, social: true as const };
         return;
@@ -247,7 +292,7 @@ export class JourneyReadService {
     }));
     const visible = batch.filter(record => record !== undefined);
     const senderSchema = z.object({ id: z.uuid(), type: z.literal('PLAYER') }).passthrough();
-    const senders = visible.map(record => record.social ? senderSchema.safeParse(record.event.sender).data : undefined);
+    const senders = visible.map(record => record.social ? senderSchema.safeParse(record.event.type === 'COSTUME_GIFT_SENT' ? record.event.recipient : record.event.sender).data : undefined);
     const participants = visible.flatMap(record => record.social ? [] :
       [record.event.attacker, record.event.defender].filter(party => party.type === 'PLAYER').map(party => party.id));
     const profiles = await this.profiles([...participants, ...senders.flatMap(sender => sender ? [sender.id] : [])]);
@@ -263,7 +308,8 @@ export class JourneyReadService {
       return profile ? {
         ...event,
         displayUntil,
-        sender: { ...sender, nickname: profile.nickname ?? sender.nickname, avatarId: profile.avatarId ?? sender.avatarId },
+        [event.type === 'COSTUME_GIFT_SENT' ? 'recipient' : 'sender']:
+          { ...sender, nickname: profile.nickname ?? sender.nickname, avatarId: profile.avatarId ?? sender.avatarId },
       } : { ...event, displayUntil };
     });
     return {

@@ -360,6 +360,25 @@ describe('Friend help cycle', () => {
     expect((await f.visit()).clover).toEqual(clover);
   });
 
+  it('lets only a gift recipient send one Activity thanks per costume gift', async () => {
+    const f = await helpFixture();
+    const eventId = `COSTUME_GIFT:${a}:${randomUUID()}`;
+    const giftKey = playerKey(b, `ACTIVITY_FEED#${eventId}`);
+    const occurredAt = new Date(f.clock()).toISOString();
+    f.store.rows.set(key(giftKey), {
+      ...giftKey, journeyPK: `FEED#${b}`, journeySK: `${occurredAt}#${eventId}#${giftKey.SK}`,
+      event: { eventId, type: 'COSTUME_GIFT', occurredAt, sender: {id: a, type: 'PLAYER'}, recipientId: b },
+    });
+    await expect(f.thanks(c, eventId)).rejects.toMatchObject({code: 'GIFT_EVENT_NOT_FOUND'});
+    expect(await Promise.all([f.thanks(b, eventId), f.thanks(b, eventId)])).toEqual([{thanked: true}, {thanked: true}]);
+    expect((await f.activity(a).activity(principal(a), {})).events).toEqual([
+      expect.objectContaining({type: 'COSTUME_GIFT_THANKS', originalGiftEventId: eventId, sender: expect.objectContaining({id: b})}),
+    ]);
+    expect((await f.activity(b).activity(principal(b), {})).events).toEqual([
+      expect.objectContaining({eventId, thanked: true}),
+    ]);
+  });
+
   it('recharges clover offline and retains the existing timer below capacity', async () => {
     const f = await helpFixture();
     const charge = 4 * 60 * 60 * 1000;

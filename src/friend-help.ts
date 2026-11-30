@@ -12,6 +12,8 @@ import { ApiError, decodeProgress, decodeWallet, encodeProgress, encodeWallet, p
 import { canHelpDamage, loadWorldCatalog, villageRepairCost, type WorldCatalog } from './world-config.js';
 
 const eventInput = z.strictObject({ eventId: z.uuid() });
+const giftEventId = z.string().regex(/^COSTUME_GIFT:[^:]+:[^:]+$/).max(128);
+const thanksInput = z.strictObject({ eventId: z.union([z.uuid(), giftEventId]) });
 const helperBot = DEFAULT_BOTS.bots[0]!;
 export const helperBotTarget = {
   targetId: `bot-${helperBot.id}`, code: `bot-${helperBot.id}`,
@@ -244,6 +246,32 @@ export class FriendHelpService {
     throw conflict();
   }
 
+  private async thankGift(player: string, eventId: string) {
+    const key = playerKey(player, 'ACTIVITY_FEED#' + eventId);
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const source = await this.store.get(key);
+      const gift = source?.event as Record<string, unknown> | undefined;
+      const sender = z.object({ id: z.uuid(), type: z.literal('PLAYER') }).safeParse(gift?.sender);
+      if (!source || gift?.type !== 'COSTUME_GIFT' || gift.eventId !== eventId ||
+          gift.recipientId !== player || !sender.success || sender.data.id === player)
+        throw new ApiError(404, 'GIFT_EVENT_NOT_FOUND');
+      const now = this.clock();
+      const expiry = typeof source.activityExpiresAt === 'number' ? source.activityExpiresAt : undefined;
+      if (typeof gift.occurredAt !== 'string' || Date.parse(gift.occurredAt) > now ||
+          !(activityDisplayUntil(gift.occurredAt, this.activityPolicy, expiry) > now))
+        throw new ApiError(409, 'GIFT_EVENT_EXPIRED');
+      if (gift.thanked === true) return { thanked: true };
+      const event = { eventId: `thanks:${eventId}`, originalGiftEventId: eventId, type: 'COSTUME_GIFT_THANKS',
+        occurredAt: new Date(now).toISOString(), sender: await this.party(player), recipientId: sender.data.id };
+      // The unique outgoing event guards both writes, including retries against older gift rows.
+      if (await this.store.commit([
+        { item: { ...source, event: { ...gift, thanked: true } } },
+        { item: indexedEvent(sender.data.id, thanksPrefix, event, this.activityPolicy), expected: null },
+      ])) return { thanked: true };
+    }
+    throw conflict();
+  }
+
   async route(player: string, route: string, query: unknown, body: () => unknown) {
     const parse = <T>(schema: z.ZodType<T>, input: unknown) => {
       const result = schema.safeParse(input);
@@ -253,7 +281,10 @@ export class FriendHelpService {
     switch (route) {
       case 'GET /friends/help/visit': return this.visit(player, parse(visitInput, query).targetId);
       case 'POST /friends/help/repair': return this.help(player, parse(helpInput, body()));
-      case 'POST /friends/help/thanks': return this.thanks(player, parse(eventInput, body()).eventId);
+      case 'POST /friends/help/thanks': {
+        const { eventId } = parse(thanksInput, body());
+        return eventId.startsWith('COSTUME_GIFT:') ? this.thankGift(player, eventId) : this.thanks(player, eventId);
+      }
       case 'GET /friends/help/unread': return { entries: (await this.store.list(playerKey(player, '').PK, unreadPrefix, 20)).map(row => row.event) };
       case 'POST /friends/help/read': {
         const { eventId } = parse(eventInput, body());

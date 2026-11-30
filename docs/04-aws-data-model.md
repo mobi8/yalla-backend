@@ -96,7 +96,7 @@ Energy는 서버 UTC로 기존 recharge 계산 순서까지 보전해야 한다.
 |---|---|
 | Raid / Jackpot | 별도 실행 상태·ticket inventory·결과 영수증을 추가하되 잔액 변경은 공통 Economy transaction에 포함. 보상·소비 규칙은 기존 구현을 기준으로 후속 설계 |
 | Collection | 심볼 진행·ticket/Shield·완성 권리를 추가하고 round 정산과 원자적으로 갱신. 거리 chest와 별도 권리이며 이번 단계에 새 지급 규칙을 추가하지 않음 |
-| Costume | 소유권·장착 데이터를 Inventory로 확장. 현재 미구현인 구매·획득 규칙을 새로 만들지 않음 |
+| Costume | PlayerTable의 `COSTUME`에 SKU별 수량·착용을 저장한다. 구매·선물·일일 카운터 모델은 [코스튬 상점과 선물](10-bundle21-implementation.md#코스튬-상점과-선물)을 참조한다. |
 | Ranking | Progress/확정 기록을 활용할 후속 조회 모델. Scene 샘플을 실제 순위로 이전하지 않음 |
 
 이 확장 항목들은 이번 문서에서 상세 모델이나 기능을 구현하지 않는다. 특히 기존 round 정산에는 Collection 변경도 포함되므로, 현재 게임에 서버 권한을 전환할 때는 이를 로컬 별도 commit으로 나누지 않도록 후속 설계를 완료해야 한다.

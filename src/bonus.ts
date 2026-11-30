@@ -15,7 +15,7 @@ import { DynamoDBDocumentClient } from '@aws-sdk/lib-dynamodb';
 import { z } from 'zod';
 import { ApiError, decodeProgress, decodeWallet, playerKey, playerNumberOptions, createDynamoRepository, type PlayerRepository } from './repository.js';
 import { DropService, DynamoDropStore, type DropStore, type Write, type Session } from './drop.js';
-import { GameConfigs, type ConfigSource, type GameConfig } from './game-config.js';
+import { defaultCostumeGiftDailyLimit, GameConfigs, type ConfigSource, type GameConfig } from './game-config.js';
 import { collectionSchema, newCollection, type Collection } from './drop-economy.js';
 import { buildingIds, loadWorldCatalog } from './world-config.js';
 import { currentVillageDamage, walletSchema, type Principal, type Save } from './model.js';
@@ -52,6 +52,14 @@ export function jackpotSegment(weights: number[], roll: number) {
   let sum = 0; for (let i = 0; i < weights.length; i++) { sum += weights[i]!; if (roll < sum) return i; }
   throw new Error('Invalid probability table');
 }
+const giftDailyKey = 'COSTUME#GIFT_DAILY';
+function dailyGiftStatus(counter: Item | undefined, limit: number, now: string) {
+  const day = now.slice(0, 10);
+  const used = counter?.day === day ? counter.count as number : 0;
+  const resetInSeconds = Math.ceil((Date.parse(day + 'T00:00:00.000Z') + 86400000 - Date.parse(now)) / 1000);
+  return { day, limit, used, remaining: Math.max(0, limit - used), resetInSeconds };
+}
+
 export class BonusService {
   constructor(private players: PlayerRepository, private db: BonusStore, private drops: DropService,
     private configs: ConfigSource = new GameConfigs(), private clock = Date.now, private roll = () => randomInt(10000), private botsConfig: BotsSource = new BotsConfigs(), private walletRaid = loadPlayerWalletRaidPolicy()) {}
@@ -109,9 +117,10 @@ export class BonusService {
         continue;
       }
       const active=state.raid.activeRaid;
-      const [bagRaid, costume]=await Promise.all([
+      const [bagRaid, costume, giftCounter]=await Promise.all([
         active?.eventType==='RAID' ? this.db.get(player,`RAID#${active.raidId}`) : undefined,
         this.db.get(player,'COSTUME'),
+        this.db.get(player,giftDailyKey),
       ]);
       const after=await this.db.get(player,'BONUS#STATE');
       if (state.version!==after?.version) continue;
@@ -131,6 +140,7 @@ export class BonusService {
       if (drop.collection?.version !== latestCollection?.version) continue;
       if (walletRaid.length && (await this.db.get(player,'WALLET'))?.version !== drop.save.wallet.version) continue;
       return {...drop,bonus:visibleState,incomingRaid,incomingActivity,bagRaid:publicRaidReceipt(bagRaid)??null,
+        giftDaily:dailyGiftStatus(giftCounter,currentRaidConfig.data.costumeGiftDailyLimit??defaultCostumeGiftDailyLimit,this.now()),
         costume:{ownedIds:costume?.ownedIds??[],quantities:costumeQuantities(costume),equipped:costume?.equipped??{},prices:currentRaidConfig.data.costumePrices??{}},settings:{jackpot:jackpotConfig,raid:raidConfig,
         collection:await this.configs.load('collection'),journey:await this.configs.load('journey')}};
     }
@@ -609,8 +619,7 @@ export class BonusService {
       const price=prices[input.itemId]!;
       if(input.expectedPrice!==undefined && input.expectedPrice!==price)throw new ApiError(409,'COSTUME_PRICE_CHANGED');
       const state=await this.state(player),ctx=await this.context(player),before=ctx.save.wallet;
-      const inventory=await this.db.get(player,'COSTUME'),ownedIds=inventory?.ownedIds??[];
-      if(ownedIds.includes(input.itemId))throw new ApiError(409,'COSTUME_ALREADY_OWNED');
+      const inventory=await this.db.get(player,'COSTUME');
       if((before.costumePoint??0)<price)throw new ApiError(409,'INSUFFICIENT_COSTUME_POINT');
       const now=this.now(),result={itemId:input.itemId,costumePointSpent:price};
       const wallet=walletSchema.parse({...before,...meta(now,before.version+1),costumePoint:before.costumePoint-price});
@@ -634,12 +643,15 @@ export class BonusService {
       if (receipt && receipt.requestHash !== requestHash) throw new ApiError(409, 'IDEMPOTENCY_CONFLICT');
       return receipt?.result;
     };
+    const config = await this.configs.load('raid');
+    const limit = config.data.costumeGiftDailyLimit ?? defaultCostumeGiftDailyLimit;
     const result = await this.retry(async () => {
       const previous = await replay();
       if (previous) return previous;
       // Only real accounts have a canonical UUID and a matching persisted PROFILE.
-      const [recipient, inventory, targetInventory] = await Promise.all([
-        this.db.get(recipientId, 'PROFILE'), this.db.get(player, 'COSTUME'), this.db.get(recipientId, 'COSTUME'),
+      const [recipient, inventory, targetInventory, giftCounter] = await Promise.all([
+        this.db.get(recipientId, 'PROFILE'), this.db.get(player, 'COSTUME'),
+        this.db.get(recipientId, 'COSTUME'), this.db.get(player, giftDailyKey),
       ]);
       if (recipient?.playerId !== recipientId || recipient.accountType !== 'guest')
         throw new ApiError(404, 'PLAYER_NOT_FOUND');
@@ -649,23 +661,39 @@ export class BonusService {
         throw new ApiError(409, 'COSTUME_GIFT_NO_DUPLICATE');
       }
       const now = this.now();
+      const daily = dailyGiftStatus(giftCounter, limit, now);
+      if (daily.remaining === 0) {
+        const concurrent = await replay();
+        if (concurrent) return concurrent;
+        throw new ApiError(409, 'COSTUME_GIFT_DAILY_LIMIT');
+      }
       const result = { itemId, recipientId, sentAt: now };
       const eventId = `COSTUME_GIFT:${player}:${requestId}`;
       const sk = `ACTIVITY_FEED#${eventId}`;
+      const giftActivity = {
+        journeySK: `${now}#${eventId}#${sk}`,
+        activityExpiresAt: activityExpiry(now, loadActivityPolicy()),
+      };
       await this.db.commit(player, [
         changeCostumeQuantity(inventory, itemId, -1, now),
+        { sk: giftDailyKey, expectedVersion: giftCounter?.version,
+          value: { ...meta(now, (giftCounter?.version ?? 0) + 1), day: daily.day, count: daily.used + 1 } },
         { ...changeCostumeQuantity(targetInventory, itemId, 1, now), owner: recipientId },
         { sk: key, value: { ...meta(now), operationId, operationType: 'costume-gift', requestHash, result, committedAt: now } },
         { sk, owner: recipientId, value: {
           event: { eventId, type: 'COSTUME_GIFT', occurredAt: now, sender: { id: player, type: 'PLAYER' }, recipientId, itemId },
-          journeyPK: activityPartition(recipientId), journeySK: `${now}#${eventId}#${sk}`,
-          activityExpiresAt: activityExpiry(now, loadActivityPolicy()),
+          ...giftActivity, journeyPK: activityPartition(recipientId),
+        } },
+        { sk, value: {
+          event: { eventId, type: 'COSTUME_GIFT_SENT', occurredAt: now, senderId: player,
+            recipient: { id: recipientId, type: 'PLAYER' }, itemId },
+          ...giftActivity, journeyPK: activityPartition(player),
         } },
       ]);
       return result;
     });
-    const inventory = await this.db.get(player, 'COSTUME');
-    return { result, costume: { ownedIds: inventory?.ownedIds ?? [], quantities: costumeQuantities(inventory), equipped: inventory?.equipped ?? {} } };
+    const [inventory, giftCounter] = await Promise.all([this.db.get(player, 'COSTUME'), this.db.get(player, giftDailyKey)]);
+    return { result, giftDaily: dailyGiftStatus(giftCounter, limit, this.now()), costume: { ownedIds: inventory?.ownedIds ?? [], quantities: costumeQuantities(inventory), equipped: inventory?.equipped ?? {} } };
   }
   async equipCostume(principal:Principal,input:z.infer<typeof costumeEquipInput>) {
     const player=await this.owner(principal),key=`COSTUME#EQUIP#${input.requestId}`,requestHash=hash(input);
