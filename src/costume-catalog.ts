@@ -1,3 +1,6 @@
+export const costumeSlotPrefixes = { HEAD: 'camel_hat_', GLASS: 'camel_glasses_', NECK: 'camel_neck_',
+  BODY: 'camel_back_', FEET: 'camel_shoes_', TAIL: 'camel_tail_' } as const;
+
 export const costumeIds = [
   'camel_hat_star_cap',
   'camel_hat_turkey',

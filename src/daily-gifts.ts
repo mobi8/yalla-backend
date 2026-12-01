@@ -37,7 +37,7 @@ export class DailyGiftsService {
     throw new ApiError(409, 'STATE_CHANGED_RETRY_SAME_REQUEST');
   }
 
-  async open(principal: Principal) {
+  async open(principal: Principal, includeBoard = false) {
     const player = await this.owner(principal);
     await this.retry(async () => {
       const previous = await this.store.get(player, stateKey) as State | undefined;
@@ -70,7 +70,16 @@ export class DailyGiftsService {
       ]);
     });
     const [oldest] = await this.store.list(player, pendingPrefix, 1, false);
-    if (!oldest) return { pending: null };
+    if (!oldest) {
+      if (!includeBoard) return { pending: null };
+      const state = await this.store.get(player, stateKey) as State | undefined;
+      if (!state) return { pending: null };
+      const config = await this.configs.load('daily-gifts');
+      const date = new Date(this.clock()).toISOString().slice(0, 10);
+      const set = dailyGiftSet(config.data, date);
+      const cards = set.days.map((row, index) => state.completed[index] ?? row);
+      return { pending: null, board: { day: state.day, cards } };
+    }
     const pending = oldest.receipt as Receipt;
     const [save, collection] = await Promise.all([this.players.read(player), this.store.get(player, 'COLLECTION')]);
     return { pending, save, ...(collection && { collection }) };

@@ -1,11 +1,12 @@
+import { welcomeEligibilityKey } from './distance-boxes.js';
 import { GameConfigs, type ConfigSource } from './game-config.js';
 import { BotsConfigs, type BotsSource } from './bots-config.js';
 import { newBonusState, syncRaidBots } from './raid-bots.js';
-import { createHash } from 'node:crypto';
+import { createHash, randomInt } from 'node:crypto';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import { DynamoDBDocumentClient, GetCommand, TransactGetCommand, TransactWriteCommand, NumberValue,
   type TransactWriteCommandInput } from '@aws-sdk/lib-dynamodb';
-import { profileSchema, progressSchema, walletSchema, type Principal, type Profile, type Save } from './model.js';
+import { playerAvatarIds, profileSchema, progressSchema, walletSchema, type Principal, type Profile, type Save } from './model.js';
 import { journeyReadKeys, withoutJourneyKeys } from './journey-read-keys.js';
 import { starterItems } from './starter.js';
 import { newIncomingSchedule } from './incoming-raid.js';
@@ -22,6 +23,7 @@ export interface PlayerRepository {
 type Writes = NonNullable<TransactWriteCommandInput['TransactItems']>;
 export const authKey = (p: Principal) => ({ PK: `AUTH#${p.provider}#${p.subject}`, SK: 'PLAYER' });
 export const playerKey = (id: string, SK: string) => ({ PK: `PLAYER#${id}`, SK });
+export const firstDropWinKey = 'DROP#FIRST_WIN';
 const stripKey = (item: Record<string, unknown>) => {
   const { PK, SK, ...value } = item; return value;
 };
@@ -73,6 +75,7 @@ export const playerNumberOptions = {
 };
 
 const nicknameCounterKey = { PK: 'SYSTEM#PLAYER_NICKNAME', SK: 'COUNTER' };
+const guestNicknamePrefixes = ['Habibi', 'Sunny', 'Goldie', 'Sultan', 'NomNom', 'Oasis', 'Momo', 'Lucky', 'Yalla'] as const;
 const needsNickname = (value: unknown) =>
   value == null || (typeof value === 'string' && ['', 'YOU'].includes(value.trim()));
 
@@ -141,8 +144,8 @@ export class DynamoPlayerRepository implements PlayerRepository {
       const profile = readProfile(Item, playerId);
       const previousNumber = previousDefault.exec(profile.nickname)?.[1];
       if (!previousNumber && !needsNickname(profile.nickname)) return profile;
-      const allocation = previousNumber ? undefined : await this.nextNickname();
-      const nickname = allocation?.nickname ?? `Guest ${previousNumber}`;
+      const allocation = previousNumber ? undefined : await this.nextNicknameNumber();
+      const nickname = `Guest ${allocation?.number ?? previousNumber}`;
       const updated = { ...profile, nickname, version: profile.version + 1, updatedAt: new Date().toISOString() };
       await this.commit([...(allocation ? [allocation.write] : []), { Put: {
         TableName: this.table, Item: { ...playerKey(playerId, 'PROFILE'), ...updated },
@@ -156,7 +159,7 @@ export class DynamoPlayerRepository implements PlayerRepository {
     });
   }
 
-  private async nextNickname() {
+  private async nextNicknameNumber() {
     const { Item } = await this.client.send(new GetCommand({
       TableName: this.table, Key: nicknameCounterKey, ConsistentRead: true,
     }));
@@ -169,7 +172,7 @@ export class DynamoPlayerRepository implements PlayerRepository {
       ConditionExpression: Item ? 'lastNumber = :last' : 'attribute_not_exists(PK)',
       ...(Item ? { ExpressionAttributeValues: { ':last': last } } : {}),
     } };
-    return { nickname: `Guest ${String(number).padStart(4, '0')}`, write };
+    return { number: String(number).padStart(4, '0'), write };
   }
 
   private async retryProfileWrite<T>(write: () => Promise<T>): Promise<T> {
@@ -199,15 +202,20 @@ export class DynamoPlayerRepository implements PlayerRepository {
       put({ ...playerKey(profile.playerId, 'PROFILE'), ...profile }),
       put({ ...playerKey(profile.playerId, 'PROGRESS'), ...encodeProgress(progress), ...journeyReadKeys(profile.playerId, 'PROGRESS', progress) }),
       ...starterItems(save, principal).map(put),
+      put({ ...playerKey(profile.playerId, welcomeEligibilityKey), schemaVersion: 1,
+        version: 1, updatedAt: profile.createdAt }),
+      put({ ...playerKey(profile.playerId, firstDropWinKey), schemaVersion: 1, version: 1, updatedAt: profile.createdAt }),
       put({ ...playerKey(profile.playerId, 'BONUS#STATE'), ...newBonusState(profile.createdAt, bots) }),
       put({ ...playerKey(profile.playerId, 'INCOMING#SCHEDULE'), ...newIncomingSchedule(profile.playerId, Date.parse(profile.createdAt)) }),
     ];
     if (!needsNickname(profile.nickname)) return this.commit(writes);
+    const prefix = principal.provider === 'guest' ? guestNicknamePrefixes[randomInt(guestNicknamePrefixes.length)]! : 'Guest';
+    const avatarId = principal.provider === 'guest' ? playerAvatarIds[randomInt(playerAvatarIds.length)]! : profile.avatarId;
     await this.retryProfileWrite(async () => {
       // Preserve the existing auth-link condition and avoid retrying a losing duplicate guest creation.
       if (await this.find(principal)) throw new ApiError(409, 'PLAYER_ALREADY_EXISTS');
-      const { nickname, write } = await this.nextNickname();
-      const namedProfile = { ...profile, nickname };
+      const { number, write } = await this.nextNicknameNumber();
+      const namedProfile = { ...profile, nickname: `${prefix} ${number}`, avatarId };
       const namedWrites = [...writes];
       namedWrites[1] = put({ ...playerKey(profile.playerId, 'PROFILE'), ...namedProfile });
       await this.commit([write, ...namedWrites]);

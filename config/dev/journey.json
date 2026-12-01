@@ -1,9 +1,17 @@
 {
   "schemaVersion": 1,
   "environment": "dev",
-  "version": "journey-v2",
+  "version": "journey-v3",
   "data": {
     "distancePerChest": "300",
+    "distanceBoxes": [
+      { "id": "welcome", "distance": "5", "boxId": "welcome", "repeat": "ONCE", "priority": 1 },
+      { "id": "journey", "distance": "300", "boxId": "journey", "repeat": "REPEATING", "priority": 0 }
+    ],
+    "costumeBoxes": {
+      "welcome": { "pool": [{ "itemId": "camel_glasses_gold", "weight": 10000 }] },
+      "special": { "enabled": false, "pool": [{ "itemId": "camel_hat_star_cap", "weight": 10000 }] }
+    },
     "rewards": [
       { "rewardType": "YallaPoint", "rewardAmount": 100, "weight": 3500 },
       { "rewardType": "YallaPoint", "rewardAmount": 250, "weight": 2500 },

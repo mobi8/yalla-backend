@@ -3,7 +3,7 @@ import { DEFAULT_BOTS } from '../src/bots-config.js';
 import { parseConfig } from '../src/game-config.js';
 import { describe, it, expect, vi } from 'vitest';
 import { GetCommand, NumberValue, TransactGetCommand, TransactWriteCommand, type DynamoDBDocumentClient } from '@aws-sdk/lib-dynamodb';
-import { decimalString, longString, newSave, progressSchema, type Save, type Principal } from '../src/model.js';
+import { decimalString, longString, newSave, playerAvatarIds, progressSchema, type Save, type Principal } from '../src/model.js';
 import { DynamoPlayerRepository, authKey, type PlayerRepository } from '../src/repository.js';
 import { PlayerService } from '../src/service.js';
 import { createHandler, cognitoContext, type HttpEvent } from '../src/handler.js';
@@ -168,7 +168,10 @@ describe('DynamoDB contracts (mocked SDK, no AWS calls)', () => {
     expect(send).toHaveBeenCalledTimes(1);
     const command = send.mock.calls[0]![0] as TransactWriteCommand;
     expect(command).toBeInstanceOf(TransactWriteCommand);
-    expect(command.input.TransactItems).toHaveLength(8);
+    expect(command.input.TransactItems).toHaveLength(10);
+    expect(command.input.TransactItems?.some(write => write.Put?.Item?.SK === 'DROP#FIRST_WIN')).toBe(true);
+    expect(command.input.TransactItems?.find(write => write.Put?.Item?.SK === 'JOURNEY#WELCOME_ELIGIBLE')?.Put?.Item)
+      .toMatchObject({ version: 1, updatedAt: s.profile.createdAt });
     expect(command.input.TransactItems?.find(write => write.Put?.Item?.SK === 'BONUS#STATE')?.Put?.Item?.raid.bots).toHaveLength(10);
     expect(command.input.TransactItems?.every(w => w.Put?.ConditionExpression === 'attribute_not_exists(PK)')).toBe(true);
     expect(command.input.TransactItems?.[2]?.Put?.Item?.distance.toString()).toBe(s.progress.distance);
@@ -231,7 +234,11 @@ describe('Persistent default nickname assignment', () => {
     const service = new PlayerService(repository, save);
     const guests = Array.from({ length: 8 }, (_, i) => ({ ...principal, subject: `guest-${i}` }));
     const results = await Promise.all(guests.map(guest => service.createGuest(guest)));
-    expect(results.map(r => r.save.profile.nickname).sort()).toEqual(guests.map((_, i) => `Guest 000${i + 1}`));
+    for (const { save: { profile } } of results) {
+      expect(profile.nickname).toMatch(/^(Habibi|Sunny|Goldie|Sultan|NomNom|Oasis|Momo|Lucky|Yalla) [0-9]{4}$/);
+      expect(playerAvatarIds).toContain(profile.avatarId);
+    }
+    expect(results.map(r => r.save.profile.nickname.split(' ')[1]).sort()).toEqual(guests.map((_, i) => `000${i + 1}`));
     const reconnects = await Promise.all(guests.map(guest => service.read(guest)));
     expect(reconnects).toEqual(results.map(r => r.save));
     expect(data.get('SYSTEM#PLAYER_NICKNAME/COUNTER')?.lastNumber).toBe(8);
@@ -241,7 +248,7 @@ describe('Persistent default nickname assignment', () => {
     const { repository, data } = nicknameTable();
     const service = new PlayerService(repository, save);
     const { save: first } = await service.createGuest(principal);
-    expect(first.profile.nickname).toBe('Guest 0001');
+    expect(first.profile.nickname).toMatch(/ 0001$/);
     const legacy = ['YOU', '', '  ', undefined, null, 'Desert Rider', 'You'].map(nickname => ({ ...save().profile, nickname }));
     for (const profile of legacy)
       data.set(`PLAYER#${profile.playerId}/PROFILE`, profile);

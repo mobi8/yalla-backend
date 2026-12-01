@@ -1202,6 +1202,21 @@
                   }
                 },
                 {
+                  "Fn::If": [
+                    "IsDev",
+                    {
+                      "Effect": "Allow",
+                      "Action": "ssm:GetParameter",
+                      "Resource": {
+                        "Fn::Sub": "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/yalla/dev/chottulink/integration-key"
+                      }
+                    },
+                    {
+                      "Ref": "AWS::NoValue"
+                    }
+                  ]
+                },
+                {
                   "Effect": "Allow",
                   "Action": "dynamodb:ConditionCheckItem",
                   "Resource": {
@@ -1340,6 +1355,15 @@
             "PHYSICS_VERSION": "fixed-fresh-round-v1",
             "COGNITO_ISSUER": {
               "Fn::Sub": "https://cognito-idp.${AWS::Region}.amazonaws.com/${UserPool}"
+            },
+            "CHOTTULINK_API_KEY_PARAMETER": {
+              "Fn::If": [
+                "IsDev",
+                "/yalla/dev/chottulink/integration-key",
+                {
+                  "Ref": "AWS::NoValue"
+                }
+              ]
             },
             "PLAYER_RAID_BAG_WEIGHTS_BPS": {
               "Ref": "PlayerRaidBagWeightsBps"
@@ -1639,6 +1663,33 @@
           "Ref": "Api"
         },
         "RouteKey": "POST /drop/sessions",
+        "Target": {
+          "Fn::Join": [
+            "/",
+            [
+              "integrations",
+              {
+                "Ref": "PlayerIntegration"
+              }
+            ]
+          ]
+        },
+        "AuthorizationType": "JWT",
+        "AuthorizerId": {
+          "Ref": "JwtAuthorizer"
+        },
+        "AuthorizationScopes": [
+          "aws.cognito.signin.user.admin"
+        ]
+      }
+    },
+    "DropChestClaimRoute": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "Api"
+        },
+        "RouteKey": "POST /drop/chests/claim",
         "Target": {
           "Fn::Join": [
             "/",
@@ -2598,6 +2649,26 @@
           "Ref": "Api"
         },
         "RouteKey": "GET /friends/code",
+        "Target": {
+          "Fn::Sub": "integrations/${PlayerIntegration}"
+        },
+        "AuthorizationType": "JWT",
+        "AuthorizerId": {
+          "Ref": "JwtAuthorizer"
+        },
+        "AuthorizationScopes": [
+          "aws.cognito.signin.user.admin"
+        ]
+      }
+    },
+    "FriendsInviteLinkRoute": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Condition": "IsDev",
+      "Properties": {
+        "ApiId": {
+          "Ref": "Api"
+        },
+        "RouteKey": "POST /friends/invite-link",
         "Target": {
           "Fn::Sub": "integrations/${PlayerIntegration}"
         },

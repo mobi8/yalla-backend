@@ -1,3 +1,4 @@
+import type { FriendInviteLinks } from './friend-invite-links.js';
 import type { ReferralService } from './referral.js';
 import { referralQualification } from './referral-qualification.js';
 import { randomInt, randomUUID } from 'node:crypto';
@@ -52,7 +53,7 @@ export class FriendsService {
   constructor(private store: FriendsStore, private players: Pick<PlayerRepository,'find'>,
     private journey: Pick<JourneyReadService,'currentPeriodDistances'|'recentRankedPlayers'>, private bots: BotsSource,
     private clock = Date.now, private mintCode = newCode, private friendHelp?: FriendHelpService, private cumulativeRank?: FriendsRankingService,
-    private referrals?: ReferralService) {}
+    private referrals?: ReferralService, private inviteLinks?: FriendInviteLinks) {}
 
   async code(player: string): Promise<string> {
     for (let attempt = 0; attempt < 8; attempt++) {
@@ -247,6 +248,11 @@ export class FriendsService {
         return this.referrals ? this.referrals.state(player) : { enabled: false, tiers: [] };
       case 'POST /friends/referral/claim':
         return this.referrals ? this.referrals.claim(player, readBody()) : fail(409, 'REFERRAL_DISABLED');
+      case 'POST /friends/invite-link': {
+        parse(z.strictObject({}), readBody());
+        if (!this.inviteLinks) return fail(503, 'INVITE_LINK_UNAVAILABLE');
+        return { url: await this.inviteLinks.create(player, await this.code(player)) };
+      }
       case 'GET /friends/code': return { code: await this.code(player) };
       case 'GET /friends/search': {
         if (query && typeof query === 'object' && 'playerId' in query) {

@@ -23,18 +23,19 @@ export function validatePool(text: string, file: string): AssignedSet[] {
       physicsVersion: process.env.PHYSICS_VERSION ?? 'fixed-fresh-round-v1', order, expected };
   });
 }
-export interface PoolSource { pick(): Promise<AssignedSet> }
+export interface PoolSource { pick(expectedColor?: Outcome['color']): Promise<AssignedSet> }
 export class ResultPools implements PoolSource {
   private cached: AssignedSet[] = []; private expires = 0; private loading?: Promise<void>;
   constructor(private s3 = new S3Client({}), private bucket = process.env.RESULT_POOL_BUCKET ?? '',
     private prefix = process.env.RESULT_POOL_PREFIX ?? 'result-pools/v1/', private clock = Date.now) {}
-  async pick(): Promise<AssignedSet> {
+  async pick(expectedColor?: Outcome['color']): Promise<AssignedSet> {
     if (this.clock() >= this.expires) {
       this.loading ??= this.refresh().finally(() => { this.loading = undefined; });
       await this.loading;
     }
-    if (!this.cached.length) throw new ApiError(503, 'RESULT_POOL_UNAVAILABLE');
-    return structuredClone(this.cached[randomInt(this.cached.length)]!);
+    const eligible = expectedColor ? this.cached.filter(set => set.expected.color === expectedColor) : this.cached;
+    if (!eligible.length) throw new ApiError(503, 'RESULT_POOL_UNAVAILABLE');
+    return structuredClone(eligible[randomInt(eligible.length)]!);
   }
   private async refresh() {
     const sets: AssignedSet[] = []; let token: string | undefined;

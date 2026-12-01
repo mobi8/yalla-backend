@@ -1,3 +1,5 @@
+import { type ConfigSource, GameConfigs } from './game-config.js';
+import { distanceChestsKey, welcomeEligibilityKey } from './distance-boxes.js';
 import { activityCutoff, activityDisplayUntil, loadActivityPolicy } from './activity-policy.js';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import { DynamoDBDocumentClient, GetCommand, QueryCommand, type QueryCommandInput } from '@aws-sdk/lib-dynamodb';
@@ -113,7 +115,7 @@ type Score = { player: string; order: string; distance: string };
 export class JourneyReadService {
   private cachedPeriod?: { start: string; expires: number; scores: Promise<Score[]> };
   constructor(private players: Pick<PlayerRepository, 'find'>, private store: JourneyReadStore,
-    private days: number, private clock = Date.now, private activityPolicy = loadActivityPolicy()) {}
+    private days: number, private clock = Date.now, private activityPolicy = loadActivityPolicy(), private configs?: ConfigSource) {}
 
   private async owner(principal: Principal) {
     const player = await this.players.find(principal);
@@ -312,15 +314,28 @@ export class JourneyReadService {
           { ...sender, nickname: profile.nickname ?? sender.nickname, avatarId: profile.avatarId ?? sender.avatarId },
       } : { ...event, displayUntil };
     });
+    let showWelcomeBanner = false;
+    if (events.length === 0 && !cursor && this.configs && await this.store.get(player, welcomeEligibilityKey)) {
+      const chests = await this.store.get(player, distanceChestsKey);
+      const welcome = chests?.boxReceipts?.find((box: { boxId: string }) => box.boxId === 'welcome');
+      if (chests?.welcomeClaimed) showWelcomeBanner = false;
+      else if (welcome) showWelcomeBanner = !welcome.claimedAt;
+      else {
+        const journey = await this.configs.load('journey').catch(() => undefined);
+        const rule = journey?.data.distanceBoxes?.find(box => box.boxId === 'welcome');
+        showWelcomeBanner = !!rule && journey?.data.costumeBoxes?.welcome?.enabled !== false;
+      }
+    }
     return {
+      ...(showWelcomeBanner ? { showWelcomeBanner: true } : {}),
       events, playerId: player, serverTime: new Date(now).toISOString(),
       nextCursor: cursorFor(partition, remaining.length > limit ? selected.at(-1)?.journeySK : undefined),
     };
   }
 }
 
-export function createJourneyReadService(table: string, players: PlayerRepository) {
+export function createJourneyReadService(table: string, players: PlayerRepository, configs: ConfigSource = new GameConfigs()) {
   const parsed = z.coerce.number().int().min(1).max(31).parse(process.env.RANKING_PERIOD_DAYS ?? '1');
   const client = DynamoDBDocumentClient.from(new DynamoDBClient({}), { unmarshallOptions: playerNumberOptions });
-  return new JourneyReadService(players, new DynamoJourneyReadStore(client, table), parsed);
+  return new JourneyReadService(players, new DynamoJourneyReadStore(client, table), parsed, Date.now, loadActivityPolicy(), configs);
 }

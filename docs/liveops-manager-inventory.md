@@ -8,6 +8,10 @@
 
 DEV용 웹 관리 화면과 원자적 경제 릴리스는 [yalla-ops 실행 가이드](../../yalla-ops/README.md#dev-liveops)를 참조한다. DEV 조회·검증에 사용할 수 있으며 게시 잠금이 기본이다. Drop 정산 요율은 이제 서버의 Journey Config에 포함할 수 있다. 기존 값과 진행 중 라운드의 규칙은 유지된다. 아래 표는 변경 전 조사 당시의 배포 상태다.
 
+### Welcome Box 및 순차 거리 상자
+
+DEV 저장소 기본안은 Welcome 5m / 신규 계정 1회와 Journey 300m / 반복이다. Special은 독립 보상표가 비활성 상태다. LiveOps에서 상자 종류·필요 거리·지급 방식·우선순위를 편집한다. Welcome/Special 풀은 Journey 보상표와 별도로 검증하되 같은 경제 릴리스로 게시한다. 로컬 구현과 DEV 배포 상태는 구분한다. [지급·수령 및 배포 계약](distance-ranking-and-activity.md#welcome-box와-거리-상자-진행)
+
 ### Daily Gifts 출석 보상
 
 - 서버는 해당 UTC 날짜의 첫 출석 요청에 하루 한 번 지급한다. 미접속일은 출석 단계를 소모하지 않으며 DAY 7 다음 출석일은 DAY 1이다.

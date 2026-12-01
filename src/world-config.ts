@@ -15,14 +15,12 @@ export const worldBuildingsSchema=z.strictObject({releaseId:z.string().min(1),de
  worldOverrides:z.partialRecord(id,z.strictObject({upgradePrices:prices.optional(),buildingOverrides:z.partialRecord(z.enum(buildingIds),z.strictObject({displayName:z.string().min(1).optional(),upgradePrices:prices.optional(),layout:layout.optional(),levelAssetKeys:z.array(asset.nullable()).length(5).optional()})).optional()}))});
 export const costumeBoxIds = ['bronze', 'silver', 'gold'] as const;
 const costumeBoxId = z.enum(costumeBoxIds);
-const costumeBoxSchema = z.strictObject({
- energy: amount, costumePoint: amount, yallaPoint: amount,
- pool: z.array(z.strictObject({
-  itemId: z.enum(costumeIds), weight: z.number().int().min(1).max(10000),
- })).min(1).max(costumeIds.length),
-}).refine(box => new Set(box.pool.map(entry => entry.itemId)).size === box.pool.length,
- 'Duplicate costume ID in box').refine(box => box.pool.reduce((sum, entry) => sum + entry.weight, 0) === 10000,
- 'Costume box weights must total 10,000 BPS');
+export const costumeBoxPool = z.array(z.strictObject({
+ itemId: z.enum(costumeIds), weight: z.number().int().min(1).max(10000),
+})).min(1).max(costumeIds.length)
+ .refine(pool => new Set(pool.map(entry => entry.itemId)).size === pool.length, 'Duplicate costume ID in box')
+ .refine(pool => pool.reduce((sum, entry) => sum + entry.weight, 0) === 10000, 'Costume box weights must total 10,000 BPS');
+const costumeBoxSchema = z.strictObject({ energy: amount, costumePoint: amount, yallaPoint: amount, pool: costumeBoxPool });
 const legacyReward = z.strictObject({
  type: z.string().regex(/^[A-Z][A-Z0-9_]{0,63}$/), amount: amount.optional(), itemId: z.string().min(1).max(100).optional(),
 });

@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { parseConfig, type ConfigSource } from '../src/game-config.js';
 import { describe, expect, it, vi } from 'vitest';
 import { QueryCommand, TransactWriteCommand, type DynamoDBDocumentClient } from '@aws-sdk/lib-dynamodb';
 import { DynamoDropStore } from '../src/drop.js';
@@ -12,7 +14,7 @@ import { loadActivityPolicy, type ActivityPolicy } from '../src/activity-policy.
 
 const now = Date.parse('2026-11-19T12:00:00.000Z');
 const signedIn = (subject:string):Principal => ({ provider:'guest', subject });
-function fixture(policy = loadActivityPolicy(), clock = () => now) {
+function fixture(policy = loadActivityPolicy(), clock = () => now, configs?: ConfigSource) {
   const first = newSave(), second = newSave(), third = newSave();
   const [a,b,c] = [first,second,third].map(save=>save.profile.playerId) as [string,string,string];
   const items = new Map<string,Record<string,any>>();
@@ -43,7 +45,7 @@ function fixture(policy = loadActivityPolicy(), clock = () => now) {
       }))};
     },
   };
-  const read = new JourneyReadService({find:async p=>[a,b,c].includes(p.subject)?p.subject:undefined},store,1,clock,policy);
+  const read = new JourneyReadService({find:async p=>[a,b,c].includes(p.subject)?p.subject:undefined},store,1,clock,policy,configs);
   return {a,b,c,put,read};
 }
 const attack = (player:string, sequence:number, outcome:'HIT'|'BLOCKED', occurredAt = '2026-11-19T10:00:00Z') => ({
@@ -248,6 +250,22 @@ describe('Journey read APIs',()=>{
       eventId: `ATTACK:${a}:2`, outcome: 'BLOCKED', displayUntil: '2026-11-19T12:00:01.000Z',
     }]);
     expect(result.events[0]).not.toHaveProperty('activityExpiresAt');
+  });
+
+  it('shows the Welcome banner only for an eligible empty feed until the reward is claimed', async () => {
+    const configs: ConfigSource = { load: async name => parseConfig(name,
+      readFileSync(new URL(`../config/dev/${name}.json`, import.meta.url), 'utf8'), 'dev') };
+    const { a, b, read, put } = fixture(undefined, undefined, configs);
+    put(a, 'JOURNEY#WELCOME_ELIGIBLE', { version: 1 });
+    expect(await read.activity(signedIn(a), {})).toMatchObject({ showWelcomeBanner: true, events: [] });
+    expect(await read.activity(signedIn(b), {})).not.toHaveProperty('showWelcomeBanner');
+    put(b, 'JOURNEY#WELCOME_ELIGIBLE', { version: 1 });
+    put(b, 'INCOMING#RECEIPT#1', attack(b, 1, 'HIT'));
+    const withActivity = await read.activity(signedIn(b), {});
+    expect(withActivity.events).toHaveLength(1);
+    expect(withActivity).not.toHaveProperty('showWelcomeBanner');
+    put(a, 'JOURNEY#CHESTS', { welcomeClaimed: true });
+    expect(await read.activity(signedIn(a), {})).not.toHaveProperty('showWelcomeBanner');
   });
 
   it('bounds the existing descending GSI Query and skips hydration for an empty window', async () => {

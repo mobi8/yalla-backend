@@ -7,7 +7,7 @@ import { DropService, type DropStore, type Write, type Session } from '../src/dr
 import { newSave, type Principal, type Save } from '../src/model.js';
 import { recharge, settle as settleConfigured, newCollection } from '../src/drop-economy.js';
 import { ResultPools, validatePool } from '../src/pools.js';
-import type { PlayerRepository } from '../src/repository.js';
+import { firstDropWinKey, type PlayerRepository } from '../src/repository.js';
 import type { S3Client } from '@aws-sdk/client-s3';
 const configs: ConfigSource = { load: async <K extends ConfigName>(name:K) => parseConfig(name,readFileSync(new URL(`../config/dev/${name}.json`,import.meta.url),'utf8'),'dev') };
 const rules = parseConfig('collection',readFileSync(new URL('../config/dev/collection.json',import.meta.url),'utf8'),'dev').data;
@@ -28,12 +28,17 @@ function fixture(rollEvent?: () => number, source = configs) {
       for (const w of writes) if (w.expectedVersion === undefined ? items.has(w.sk) : items.get(w.sk)?.version !== w.expectedVersion) {
         const e = new Error(); e.name = 'TransactionCanceledException'; throw e;
       }
-      for (const w of writes) items.set(w.sk, structuredClone(w.value));
+      for (const w of writes) {
+        if (w.delete) items.delete(w.sk);
+        else items.set(w.sk, structuredClone(w.value));
+      }
     } };
   const players: PlayerRepository = { find: async p => p.subject === 'p' ? player : undefined,
     read: async () => structuredClone({ profile: items.get('PROFILE'), progress: items.get('PROGRESS'), wallet: items.get('WALLET') }) as Save,
     create: async () => {} };
-  const service = new DropService(players, db, { pick: async () => structuredClone(assigned) }, () => time, undefined, source, rollEvent);
+  const service = new DropService(players, db, { pick: async expectedColor => structuredClone(expectedColor
+    ? { ...assigned, expected: { ball: 'Ball001', color: expectedColor, symbol: 'Y' } } : assigned) },
+    () => time, undefined, source, rollEvent);
   return { service, items, db, advance: (ms: number) => { time += ms; } };
 }
 describe('server drop economy', () => {
@@ -61,6 +66,34 @@ describe('server drop economy', () => {
   });
 });
 describe('drop transaction lifecycle', () => {
+  it('guarantees only the first settled drop for a newly registered guest', async () => {
+    const { service, items, advance } = fixture();
+    items.set(firstDropWinKey, { version: 1 });
+    const session = (await service.open(principal)).session!.sessionId;
+    const cancelled = (await service.begin(principal, session, input())).round!;
+    advance(120_000);
+    await service.cancel(principal, session, cancelled.roundId, { requestId: input().requestId, reason: 'PHYSICS_TIMEOUT' });
+    expect(items.has(firstDropWinKey)).toBe(true);
+
+    const firstInput = input('22222222-2222-4222-8222-222222222222');
+    const first = (await service.begin(principal, session, firstInput)).round!;
+    expect(first.expected.color).toBe(firstInput.prediction);
+    const submission = { requestId: firstInput.requestId, actual, physicsVersion: assigned.physicsVersion };
+    const settled = await service.submit(principal, session, first.roundId, submission);
+    expect(settled.round).toMatchObject({
+      actual: first.expected, observedActual: actual, matchStatus: 'MISMATCH', reward: { multiplier: 2 },
+    });
+    expect(items.has(firstDropWinKey)).toBe(false);
+    const replay = await service.submit(principal, session, first.roundId, submission);
+    expect(replay.round).toEqual(settled.round);
+    expect(replay.save.wallet).toEqual(settled.save.wallet);
+
+    const secondInput = input('33333333-3333-4333-8333-333333333333');
+    const second = (await service.begin(principal, session, secondInput)).round!;
+    expect(second.expected.color).toBe('BLUE');
+    const unassisted = await service.submit(principal, session, second.roundId, { ...submission, requestId: secondInput.requestId });
+    expect(unassisted.round).toMatchObject({ actual, reward: { multiplier: 1 } });
+  });
   it('pins remote distance and point rates when a round is issued', async () => {
     let yallaPoint = 10;
     const source: ConfigSource = { load: async name => {
@@ -334,5 +367,131 @@ describe('result pool validation and cache', () => {
     expect((await pools.pick()).poolFileId).toBe(key);
     expect(listings).toBe(2);
     expect(reads).toEqual([key, key]);
+  });
+});
+
+describe('sequential distance boxes', () => {
+  const eligible = 'JOURNEY#WELCOME_ELIGIBLE';
+  const actualGold = { ...actual, color: 'GOLD' as const, symbol: 'Camel' as const };
+
+  async function play(f: ReturnType<typeof fixture>, session: string, index: number,
+    options: { gold?: boolean; energy?: number } = {}) {
+    const requestId = `11111111-1111-4111-8111-${String(index).padStart(12, '0')}`;
+    const issued = await f.service.begin(principal, session, { requestId,
+      prediction: options.gold ? 'GOLD' : 'RED', energyCost: options.energy ?? 1 });
+    const result = { requestId, actual: options.gold ? actualGold : actual, physicsVersion: assigned.physicsVersion };
+    return { snapshot: await f.service.submit(principal, session, issued.round!.roundId, result),
+      replay: () => f.service.submit(principal, session, issued.round!.roundId, result) };
+  }
+
+  it('gates Welcome by account creation and applies 5m before the existing 300m repeat', async () => {
+    const f = fixture(); f.items.set(eligible, { version: 1 });
+    const session = (await f.service.open(principal)).session!;
+    expect((await f.service.active(principal)).activeDistanceBox)
+      .toMatchObject({ boxId: 'welcome', distance: '5', progress: '0', pending: false });
+
+    const { snapshot, replay } = await play(f, session.sessionId, 1, { gold: true, energy: 3 });
+    expect(snapshot.save.progress.distance).toBe('720');
+    expect(snapshot.round.journeyAward.count).toBe('0');
+    expect(snapshot.activeDistanceBox).toMatchObject({ boxId: 'welcome', distance: '5', progress: '5', pending: true });
+    expect(snapshot.pendingDistanceBoxes).toMatchObject([{ id: 'welcome', itemId: 'camel_glasses_gold' }]);
+    expect((await replay()).pendingDistanceBoxes).toEqual(snapshot.pendingDistanceBoxes);
+    expect((await f.service.active(principal)).pendingDistanceBoxes).toEqual(snapshot.pendingDistanceBoxes);
+    expect(f.items.has('COSTUME')).toBe(false);
+
+    const [claimed, retry] = await Promise.all([
+      f.service.claimDistanceBox(principal, 'welcome'), f.service.claimDistanceBox(principal, 'welcome'),
+    ]);
+    expect(claimed.receipt).toEqual(retry.receipt);
+    expect(claimed.activeDistanceBox).toMatchObject({ boxId: 'journey', distance: '300', progress: '0' });
+    expect(f.items.get('COSTUME')).toMatchObject({
+      ownedIds: ['camel_glasses_gold'], quantities: { camel_glasses_gold: 1 }, equipped: { GLASS: 'camel_glasses_gold' },
+    });
+
+    const next = (await play(f, session.sessionId, 2, { gold: true, energy: 3 })).snapshot;
+    expect(next.pendingDistanceBoxes).toEqual([]);
+    expect(next.round.journeyAward.count).toBe('2');
+    expect(next.activeDistanceBox).toMatchObject({ boxId: 'journey', progress: '120' });
+    expect((await f.service.active(principal)).activeDistanceBox).toEqual(next.activeDistanceBox);
+  });
+
+  it('keeps the 300m checkpoint and excludes existing accounts even if they have never played', async () => {
+    const f = fixture();
+    const session = (await f.service.open(principal)).session!.sessionId;
+    expect((await f.service.active(principal)).activeDistanceBox).toMatchObject({ boxId: 'journey', progress: '0' });
+    const first = (await play(f, session, 1, { gold: true, energy: 3 })).snapshot;
+    expect(first.pendingDistanceBoxes).toEqual([]);
+    expect(first.round.journeyAward.count).toBe('2');
+    await expect(f.service.claimDistanceBox(principal, 'welcome')).rejects.toMatchObject({ code: 'DISTANCE_BOX_NOT_FOUND' });
+  });
+
+  it('freezes the reward from issued Config, retains existing equipment, and survives rollback while pending', async () => {
+    let mode = 'initial';
+    const source: ConfigSource = { load: async name => {
+      const document = await configs.load(name);
+      if (name === 'journey') {
+        const config = document.data as Awaited<ReturnType<typeof configs.load<'journey'>>>['data'];
+        if (mode === 'rollback') delete config.distanceBoxes;
+        if (mode === 'changed') config.costumeBoxes!.welcome!.pool = [{ itemId: 'camel_glasses_aqua', weight: 10000 }];
+      }
+      return document;
+    } };
+    const f = fixture(undefined, source);
+    f.items.set(eligible, { version: 1 });
+    f.items.set('COSTUME', { version: 1, ownedIds: ['camel_glasses_fire'],
+      quantities: { camel_glasses_fire: 1 }, equipped: { GLASS: 'camel_glasses_fire' } });
+    const session = (await f.service.open(principal)).session!.sessionId;
+    const issued = (await f.service.begin(principal, session, { ...input(), energyCost: 1 })).round!;
+    mode = 'changed';
+    const settled = await f.service.submit(principal, session, issued.roundId,
+      { requestId: input().requestId, actual, physicsVersion: assigned.physicsVersion });
+    expect(settled.pendingDistanceBoxes[0]?.itemId).toBe('camel_glasses_gold');
+    mode = 'rollback';
+    expect((await f.service.active(principal)).pendingDistanceBoxes).toEqual(settled.pendingDistanceBoxes);
+    await f.service.claimDistanceBox(principal, 'welcome');
+    expect(f.items.get('COSTUME')).toMatchObject({ quantities: { camel_glasses_gold: 1 }, equipped: { GLASS: 'camel_glasses_fire' } });
+  });
+
+  it('skips a disabled Special Box even when its priority comes first', async () => {
+    const source: ConfigSource = { load: async name => {
+      const document = await configs.load(name);
+      if (name === 'journey') {
+        const config = document.data as Awaited<ReturnType<typeof configs.load<'journey'>>>['data'];
+        config.distanceBoxes!.push({ id: 'special', boxId: 'special', distance: '1', repeat: 'ONCE', priority: 0 });
+      }
+      return document;
+    } };
+    const f = fixture(undefined, source); f.items.set(eligible, { version: 1 });
+    const sid = (await f.service.open(principal)).session!.sessionId;
+    const result = (await play(f, sid, 1)).snapshot;
+    expect(result.pendingDistanceBoxes).toMatchObject([{ id: 'welcome' }]);
+    await expect(f.service.claimDistanceBox(principal, 'special')).rejects.toMatchObject({ code: 'DISTANCE_BOX_NOT_FOUND' });
+  });
+
+  it('follows one-time priority and preserves relative progress through reconnects', async () => {
+    const source: ConfigSource = { load: async name => {
+      const document = await configs.load(name);
+      if (name === 'journey') {
+        const config = document.data as Awaited<ReturnType<typeof configs.load<'journey'>>>['data'];
+        config.costumeBoxes!.special = { enabled: true, pool: [{ itemId: 'camel_hat_star_cap', weight: 10000 }] };
+        config.distanceBoxes!.push({ id: 'special', boxId: 'special', distance: '12', repeat: 'ONCE', priority: 0 });
+      }
+      return document;
+    } };
+    const f = fixture(undefined, source); f.items.set(eligible, { version: 1 });
+    const session = (await f.service.open(principal)).session!.sessionId;
+
+    expect((await play(f, session, 1)).snapshot.activeDistanceBox)
+      .toMatchObject({ boxId: 'special', progress: '5', pending: false });
+    expect((await f.service.active(principal)).activeDistanceBox).toMatchObject({ boxId: 'special', progress: '5' });
+    expect((await play(f, session, 2, { gold: true, energy: 3 })).snapshot.pendingDistanceBoxes)
+      .toMatchObject([{ id: 'special' }]);
+    expect((await play(f, session, 3)).snapshot.activeDistanceBox)
+      .toMatchObject({ boxId: 'special', progress: '12', pending: true });
+
+    const special = await f.service.claimDistanceBox(principal, 'special');
+    expect(special.activeDistanceBox).toMatchObject({ boxId: 'welcome', progress: '0', pending: false });
+    expect(f.items.get('COSTUME').equipped).toBeUndefined();
+    expect((await play(f, session, 4)).snapshot.pendingDistanceBoxes).toMatchObject([{ id: 'welcome' }]);
   });
 });

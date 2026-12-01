@@ -183,6 +183,7 @@ routes = [("AuthGuest", "POST /auth/guest", "Auth"), ("AuthRefresh", "POST /auth
            ("ProfileAvatar", "POST /players/me/avatar", "Player"),
           ("SaveGet", "GET /players/me/save", "Player"), ("ProgressGet", "GET /players/me/progress", "Player"), ("WalletGet", "GET /players/me/wallet", "Player")]
 routes += [("DropSessionOpen", "POST /drop/sessions", "Player"),
+           ("DropChestClaim", "POST /drop/chests/claim", "Player"),
            ("DropSessionActive", "GET /drop/sessions/active", "Player"),
            ("DropRoundBegin", "POST /drop/sessions/{sessionId}/rounds", "Player"),
            ("DropRoundGet", "GET /drop/sessions/{sessionId}/rounds/{roundId}", "Player"),
@@ -212,7 +213,7 @@ for name, route, prefix in routes:
 # Friends share the PlayerTable and are exposed through the DEV API.
 for name, route in (
     ("Referral", "GET /friends/referral"), ("ReferralClaim", "POST /friends/referral/claim"),
-    ("Code", "GET /friends/code"), ("Search", "GET /friends/search"),
+    ("Code", "GET /friends/code"), ("InviteLink", "POST /friends/invite-link"), ("Search", "GET /friends/search"),
     ("Incoming", "GET /friends/requests/incoming"), ("Outgoing", "GET /friends/requests/outgoing"),
     ("List", "GET /friends/list"), ("Count", "GET /friends/count"),
     ("Suggested", "GET /friends/suggested"), ("Rank", "GET /friends/rank"), ("CumulativeRank", "GET /friends/ranking"),
@@ -227,6 +228,17 @@ for name, route in (
         properties.update({"AuthorizationType": "JWT", "AuthorizerId": ref("JwtAuthorizer"),
                            "AuthorizationScopes": ["aws.cognito.signin.user.admin"]})
     resources["Friends" + name + "Route"] = {"Type": "AWS::ApiGatewayV2::Route", "Condition": "IsDev", "Properties": properties}
+# Lambda receives a parameter name only, and retrieves the DEV SecureString at runtime.
+chottu_key_path = "/yalla/dev/chottulink/integration-key"
+resources["PlayerFunction"]["Properties"]["Environment"]["Variables"]["CHOTTULINK_API_KEY_PARAMETER"] = {
+    "Fn::If": ["IsDev", chottu_key_path, ref("AWS::NoValue")],
+}
+resources["PlayerRole"]["Properties"]["Policies"][0]["PolicyDocument"]["Statement"].append({
+    "Fn::If": ["IsDev",
+               {"Effect": "Allow", "Action": "ssm:GetParameter",
+                "Resource": sub("arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter" + chottu_key_path)},
+               ref("AWS::NoValue")],
+})
 resources["PlayerRole"]["Properties"]["Policies"][0]["PolicyDocument"]["Statement"].append({
     "Effect": "Allow", "Action": "dynamodb:ConditionCheckItem", "Resource": arn("PlayerTable"),
     "Condition": {"ForAllValues:StringLike": {"dynamodb:LeadingKeys": ["FRIENDS#PAIR#*", "PLAYER#*"]},

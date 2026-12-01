@@ -141,3 +141,18 @@ it('limits box quantity during config validation', async () => {
   document.data.defaultDays[0] = amount('JourneyBox', 21);
   await expect(configs.load('daily-gifts')).rejects.toThrow('Box quantity cannot exceed 20');
 });
+
+it('returns the completed board on request after acknowledgement without paying again', async () => {
+  const { service, rows, document } = fixture();
+  const pending = (await service.open(principal)).pending!;
+  await service.acknowledge(principal, pending.date);
+  const wallet = rows.get('WALLET');
+  document.data.defaultDays[0] = amount('Energy', 2);
+  document.data.defaultDays[1] = amount('Energy', 15);
+
+  expect(await service.open(principal)).toEqual({ pending: null });
+  const response = await service.open(principal, true);
+  expect(response).toMatchObject({ pending: null, board: { day: 1 } });
+  expect(response.board?.cards.slice(0, 2)).toEqual([pending.items, amount('Energy', 15)]);
+  expect(rows.get('WALLET')).toEqual(wallet);
+});

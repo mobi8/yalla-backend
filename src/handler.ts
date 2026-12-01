@@ -1,3 +1,4 @@
+import { FriendInviteLinks, chottuIntegrationKey } from './friend-invite-links.js';
 import { ReferralService } from './referral.js';
 import { DailyGiftsService } from './daily-gifts.js';
 import { BingoService } from './bingo.js';
@@ -15,18 +16,14 @@ import { createWorldService,worldCommand,upgradeCommand,repairCommand,type World
 import { GameConfigs } from './game-config.js';
 import { createBonusService, bonusInput, kindInput, raidBeginInput, attackInput, pickInput, costumePurchaseInput, costumeEquipInput, costumeGiftInput, type BonusService } from './bonus.js';
 import { DynamoDropStore, createDropService, beginSchema, resultSchema, cancelSchema, type DropService } from './drop.js';
-import type { Principal } from './model.js';
+import { playerAvatarIds, type Principal } from './model.js';
 import { ApiError, createDynamoRepository, playerNumberOptions } from './repository.js';
 import { activityQuery, createJourneyReadService, rankingQuery, type JourneyReadService } from './journey-read.js';
 import { PlayerService } from './service.js';
 import { CognitoIdentityProviderClient } from '@aws-sdk/client-cognito-identity-provider';
 import { CognitoGuestIdentity, guestKeySchema, type GuestIdentity } from './auth.js';
 
-const avatarInput = z.strictObject({ avatarId: z.enum([
-  '1914377d7b894820acd70169db0c7f5d', '3c885d9cccbf4b919b2a33f1f888ea4b', '04c7662389e4465e83cab8997e0de696',
-  'ae6a6b0db4994642a1b45102daa825bd', 'd0cc4f5e972e4d7fb228f8d0b59affcc', '721e172b07fb4d1cb7718a2061bca2ba',
-  'ede370ced3294d71ae386fe138bc2c32', '1faa87e6c34449cb9672456d96ab613e', 'de3d2f7001144834995b261a7eddd152',
-]) });
+const avatarInput = z.strictObject({ avatarId: z.enum(playerAvatarIds) });
 
 export interface HttpEvent {
   rawPath: string; queryStringParameters?: Record<string, string>; body?: string | null; isBase64Encoded?: boolean;
@@ -120,7 +117,11 @@ export function createHandler(service: PlayerService, authenticate: Authenticate
       if (route === 'POST /daily-gifts/open' || route === 'POST /daily-gifts/ack') {
         if (!dailyGifts) throw new ApiError(503, 'DAILY_GIFTS_NOT_CONFIGURED');
         const principal = await activePrincipal();
-        if (route.endsWith('/open')) return response(200, await dailyGifts.open(principal));
+        if (route.endsWith('/open')) {
+          const input = z.strictObject({ includeBoard: z.boolean().optional() }).safeParse(body(event));
+          if (!input.success) throw new ApiError(400, 'INVALID_REQUEST');
+          return response(200, await dailyGifts.open(principal, input.data.includeBoard));
+        }
         const input = z.strictObject({ date: z.iso.date() }).safeParse(body(event));
         if (!input.success) throw new ApiError(400, 'INVALID_REQUEST');
         return response(200, await dailyGifts.acknowledge(principal, input.data.date));
@@ -191,6 +192,10 @@ export function createHandler(service: PlayerService, authenticate: Authenticate
           if (!value.success) throw new ApiError(400, 'INVALID_REQUEST'); return value.data;
         };
         if (route === 'POST /drop/sessions') { parse(emptyBody); return response(200, await drops.open(principal)); }
+        if (route === 'POST /drop/chests/claim') {
+          const input = parse(z.strictObject({ id: z.string().regex(/^[a-z][a-z0-9-]{0,47}(?::[a-f0-9-]{36}:\d{1,3})?$/) }));
+          return response(200, await drops.claimDistanceBox(principal, input.id));
+        }
         if (route === 'GET /drop/sessions/active') return response(200, await drops.active(principal));
         const match = /^\/drop\/sessions\/([a-f0-9-]{36})\/rounds(?:\/([a-f0-9-]{36})(?:\/(result|cancel))?)?$/.exec(event.rawPath);
         if (!match) throw new ApiError(404, 'ROUTE_NOT_FOUND');
@@ -264,13 +269,15 @@ export async function handler(event: HttpEvent | z.infer<typeof opsNicknameReque
     const table = process.env.PLAYER_TABLE;
     const client = DynamoDBDocumentClient.from(new DynamoDBClient({}));
     const activity = new PlayerActivity(client, table);
-    const journey = createJourneyReadService(table, players);
+    const journey = createJourneyReadService(table, players, configs);
     const friendsClient = DynamoDBDocumentClient.from(new DynamoDBClient({}), { unmarshallOptions: playerNumberOptions });
     const friendsStore = new DynamoFriendsStore(friendsClient, table);
     const bots = new BotsConfigs();
+    const inviteParameter = process.env.CHOTTULINK_API_KEY_PARAMETER;
     const friends = new FriendsService(friendsStore, players, journey, bots, undefined, undefined,
       new FriendHelpService(friendsStore, configs, undefined, undefined, undefined, bots), new FriendsRankingService(new DynamoFriendsRankingStore(friendsClient, table)),
-      new ReferralService(players, new DynamoDropStore(client, table), configs));
+      new ReferralService(players, new DynamoDropStore(client, table), configs),
+      inviteParameter ? new FriendInviteLinks(friendsStore, chottuIntegrationKey(inviteParameter)) : undefined);
     configured = createHandler(new PlayerService(players), cognitoContext,
     new CognitoGuestIdentity(new CognitoIdentityProviderClient({ region: process.env.AWS_REGION ?? 'ap-south-1' }),
       process.env.USER_POOL_ID, process.env.USER_POOL_CLIENT_ID), drops, createBonusService(process.env.PLAYER_TABLE, drops, configs),createWorldService(process.env.PLAYER_TABLE,drops,configs), async principal => {

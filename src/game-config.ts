@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { S3Client, GetObjectCommand, ListObjectsV2Command } from '@aws-sdk/client-s3';
 import { z } from 'zod';
 import { ApiError } from './repository.js';
-import { worldConfigSchema,worldBuildingsSchema,worldRewardsSchema } from './world-config.js';
+import { costumeBoxPool,worldConfigSchema,worldBuildingsSchema,worldRewardsSchema } from './world-config.js';
 import { dailyGiftsConfigSchema } from './daily-gifts-config.js';
 import { bingoConfigSchema } from './bingo-config.js';
 import { decimalString } from './model.js';
@@ -32,14 +32,43 @@ const journeyRatesSchema = z.strictObject({
     Star: amount.max(1000), Crown: amount.max(1000), Camel: amount.max(1000) }),
   multipliers: z.strictObject({ miss: positive.max(100), match: positive.max(100), gold: positive.max(100) }),
 });
-const journeyBase = { rates: journeyRatesSchema.optional(), distancePerChest: decimalString.refine(v => /[1-9]/.test(v)), repeat: z.enum(['REPEATING','ONCE']) };
+const distanceRewardId = z.string().regex(/^[a-z][a-z0-9-]{0,47}$/);
+const positiveDistance = decimalString.refine(v => /[1-9]/.test(v));
+export const distanceBoxSchema = z.strictObject({
+  enabled: z.boolean().optional(), pool: costumeBoxPool.or(z.tuple([])),
+}).refine(box => box.pool.length > 0 || box.enabled === false, 'An active costume box needs a reward pool.');
+const distanceBoxRuleSchema = z.strictObject({
+  id: distanceRewardId, distance: positiveDistance, boxId: distanceRewardId,
+  repeat: z.enum(['REPEATING', 'ONCE']), priority: amount,
+});
+export type DistanceBoxRule = z.infer<typeof distanceBoxRuleSchema>;
+const journeyBase = {
+  rates: journeyRatesSchema.optional(), distancePerChest: positiveDistance, repeat: z.enum(['REPEATING', 'ONCE']),
+  costumeBoxes: z.record(distanceRewardId, distanceBoxSchema).optional(),
+  distanceBoxes: z.array(distanceBoxRuleSchema).max(20).optional(),
+};
 const journeyRewardType = z.enum(['Energy', 'YallaPoint', 'Clover', 'CostumePoint']);
 export const journeyConfigSchema = z.union([
   z.strictObject({ ...journeyBase, rewardType: journeyRewardType, rewardAmount: amount }),
   z.strictObject({ ...journeyBase, rewards: z.array(z.strictObject({ rewardType: journeyRewardType,
     rewardAmount: positive, weight: positive.max(10000) })).min(1).max(100) })
     .refine(v => v.rewards.reduce((sum, reward) => sum + reward.weight, 0) === 10000, 'Journey weights must sum to 10000'),
-]);
+]).refine(config => {
+  const rules = config.distanceBoxes ?? [];
+  return new Set(rules.map(rule => rule.id)).size === rules.length &&
+    rules.filter(rule => rule.boxId === 'welcome').length <= 1 &&
+    rules.every(rule => rule.boxId !== 'welcome' || rule.repeat === 'ONCE') &&
+    rules.filter(rule => rule.repeat === 'REPEATING').length <= 1 &&
+    new Set(rules.filter(rule => rule.repeat === 'ONCE').map(rule => rule.priority)).size ===
+      rules.filter(rule => rule.repeat === 'ONCE').length &&
+    rules.every(rule => rule.boxId === 'journey' || Object.hasOwn(config.costumeBoxes ?? {}, rule.boxId));
+}, 'Distance box rules need unique IDs, unique one-time priorities, configured boxes, and at most one repeating rule. Welcome is one-time.')
+  .refine(config => {
+    const rates = config.rates ?? defaultJourneyRates;
+    const maxMove = 3 * Math.max(...Object.values(rates.distance)) * Math.max(...Object.values(rates.multipliers));
+    return (config.distanceBoxes ?? []).every(rule =>
+      rule.repeat === 'ONCE' || Math.ceil(maxMove / Number(rule.distance)) <= 100);
+  }, 'Distance box rules can award at most 100 boxes per round.');
 export const jackpotConfigSchema = z.strictObject({ ticketCost: z.literal(1), weights: z.array(amount.max(10000)).length(6),
   rewards: z.array(amount).length(6), rewardType: z.literal('YallaPoint') })
   .refine(v => v.weights.reduce((a,b) => a+b,0) === 10000, 'Jackpot weights must sum to 10000');

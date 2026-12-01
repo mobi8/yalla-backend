@@ -1,7 +1,8 @@
+import { nextDistanceBox, savedDistanceBoxProgress, type DistanceChestState } from './distance-boxes.js';
 import { z } from 'zod';
 import { randomInt } from 'node:crypto';
 import { walletSchema, progressSchema, type Wallet, type Progress } from './model.js';
-import { defaultJourneyRates, type ConfigData } from './game-config.js';
+import { defaultJourneyRates, type ConfigData, type DistanceBoxRule } from './game-config.js';
 import type { Outcome } from './pools.js';
 export const collectionSchema = z.strictObject({ schemaVersion: z.literal(1), version: z.number().int().positive(), updatedAt: z.string(),
   crownProgress: z.number().int().min(0).max(2), yallaYCount: z.number().int().min(0).max(5),
@@ -46,29 +47,84 @@ export function grantShields(collection: Collection, amount: number, rules: Conf
 }
 export function settle(wallet: Wallet, progress: Progress, collection: Collection, actual: Outcome,
   prediction: string, energy: number, now: string, rules: ConfigData['collection'], journey: ConfigData['journey'],
-  checkpoint?: { processedDistance: string; claimedChestCount: string }, roll: () => number = () => randomInt(10000)) {
+  checkpoint?: Omit<DistanceChestState, 'version'>, roll: () => number = () => randomInt(10000), welcomeEligible = false) {
   const w = structuredClone(wallet), p = structuredClone(progress), c = structuredClone(collection);
   const rates = journey.rates ?? defaultJourneyRates;
   const m = multiplier(prediction, actual.color, rates.multipliers), yallaPoint = rates.yallaPoint * m * energy;
   const distance = rates.distance[actual.symbol] * m * energy;
   p.distance = decimal(scaled(p.distance) + BigInt(distance) * SCALE);
   // Absolute processed distance, rather than a version-specific ordinal, prevents retroactive rewards on config changes.
-  const step = scaled(journey.distancePerChest), before = scaled(progress.distance);
+  const before = scaled(progress.distance);
   const processed = checkpoint ? scaled(checkpoint.processedDistance) : before;
   const watermark = processed > before ? processed : before;
-  const first = watermark / step + 1n;
-  let count = scaled(p.distance) / step >= first ? scaled(p.distance) / step - first + 1n : 0n;
+  const after = scaled(p.distance);
   const claimed = BigInt(checkpoint?.claimedChestCount ?? progress.lastDistanceMilestone);
-  if (journey.repeat === 'ONCE') count = claimed > 0n ? 0n : count > 0n ? 1n : 0n;
-  const rewards: { milestone: string; rewardType: ReturnType<typeof rollJourneyReward>['rewardType']; rewardAmount: number }[] = [];
-  for (let i = 0n; i < count; i++) {
-    rewards.push({ milestone: String(first + i), ...rollJourneyReward(journey, roll) });
+  const configured = journey.distanceBoxes;
+  const pending = checkpoint?.boxReceipts?.find(box => !box.claimedAt && !box.repeat);
+  const current = nextDistanceBox(journey, checkpoint, welcomeEligible);
+  const chestStep = pending?.distance ?? current?.distance ?? journey.distancePerChest;
+  const step = scaled(chestStep);
+  const historyStep = scaled(configured?.find(rule => rule.boxId === 'journey' && rule.repeat === 'REPEATING')?.distance ?? journey.distancePerChest);
+  const journeyRewards: { milestone: string; rewardType: ReturnType<typeof rollJourneyReward>['rewardType']; rewardAmount: number }[] = [];
+  const boxAwards: DistanceBoxRule[] = [];
+  const paidRuleIds = new Set(checkpoint?.paidRuleIds);
+  const oneTimeProgress = { ...checkpoint?.oneTimeProgress };
+  const repeatingProgress = { ...checkpoint?.repeatingProgress };
+  let repeatingDistance = checkpoint?.repeatingDistance;
+  const movement = after - before;
+  // Only the active box advances. A frozen one-time receipt holds the sequence until GET.
+  let first = watermark / step + 1n;
+  let chestProgressBefore: bigint | undefined, chestProgressAfter: bigint | undefined;
+  if (pending) chestProgressBefore = chestProgressAfter = step;
+  if (!pending && !configured) {
+    const start = scaled(repeatingDistance ?? decimal(watermark));
+    const end = repeatingDistance === undefined ? after : start + movement;
+    if (repeatingDistance !== undefined) {
+      repeatingDistance = decimal(end);
+      chestProgressBefore = start % step;
+      chestProgressAfter = chestProgressBefore + movement;
+    }
+    first = start / step + 1n;
+    let count = end / step >= first ? end / step - first + 1n : 0n;
+    if (journey.repeat === 'ONCE') count = claimed > 0n ? 0n : count > 0n ? 1n : 0n;
+    for (let i = 0n; i < count; i++) journeyRewards.push({ milestone: String(first + i), ...rollJourneyReward(journey, roll) });
+  } else if (!pending && current?.repeat === 'ONCE') {
+    chestProgressBefore = scaled(savedDistanceBoxProgress(checkpoint?.oneTimeProgress, current.id));
+    if (chestProgressBefore > step) chestProgressBefore = step;
+    const progress = chestProgressBefore + movement;
+    chestProgressAfter = progress >= step ? step : progress;
+    oneTimeProgress[current.id] = decimal(chestProgressAfter);
+    repeatingDistance ??= decimal(watermark);
+    if (progress >= step) {
+      paidRuleIds.add(current.id);
+      boxAwards.push(current);
+    }
+  } else if (!pending && current?.repeat === 'REPEATING' &&
+    !checkpoint?.boxReceipts?.some(box => !box.claimedAt && box.repeat)) {
+    const legacyRule = current.id === 'journey';
+    const start = scaled(legacyRule ? repeatingDistance ?? decimal(watermark)
+      : savedDistanceBoxProgress(checkpoint?.repeatingProgress, current.id));
+    const end = legacyRule && repeatingDistance === undefined ? (after > watermark ? after : watermark)
+      : start + movement;
+    if (legacyRule) repeatingDistance = decimal(end);
+    else repeatingProgress[current.id] = decimal(end);
+    first = start / step + 1n;
+    chestProgressBefore = start % step;
+    chestProgressAfter = chestProgressBefore + movement;
+    for (let i = first; i <= end / step; i++) {
+      paidRuleIds.add(current.id);
+      if (current.boxId === 'journey') journeyRewards.push({ milestone: String(i), ...rollJourneyReward(journey, roll) });
+      else boxAwards.push(current);
+    }
   }
+  const rewards = journeyRewards;
+  const count = BigInt(rewards.length);
   const distanceEnergy = rewards.reduce((sum, r) => sum + (r.rewardType === 'Energy' ? r.rewardAmount : 0), 0);
   const distanceYallaPoint = rewards.reduce((sum, r) => sum + (r.rewardType === 'YallaPoint' ? r.rewardAmount : 0), 0);
   const distanceClover = rewards.reduce((sum, r) => sum + (r.rewardType === 'Clover' ? r.rewardAmount : 0), 0);
   const distanceCostumePoint = rewards.reduce((sum, r) => sum + (r.rewardType === 'CostumePoint' ? r.rewardAmount : 0), 0);
-  const milestone = scaled(p.distance) / step;
+  const milestone = repeatingDistance !== undefined
+    ? scaled(repeatingDistance) / historyStep : scaled(p.distance) / historyStep;
   p.lastDistanceMilestone = String(milestone > BigInt(p.lastDistanceMilestone) ? milestone : BigInt(p.lastDistanceMilestone));
   let collectionEnergy = 0, jackpot = 0, raid = 0, shields = 0, overflow = 0, starCompletions = 0, camelCompletions = 0;
   switch (actual.symbol) {
@@ -94,8 +150,17 @@ export function settle(wallet: Wallet, progress: Progress, collection: Collectio
   if (w.energy >= 50) w.energyRechargeAnchor = '0';
   for (const item of [w, p, c]) { item.version++; item.updatedAt = now; }
   return { wallet: walletSchema.parse(w), progress: progressSchema.parse(p), collection: collectionSchema.parse(c),
-    journeyCheckpoint: { processedDistance: p.distance, claimedChestCount: String(claimed + count) },
-    journeyAward: { count: String(count), firstMilestone: String(first), distancePerChest: journey.distancePerChest,
+    journeyCheckpoint: { processedDistance: p.distance, claimedChestCount: String(claimed + count),
+      ...(paidRuleIds.size ? { paidRuleIds: [...paidRuleIds] } : {}),
+      ...(Object.keys(oneTimeProgress).length ? { oneTimeProgress } : {}),
+      ...(repeatingDistance !== undefined ? { repeatingDistance } : {}),
+      ...(Object.keys(repeatingProgress).length ? { repeatingProgress } : {}) },
+    boxAwards,
+    distanceBoxTravel: chestProgressBefore !== undefined && chestProgressAfter !== undefined ? {
+      boxId: pending?.boxId ?? current?.boxId ?? 'journey', distance: chestStep, before: decimal(chestProgressBefore),
+      after: decimal(chestProgressAfter), repeat: pending ? 'ONCE' : current?.repeat ?? journey.repeat,
+    } : undefined,
+    journeyAward: { count: String(count), firstMilestone: String(first), distancePerChest: chestStep,
       ...('rewardType' in journey ? { rewardType: journey.rewardType, rewardAmount: journey.rewardAmount, total: distanceEnergy + distanceYallaPoint + distanceClover + distanceCostumePoint } : {}), rewards },
     reward: { yallaPoint, distanceYallaPoint, distance: String(distance), distanceEnergy, ...(distanceClover > 0 ? { distanceClover } : {}), distanceCostumePoint, collectionEnergy, jackpotTickets: jackpot,
       raidTickets: raid, shields, overflowShields: overflow, multiplier: m, crownCompletions: jackpot / rules.crown.rewardAmount, yallaCompletions: raid / rules.yalla.rewardAmount, starCompletions, camelCompletions } };

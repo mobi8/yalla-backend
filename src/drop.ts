@@ -1,3 +1,6 @@
+import { distanceChestsKey, distanceBoxReceipt, nextDistanceBox, savedDistanceBoxProgress, welcomeEligibilityKey, type DistanceChestState } from './distance-boxes.js';
+import { costumeSlotPrefixes } from './costume-catalog.js';
+import { changeCostumeQuantity } from './costume-inventory.js';
 import { grantClover } from './friend-help.js';
 import { loadActivityPolicy } from './activity-policy.js';
 import { BingoMission } from './bingo.js';
@@ -7,11 +10,11 @@ import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import { DynamoDBDocumentClient, GetCommand, TransactWriteCommand, type TransactWriteCommandInput, QueryCommand, NumberValue } from '@aws-sdk/lib-dynamodb';
 import { z } from 'zod';
 import { GameConfigs, type ConfigSource, type GameConfig } from './game-config.js';
-import { ApiError, createDynamoRepository, playerKey, type PlayerRepository } from './repository.js';
+import { ApiError, createDynamoRepository, firstDropWinKey, playerKey, type PlayerRepository } from './repository.js';
 import type { Principal, Save, Wallet, Progress } from './model.js';
 import { activityFeedItem, journeyReadKeys, withoutJourneyKeys } from './journey-read-keys.js';
 import { ResultPools, color, outcomeSchema, type AssignedSet, type Outcome, type PoolSource } from './pools.js';
-import { collectionSchema, newCollection, recharge, settle, multiplier, type Collection } from './drop-economy.js';
+import { collectionSchema, newCollection, recharge, settle, multiplier, decimal, scaled, rollJourneyReward, type Collection } from './drop-economy.js';
 export const requestId = z.string().uuid();
 export const beginSchema = z.strictObject({ requestId, prediction: color, energyCost: z.number().int().min(1).max(3) });
 export const resultSchema = z.strictObject({ requestId, actual: outcomeSchema, physicsVersion: z.string().min(1).max(128) });
@@ -21,7 +24,8 @@ export interface Session { schemaVersion: 1; version: number; updatedAt: string;
 export interface Round extends AssignedSet { schemaVersion: 1; version: number; updatedAt: string; sessionId: string; roundId: string;
   roundNumber: number; status: 'ISSUED' | 'SETTLED' | 'CANCELLED'; prediction: z.infer<typeof color>; energyCost: number;
   multiplier: number; collectionConfig?: GameConfig<'collection'>; journeyConfig?: GameConfig<'journey'>; issuedAt: string; cancelAfter: string; policy: 'PERMISSIVE';
-  actual?: Outcome; actualPhysicsVersion?: string; matchStatus?: string; reward?: ReturnType<typeof settle>['reward']; settledAt?: string }
+  firstDropWin?: true; actual?: Outcome; observedActual?: Outcome; actualPhysicsVersion?: string;
+  matchStatus?: string; reward?: ReturnType<typeof settle>['reward']; settledAt?: string }
 type Item = Record<string, any>;
 export interface Write { sk: string; value: Item; expectedVersion?: number; delete?: true; owner?: string; check?: { key: { PK: string; SK: string }; field: string; value: string | number | null } }
 export interface DropStore { get(player: string, sk: string, rawPartition?: boolean): Promise<Item | undefined>; commit(player: string, writes: Write[]): Promise<void> }
@@ -96,6 +100,26 @@ export class DropService {
       balancesBefore: before, balancesAfter: after, walletVersionAfter: after.version, result };
     return [{ sk: `ECONOMY#OP#${id}`, value }, { sk: `ECONOMY#CAUSE#${cause}`, value: { operationId: id, requestHash } }];
   }
+  private async isWelcomeEligible(player: string, config: GameConfig<'journey'>['data']) {
+    return !!config.distanceBoxes?.some(rule => rule.boxId === 'welcome') &&
+      !!await this.db.get(player, welcomeEligibilityKey);
+  }
+  private async distanceBoxProgress(player: string, progress: Progress, state?: DistanceChestState) {
+    const receipts = state?.boxReceipts ?? [];
+    const pending = receipts.find(box => !box.claimedAt && !box.repeat) ?? receipts.find(box => !box.claimedAt);
+    if (pending) return { id: pending.id, boxId: pending.boxId, distance: pending.distance,
+      progress: pending.distance, repeat: pending.repeat ? 'REPEATING' : 'ONCE', pending: true };
+    const config = (await this.configs.load('journey').catch(() => undefined))?.data;
+    if (!config) return null;
+    const current = nextDistanceBox(config, state, await this.isWelcomeEligible(player, config));
+    if (!current) return null;
+    const target = scaled(current.distance);
+    const distance = scaled(current.repeat === 'ONCE' ? savedDistanceBoxProgress(state?.oneTimeProgress, current.id)
+      : current.id === 'journey' ? state?.repeatingDistance ?? progress.distance
+      : savedDistanceBoxProgress(state?.repeatingProgress, current.id));
+    return { ...current, progress: decimal(current.repeat === 'REPEATING' ? distance % target
+      : distance > target ? target : distance), pending: false };
+  }
   private async snapshot(player: string, _session: Session | undefined) {
     for (let attempt = 0; attempt < 5; attempt++) {
       const s = await this.session(player);
@@ -105,10 +129,15 @@ export class DropService {
       const bingo = new BingoMission(this.db, this.configs);
       const now = new Date(this.clock()).toISOString();
       const bingoState = await bingo.state(player, now);
+      const chests = await this.db.get(player, distanceChestsKey) as DistanceChestState | undefined;
+      const activeDistanceBox = await this.distanceBoxProgress(player, save.progress, chests);
       const after = await this.session(player);
       // Every issue/settle/cancel changes this version. Never pair a stale issued Round with a settled Wallet.
       if (s?.version !== after?.version || s?.sessionId !== after?.sessionId) continue;
-      return { session: s ?? null, round: round ?? null, save, collection: collection ?? null, serverTime: now, bingo: bingo.view(bingoState, now) };
+      return { session: s ?? null, round: round ?? null, save, collection: collection ?? null, serverTime: now, bingo: bingo.view(bingoState, now),
+        activeDistanceBox,
+        pendingDistanceBoxes: (chests?.boxReceipts ?? []).filter(receipt => !receipt.claimedAt)
+          .sort((a, b) => Number(!!a.repeat) - Number(!!b.repeat)) };
     }
     throw new ApiError(409, 'STATE_CHANGED_RETRY_SAME_REQUEST');
   }
@@ -171,11 +200,16 @@ export class DropService {
       w.energy -= input.energyCost;
       if (w.energy < 50 && w.energyRechargeAnchor === '0') w.energyRechargeAnchor = w.energyRechargeHighWater;
       w.version++; w.updatedAt = now;
-      const [assigned, collectionConfig, journeyConfig] = await Promise.all([this.pools.pick(), this.configs.load('collection'), this.configs.load('journey')]);
+      const firstDropWin = s.completedRounds === 0 && (await this.db.get(player, firstDropWinKey))?.version === 1;
+      const [assigned, collectionConfig, journeyConfig] = await Promise.all([
+        this.pools.pick(firstDropWin ? input.prediction : undefined), this.configs.load('collection'), this.configs.load('journey'),
+      ]);
+      if (firstDropWin && assigned.expected.color !== input.prediction) throw new ApiError(503, 'RESULT_POOL_UNAVAILABLE');
       const roundId = this.uuid();
       const r: Round = { ...assigned, collectionConfig, journeyConfig, schemaVersion: 1, version: 1, updatedAt: now, sessionId, roundId, roundNumber: s.nextRound,
         status: 'ISSUED', prediction: input.prediction, energyCost: input.energyCost, multiplier: multiplier(input.prediction, assigned.expected.color, journeyConfig.data.rates?.multipliers),
-        issuedAt: now, cancelAfter: new Date(nowMs + 120_000).toISOString(), policy: 'PERMISSIVE' };
+        issuedAt: now, cancelAfter: new Date(nowMs + 120_000).toISOString(), policy: 'PERMISSIVE',
+        ...(firstDropWin ? { firstDropWin: true as const } : {}) };
       const next = { ...s, pendingRoundId: roundId, version: s.version + 1, updatedAt: now };
       await this.db.commit(player, [{ sk: 'WALLET', value: w, expectedVersion: save.wallet.version },
         { sk: `SESSION#${sessionId}`, value: next, expectedVersion: s.version }, { sk: `ROUND#${roundId}`, value: r },
@@ -185,6 +219,66 @@ export class DropService {
       return this.round(principal, sessionId, roundId);
     });
   }
+  async claimDistanceBox(principal: Principal, id: string) {
+    const player = await this.owner(principal);
+    const receipt = await this.retry(async () => {
+      const state = await this.db.get(player, distanceChestsKey) as DistanceChestState | undefined;
+      const receipt = state?.boxReceipts?.find(box => box.id === id);
+      if (!state || !receipt) {
+        const archived = id.includes(':') ? await this.db.get(player, `JOURNEY#CLAIM#${id}`) : undefined;
+        if (archived) return { receipt: archived.receipt };
+        throw new ApiError(404, 'DISTANCE_BOX_NOT_FOUND');
+      }
+      if (receipt.claimedAt) return { receipt };
+      if (receipt.repeat && state.boxReceipts?.some(box => !box.repeat && !box.claimedAt))
+        throw new ApiError(409, 'DISTANCE_BOX_CLAIM_ORDER');
+
+      const now = new Date(this.clock()).toISOString();
+      const grants: Write[] = [];
+      if (receipt.itemId) {
+        const inventory = await this.db.get(player, 'COSTUME');
+        const grant = changeCostumeQuantity(inventory, receipt.itemId, 1, now);
+        if (receipt.boxId === 'welcome' && !inventory?.ownedIds?.includes(receipt.itemId)) {
+          const slot = Object.entries(costumeSlotPrefixes).find(([, prefix]) => receipt.itemId!.startsWith(prefix))?.[0];
+          if (slot && !inventory?.equipped?.[slot])
+            grant.value.equipped = { ...inventory?.equipped, [slot]: receipt.itemId };
+        }
+        grants.push(grant);
+      } else if (receipt.reward) {
+        const { rewardType, rewardAmount } = receipt.reward;
+        if (rewardType === 'Clover') {
+          const sk = 'FRIEND_HELP_CLOVER';
+          const stored = await this.db.get(player, sk);
+          grants.push({ sk, expectedVersion: stored?.version, value: grantClover(stored, Date.parse(now), rewardAmount) });
+        } else {
+          const before = (await this.players.read(player))!.wallet;
+          const wallet = recharge(before, Date.parse(now));
+          if (rewardType === 'Energy') wallet.energy += rewardAmount;
+          if (rewardType === 'YallaPoint') wallet.yallaPoint += rewardAmount;
+          if (rewardType === 'CostumePoint') wallet.costumePoint += rewardAmount;
+          if (wallet.energy >= 50) wallet.energyRechargeAnchor = '0';
+          wallet.version++; wallet.updatedAt = now;
+          grants.push({ sk: 'WALLET', expectedVersion: before.version, value: wallet },
+            ...this.receipt('distance-box-claim', `distance-box:${id}`, `distance-box:${id}`, before, wallet, receipt, hash(id), now));
+        }
+      }
+      const claimed = { ...receipt, claimedAt: now };
+      const writes: Write[] = [...grants, {
+        sk: distanceChestsKey, expectedVersion: state.version,
+        value: { ...state, version: state.version + 1, updatedAt: now,
+          ...(receipt.boxId === 'welcome' ? { welcomeClaimed: true } : {}),
+          boxReceipts: receipt.repeat ? state.boxReceipts!.filter(box => box.id !== id)
+            : state.boxReceipts!.map(box => box.id === id ? claimed : box) },
+      }];
+      if (receipt.repeat) writes.push({ sk: `JOURNEY#CLAIM#${id}`, value: { receipt: claimed } });
+      if (receipt.boxId === 'journey') writes.push(...await this.bingoRecord(player, now, [{ type: 'JourneyChest' }]));
+      await this.db.commit(player, writes);
+      return { receipt: claimed };
+    });
+    const [save, state] = await Promise.all([this.players.read(player), this.db.get(player, distanceChestsKey)]);
+    return { ...receipt, activeDistanceBox: await this.distanceBoxProgress(player, save!.progress, state as DistanceChestState),
+      pendingDistanceBoxes: ((state as DistanceChestState | undefined)?.boxReceipts ?? []).filter(box => !box.claimedAt) };
+  }
   async submit(principal: Principal, sessionId: string, roundId: string, input: z.infer<typeof resultSchema>) {
     if (process.env.ENVIRONMENT !== 'dev' || process.env.RESULT_POLICY !== 'PERMISSIVE') throw new ApiError(503, 'RESULT_POLICY_DISABLED');
     const player = await this.owner(principal);
@@ -193,7 +287,7 @@ export class DropService {
       if (!r || r.sessionId !== sessionId) throw new ApiError(404, 'ROUND_NOT_FOUND');
       if (r.status === 'CANCELLED') throw new ApiError(409, 'ROUND_CANCELLED');
       if (r.status === 'SETTLED') {
-        if (!sameOutcome(r.actual, input.actual) || r.actualPhysicsVersion !== input.physicsVersion) throw new ApiError(409, 'RESULT_CONFLICT');
+        if (!sameOutcome(r.observedActual ?? r.actual, input.actual) || r.actualPhysicsVersion !== input.physicsVersion) throw new ApiError(409, 'RESULT_CONFLICT');
         return this.round(principal, sessionId, roundId);
       }
       if (s.pendingRoundId !== roundId) throw new ApiError(409, 'ROUND_NOT_PENDING');
@@ -201,9 +295,14 @@ export class DropService {
       const oldCollection = collectionSchema.parse(await this.db.get(player, 'COLLECTION'));
       const collectionConfig = r.collectionConfig ?? await this.configs.load('collection');
       const journeyConfig = r.journeyConfig ?? await this.configs.load('journey');
-      const chestState = await this.db.get(player, 'JOURNEY#CHESTS');
-      const result = settle(recharge(save.wallet, nowMs), save.progress, oldCollection, input.actual, r.prediction, r.energyCost, now,
-        collectionConfig.data, { ...journeyConfig.data, rates: r.journeyConfig?.data.rates }, chestState as { processedDistance: string; claimedChestCount: string } | undefined);
+      const chestState = await this.db.get(player, distanceChestsKey) as DistanceChestState | undefined;
+      const welcomeEligible = await this.isWelcomeEligible(player, journeyConfig.data);
+      // If first-drop physics diverges, settle with the assigned winning ball and retain the observed result.
+      const actual = r.firstDropWin && input.actual.color !== r.prediction ? r.expected : input.actual;
+      const result = settle(recharge(save.wallet, nowMs), save.progress, oldCollection, actual, r.prediction, r.energyCost, now,
+        collectionConfig.data, { ...journeyConfig.data, rates: r.journeyConfig?.data.rates }, chestState, undefined, welcomeEligible);
+      const earned = result.boxAwards.map((rule, index) =>
+        distanceBoxReceipt(rule, journeyConfig.data, roundId, index, now, () => rollJourneyReward(journeyConfig.data)));
       const cloverWrites: Write[] = [];
       if (result.reward.distanceClover !== undefined) {
         const sk = 'FRIEND_HELP_CLOVER';
@@ -213,17 +312,22 @@ export class DropService {
       }
       // The complete expected/actual triple is retained even when physicsVersion differs.
       const matchStatus = sameOutcome(r.expected, input.actual) && r.physicsVersion === input.physicsVersion ? 'MATCH' : 'MISMATCH';
-      const next: Round & { journeyAward: typeof result.journeyAward } = { ...r, status: 'SETTLED', actual: input.actual, actualPhysicsVersion: input.physicsVersion, matchStatus,
-        reward: result.reward, collectionConfig, journeyConfig, journeyAward: result.journeyAward, settledAt: now, version: r.version + 1, updatedAt: now };
+      const next: Round & { journeyAward: typeof result.journeyAward; distanceBoxTravel?: typeof result.distanceBoxTravel } = { ...r, status: 'SETTLED', actual,
+        ...(actual !== input.actual ? { observedActual: input.actual } : {}), actualPhysicsVersion: input.physicsVersion, matchStatus,
+        reward: result.reward, collectionConfig, journeyConfig, journeyAward: result.journeyAward,
+        ...(result.distanceBoxTravel ? { distanceBoxTravel: result.distanceBoxTravel } : {}), settledAt: now, version: r.version + 1, updatedAt: now };
       const writes: Write[] = [...cloverWrites, { sk: 'WALLET', value: result.wallet, expectedVersion: save.wallet.version },
         { sk: 'PROGRESS', value: result.progress, expectedVersion: save.progress.version },
-        { sk: 'JOURNEY#CHESTS', value: { ...result.journeyCheckpoint, schemaVersion: 1, version: (chestState?.version ?? 0) + 1,
+        { sk: distanceChestsKey, value: { ...result.journeyCheckpoint,
+          ...(earned.length || chestState?.boxReceipts
+            ? { boxReceipts: [...(chestState?.boxReceipts ?? []), ...earned] } : {}),
+          ...(chestState?.welcomeClaimed ? { welcomeClaimed: true } : {}), schemaVersion: 1, version: (chestState?.version ?? 0) + 1,
           updatedAt: now, configVersion: journeyConfig.version, configHash: journeyConfig.contentHash }, expectedVersion: chestState?.version },
         { sk: 'COLLECTION', value: result.collection, expectedVersion: oldCollection.version },
         { sk: `ROUND#${roundId}`, value: next, expectedVersion: r.version },
         { sk: `SESSION#${sessionId}`, expectedVersion: s.version, value: { ...s, pendingRoundId: null,
           nextRound: s.nextRound + 1, completedRounds: s.completedRounds + 1,
-          recentConfirmedResults: [...(s.recentConfirmedResults ?? []), { round: r.roundNumber, color: input.actual.color, symbol: input.actual.symbol }].slice(-40), version: s.version + 1, updatedAt: now } },
+          recentConfirmedResults: [...(s.recentConfirmedResults ?? []), { round: r.roundNumber, color: actual.color, symbol: actual.symbol }].slice(-40), version: s.version + 1, updatedAt: now } },
         ...this.receipt('drop-settle', `settle:${roundId}`, `settle:${roundId}`, save.wallet, result.wallet,
           { round: next, reward: result.reward, configVersions: { collection: collectionConfig.version, journey: journeyConfig.version },
             configHashes: { collection: collectionConfig.contentHash, journey: journeyConfig.contentHash }, journeyAward: result.journeyAward }, hash({ actual: input.actual, physicsVersion: input.physicsVersion }), now)];
@@ -236,12 +340,13 @@ export class DropService {
           completed: 0, totalReward: 0, announced: false, cause: 'round-collection', status: 'PENDING' } });
       const receipt = writes.find(w => w.sk === `ECONOMY#OP#settle:${roundId}`)!;
       receipt.value.configVersion = `${collectionConfig.version}:${journeyConfig.version}`;
-      const match = r.prediction === input.actual.color;
+      if (r.firstDropWin) writes.push({ sk: firstDropWinKey, value: {}, expectedVersion: 1, delete: true });
+      const match = r.prediction === actual.color;
       const events: { type: BingoEvent; multiplier?: number }[] = [
         { type: 'Play' }, { type: 'Multiplier', multiplier: r.energyCost },
       ];
-      if (match && input.actual.color === 'RED') events.push({ type: 'RedMatch' });
-      if (match && input.actual.color === 'BLUE') events.push({ type: 'BlueMatch' });
+      if (match && actual.color === 'RED') events.push({ type: 'RedMatch' });
+      if (match && actual.color === 'BLUE') events.push({ type: 'BlueMatch' });
       writes.push(...await this.bingoRecord(player, now, events));
       await this.db.commit(player, writes);
       console.info(JSON.stringify({ event: 'DROP_SETTLED', playerId: player, sessionId, roundId, poolFileId: r.poolFileId,

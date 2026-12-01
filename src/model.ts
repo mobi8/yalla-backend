@@ -38,6 +38,11 @@ export const progressSchema = z.strictObject({
     ctx.addIssue({ code: 'custom', message: 'Invalid completed World checkpoint' });
 });
 export type Profile = z.infer<typeof profileSchema>;
+export const playerAvatarIds = [
+  '1914377d7b894820acd70169db0c7f5d', '3c885d9cccbf4b919b2a33f1f888ea4b', '04c7662389e4465e83cab8997e0de696',
+  'ae6a6b0db4994642a1b45102daa825bd', 'd0cc4f5e972e4d7fb228f8d0b59affcc', '721e172b07fb4d1cb7718a2061bca2ba',
+  'ede370ced3294d71ae386fe138bc2c32', '1faa87e6c34449cb9672456d96ab613e', 'de3d2f7001144834995b261a7eddd152',
+] as const;
 export type Progress = z.infer<typeof progressSchema>;
 export function currentVillageDamage(p: Progress) {
   return p.villageDamage?.worldRunId === p.worldRunId && p.villageDamage.village === p.village

@@ -1,4 +1,4 @@
-import { costumeIds } from './costume-catalog.js';
+import { costumeIds, costumeSlotPrefixes } from './costume-catalog.js';
 import { changeCostumeQuantity, costumeQuantities, costumeQuantity } from './costume-inventory.js';
 import { activityExpiry, loadActivityPolicy } from './activity-policy.js';
 import { activityPartition } from './journey-read-keys.js';
@@ -31,7 +31,6 @@ export const costumePurchaseInput = bonusInput.extend({
   expectedPrice: z.number().int().positive().max(2147483647).optional(),
 });
 export const costumeGiftInput = bonusInput.extend({ recipientId: z.uuid().transform(id => id.toLowerCase()), itemId: z.enum(costumeIds) });
-const costumeSlotPrefixes={HEAD:'camel_hat_',GLASS:'camel_glasses_',NECK:'camel_neck_',BODY:'camel_back_',FEET:'camel_shoes_',TAIL:'camel_tail_'} as const;
 export const costumeEquipInput=bonusInput.extend({
   slot:z.enum(['HEAD','GLASS','NECK','BODY','FEET','TAIL']),
   itemId:costumePurchaseInput.shape.itemId.nullable(),

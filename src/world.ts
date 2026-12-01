@@ -1,3 +1,4 @@
+import { drawCostume } from './distance-boxes.js';
 import { BotsConfigs, type BotsSource } from './bots-config.js';
 import { newBonusState, syncRaidBots } from './raid-bots.js';
 import { changeCostumeQuantity } from './costume-inventory.js';
@@ -113,8 +114,7 @@ export class WorldService {
    if(p.facilityLevels.some(l=>l!==5))throw new ApiError(409,'WORLD_NOT_MAX');
    const box = w.boxId && catalog.boxes?.[w.boxId];
    if (!w.boxId || !box) throw new ApiError(503,'WORLD_COSTUME_BOX_NOT_CONFIGURED');
-   let roll = this.roll();
-   const prize = box.pool.find(entry => (roll -= entry.weight) < 0)!;
+   const prize = drawCostume(box.pool, this.roll());
    costumeReward = {boxId:w.boxId,itemId:prize.itemId,completionRewards:[
     {type:'ENERGY',amount:box.energy},{type:'COSTUME_POINT',amount:box.costumePoint},{type:'YALLA_POINT',amount:box.yallaPoint},
    ]};
