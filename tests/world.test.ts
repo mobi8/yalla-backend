@@ -215,6 +215,7 @@ describe('World economy and one-way progress',()=>{
   const f=await fixture();f.items.get('PROGRESS').facilityLevels=[5,5,5,5,5];
   const boxes=f.live.get('world-rewards').data.boxes;
   Object.assign(boxes.bronze,{energy:2,costumePoint:4,yallaPoint:3});
+  expect((await f.service.state(principal)).currentWorld.costumeBoxPreview).toEqual({energy:2,costumePoint:4,yallaPoint:3});
   const itemId='camel_hat_star_cap';
   f.items.set('COSTUME',{version:1,ownedIds:[itemId],equipped:{HEAD:itemId}});
   const first=await f.service.execute(principal,'complete',await f.cmd());

@@ -1,3 +1,5 @@
+import { ReferralService } from './referral.js';
+import { DailyGiftsService } from './daily-gifts.js';
 import { BingoService } from './bingo.js';
 import { DynamoFriendsRankingStore, FriendsRankingService } from './friends-ranking.js';
 import { FriendHelpService } from './friend-help.js';
@@ -47,7 +49,7 @@ function body(event: HttpEvent): unknown {
   try { return JSON.parse(event.body ? (event.isBase64Encoded ? Buffer.from(event.body, 'base64').toString('utf8') : event.body) : '{}'); }
   catch { throw new ApiError(400, 'INVALID_JSON'); }
 }
-export function createHandler(service: PlayerService, authenticate: Authenticate = cognitoContext, identity?: GuestIdentity, drops?: DropService, bonuses?: BonusService, worlds?: WorldService, recordActivity?: (principal: Principal) => Promise<void>, journey?: JourneyReadService, devices?: NotificationDevices, friends?: FriendsService, bingo?: BingoService) {
+export function createHandler(service: PlayerService, authenticate: Authenticate = cognitoContext, identity?: GuestIdentity, drops?: DropService, bonuses?: BonusService, worlds?: WorldService, recordActivity?: (principal: Principal) => Promise<void>, journey?: JourneyReadService, devices?: NotificationDevices, friends?: FriendsService, bingo?: BingoService, dailyGifts?: DailyGiftsService) {
   return async (event: HttpEvent) => {
     const response = (statusCode: number, data: unknown) => ({ statusCode,
       headers: { 'content-type': 'application/json', 'cache-control': 'no-store' }, body: JSON.stringify(data) });
@@ -114,6 +116,14 @@ export function createHandler(service: PlayerService, authenticate: Authenticate
         const input = activityQuery.safeParse(query);
         if (!input.success) throw new ApiError(400, 'INVALID_REQUEST');
         return response(200, await journey.activity(principal, input.data));
+      }
+      if (route === 'POST /daily-gifts/open' || route === 'POST /daily-gifts/ack') {
+        if (!dailyGifts) throw new ApiError(503, 'DAILY_GIFTS_NOT_CONFIGURED');
+        const principal = await activePrincipal();
+        if (route.endsWith('/open')) return response(200, await dailyGifts.open(principal));
+        const input = z.strictObject({ date: z.iso.date() }).safeParse(body(event));
+        if (!input.success) throw new ApiError(400, 'INVALID_REQUEST');
+        return response(200, await dailyGifts.acknowledge(principal, input.data.date));
       }
       if (event.rawPath.startsWith('/bingo/')) {
         if (!bingo) throw new ApiError(503, 'BINGO_NOT_CONFIGURED');
@@ -259,7 +269,8 @@ export async function handler(event: HttpEvent | z.infer<typeof opsNicknameReque
     const friendsStore = new DynamoFriendsStore(friendsClient, table);
     const bots = new BotsConfigs();
     const friends = new FriendsService(friendsStore, players, journey, bots, undefined, undefined,
-      new FriendHelpService(friendsStore, configs, undefined, undefined, undefined, bots), new FriendsRankingService(new DynamoFriendsRankingStore(friendsClient, table)));
+      new FriendHelpService(friendsStore, configs, undefined, undefined, undefined, bots), new FriendsRankingService(new DynamoFriendsRankingStore(friendsClient, table)),
+      new ReferralService(players, new DynamoDropStore(client, table), configs));
     configured = createHandler(new PlayerService(players), cognitoContext,
     new CognitoGuestIdentity(new CognitoIdentityProviderClient({ region: process.env.AWS_REGION ?? 'ap-south-1' }),
       process.env.USER_POOL_ID, process.env.USER_POOL_CLIENT_ID), drops, createBonusService(process.env.PLAYER_TABLE, drops, configs),createWorldService(process.env.PLAYER_TABLE,drops,configs), async principal => {
@@ -267,7 +278,8 @@ export async function handler(event: HttpEvent | z.infer<typeof opsNicknameReque
       if (!playerId) throw new ApiError(404, 'PLAYER_NOT_FOUND');
       await activity.record(playerId);
     }, journey, process.env.ENVIRONMENT === 'dev'
-      ? new NotificationDevices(client,table,players) : undefined, friends, new BingoService(players, new DynamoDropStore(client, table), configs));
+      ? new NotificationDevices(client,table,players) : undefined, friends, new BingoService(players, new DynamoDropStore(client, table), configs),
+      new DailyGiftsService(players, new DynamoDropStore(client, table), configs));
   }
   return configured(event);
 }

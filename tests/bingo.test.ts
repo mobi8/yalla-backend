@@ -1,3 +1,4 @@
+import { referralQualification, referralQualificationKey, referralCreditPrefix, verifiedHistoricalBingoLines } from '../src/referral-qualification.js';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { BingoService, bingoLines } from '../src/bingo.js';
@@ -23,6 +24,7 @@ function fixture() {
   const save = newSave(new Date(time).toISOString());
   const player = save.profile.playerId;
   const items = new Map<string, any>([['WALLET', save.wallet]]);
+  const commits: Write[][] = [];
   const store: DropStore & { list: (_: string, prefix: string, max: number) => Promise<Record<string, any>[]> } = {
     get: async (owner, sk) => owner === player ? structuredClone(items.get(sk)) : undefined,
     list: async (owner, prefix, max) => owner === player
@@ -37,6 +39,7 @@ function fixture() {
           throw error;
         }
       }
+      commits.push(structuredClone(writes));
       for (const write of writes) {
         if (write.delete) items.delete(write.sk);
         else items.set(write.sk, structuredClone(write.value));
@@ -54,7 +57,7 @@ function fixture() {
     if (writes.length) await store.commit(player, writes);
   };
   const all = bingoEvents.map(type => ({ type, multiplier: type === 'Multiplier' ? 2 : undefined }));
-  return { service, record, all, items, advance: (ms: number) => { time += ms; },
+  return { service, record, all, items, commits, player, advance: (ms: number) => { time += ms; },
     config: () => bingo, changeConfig: (next: unknown) => { bingo = next; } };
 }
 
@@ -72,6 +75,36 @@ describe('daily Bingo Mission', () => {
     expect(finished.completedLines).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
     expect(finished.pending?.map(r => r.requiredLines)).toEqual([1, 3, 5, 8]);
     expect(finished.missions.find(m => m.missionId === 'Attack')?.progress).toBe(1);
+  });
+
+  it('credits an attributed player once after enough distinct server-verified lines, even after 24 hours', async () => {
+    const { record, all, items, commits, player, advance } = fixture();
+    const inviter = 'another-player';
+    const credit = referralCreditPrefix + player;
+    items.set('REFERRAL#CREDIT#' + player, { version: 1 }); // Previously unverified credit.
+    items.set(referralQualificationKey, referralQualification(player, inviter, firstDay + 'T23:59:58Z', 5));
+    await record(...all.filter(event => event.type !== 'Attack'));
+    expect(items.get(referralQualificationKey)).toMatchObject({ status: 'PENDING', completedBingoLines: 4 });
+    expect(items.get(credit)).toBeUndefined();
+    advance(2 * 86400000);
+    await record(...all.filter(event => event.type !== 'Attack'));
+    expect(items.get(referralQualificationKey)).toMatchObject({ status: 'QUALIFIED', completedBingoLines: 8 });
+    expect(items.get(credit)).toMatchObject({ inviteePlayerId: player, version: 1 });
+    expect(commits.at(-1)).toEqual(expect.arrayContaining([
+      expect.objectContaining({ sk: 'BINGO#STATE' }),
+      expect.objectContaining({ sk: referralQualificationKey, value: expect.objectContaining({ status: 'QUALIFIED' }) }),
+      expect.objectContaining({ sk: credit, owner: inviter }),
+    ]));
+    const receipt = structuredClone(items.get(credit));
+    await record({ type: 'Attack' });
+    expect(items.get(credit)).toEqual(receipt);
+  });
+
+  it('only migrates verifiable lines from a board that started after attribution', () => {
+    const attribution = firstDay + 'T23:59:58Z';
+    expect(verifiedHistoricalBingoLines(attribution, { bingoPeriodId: firstDay, completedLines: [0, 1] })).toBe(0);
+    expect(verifiedHistoricalBingoLines(attribution, { bingoPeriodId: secondDay, completedLines: [0, 0, 1, 9] })).toBe(2);
+    expect(verifiedHistoricalBingoLines(attribution, undefined)).toBe(0);
   });
 
   it('requires the configured multiplier and preserves the board’s rules until reset', async () => {

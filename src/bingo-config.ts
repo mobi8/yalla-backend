@@ -5,8 +5,8 @@ export type BingoEvent = typeof bingoEvents[number];
 const count = z.number().int().min(1).max(10000);
 const asset = z.string().regex(/^bingo_ui_icon_[a-z_]+$/);
 const currency = z.enum(['YallaPoint', 'Energy', 'Gold', 'Clover', 'CostumePoint']);
-const item = z.strictObject({ rewardType: currency, rewardAmount: count });
-const boxItems = z.array(item.extend({ weightBps: z.number().int().min(0).max(10000).optional() }))
+export const bingoRewardItemSchema = z.strictObject({ rewardType: currency, rewardAmount: count });
+const boxItems = z.array(bingoRewardItemSchema.extend({ weightBps: z.number().int().min(0).max(10000).optional() }))
   .min(1).max(4)
   .refine(items => items.every(item => item.weightBps === undefined) ||
     (items.every(item => item.weightBps !== undefined) &&
@@ -25,7 +25,7 @@ export const bingoConfigSchema = z.strictObject({
     minimumMultiplier: count.optional(),
   })).length(9),
   rewards: z.array(z.discriminatedUnion('presentationType', [
-    z.strictObject({ ...display, presentationType: z.literal('Currency'), ...item.shape }),
+    z.strictObject({ ...display, presentationType: z.literal('Currency'), ...bingoRewardItemSchema.shape }),
     z.strictObject({ ...display, presentationType: z.literal('JourneyChest'),
       rewardType: z.literal('JourneyChest'), rewardAmount: count.max(20) }),
     z.strictObject({ ...display, presentationType: z.literal('BingoBox'), rewardType: z.literal('BingoBox'),

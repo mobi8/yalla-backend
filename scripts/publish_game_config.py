@@ -1,10 +1,10 @@
 """Validate and publish one dev Game Config. Initial creation cannot overwrite an existing key."""
 import argparse,json,subprocess
 from pathlib import Path
-p=argparse.ArgumentParser();p.add_argument('--name',required=True,choices=['bingo','collection','journey','jackpot','raid','world','world-buildings','world-rewards']);p.add_argument('--profile',required=True);p.add_argument('--region',default='ap-south-1');p.add_argument('--replace-etag',help='Explicit optimistic replacement; increment JSON version first')
+p=argparse.ArgumentParser();p.add_argument('--name',required=True,choices=['daily-gifts','bingo','collection','journey','jackpot','raid','world','world-buildings','world-rewards']);p.add_argument('--profile',required=True);p.add_argument('--region',default='ap-south-1');p.add_argument('--replace-etag',help='Explicit optimistic replacement; increment JSON version first')
 p.add_argument("--release-targets", help="Registry of supported iOS Players and publication proofs")
 a=p.parse_args();root=Path(__file__).resolve().parents[1];source=root/'config/dev'/(a.name+'.json')
-if a.name != 'bingo':
+if a.name not in ('bingo', 'daily-gifts'):
  validation = '''
 import {parseConfig} from './dist/game-config.js';
 import {validateWorldBoxMappings} from './dist/world-config.js';

@@ -38,6 +38,12 @@ export function rollJourneyReward(journey: ConfigData['journey'], roll = () => r
   const { rewardType, rewardAmount } = journey.rewards.find(r => { value -= r.weight; return value < 0; })!;
   return { rewardType, rewardAmount };
 }
+export function grantShields(collection: Collection, amount: number, rules: ConfigData['collection']['camel']) {
+  const shields = Math.min(amount, Math.max(0, rules.maximumShields - collection.shieldCount));
+  collection.shieldCount += shields;
+  const overflow = amount - shields;
+  return { shields, overflow, energy: overflow * rules.overflowRewardAmount };
+}
 export function settle(wallet: Wallet, progress: Progress, collection: Collection, actual: Outcome,
   prediction: string, energy: number, now: string, rules: ConfigData['collection'], journey: ConfigData['journey'],
   checkpoint?: { processedDistance: string; claimedChestCount: string }, roll: () => number = () => randomInt(10000)) {
@@ -71,8 +77,8 @@ export function settle(wallet: Wallet, progress: Progress, collection: Collectio
     case 'Camel': {
       camelCompletions = Math.floor((c.camelProgress + energy) / rules.camel.required);
       const completions = camelCompletions * rules.camel.rewardAmount; c.camelProgress = (c.camelProgress + energy) % rules.camel.required;
-      shields = Math.min(completions, Math.max(0, rules.camel.maximumShields - c.shieldCount)); c.shieldCount += shields;
-      overflow = completions - shields; collectionEnergy = overflow * rules.camel.overflowRewardAmount; break;
+      const granted = grantShields(c, completions, rules.camel);
+      shields = granted.shields; overflow = granted.overflow; collectionEnergy = granted.energy; break;
     }
     default:
       if (actual.symbol === 'Y') c.yallaYCount = c.yallaYCount + Math.max(0, Math.min(energy, rules.yalla.maximumLetters.Y - c.yallaYCount));

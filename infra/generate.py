@@ -144,6 +144,8 @@ for prefix in ["Auth", "Player"]:
                            "ForAllValues:StringEquals": {"dynamodb:Attributes": ["PK", "SK", "activityPartition", "lastActiveAt"]}}},
             {"Effect": "Allow", "Action": ["s3:ListBucket"], "Resource": "arn:aws:s3:::yalla-result-pools-533266967583",
              "Condition": {"StringLike": {"s3:prefix": "result-pools/v1/*"}}},
+            {"Effect": "Allow", "Action": ["s3:ListBucket"], "Resource": "arn:aws:s3:::yalla-result-pools-533266967583",
+             "Condition": {"StringEquals": {"s3:prefix": sub("game-config/${Environment}/v1/referral-rewards.json")}}},
             {"Effect": "Allow", "Action": ["s3:GetObject"], "Resource": ["arn:aws:s3:::yalla-result-pools-533266967583/result-pools/v1/*",
               sub("arn:aws:s3:::yalla-result-pools-533266967583/game-config/${Environment}/v1/*")]}]
     statements.append({"Effect": "Allow", "Action": ["s3:ListBucket"],
@@ -195,6 +197,8 @@ routes += [("BonusGet", "GET /bonuses", "Player"), ("BonusEnsure", "POST /bonuse
            ("CostumeEquip", "POST /bonuses/costumes/equip", "Player"),
            ("CostumeGift", "POST /bonuses/costumes/gift", "Player"),
            ("RaidAck", "POST /bonuses/raids/{operationId}/ack", "Player"), ("RaidCancel", "POST /bonuses/raids/{operationId}/cancel", "Player")]
+routes += [("DailyGiftsOpen", "POST /daily-gifts/open", "Player"),
+           ("DailyGiftsAck", "POST /daily-gifts/ack", "Player")]
 routes += [("BingoState", "GET /bingo/state", "Player"), ("BingoClaim", "POST /bingo/claim", "Player"),
            ("BingoAck", "POST /bingo/ack", "Player"), ("BingoChest", "POST /bingo/chest", "Player")]
 routes += [("WorldState", "GET /worlds/state", "Player"), ("WorldUpgrade", "POST /worlds/upgrade", "Player"),
@@ -207,6 +211,7 @@ for name, route, prefix in routes:
     resources[name + "Route"] = {"Type": "AWS::ApiGatewayV2::Route", "Properties": properties}
 # Friends share the PlayerTable and are exposed through the DEV API.
 for name, route in (
+    ("Referral", "GET /friends/referral"), ("ReferralClaim", "POST /friends/referral/claim"),
     ("Code", "GET /friends/code"), ("Search", "GET /friends/search"),
     ("Incoming", "GET /friends/requests/incoming"), ("Outgoing", "GET /friends/requests/outgoing"),
     ("List", "GET /friends/list"), ("Count", "GET /friends/count"),
@@ -237,7 +242,12 @@ parameters["PlayerRaidBagWeightsBps"] = {"Type": "String", "Default": "0,2000,10
 resources["PlayerFunction"]["Properties"]["Environment"]["Variables"]["PLAYER_RAID_BAG_WEIGHTS_BPS"] = ref("PlayerRaidBagWeightsBps")
 parameters["NotificationArtifactKey"] = {"Type": "String", "Default": ""}
 notification_artifact = {"Fn::If": ["HasNotificationArtifact", ref("NotificationArtifactKey"), ref("ArtifactKey")]}
-resources["PlayerFunction"]["Properties"]["Code"]["S3Key"] = notification_artifact
+parameters["AuthArtifactKey"] = {"Type": "String", "Default": ""}
+resources["AuthFunction"]["Properties"]["Code"]["S3Key"] = {
+    "Fn::If": ["HasAuthArtifact", ref("AuthArtifactKey"), ref("ArtifactKey")]}
+parameters["PlayerArtifactKey"] = {"Type": "String", "Default": ""}
+resources["PlayerFunction"]["Properties"]["Code"]["S3Key"] = {
+    "Fn::If": ["HasPlayerArtifact", ref("PlayerArtifactKey"), notification_artifact]}
 resources["PlayerFunction"]["Properties"]["Environment"]["Variables"]["RANKING_PERIOD_DAYS"] = {
     "Fn::If": ["HasNotificationArtifact", "7", ref("RankingPeriodDays")]}
 # DEV notification settings are embedded in the function configuration at deployment.
@@ -320,6 +330,8 @@ template = {"AWSTemplateFormatVersion": "2010-09-09", "Parameters": parameters,
                 "HasFriendsStars": {"Fn::Not":[{"Fn::Equals":[ref("FriendsRankIndexes"),"none"]}]},
                 "HasFriendsDistance": {"Fn::Equals":[ref("FriendsRankIndexes"),"both"]},
                 "FriendsRankScheduleOn": {"Fn::Equals":[ref("FriendsRankSchedule"),"enabled"]},
+                "HasAuthArtifact": {"Fn::Not": [{"Fn::Equals":[ref("AuthArtifactKey"), ""]}]},
+                "HasPlayerArtifact": {"Fn::Not": [{"Fn::Equals":[ref("PlayerArtifactKey"), ""]}]},
                 "HasNotificationArtifact": {"Fn::And": [{"Condition":"IsDev"},
                   {"Fn::Not": [{"Fn::Equals":[ref("NotificationArtifactKey"), ""]}]}]}}, "Resources": resources,
             "Outputs": {key: {"Value": value} for key, value in {

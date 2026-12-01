@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "environment": "dev",
+  "version": "daily-gifts-v1",
+  "data": {
+    "defaultDays": [
+      [
+        {
+          "rewardType": "Energy",
+          "rewardAmount": 10
+        }
+      ],
+      [
+        {
+          "rewardType": "YallaPoint",
+          "rewardAmount": 150
+        }
+      ],
+      [
+        {
+          "rewardType": "CostumePoint",
+          "rewardAmount": 2
+        }
+      ],
+      [
+        {
+          "rewardType": "Clover",
+          "rewardAmount": 1
+        }
+      ],
+      [
+        {
+          "rewardType": "Shield",
+          "rewardAmount": 1
+        }
+      ],
+      [
+        {
+          "rewardType": "Energy",
+          "rewardAmount": 20
+        }
+      ],
+      [
+        {
+          "rewardType": "Energy",
+          "rewardAmount": 25
+        },
+        {
+          "rewardType": "YallaPoint",
+          "rewardAmount": 300
+        }
+      ]
+    ],
+    "specials": []
+  }
+}

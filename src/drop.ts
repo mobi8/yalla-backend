@@ -23,7 +23,7 @@ export interface Round extends AssignedSet { schemaVersion: 1; version: number; 
   multiplier: number; collectionConfig?: GameConfig<'collection'>; journeyConfig?: GameConfig<'journey'>; issuedAt: string; cancelAfter: string; policy: 'PERMISSIVE';
   actual?: Outcome; actualPhysicsVersion?: string; matchStatus?: string; reward?: ReturnType<typeof settle>['reward']; settledAt?: string }
 type Item = Record<string, any>;
-export interface Write { sk: string; value: Item; expectedVersion?: number; delete?: true; owner?: string; check?: { key: { PK: string; SK: string }; field: string; value: string | number } }
+export interface Write { sk: string; value: Item; expectedVersion?: number; delete?: true; owner?: string; check?: { key: { PK: string; SK: string }; field: string; value: string | number | null } }
 export interface DropStore { get(player: string, sk: string, rawPartition?: boolean): Promise<Item | undefined>; commit(player: string, writes: Write[]): Promise<void> }
 export class DynamoDropStore implements DropStore {
   constructor(private client: DynamoDBDocumentClient, private table: string, private activityPolicy = loadActivityPolicy()) {}
@@ -45,8 +45,11 @@ export class DynamoDropStore implements DropStore {
   async commit(player: string, writes: Write[]) {
     await this.client.send(new TransactWriteCommand({ TransactItems: writes.flatMap((w): NonNullable<TransactWriteCommandInput['TransactItems']> => {
       if (w.check) return [{ ConditionCheck: {
-        TableName: this.table, Key: w.check.key, ConditionExpression: '#field = :value',
-        ExpressionAttributeNames: { '#field': w.check.field }, ExpressionAttributeValues: { ':value': w.check.value },
+        TableName: this.table, Key: w.check.key,
+        ...(w.check.value === null ? { ConditionExpression: 'attribute_not_exists(PK)' } : {
+          ConditionExpression: '#field = :value', ExpressionAttributeNames: { '#field': w.check.field },
+          ExpressionAttributeValues: { ':value': w.check.value },
+        }),
       } }];
       const owner = w.owner ?? player;
       const Key = playerKey(owner, w.sk);

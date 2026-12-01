@@ -1,3 +1,5 @@
+import type { ReferralService } from './referral.js';
+import { referralQualification } from './referral-qualification.js';
 import { randomInt, randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import type { BotsSource } from './bots-config.js';
@@ -49,7 +51,8 @@ const parse = <T>(schema: z.ZodType<T>, value: unknown) => {
 export class FriendsService {
   constructor(private store: FriendsStore, private players: Pick<PlayerRepository,'find'>,
     private journey: Pick<JourneyReadService,'currentPeriodDistances'|'recentRankedPlayers'>, private bots: BotsSource,
-    private clock = Date.now, private mintCode = newCode, private friendHelp?: FriendHelpService, private cumulativeRank?: FriendsRankingService) {}
+    private clock = Date.now, private mintCode = newCode, private friendHelp?: FriendHelpService, private cumulativeRank?: FriendsRankingService,
+    private referrals?: ReferralService) {}
 
   async code(player: string): Promise<string> {
     for (let attempt = 0; attempt < 8; attempt++) {
@@ -135,9 +138,12 @@ export class FriendsService {
         const profile = await this.store.get(playerKey(player, 'PROFILE'));
         const age = now - Date.parse(String(profile?.createdAt));
         // Attribution is opt-in on an invite request within 24 hours of new account creation.
-        if (profile?.migrationState === 'new' && age >= 0 && age <= 86_400_000 && !await this.store.get(key))
+        if (profile?.migrationState === 'new' && age >= 0 && age <= 86_400_000 && !await this.store.get(key)) {
           extra.push({ item: { ...key, inviterPlayerId: other, inviteePlayerId: player, referralCode: input.code,
             createdAt: timestamp, status: 'ATTRIBUTED', rewardStatus: 'NOT_AWARDED' }, expected: null });
+          const requiredBingoLines = await this.referrals?.requiredBingoLines().catch(() => undefined);
+          extra.push({ item: referralQualification(player, other, timestamp, requiredBingoLines), expected: null });
+        }
       }
       if (await this.transition(previous,next,extra)) return { status, requestId: next.requestId };
     }
@@ -237,6 +243,10 @@ export class FriendsService {
   async route(principal: Principal, route: string, query: unknown, readBody: () => unknown) {
     const player = await this.players.find(principal) ?? fail(404,'PLAYER_NOT_FOUND');
     switch (route) {
+      case 'GET /friends/referral':
+        return this.referrals ? this.referrals.state(player) : { enabled: false, tiers: [] };
+      case 'POST /friends/referral/claim':
+        return this.referrals ? this.referrals.claim(player, readBody()) : fail(409, 'REFERRAL_DISABLED');
       case 'GET /friends/code': return { code: await this.code(player) };
       case 'GET /friends/search': {
         if (query && typeof query === 'object' && 'playerId' in query) {

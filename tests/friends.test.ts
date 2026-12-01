@@ -565,8 +565,17 @@ describe('Friends API', () => {
     const ref = await store.get(playerKey(c,'FRIENDS#REFERRAL'));
     expect(ref).toMatchObject({ inviteePlayerId:c,status:'ATTRIBUTED',rewardStatus:'NOT_AWARDED' });
     expect([a,b]).toContain(ref?.inviterPlayerId);
+    expect(await store.get(playerKey(c, 'REFERRAL#QUALIFICATION')))
+      .toMatchObject({ inviter: ref?.inviterPlayerId, status: 'PENDING', completedBingoLines: 0 });
+    expect(await store.get(playerKey(String(ref?.inviterPlayerId), 'REFERRAL#QUALIFIED#' + c))).toBeUndefined();
+    const other = ref?.inviterPlayerId === a ? b : a;
+    expect(await store.get(playerKey(other, 'REFERRAL#QUALIFIED#' + c))).toBeUndefined();
     await send(d,cb,randomUUID(),true);
     expect(await store.get(playerKey(d,'FRIENDS#REFERRAL'))).toBeUndefined();
+    expect(await store.get(playerKey(b, 'REFERRAL#QUALIFIED#' + d))).toBeUndefined();
+    await expect(send(a,ca,randomUUID(),true)).rejects.toMatchObject({ code: 'CANNOT_ADD_SELF' });
+    await send(a,cb);
+    expect(await store.get(playerKey(b, 'REFERRAL#QUALIFIED#' + a))).toBeUndefined();
   });
 
   it('requires authentication for Friends routes and exposes only public invite fields', async () => {

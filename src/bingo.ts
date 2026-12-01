@@ -1,3 +1,4 @@
+import { recordReferralBingoLines } from './referral-qualification.js';
 import { randomInt } from 'node:crypto';
 import type { BingoEvent } from './bingo-config.js';
 import type { DropStore, Write } from './drop.js';
@@ -80,7 +81,10 @@ export class BingoMission {
     }
     if (!changed) return [];
     const earned: Write[] = [];
+    const previousLineCount = board.completedLines.length;
     board.completedLines = bingoLines(complete);
+    const referral = await recordReferralBingoLines(this.db, this.configs, player,
+      board.completedLines.length - previousLineCount, now);
     for (const reward of board.config.data.rewards) {
       if (board.completedLines.length < reward.requiredLines || board.rewards[reward.rewardId]) continue;
       const journey = reward.presentationType === 'JourneyChest' ? (await this.configs.load('journey')).data : undefined;
@@ -90,7 +94,7 @@ export class BingoMission {
       board.rewards[reward.rewardId] = 'earned';
     }
     next.pendingCount += earned.length;
-    return [this.write(next, now), ...earned];
+    return [this.write(next, now), ...earned, ...referral];
   }
 
   write(state: State, now: string): Write {

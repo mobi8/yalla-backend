@@ -65,6 +65,14 @@
     "NotificationArtifactKey": {
       "Type": "String",
       "Default": ""
+    },
+    "AuthArtifactKey": {
+      "Type": "String",
+      "Default": ""
+    },
+    "PlayerArtifactKey": {
+      "Type": "String",
+      "Default": ""
     }
   },
   "Conditions": {
@@ -102,6 +110,30 @@
           "Ref": "FriendsRankSchedule"
         },
         "enabled"
+      ]
+    },
+    "HasAuthArtifact": {
+      "Fn::Not": [
+        {
+          "Fn::Equals": [
+            {
+              "Ref": "AuthArtifactKey"
+            },
+            ""
+          ]
+        }
+      ]
+    },
+    "HasPlayerArtifact": {
+      "Fn::Not": [
+        {
+          "Fn::Equals": [
+            {
+              "Ref": "PlayerArtifactKey"
+            },
+            ""
+          ]
+        }
       ]
     },
     "HasNotificationArtifact": {
@@ -922,7 +954,15 @@
             "Ref": "ArtifactBucket"
           },
           "S3Key": {
-            "Ref": "ArtifactKey"
+            "Fn::If": [
+              "HasAuthArtifact",
+              {
+                "Ref": "AuthArtifactKey"
+              },
+              {
+                "Ref": "ArtifactKey"
+              }
+            ]
           }
         },
         "Environment": {
@@ -1124,6 +1164,20 @@
                 {
                   "Effect": "Allow",
                   "Action": [
+                    "s3:ListBucket"
+                  ],
+                  "Resource": "arn:aws:s3:::yalla-result-pools-533266967583",
+                  "Condition": {
+                    "StringEquals": {
+                      "s3:prefix": {
+                        "Fn::Sub": "game-config/${Environment}/v1/referral-rewards.json"
+                      }
+                    }
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
                     "s3:GetObject"
                   ],
                   "Resource": [
@@ -1229,12 +1283,20 @@
           },
           "S3Key": {
             "Fn::If": [
-              "HasNotificationArtifact",
+              "HasPlayerArtifact",
               {
-                "Ref": "NotificationArtifactKey"
+                "Ref": "PlayerArtifactKey"
               },
               {
-                "Ref": "ArtifactKey"
+                "Fn::If": [
+                  "HasNotificationArtifact",
+                  {
+                    "Ref": "NotificationArtifactKey"
+                  },
+                  {
+                    "Ref": "ArtifactKey"
+                  }
+                ]
               }
             ]
           }
@@ -2191,6 +2253,60 @@
         ]
       }
     },
+    "DailyGiftsOpenRoute": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "Api"
+        },
+        "RouteKey": "POST /daily-gifts/open",
+        "Target": {
+          "Fn::Join": [
+            "/",
+            [
+              "integrations",
+              {
+                "Ref": "PlayerIntegration"
+              }
+            ]
+          ]
+        },
+        "AuthorizationType": "JWT",
+        "AuthorizerId": {
+          "Ref": "JwtAuthorizer"
+        },
+        "AuthorizationScopes": [
+          "aws.cognito.signin.user.admin"
+        ]
+      }
+    },
+    "DailyGiftsAckRoute": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "Api"
+        },
+        "RouteKey": "POST /daily-gifts/ack",
+        "Target": {
+          "Fn::Join": [
+            "/",
+            [
+              "integrations",
+              {
+                "Ref": "PlayerIntegration"
+              }
+            ]
+          ]
+        },
+        "AuthorizationType": "JWT",
+        "AuthorizerId": {
+          "Ref": "JwtAuthorizer"
+        },
+        "AuthorizationScopes": [
+          "aws.cognito.signin.user.admin"
+        ]
+      }
+    },
     "BingoStateRoute": {
       "Type": "AWS::ApiGatewayV2::Route",
       "Properties": {
@@ -2424,6 +2540,46 @@
               }
             ]
           ]
+        },
+        "AuthorizationType": "JWT",
+        "AuthorizerId": {
+          "Ref": "JwtAuthorizer"
+        },
+        "AuthorizationScopes": [
+          "aws.cognito.signin.user.admin"
+        ]
+      }
+    },
+    "FriendsReferralRoute": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Condition": "IsDev",
+      "Properties": {
+        "ApiId": {
+          "Ref": "Api"
+        },
+        "RouteKey": "GET /friends/referral",
+        "Target": {
+          "Fn::Sub": "integrations/${PlayerIntegration}"
+        },
+        "AuthorizationType": "JWT",
+        "AuthorizerId": {
+          "Ref": "JwtAuthorizer"
+        },
+        "AuthorizationScopes": [
+          "aws.cognito.signin.user.admin"
+        ]
+      }
+    },
+    "FriendsReferralClaimRoute": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Condition": "IsDev",
+      "Properties": {
+        "ApiId": {
+          "Ref": "Api"
+        },
+        "RouteKey": "POST /friends/referral/claim",
+        "Target": {
+          "Fn::Sub": "integrations/${PlayerIntegration}"
         },
         "AuthorizationType": "JWT",
         "AuthorizerId": {
@@ -3091,7 +3247,7 @@
         },
         "Environment": {
           "Variables": {
-            "NOTIFICATION_CONFIG": "{\"remoteEnabled\":false,\"apns\":{\"environment\":\"sandbox\",\"bundleId\":\"com.mobi8.yallaball\",\"teamId\":\"\",\"keyId\":\"\"},\"events\":{\"RAID_STOLEN\":{\"activity\":true,\"telegram\":true,\"push\":true,\"pushCooldownSeconds\":0,\"title\":\"Your coins were stolen!\",\"body\":\"{actor} stole {amount} YP from you!\"},\"ATTACK_HIT\":{\"activity\":true,\"telegram\":true,\"push\":true,\"pushCooldownSeconds\":0,\"title\":\"Your village was attacked!\",\"body\":\"{actor} damaged your {building}!\",\"fallback\":\"{actor} attacked your village!\"},\"ATTACK_BLOCKED\":{\"activity\":true,\"telegram\":true,\"push\":true,\"pushCooldownSeconds\":0,\"title\":\"Your shield saved you!\",\"body\":\"Your shield blocked {actor}'s attack!\"},\"RANK_OVERTAKEN\":{\"activity\":false,\"telegram\":false,\"push\":true,\"pushCooldownSeconds\":3600,\"title\":\"You've been overtaken!\",\"body\":\"{actor} passed you! You're now #{rank}.\"},\"ENERGY_FULL\":{\"activity\":false,\"telegram\":false,\"push\":\"LOCAL\",\"pushCooldownSeconds\":0,\"title\":\"Your energy is full!\",\"body\":\"50/50 Energy! Ready to play?\"}}}",
+            "NOTIFICATION_CONFIG": "{\"remoteEnabled\":false,\"apns\":{\"environment\":\"sandbox\",\"bundleId\":\"com.yalladrop.game\",\"teamId\":\"\",\"keyId\":\"\"},\"events\":{\"RAID_STOLEN\":{\"activity\":true,\"telegram\":true,\"push\":true,\"pushCooldownSeconds\":0,\"title\":\"Your coins were stolen!\",\"body\":\"{actor} stole {amount} YP from you!\"},\"ATTACK_HIT\":{\"activity\":true,\"telegram\":true,\"push\":true,\"pushCooldownSeconds\":0,\"title\":\"Your village was attacked!\",\"body\":\"{actor} damaged your {building}!\",\"fallback\":\"{actor} attacked your village!\"},\"ATTACK_BLOCKED\":{\"activity\":true,\"telegram\":true,\"push\":true,\"pushCooldownSeconds\":0,\"title\":\"Your shield saved you!\",\"body\":\"Your shield blocked {actor}'s attack!\"},\"RANK_OVERTAKEN\":{\"activity\":false,\"telegram\":false,\"push\":true,\"pushCooldownSeconds\":3600,\"title\":\"You've been overtaken!\",\"body\":\"{actor} passed you! You're now #{rank}.\"},\"ENERGY_FULL\":{\"activity\":false,\"telegram\":false,\"push\":\"LOCAL\",\"pushCooldownSeconds\":0,\"title\":\"Your energy is full!\",\"body\":\"50/50 Energy! Ready to play?\"}}}",
             "PUSH_QUEUE_URL": {
               "Ref": "NotificationQueue"
             },
@@ -3270,7 +3426,7 @@
         },
         "Environment": {
           "Variables": {
-            "NOTIFICATION_CONFIG": "{\"remoteEnabled\":false,\"apns\":{\"environment\":\"sandbox\",\"bundleId\":\"com.mobi8.yallaball\",\"teamId\":\"\",\"keyId\":\"\"},\"events\":{\"RAID_STOLEN\":{\"activity\":true,\"telegram\":true,\"push\":true,\"pushCooldownSeconds\":0,\"title\":\"Your coins were stolen!\",\"body\":\"{actor} stole {amount} YP from you!\"},\"ATTACK_HIT\":{\"activity\":true,\"telegram\":true,\"push\":true,\"pushCooldownSeconds\":0,\"title\":\"Your village was attacked!\",\"body\":\"{actor} damaged your {building}!\",\"fallback\":\"{actor} attacked your village!\"},\"ATTACK_BLOCKED\":{\"activity\":true,\"telegram\":true,\"push\":true,\"pushCooldownSeconds\":0,\"title\":\"Your shield saved you!\",\"body\":\"Your shield blocked {actor}'s attack!\"},\"RANK_OVERTAKEN\":{\"activity\":false,\"telegram\":false,\"push\":true,\"pushCooldownSeconds\":3600,\"title\":\"You've been overtaken!\",\"body\":\"{actor} passed you! You're now #{rank}.\"},\"ENERGY_FULL\":{\"activity\":false,\"telegram\":false,\"push\":\"LOCAL\",\"pushCooldownSeconds\":0,\"title\":\"Your energy is full!\",\"body\":\"50/50 Energy! Ready to play?\"}}}",
+            "NOTIFICATION_CONFIG": "{\"remoteEnabled\":false,\"apns\":{\"environment\":\"sandbox\",\"bundleId\":\"com.yalladrop.game\",\"teamId\":\"\",\"keyId\":\"\"},\"events\":{\"RAID_STOLEN\":{\"activity\":true,\"telegram\":true,\"push\":true,\"pushCooldownSeconds\":0,\"title\":\"Your coins were stolen!\",\"body\":\"{actor} stole {amount} YP from you!\"},\"ATTACK_HIT\":{\"activity\":true,\"telegram\":true,\"push\":true,\"pushCooldownSeconds\":0,\"title\":\"Your village was attacked!\",\"body\":\"{actor} damaged your {building}!\",\"fallback\":\"{actor} attacked your village!\"},\"ATTACK_BLOCKED\":{\"activity\":true,\"telegram\":true,\"push\":true,\"pushCooldownSeconds\":0,\"title\":\"Your shield saved you!\",\"body\":\"Your shield blocked {actor}'s attack!\"},\"RANK_OVERTAKEN\":{\"activity\":false,\"telegram\":false,\"push\":true,\"pushCooldownSeconds\":3600,\"title\":\"You've been overtaken!\",\"body\":\"{actor} passed you! You're now #{rank}.\"},\"ENERGY_FULL\":{\"activity\":false,\"telegram\":false,\"push\":\"LOCAL\",\"pushCooldownSeconds\":0,\"title\":\"Your energy is full!\",\"body\":\"50/50 Energy! Ready to play?\"}}}",
             "APNS_PARAMETER": "/yalla/dev/notifications/apns-private-key",
             "PLAYER_TABLE": {
               "Ref": "PlayerTable"

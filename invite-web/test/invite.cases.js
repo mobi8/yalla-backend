@@ -27,5 +27,5 @@ test('rejects invalid and unknown codes, and keeps a valid code usable during ba
 
 test('AASA is scoped to the iOS app and invite paths', async () => {
   const aasa = JSON.parse(await readFile(new URL('../public/.well-known/apple-app-site-association', import.meta.url)));
-  assert.deepEqual(aasa.applinks.details,[{appIDs:['858X3V5QRJ.com.mobi8.yallaball'],components:[{'/':'/f/*'}]}]);
+  assert.deepEqual(aasa.applinks.details,[{appIDs:['858X3V5QRJ.com.yalladrop.game'],components:[{'/':'/f/*'}]}]);
 });

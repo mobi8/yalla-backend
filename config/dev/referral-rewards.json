@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "environment": "dev",
+  "version": "unconfigured",
+  "data": {
+    "enabled": false,
+    "requiredBingoLines": 1,
+    "tiers": []
+  }
+}

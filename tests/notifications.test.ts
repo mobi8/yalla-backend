@@ -15,6 +15,17 @@ const raidKey='INCOMING#WALLET_RAID#0001';
 const event=receiptNotification(player,raidKey,raid)!;
 
 describe('notification hub',()=>{
+  it('ships the new iOS APNs topic with remote delivery disabled in both DEV functions', () => {
+    expect(policy).toMatchObject({ remoteEnabled: false, apns: {
+      bundleId: 'com.yalladrop.game', environment: 'sandbox',
+    } });
+    const { Resources } = JSON.parse(readFileSync('infra/bundle1.json', 'utf8'));
+    for (const name of ['NotificationRouterFunction', 'NotificationWorkerFunction']) {
+      const deployedPolicy = Resources[name].Properties.Environment.Variables.NOTIFICATION_CONFIG;
+      expect(notificationPolicy.parse(JSON.parse(deployedPolicy))).toEqual(policy);
+    }
+  });
+
   it('maps only actual stored harm and never exposes a bot ID as display copy',()=>{
     expect(event).toMatchObject({eventType:'RAID_STOLEN',recipientPlayerId:player,payload:{stolenYP:230}});
     expect(notificationMessage(event,policy).body).toBe('A rival stole 230 YP from you!');

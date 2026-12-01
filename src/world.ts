@@ -56,8 +56,10 @@ export class WorldService {
     const attackId=damage[building.id];
     return attackId?[{buildingId:building.id,attackId,cost:villageRepairCost(p,building)}]:[];
    });
+   const box = definition.boxId && catalog.boxes?.[definition.boxId];
+   const costumeBoxPreview = box ? {energy: box.energy, costumePoint: box.costumePoint, yallaPoint: box.yallaPoint} : undefined;
    return {...drop,worldState:{...current.value,levels:current.value.levels,worldRunId:p.worldRunId,village:p.village,repairs},unlockedWorldIds:unlocks.value.worldIds,
-    currentWorld:definition,catalog:{releaseId:catalog.releaseId,revision:catalog.revision,versions:catalog.versions,hashes:catalog.hashes,worlds:catalog.worlds.map(({buildings,...w})=>w)}};
+    currentWorld:{...definition,...(costumeBoxPreview ? {costumeBoxPreview} : {})},catalog:{releaseId:catalog.releaseId,revision:catalog.revision,versions:catalog.versions,hashes:catalog.hashes,worlds:catalog.worlds.map(({buildings,...w})=>w)}};
   }
   throw new ApiError(409,'STATE_CHANGED_RETRY_SAME_REQUEST');
  }

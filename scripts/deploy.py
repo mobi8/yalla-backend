@@ -108,7 +108,7 @@ with tempfile.TemporaryDirectory(prefix='yalla-package-') as temp:
             '--template-url',f'https://{bucket}.s3.{args.region}.amazonaws.com/{template_key}',
             '--parameters','ParameterKey=Environment,ParameterValue=dev',
             'ParameterKey=ArtifactBucket,UsePreviousValue=true','ParameterKey=ArtifactKey,UsePreviousValue=true',
-            f'ParameterKey=NotificationArtifactKey,ParameterValue={key}','ParameterKey=RankingPeriodDays,UsePreviousValue=true',capture=True)
+            f'ParameterKey=NotificationArtifactKey,ParameterValue={key}','ParameterKey=PlayerArtifactKey,ParameterValue=','ParameterKey=AuthArtifactKey,UsePreviousValue=true','ParameterKey=RankingPeriodDays,UsePreviousValue=true',capture=True)
         aws('cloudformation','wait','change-set-create-complete','--stack-name',stack,'--change-set-name',change_set)
         review=json.loads(aws('cloudformation','describe-change-set','--stack-name',stack,'--change-set-name',change_set,capture=True))
         print('DEV change set: '+review['ChangeSetName'],flush=True)
@@ -123,7 +123,7 @@ with tempfile.TemporaryDirectory(prefix='yalla-package-') as temp:
     else:
         aws('cloudformation', 'deploy', '--stack-name', f'yalla-{args.environment}-bundle1', '--template-file', 'infra/bundle1.json',
             '--s3-bucket', bucket, '--s3-prefix', 'bundle1/templates',
-            '--capabilities', 'CAPABILITY_IAM', '--parameter-overrides', f'Environment={args.environment}', f'ArtifactBucket={bucket}', f'ArtifactKey={key}',
+            '--capabilities', 'CAPABILITY_IAM', '--parameter-overrides', f'Environment={args.environment}', f'ArtifactBucket={bucket}', f'ArtifactKey={key}', 'PlayerArtifactKey=', 'AuthArtifactKey=',
             *( [f'NotificationArtifactKey={key}'] if dev_policy is not None else [] ),
             '--no-fail-on-empty-changeset')
     if dev_policy is not None:

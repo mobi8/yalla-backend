@@ -8,6 +8,29 @@
 
 DEV용 웹 관리 화면과 원자적 경제 릴리스는 [yalla-ops 실행 가이드](../../yalla-ops/README.md#dev-liveops)를 참조한다. DEV 조회·검증에 사용할 수 있으며 게시 잠금이 기본이다. Drop 정산 요율은 이제 서버의 Journey Config에 포함할 수 있다. 기존 값과 진행 중 라운드의 규칙은 유지된다. 아래 표는 변경 전 조사 당시의 배포 상태다.
 
+### Daily Gifts 출석 보상
+
+- 서버는 해당 UTC 날짜의 첫 출석 요청에 하루 한 번 지급한다. 미접속일은 출석 단계를 소모하지 않으며 DAY 7 다음 출석일은 DAY 1이다.
+- `POST /daily-gifts/open`은 출석 단계, 보상 지급, 영수증을 원자적으로 저장하고 가장 오래된 미확인 영수증을 반환한다. GET 후 `POST /daily-gifts/ack`로 표시를 확인한다. 강제 종료나 재접속 후 미확인 영수증이 다시 표시되어도 추가 지급은 발생하지 않는다.
+- 방패에는 Collection의 보유 한도와 초과 에너지 변환을, 클로버에는 기존 친구 도움 보상 정책을 적용한다. Config 변경은 새 지급에 적용되며 기존 단계와 확정 영수증은 보존한다.
+
+저니 박스는 Journey 보상표, 빙고 박스는 Bingo Box 구성·확률을 사용한다. 브론즈·실버·골드 코스튬 박스는 월드 보상 Config의 등급별 풀에서 코스튬을 뽑고 설정된 재화를 함께 지급한다. 박스는 품목별 1~20개이며, 서버가 출석 요청에서 개봉 결과와 인벤토리 지급을 영수증에 확정한다.
+
+AWS DEV의 초기 버전은 `daily-gifts-v1`이다. 운영자가 이후에 게시한 설정은 S3 배포본을 기준으로 확인한다.
+
+[DEV 초기 Config](../config/dev/daily-gifts.json) · [LiveOps 운영 기준](../../yalla-ops/README.md#daily-gifts)
+
+### iOS Bundle ID 및 푸시 토픽
+
+Unity iOS Bundle ID와 저장소 DEV APNs 토픽은 `com.yalladrop.game`이다. Router·Worker의 `NOTIFICATION_CONFIG`는 알림 Config로 생성하며, DEV의 `remoteEnabled=false`와 sandbox 환경을 유지한다. 이 변경은 로컬 소스와 CloudFormation 템플릿에 반영했다. 기존 Cognito 풀, DynamoDB 및 알림 인프라를 유지한다. 새 앱은 기존 테스트 Guest와 별도 Keychain을 사용한다.
+
+### Referral Rewards
+
+- 서버는 초대 링크의 코드로 친구 요청을 보낸 신규 계정 중 계정 생성 후 24시간 이내의 첫 유효 귀속을 집계합니다. 친구 요청과 같은 트랜잭션에서 귀속과 Pending만 기록합니다. 초대받은 계정이 귀속 당시 설정된 Bingo 라인 수를 완료하면 Bingo 진행 저장과 같은 트랜잭션에서 Qualified로 바꾸고 초대한 플레이어의 실적을 한 건 기록합니다. 24시간 제한은 최초 귀속에 적용됩니다. 실적과 지급 이력은 기능 비활성화 및 설정 롤백 이후에도 유지됩니다.
+- `GET /friends/referral`은 DEV 플레이어의 누적 성공 건수와 현재 보상 단계를 반환합니다. `POST /friends/referral/claim`은 활성 설정 버전과 달성을 확인하고, 지갑·인벤토리·단계 영수증을 원자적으로 변경합니다. 서버는 같은 단계 ID 또는 이미 지급한 달성 인원에 대한 재지급을 방지합니다.
+- DEV S3의 `game-config/dev/v1/referral-rewards.json`은 독립 설정입니다. 미게시 상태의 기본값은 비활성화, 보상 단계 0개입니다. 실제 운영 게시·롤백은 [DEV LiveOps Referral Rewards](../../yalla-ops/README.md#referral-rewards)에서 수행합니다.
+- 백엔드 배포 후 기존 `FRIENDS#REFERRAL` 기록을 이관한 다음 기능을 활성화합니다. 프로젝트 루트에서 `AWS_PROFILE=yalla-dev AWS_REGION=ap-south-1 npx tsx scripts/backfill_referral_credits.ts --table <DEV_PLAYER_TABLE>`로 후보 수를 확인합니다. 결과를 확인한 후 같은 명령에 `--apply`를 추가하면 누락된 귀속을 이관합니다. 현재 서버 보드가 귀속 이후에 시작된 경우에만 저장된 라인을 이관하며, Bingo 증거가 부족한 기록은 Pending 상태로 유지합니다. 출처가 검증되지 않은 과거 실적 키는 집계에서 제외됩니다. 이관은 재실행할 수 있고 보상 지급은 별도 수령 요청에서 처리합니다.
+
 ## 분류 및 읽는 법
 
 - **A** 기존 서버 S3 Config로 관리 가능. 서버와 앱 코드 수정 없이 지원 범위 안의 값을 바꿀 수 있다. 현재 Telegram 편집 기능은 없으며, 표의 ‘게시’는 기존 CLI 또는 별도 S3 운영 절차를 뜻한다.
