@@ -384,11 +384,12 @@ describe('sequential distance boxes', () => {
       replay: () => f.service.submit(principal, session, issued.round!.roundId, result) };
   }
 
-  it('gates Welcome by account creation and applies 5m before the existing 300m repeat', async () => {
+  it('gates Welcome by account creation and grants ownership without equipping before the 300m repeat', async () => {
     const f = fixture(); f.items.set(eligible, { version: 1 });
     const session = (await f.service.open(principal)).session!;
-    expect((await f.service.active(principal)).activeDistanceBox)
-      .toMatchObject({ boxId: 'welcome', distance: '5', progress: '0', pending: false });
+    expect(await f.service.active(principal)).toMatchObject({
+      welcomeFlow: 'WELCOME', activeDistanceBox: { boxId: 'welcome', distance: '5', progress: '0', pending: false },
+    });
 
     const { snapshot, replay } = await play(f, session.sessionId, 1, { gold: true, energy: 3 });
     expect(snapshot.save.progress.distance).toBe('720');
@@ -405,20 +406,27 @@ describe('sequential distance boxes', () => {
     expect(claimed.receipt).toEqual(retry.receipt);
     expect(claimed.activeDistanceBox).toMatchObject({ boxId: 'journey', distance: '300', progress: '0' });
     expect(f.items.get('COSTUME')).toMatchObject({
-      ownedIds: ['camel_glasses_gold'], quantities: { camel_glasses_gold: 1 }, equipped: { GLASS: 'camel_glasses_gold' },
+      ownedIds: ['camel_glasses_gold'], quantities: { camel_glasses_gold: 1 },
     });
 
+    expect(f.items.get('COSTUME').equipped).toBeUndefined();
+    expect((await f.service.active(principal)).welcomeFlow).toBe('COSTUME');
+    await Promise.all([f.service.closeWelcomeCostume(principal), f.service.closeWelcomeCostume(principal)]);
+    expect((await f.service.active(principal)).welcomeFlow).toBe('DAILY_GIFTS');
     const next = (await play(f, session.sessionId, 2, { gold: true, energy: 3 })).snapshot;
     expect(next.pendingDistanceBoxes).toEqual([]);
     expect(next.round.journeyAward.count).toBe('2');
     expect(next.activeDistanceBox).toMatchObject({ boxId: 'journey', progress: '120' });
     expect((await f.service.active(principal)).activeDistanceBox).toEqual(next.activeDistanceBox);
+    expect(next.welcomeFlow).toBe('DAILY_GIFTS');
   });
 
   it('keeps the 300m checkpoint and excludes existing accounts even if they have never played', async () => {
     const f = fixture();
     const session = (await f.service.open(principal)).session!.sessionId;
-    expect((await f.service.active(principal)).activeDistanceBox).toMatchObject({ boxId: 'journey', progress: '0' });
+    expect(await f.service.active(principal)).toMatchObject({
+      welcomeFlow: null, activeDistanceBox: { boxId: 'journey', progress: '0' },
+    });
     const first = (await play(f, session, 1, { gold: true, energy: 3 })).snapshot;
     expect(first.pendingDistanceBoxes).toEqual([]);
     expect(first.round.journeyAward.count).toBe('2');

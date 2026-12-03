@@ -1,3 +1,4 @@
+import { distanceChestsKey, welcomeFlowStage, type DistanceChestState } from './distance-boxes.js';
 import { prepareCatalogRewards, type PaidItems } from './catalog-rewards.js';
 import type { DropStore } from './drop.js';
 import { randomInt } from 'node:crypto';
@@ -39,10 +40,22 @@ export class DailyGiftsService {
 
   async open(principal: Principal, includeBoard = false) {
     const player = await this.owner(principal);
-    await this.retry(async () => {
+    const outcome = await this.retry(async () => {
+      const chests = await this.store.get(player, distanceChestsKey) as DistanceChestState | undefined;
+      const stage = await welcomeFlowStage(player, chests, this.store,
+        async () => (await this.configs.load('journey')).data);
+      if (stage === 'WELCOME' || stage === 'COSTUME') return { pending: null, board: undefined, welcomeFlow: stage, deferred: true };
       const previous = await this.store.get(player, stateKey) as State | undefined;
       const now = new Date(this.clock()).toISOString();
       const date = now.slice(0, 10);
+      if (stage === 'DAILY_GIFTS') {
+        if ((await this.store.list(player, pendingPrefix, 1, false)).length) return;
+        if (previous && previous.lastDate >= date) {
+          await this.store.commit(player, [{ sk: distanceChestsKey, expectedVersion: chests!.version,
+            value: { ...chests, version: chests!.version + 1, updatedAt: now, welcomeFlow: 'COMPLETE' } }]);
+          return { pending: null, board: undefined, welcomeFlow: 'COMPLETE' };
+        }
+      }
       if (previous && previous.lastDate >= date) return;
 
       const config = await this.configs.load('daily-gifts');
@@ -69,6 +82,7 @@ export class DailyGiftsService {
             costumePoint: wallet.costumePoint - before.costumePoint, diamond: 0 }, result: receipt } },
       ]);
     });
+    if (outcome) return outcome;
     const [oldest] = await this.store.list(player, pendingPrefix, 1, false);
     if (!oldest) {
       if (!includeBoard) return { pending: null };
@@ -87,16 +101,22 @@ export class DailyGiftsService {
 
   async acknowledge(principal: Principal, date: string) {
     const player = await this.owner(principal);
-    await this.retry(async () => {
+    const welcomeFlow = await this.retry(async () => {
       const sk = pendingPrefix + date;
       const pending = await this.store.get(player, sk);
       if (pending) {
-        await this.store.commit(player, [{ sk, expectedVersion: pending.version, value: {}, delete: true }]);
-        return;
+        const chests = await this.store.get(player, distanceChestsKey) as DistanceChestState | undefined;
+        const complete = chests?.welcomeFlow === 'DAILY_GIFTS';
+        await this.store.commit(player, [{ sk, expectedVersion: pending.version, value: {}, delete: true },
+          ...(complete ? [{ sk: distanceChestsKey, expectedVersion: chests.version,
+            value: { ...chests, version: chests.version + 1, updatedAt: new Date(this.clock()).toISOString(),
+              welcomeFlow: 'COMPLETE' } }] : [])]);
+        return complete ? 'COMPLETE' : chests?.welcomeFlow;
       }
       if (!await this.store.get(player, `ECONOMY#OP#daily-gifts:${date}`))
         throw new ApiError(409, 'DAILY_GIFT_NOT_PAID');
+      return (await this.store.get(player, distanceChestsKey))?.welcomeFlow;
     });
-    return { acknowledged: true };
+    return { acknowledged: true, ...(welcomeFlow && { welcomeFlow }) };
   }
 }

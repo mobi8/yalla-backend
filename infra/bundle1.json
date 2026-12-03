@@ -1202,6 +1202,13 @@
                   }
                 },
                 {
+                  "Effect": "Allow",
+                  "Action": "ssm:GetParameter",
+                  "Resource": {
+                    "Fn::Sub": "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/yalla/${Environment}/revenuecat/webhook-token"
+                  }
+                },
+                {
                   "Fn::If": [
                     "IsDev",
                     {
@@ -1355,6 +1362,9 @@
             "PHYSICS_VERSION": "fixed-fresh-round-v1",
             "COGNITO_ISSUER": {
               "Fn::Sub": "https://cognito-idp.${AWS::Region}.amazonaws.com/${UserPool}"
+            },
+            "REVENUECAT_WEBHOOK_PARAMETER": {
+              "Fn::Sub": "/yalla/${Environment}/revenuecat/webhook-token"
             },
             "CHOTTULINK_API_KEY_PARAMETER": {
               "Fn::If": [
@@ -2302,6 +2312,81 @@
         "AuthorizationScopes": [
           "aws.cognito.signin.user.admin"
         ]
+      }
+    },
+    "ShopCatalogRoute": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "Api"
+        },
+        "RouteKey": "GET /shop/catalog",
+        "Target": {
+          "Fn::Join": [
+            "/",
+            [
+              "integrations",
+              {
+                "Ref": "PlayerIntegration"
+              }
+            ]
+          ]
+        },
+        "AuthorizationType": "JWT",
+        "AuthorizerId": {
+          "Ref": "JwtAuthorizer"
+        },
+        "AuthorizationScopes": [
+          "aws.cognito.signin.user.admin"
+        ]
+      }
+    },
+    "ShopPurchaseStatusRoute": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "Api"
+        },
+        "RouteKey": "GET /shop/purchase-status",
+        "Target": {
+          "Fn::Join": [
+            "/",
+            [
+              "integrations",
+              {
+                "Ref": "PlayerIntegration"
+              }
+            ]
+          ]
+        },
+        "AuthorizationType": "JWT",
+        "AuthorizerId": {
+          "Ref": "JwtAuthorizer"
+        },
+        "AuthorizationScopes": [
+          "aws.cognito.signin.user.admin"
+        ]
+      }
+    },
+    "RevenueCatWebhookRoute": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "Api"
+        },
+        "RouteKey": "POST /webhooks/revenuecat",
+        "Target": {
+          "Fn::Join": [
+            "/",
+            [
+              "integrations",
+              {
+                "Ref": "PlayerIntegration"
+              }
+            ]
+          ]
+        },
+        "AuthorizationType": "NONE"
       }
     },
     "DailyGiftsOpenRoute": {

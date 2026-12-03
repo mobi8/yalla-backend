@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "environment": "dev",
+  "version": "game-tips-v1",
+  "data": {
+    "tips": [
+      {
+        "message": "Hold any color button for <b><color=#975900>0.5 seconds</color></b> to Auto Play!",
+        "displayOrder": 1,
+        "enabled": true
+      },
+      {
+        "message": "Share your <b><color=#975900>QR code</color></b> to invite friends!",
+        "displayOrder": 2,
+        "enabled": true
+      },
+      {
+        "message": "Gift <b><color=#975900>duplicate costumes</color></b> to friends!",
+        "displayOrder": 3,
+        "enabled": true
+      },
+      {
+        "message": "Use <b><color=#975900>clovers</color></b> to help your friends!",
+        "displayOrder": 4,
+        "enabled": true
+      }
+    ]
+  }
+}

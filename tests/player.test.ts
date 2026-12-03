@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { DEFAULT_BOTS } from '../src/bots-config.js';
-import { parseConfig } from '../src/game-config.js';
+import { parseConfig, type ConfigSource } from '../src/game-config.js';
 import { describe, it, expect, vi } from 'vitest';
 import { GetCommand, NumberValue, TransactGetCommand, TransactWriteCommand, type DynamoDBDocumentClient } from '@aws-sdk/lib-dynamodb';
 import { decimalString, longString, newSave, playerAvatarIds, progressSchema, type Save, type Principal } from '../src/model.js';
@@ -119,6 +119,24 @@ describe('HTTP boundaries', () => {
       expect((await handle(event('GET', path))).statusCode).toBe(200);
     const snapshot = JSON.parse((await handle(event('GET', '/players/me/save'))).body);
     expect(snapshot).toEqual(JSON.parse(created.body));
+  });
+  it('includes a valid optional Game Tips config without changing the player save or failing on a config outage', async () => {
+    const text = readFileSync('config/dev/game-tips.json', 'utf8');
+    const initial = parseConfig('game-tips', text, 'dev');
+    const disabled = { ...initial, data: { tips: [] } };
+    const load = vi.fn().mockResolvedValueOnce(initial).mockRejectedValueOnce(new Error('S3 unavailable'))
+      .mockResolvedValueOnce(disabled);
+    const configs: ConfigSource = { load };
+    const handle = createHandler(new PlayerService(memory(), save), undefined, undefined, undefined, undefined,
+      undefined, undefined, undefined, undefined, undefined, undefined, undefined, configs);
+    const created = JSON.parse((await handle(event('POST', '/players/guest', '{}'))).body);
+    const read = () => handle(event('GET', '/players/me/save'));
+    expect(JSON.parse((await read()).body)).toEqual({ ...created, gameTips: initial.data });
+    const unavailable = await read();
+    expect(unavailable.statusCode).toBe(200);
+    expect(JSON.parse(unavailable.body)).toEqual(created);
+    expect(JSON.parse((await read()).body)).toEqual({ ...created, gameTips: { tips: [] } });
+    expect(load.mock.calls).toEqual([['game-tips'], ['game-tips'], ['game-tips']]);
   });
   it('records authenticated heartbeats and game activity without editing the save', async () => {
     const repo = memory(), recordActivity = vi.fn();

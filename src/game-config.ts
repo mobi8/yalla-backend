@@ -1,3 +1,5 @@
+import { shopConfigSchema } from './shop-config.js';
+import { gameTipsConfigSchema } from './game-tips-config.js';
 import { disabledReferral, referralConfigSchema } from './referral-config.js';
 import { friendRepairWeightsSchema } from './friend-repair-config.js';
 import { playerWalletRaidConfigSchema } from './player-wallet-raid.js';
@@ -86,7 +88,7 @@ export const raidConfigSchema = z.strictObject({ ticketCost: z.literal(1), multi
   eligibleUpgradeCost: positive, levelSource: z.literal('CONFIG_INITIAL'), shieldRule: z.literal('CONSUME_ONE_BLOCK_ALL'),
   botTemplates: z.array(z.strictObject({ id: z.enum(botIds), avatarId: z.string().regex(/^[a-f0-9]{32}$/) })).length(6),
 }).refine(v => new Set(v.botTemplates.map(b => b.id)).size === 6 && v.initialShieldCounts.every(s => s <= v.shieldMaximum), 'Invalid bot profiles/shields');
-export const configSchemas = { 'referral-rewards': referralConfigSchema, 'daily-gifts': dailyGiftsConfigSchema, bingo: bingoConfigSchema, world:worldConfigSchema, 'world-buildings':worldBuildingsSchema, 'world-rewards':worldRewardsSchema, collection: collectionConfigSchema, journey: journeyConfigSchema, jackpot: jackpotConfigSchema, raid: raidConfigSchema };
+export const configSchemas = { shop: shopConfigSchema, 'game-tips': gameTipsConfigSchema, 'referral-rewards': referralConfigSchema, 'daily-gifts': dailyGiftsConfigSchema, bingo: bingoConfigSchema, world:worldConfigSchema, 'world-buildings':worldBuildingsSchema, 'world-rewards':worldRewardsSchema, collection: collectionConfigSchema, journey: journeyConfigSchema, jackpot: jackpotConfigSchema, raid: raidConfigSchema };
 export type ConfigName = keyof typeof configSchemas;
 export type ConfigData = { [K in ConfigName]: z.infer<typeof configSchemas[K]> };
 export interface GameConfig<K extends ConfigName> { schemaVersion: 1; environment: string; version: string; contentHash: string; data: ConfigData[K] }
@@ -179,7 +181,8 @@ export class GameConfigs implements ConfigSource {
       if (page && !page.Contents?.some(object => object.Key === key)) {
         text = JSON.stringify({ schemaVersion: 1, environment: this.environment, version: 'unconfigured', data: disabledReferral });
       } else {
-        const object = await this.s3.send(new GetObjectCommand({ Bucket: this.bucket, Key: key }));
+        const object = await this.s3.send(new GetObjectCommand({ Bucket: this.bucket, Key: key }),
+          name === 'game-tips' ? { abortSignal: AbortSignal.timeout(1500) } : {});
         if (!object.Body || !object.ContentLength || object.ContentLength > 1_000_000) throw new Error();
         text = await object.Body.transformToString();
       }

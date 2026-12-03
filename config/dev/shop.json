@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 1,
+  "environment": "dev",
+  "version": "shop-v1",
+  "data": {
+    "products": [
+      {
+        "internalProductId": "energy_01",
+        "iosProductId": "",
+        "androidProductId": "",
+        "testStoreProductId": "energy_test_01",
+        "rewardType": "ENERGY",
+        "rewardAmount": 100,
+        "imageKey": "energy",
+        "displayOrder": 1,
+        "active": true
+      },
+      {
+        "internalProductId": "energy_02",
+        "iosProductId": "",
+        "androidProductId": "",
+        "testStoreProductId": "",
+        "rewardType": "ENERGY",
+        "rewardAmount": 330,
+        "imageKey": "energy",
+        "displayOrder": 2,
+        "active": true
+      },
+      {
+        "internalProductId": "energy_03",
+        "iosProductId": "",
+        "androidProductId": "",
+        "testStoreProductId": "",
+        "rewardType": "ENERGY",
+        "rewardAmount": 700,
+        "imageKey": "energy",
+        "displayOrder": 3,
+        "active": true
+      },
+      {
+        "internalProductId": "energy_04",
+        "iosProductId": "",
+        "androidProductId": "",
+        "testStoreProductId": "",
+        "rewardType": "ENERGY",
+        "rewardAmount": 1250,
+        "imageKey": "energy",
+        "displayOrder": 4,
+        "active": true
+      },
+      {
+        "internalProductId": "energy_05",
+        "iosProductId": "",
+        "androidProductId": "",
+        "testStoreProductId": "",
+        "rewardType": "ENERGY",
+        "rewardAmount": 2700,
+        "imageKey": "energy",
+        "displayOrder": 5,
+        "active": true
+      },
+      {
+        "internalProductId": "energy_06",
+        "iosProductId": "",
+        "androidProductId": "",
+        "testStoreProductId": "",
+        "rewardType": "ENERGY",
+        "rewardAmount": 7500,
+        "imageKey": "energy",
+        "displayOrder": 6,
+        "active": true
+      },
+      {
+        "internalProductId": "gold_01",
+        "iosProductId": "",
+        "androidProductId": "",
+        "testStoreProductId": "",
+        "rewardType": "GOLD",
+        "rewardAmount": 50000,
+        "imageKey": "gold",
+        "displayOrder": 7,
+        "active": true
+      },
+      {
+        "internalProductId": "gold_02",
+        "iosProductId": "",
+        "androidProductId": "",
+        "testStoreProductId": "",
+        "rewardType": "GOLD",
+        "rewardAmount": 165000,
+        "imageKey": "gold",
+        "displayOrder": 8,
+        "active": true
+      },
+      {
+        "internalProductId": "gold_03",
+        "iosProductId": "",
+        "androidProductId": "",
+        "testStoreProductId": "",
+        "rewardType": "GOLD",
+        "rewardAmount": 350000,
+        "imageKey": "gold",
+        "displayOrder": 9,
+        "active": true
+      },
+      {
+        "internalProductId": "gold_04",
+        "iosProductId": "",
+        "androidProductId": "",
+        "testStoreProductId": "",
+        "rewardType": "GOLD",
+        "rewardAmount": 625000,
+        "imageKey": "gold",
+        "displayOrder": 10,
+        "active": true
+      },
+      {
+        "internalProductId": "gold_05",
+        "iosProductId": "",
+        "androidProductId": "",
+        "testStoreProductId": "",
+        "rewardType": "GOLD",
+        "rewardAmount": 1350000,
+        "imageKey": "gold",
+        "displayOrder": 11,
+        "active": true
+      },
+      {
+        "internalProductId": "gold_06",
+        "iosProductId": "",
+        "androidProductId": "",
+        "testStoreProductId": "",
+        "rewardType": "GOLD",
+        "rewardAmount": 3750000,
+        "imageKey": "gold",
+        "displayOrder": 12,
+        "active": true
+      }
+    ]
+  }
+}

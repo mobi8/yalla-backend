@@ -1,3 +1,5 @@
+import { DynamoPurchaseStore, PurchaseService, revenueCatSecret } from './purchases.js';
+import { shopCatalog, shopStoreSchema } from './shop-config.js';
 import { FriendInviteLinks, chottuIntegrationKey } from './friend-invite-links.js';
 import { ReferralService } from './referral.js';
 import { DailyGiftsService } from './daily-gifts.js';
@@ -13,7 +15,7 @@ import { DynamoDBDocumentClient } from '@aws-sdk/lib-dynamodb';
 import { PlayerActivity } from './player-activity.js';
 import { z } from 'zod';
 import { createWorldService,worldCommand,upgradeCommand,repairCommand,type WorldService } from './world.js';
-import { GameConfigs } from './game-config.js';
+import { GameConfigs, type ConfigSource } from './game-config.js';
 import { createBonusService, bonusInput, kindInput, raidBeginInput, attackInput, pickInput, costumePurchaseInput, costumeEquipInput, costumeGiftInput, type BonusService } from './bonus.js';
 import { DynamoDropStore, createDropService, beginSchema, resultSchema, cancelSchema, type DropService } from './drop.js';
 import { playerAvatarIds, type Principal } from './model.js';
@@ -26,7 +28,7 @@ import { CognitoGuestIdentity, guestKeySchema, type GuestIdentity } from './auth
 const avatarInput = z.strictObject({ avatarId: z.enum(playerAvatarIds) });
 
 export interface HttpEvent {
-  rawPath: string; queryStringParameters?: Record<string, string>; body?: string | null; isBase64Encoded?: boolean;
+  rawPath: string; headers?: Record<string, string | undefined>; queryStringParameters?: Record<string, string>; body?: string | null; isBase64Encoded?: boolean;
   requestContext: { http: { method: string }; authorizer?: unknown };
 }
 export type Authenticate = (event: HttpEvent) => Promise<Principal>;
@@ -46,7 +48,7 @@ function body(event: HttpEvent): unknown {
   try { return JSON.parse(event.body ? (event.isBase64Encoded ? Buffer.from(event.body, 'base64').toString('utf8') : event.body) : '{}'); }
   catch { throw new ApiError(400, 'INVALID_JSON'); }
 }
-export function createHandler(service: PlayerService, authenticate: Authenticate = cognitoContext, identity?: GuestIdentity, drops?: DropService, bonuses?: BonusService, worlds?: WorldService, recordActivity?: (principal: Principal) => Promise<void>, journey?: JourneyReadService, devices?: NotificationDevices, friends?: FriendsService, bingo?: BingoService, dailyGifts?: DailyGiftsService) {
+export function createHandler(service: PlayerService, authenticate: Authenticate = cognitoContext, identity?: GuestIdentity, drops?: DropService, bonuses?: BonusService, worlds?: WorldService, recordActivity?: (principal: Principal) => Promise<void>, journey?: JourneyReadService, devices?: NotificationDevices, friends?: FriendsService, bingo?: BingoService, dailyGifts?: DailyGiftsService, configs?: ConfigSource, purchases?: PurchaseService, purchasePlayer?: (principal: Principal) => Promise<string | undefined>) {
   return async (event: HttpEvent) => {
     const response = (statusCode: number, data: unknown) => ({ statusCode,
       headers: { 'content-type': 'application/json', 'cache-control': 'no-store' }, body: JSON.stringify(data) });
@@ -113,6 +115,27 @@ export function createHandler(service: PlayerService, authenticate: Authenticate
         const input = activityQuery.safeParse(query);
         if (!input.success) throw new ApiError(400, 'INVALID_REQUEST');
         return response(200, await journey.activity(principal, input.data));
+      }
+      if (route === 'POST /webhooks/revenuecat') {
+        if (!purchases) throw new ApiError(503, 'PURCHASE_WEBHOOK_NOT_CONFIGURED');
+        await purchases.authenticate(Object.entries(event.headers ?? {}).find(([key]) => key.toLowerCase() === 'authorization')?.[1]);
+        if ((event.body?.length ?? 0) > 131072) throw new ApiError(413, 'WEBHOOK_TOO_LARGE');
+        return response(200, await purchases.receive(body(event)));
+      }
+      if (route === 'GET /shop/purchase-status') {
+        const principal = await authenticate(event);
+        if (!purchases || !purchasePlayer) throw new ApiError(503, 'PURCHASE_NOT_CONFIGURED');
+        const playerId = await purchasePlayer(principal);
+        if (!playerId) throw new ApiError(404, 'PLAYER_NOT_FOUND');
+        return response(200, await purchases.status(playerId, event.queryStringParameters));
+      }
+      if (route === 'GET /shop/catalog') {
+        await authenticate(event);
+        const store = shopStoreSchema.safeParse(event.queryStringParameters?.store);
+        if (!store.success) throw new ApiError(400, 'INVALID_REQUEST');
+        if (!configs) throw new ApiError(503, 'GAME_CONFIG_UNAVAILABLE');
+        const config = await configs.load('shop');
+        return response(200, { version: config.version, products: shopCatalog(config.data, store.data) });
       }
       if (route === 'POST /daily-gifts/open' || route === 'POST /daily-gifts/ack') {
         if (!dailyGifts) throw new ApiError(503, 'DAILY_GIFTS_NOT_CONFIGURED');
@@ -193,8 +216,12 @@ export function createHandler(service: PlayerService, authenticate: Authenticate
         };
         if (route === 'POST /drop/sessions') { parse(emptyBody); return response(200, await drops.open(principal)); }
         if (route === 'POST /drop/chests/claim') {
-          const input = parse(z.strictObject({ id: z.string().regex(/^[a-z][a-z0-9-]{0,47}(?::[a-f0-9-]{36}:\d{1,3})?$/) }));
-          return response(200, await drops.claimDistanceBox(principal, input.id));
+          const input = parse(z.union([
+            z.strictObject({ id: z.string().regex(/^[a-z][a-z0-9-]{0,47}(?::[a-f0-9-]{36}:\d{1,3})?$/) }),
+            z.strictObject({ action: z.literal('welcome-costume-closed') }),
+          ]));
+          return response(200, 'id' in input ? await drops.claimDistanceBox(principal, input.id)
+            : await drops.closeWelcomeCostume(principal));
         }
         if (route === 'GET /drop/sessions/active') return response(200, await drops.active(principal));
         const match = /^\/drop\/sessions\/([a-f0-9-]{36})\/rounds(?:\/([a-f0-9-]{36})(?:\/(result|cancel))?)?$/.exec(event.rawPath);
@@ -232,7 +259,12 @@ export function createHandler(service: PlayerService, authenticate: Authenticate
       }
       await recordActivity?.(principal);
       const save = await service.read(principal);
-      return response(200, route.endsWith('/save') ? save : route.endsWith('/progress') ? save.progress : route.endsWith('/wallet') ? save.wallet : save.profile);
+      if (route === 'GET /players/me/save') {
+        // Display config is optional and a failed refresh must not replace the client's last good value.
+        const gameTips = await configs?.load('game-tips').catch(() => undefined);
+        return response(200, gameTips ? { ...save, gameTips: gameTips.data } : save);
+      }
+      return response(200, route.endsWith('/progress') ? save.progress : route.endsWith('/wallet') ? save.wallet : save.profile);
     } catch (error) {
       if (error instanceof ApiError) return response(error.status, { error: error.code });
       if (error instanceof Error && ['TooManyRequestsException', 'LimitExceededException'].includes(error.name))
@@ -286,7 +318,9 @@ export async function handler(event: HttpEvent | z.infer<typeof opsNicknameReque
       await activity.record(playerId);
     }, journey, process.env.ENVIRONMENT === 'dev'
       ? new NotificationDevices(client,table,players) : undefined, friends, new BingoService(players, new DynamoDropStore(client, table), configs),
-      new DailyGiftsService(players, new DynamoDropStore(client, table), configs));
+      new DailyGiftsService(players, new DynamoDropStore(client, table), configs), configs,
+      new PurchaseService(new DynamoPurchaseStore(friendsClient, table), configs, process.env.ENVIRONMENT ?? '',
+        revenueCatSecret(process.env.REVENUECAT_WEBHOOK_PARAMETER ?? '')), principal => players.find(principal));
   }
   return configured(event);
 }

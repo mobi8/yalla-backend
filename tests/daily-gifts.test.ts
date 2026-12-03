@@ -156,3 +156,37 @@ it('returns the completed board on request after acknowledgement without paying 
   expect(response.board?.cards.slice(0, 2)).toEqual([pending.items, amount('Energy', 15)]);
   expect(rows.get('WALLET')).toEqual(wallet);
 });
+
+it('defers the first Welcome attendance until Costume closes and restores one paid gift across UTC rollover', async () => {
+  const { rows, service, setTime } = fixture();
+  const chestKey = 'JOURNEY#CHESTS';
+  rows.set('JOURNEY#WELCOME_ELIGIBLE', { version: 1 });
+  expect(await service.open(principal, true)).toMatchObject({ pending: null, deferred: true, welcomeFlow: 'WELCOME' });
+  expect(rows.get('WALLET')?.energy).toBe(50);
+
+  const chest = { version: 1, welcomeClaimed: true, welcomeFlow: 'COSTUME' };
+  rows.set(chestKey, chest);
+  expect(await service.open(principal)).toMatchObject({ pending: null, deferred: true, welcomeFlow: 'COSTUME' });
+  expect(rows.has('DAILY_GIFTS#STATE')).toBe(false);
+
+  rows.set(chestKey, { ...chest, version: 2, welcomeFlow: 'DAILY_GIFTS' });
+  const [first, replay] = await Promise.all([service.open(principal), service.open(principal)]);
+  expect(first.pending).toEqual(replay.pending);
+  expect(first.pending).toMatchObject({ date: '2026-12-01', day: 1, items: amount('Energy', 10) });
+  expect(rows.get('WALLET')?.energy).toBe(60);
+  setTime('2026-12-02T00:00:01.000Z');
+  expect((await service.open(principal)).pending).toEqual(first.pending);
+  expect(rows.get('WALLET')?.energy).toBe(60);
+  const acks = await Promise.all(Array.from({ length: 2 }, () => service.acknowledge(principal, first.pending!.date)));
+  expect(acks).toEqual(Array.from({ length: 2 }, () => ({ acknowledged: true, welcomeFlow: 'COMPLETE' })));
+  expect(rows.get(chestKey)?.welcomeFlow).toBe('COMPLETE');
+  expect((await service.open(principal)).pending).toMatchObject({ date: '2026-12-02', day: 2 });
+});
+
+it('keeps ordinary attendance for an account that already received the earlier Welcome Box', async () => {
+  const { rows, service } = fixture();
+  rows.set('JOURNEY#WELCOME_ELIGIBLE', { version: 1 });
+  rows.set('JOURNEY#CHESTS', { version: 1, welcomeClaimed: true });
+  expect((await service.open(principal)).pending).toMatchObject({ day: 1 });
+  expect(rows.get('JOURNEY#CHESTS')?.welcomeFlow).toBeUndefined();
+});

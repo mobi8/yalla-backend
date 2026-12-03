@@ -1,5 +1,4 @@
-import { distanceChestsKey, distanceBoxReceipt, nextDistanceBox, savedDistanceBoxProgress, welcomeEligibilityKey, type DistanceChestState } from './distance-boxes.js';
-import { costumeSlotPrefixes } from './costume-catalog.js';
+import { distanceChestsKey, distanceBoxReceipt, nextDistanceBox, savedDistanceBoxProgress, welcomeEligibilityKey, welcomeFlowStage, type DistanceChestState } from './distance-boxes.js';
 import { changeCostumeQuantity } from './costume-inventory.js';
 import { grantClover } from './friend-help.js';
 import { loadActivityPolicy } from './activity-policy.js';
@@ -136,6 +135,8 @@ export class DropService {
       if (s?.version !== after?.version || s?.sessionId !== after?.sessionId) continue;
       return { session: s ?? null, round: round ?? null, save, collection: collection ?? null, serverTime: now, bingo: bingo.view(bingoState, now),
         activeDistanceBox,
+        welcomeFlow: await welcomeFlowStage(player, chests, this.db,
+          async () => (await this.configs.load('journey').catch(() => undefined))?.data),
         pendingDistanceBoxes: (chests?.boxReceipts ?? []).filter(receipt => !receipt.claimedAt)
           .sort((a, b) => Number(!!a.repeat) - Number(!!b.repeat)) };
     }
@@ -237,13 +238,7 @@ export class DropService {
       const grants: Write[] = [];
       if (receipt.itemId) {
         const inventory = await this.db.get(player, 'COSTUME');
-        const grant = changeCostumeQuantity(inventory, receipt.itemId, 1, now);
-        if (receipt.boxId === 'welcome' && !inventory?.ownedIds?.includes(receipt.itemId)) {
-          const slot = Object.entries(costumeSlotPrefixes).find(([, prefix]) => receipt.itemId!.startsWith(prefix))?.[0];
-          if (slot && !inventory?.equipped?.[slot])
-            grant.value.equipped = { ...inventory?.equipped, [slot]: receipt.itemId };
-        }
-        grants.push(grant);
+        grants.push(changeCostumeQuantity(inventory, receipt.itemId, 1, now));
       } else if (receipt.reward) {
         const { rewardType, rewardAmount } = receipt.reward;
         if (rewardType === 'Clover') {
@@ -266,7 +261,7 @@ export class DropService {
       const writes: Write[] = [...grants, {
         sk: distanceChestsKey, expectedVersion: state.version,
         value: { ...state, version: state.version + 1, updatedAt: now,
-          ...(receipt.boxId === 'welcome' ? { welcomeClaimed: true } : {}),
+          ...(receipt.boxId === 'welcome' ? { welcomeClaimed: true, welcomeFlow: 'COSTUME' } : {}),
           boxReceipts: receipt.repeat ? state.boxReceipts!.filter(box => box.id !== id)
             : state.boxReceipts!.map(box => box.id === id ? claimed : box) },
       }];
@@ -276,8 +271,20 @@ export class DropService {
       return { receipt: claimed };
     });
     const [save, state] = await Promise.all([this.players.read(player), this.db.get(player, distanceChestsKey)]);
-    return { ...receipt, activeDistanceBox: await this.distanceBoxProgress(player, save!.progress, state as DistanceChestState),
+    return { ...receipt, ...(state?.welcomeFlow ? { welcomeFlow: state.welcomeFlow } : {}), activeDistanceBox: await this.distanceBoxProgress(player, save!.progress, state as DistanceChestState),
       pendingDistanceBoxes: ((state as DistanceChestState | undefined)?.boxReceipts ?? []).filter(box => !box.claimedAt) };
+  }
+  async closeWelcomeCostume(principal: Principal) {
+    const player = await this.owner(principal);
+    return this.retry(async () => {
+      const state = await this.db.get(player, distanceChestsKey) as DistanceChestState | undefined;
+      if (!state?.welcomeFlow) throw new ApiError(409, 'WELCOME_COSTUME_NOT_PENDING');
+      if (state.welcomeFlow !== 'COSTUME') return { welcomeFlow: state.welcomeFlow };
+      await this.db.commit(player, [{ sk: distanceChestsKey, expectedVersion: state.version,
+        value: { ...state, version: state.version + 1, updatedAt: new Date(this.clock()).toISOString(),
+          welcomeFlow: 'DAILY_GIFTS' } }]);
+      return { welcomeFlow: 'DAILY_GIFTS' };
+    });
   }
   async submit(principal: Principal, sessionId: string, roundId: string, input: z.infer<typeof resultSchema>) {
     if (process.env.ENVIRONMENT !== 'dev' || process.env.RESULT_POLICY !== 'PERMISSIVE') throw new ApiError(503, 'RESULT_POLICY_DISABLED');
@@ -321,7 +328,8 @@ export class DropService {
         { sk: distanceChestsKey, value: { ...result.journeyCheckpoint,
           ...(earned.length || chestState?.boxReceipts
             ? { boxReceipts: [...(chestState?.boxReceipts ?? []), ...earned] } : {}),
-          ...(chestState?.welcomeClaimed ? { welcomeClaimed: true } : {}), schemaVersion: 1, version: (chestState?.version ?? 0) + 1,
+          ...(chestState?.welcomeClaimed ? { welcomeClaimed: true } : {}),
+          ...(chestState?.welcomeFlow ? { welcomeFlow: chestState.welcomeFlow } : {}), schemaVersion: 1, version: (chestState?.version ?? 0) + 1,
           updatedAt: now, configVersion: journeyConfig.version, configHash: journeyConfig.contentHash }, expectedVersion: chestState?.version },
         { sk: 'COLLECTION', value: result.collection, expectedVersion: oldCollection.version },
         { sk: `ROUND#${roundId}`, value: next, expectedVersion: r.version },

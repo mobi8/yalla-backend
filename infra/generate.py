@@ -177,6 +177,10 @@ for prefix in ["Auth", "Player"]:
     resources[prefix + "Permission"] = {"Type": "AWS::Lambda::Permission", "Properties": {
         "FunctionName": ref(prefix + "Function"), "Action": "lambda:InvokeFunction", "Principal": "apigateway.amazonaws.com",
         "SourceAccount": ref("AWS::AccountId"), "SourceArn": sub("arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${Api}/*/*")}}
+resources["PlayerFunction"]["Properties"]["Environment"]["Variables"]["REVENUECAT_WEBHOOK_PARAMETER"] = sub("/yalla/${Environment}/revenuecat/webhook-token")
+resources["PlayerRole"]["Properties"]["Policies"][0]["PolicyDocument"]["Statement"].append({
+    "Effect": "Allow", "Action": "ssm:GetParameter",
+    "Resource": sub("arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/yalla/${Environment}/revenuecat/webhook-token")})
 routes = [("AuthGuest", "POST /auth/guest", "Auth"), ("AuthRefresh", "POST /auth/refresh", "Auth"), ("AuthLogout", "POST /auth/logout", "Auth"),
           ("GuestCreate", "POST /players/guest", "Player"),
            ("PlayerHeartbeat", "POST /players/me/heartbeat", "Player"), ("ProfileGet", "GET /players/me", "Player"),
@@ -198,7 +202,10 @@ routes += [("BonusGet", "GET /bonuses", "Player"), ("BonusEnsure", "POST /bonuse
            ("CostumeEquip", "POST /bonuses/costumes/equip", "Player"),
            ("CostumeGift", "POST /bonuses/costumes/gift", "Player"),
            ("RaidAck", "POST /bonuses/raids/{operationId}/ack", "Player"), ("RaidCancel", "POST /bonuses/raids/{operationId}/cancel", "Player")]
-routes += [("DailyGiftsOpen", "POST /daily-gifts/open", "Player"),
+routes += [("ShopCatalog", "GET /shop/catalog", "Player"),
+           ("ShopPurchaseStatus", "GET /shop/purchase-status", "Player"),
+           ("RevenueCatWebhook", "POST /webhooks/revenuecat", "Player"),
+           ("DailyGiftsOpen", "POST /daily-gifts/open", "Player"),
            ("DailyGiftsAck", "POST /daily-gifts/ack", "Player")]
 routes += [("BingoState", "GET /bingo/state", "Player"), ("BingoClaim", "POST /bingo/claim", "Player"),
            ("BingoAck", "POST /bingo/ack", "Player"), ("BingoChest", "POST /bingo/chest", "Player")]
@@ -207,7 +214,7 @@ routes += [("WorldState", "GET /worlds/state", "Player"), ("WorldUpgrade", "POST
            ("WorldComplete", "POST /worlds/complete", "Player"), ("WorldSelect", "POST /worlds/select", "Player")]
 for name, route, prefix in routes:
     properties = {"ApiId": ref("Api"), "RouteKey": route, "Target": {"Fn::Join": ["/", ["integrations", ref(prefix + "Integration")]]}, "AuthorizationType": "NONE"}
-    if prefix == "Player":
+    if prefix == "Player" and name != "RevenueCatWebhook":
         properties.update({"AuthorizationType": "JWT", "AuthorizerId": ref("JwtAuthorizer"), "AuthorizationScopes": ["aws.cognito.signin.user.admin"]})
     resources[name + "Route"] = {"Type": "AWS::ApiGatewayV2::Route", "Properties": properties}
 # Friends share the PlayerTable and are exposed through the DEV API.

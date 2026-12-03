@@ -26,6 +26,17 @@ export interface DistanceChestState {
   repeatingDistance?: string;
   repeatingProgress?: Record<string, string>;
   welcomeClaimed?: boolean;
+  welcomeFlow?: 'COSTUME' | 'DAILY_GIFTS' | 'COMPLETE';
+}
+
+export async function welcomeFlowStage(player: string, state: DistanceChestState | undefined,
+  store: { get(player: string, key: string): Promise<unknown> }, config: () => Promise<ConfigData['journey'] | undefined>) {
+  if (state?.welcomeFlow) return state.welcomeFlow;
+  if (state?.welcomeClaimed || !await store.get(player, welcomeEligibilityKey)) return null;
+  if (state?.boxReceipts?.some(box => box.boxId === 'welcome' && !box.claimedAt)) return 'WELCOME';
+  const journey = await config();
+  return journey?.distanceBoxes?.some(rule => rule.boxId === 'welcome') &&
+    journey.costumeBoxes?.welcome?.enabled !== false ? 'WELCOME' : null;
 }
 
 export function nextDistanceBox(config: ConfigData['journey'], state: Omit<DistanceChestState, 'version'> | undefined,
