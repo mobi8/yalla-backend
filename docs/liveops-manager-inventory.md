@@ -26,7 +26,7 @@ AWS DEV의 초기 버전은 `daily-gifts-v1`이다. 운영자가 이후에 게�
 
 ### iOS Bundle ID 및 푸시 토픽
 
-Unity iOS Bundle ID와 저장소 DEV APNs 토픽은 `com.yalladrop.game`이다. Router·Worker의 `NOTIFICATION_CONFIG`는 알림 Config로 생성하며, DEV의 `remoteEnabled=false`와 sandbox 환경을 유지한다. 이 변경은 로컬 소스와 CloudFormation 템플릿에 반영했다. 기존 Cognito 풀, DynamoDB 및 알림 인프라를 유지한다. 새 앱은 기존 테스트 Guest와 별도 Keychain을 사용한다.
+Unity iOS Bundle ID는 com.yalladrop.game이다. DEV Push는 기존 Router·Worker·SQS·DLQ를 재사용하며 로컬 구현에서 FCM과 Live BO 정책 갱신을 추가했다. 2026-12-03 AWS에서 확인한 배포값은 직접 APNs 채널과 remoteEnabled=false였다. 배포 및 Firebase·APNs 설정 절차는 [Push Notification 운영 문서](15-notification-hub.md)를 참조한다.
 
 ### Referral Rewards
 
@@ -77,8 +77,8 @@ Unity iOS Bundle ID와 저장소 DEV APNs 토픽은 `com.yalladrop.game`이다. 
 |---|---|---|---|
 | A 빙고 미션·보상 | [bingo.json](../config/dev/bingo.json) 3×3, 순서 Play/RedMatch/BlueMatch/Multiplier/Attack/Upgrade/JourneyChest/Jackpot/Raid, 각 1회, Multiplier 문턱 2. 1줄 YP 300, 3줄 Energy 30, 5줄 Journey Chest 1, 8줄 Bingo Box 1(Gold/YP 100 + Energy 10 + Clover 1 + CP 1). 마지막 상자는 구성품을 지급하며 Clover는 저장 상한 5에 맞춰 실제 지급량이 제한된다. | 서버 [bingo-config.ts](../src/bingo-config.ts), [bingo.ts](../src/bingo.ts), [drop.ts](../src/drop.ts). S3/DEV 게시. 등록 이벤트·아이콘 범위 내 앱 빌드 없음. Drop의 Multiplier 이벤트 입력은 결과 배율이 아니라 투입 에너지. | 저장된 일일 보드는 Config 스냅샷 유지. 새 보드는 캐시 이후 해당 UTC 일자의 최초 상태 생성 시, 현지 기준 Dubai 04:00 일자 전환. 획득한 권리 및 미수령 상태는 다음 날에도 유지. |
 | C/D 미션 확장 | [bingo-config.ts](../src/bingo-config.ts), [bingo.ts](../src/bingo.ts). 기존 이벤트 열거형, 9칸/8줄 및 UTC 일일 정책은 코드 구조. 별도 범용 미션 스케줄·세그먼트·신규 이벤트 관리 UI는 D. | 서버 이벤트/스키마 개발. 새 아이콘·표시 경로 필요 시 Unity 빌드. | 기존 보드 및 미수령 권리 유지, 새 기간부터 전환. |
-| B 레거시 상점·로컬 설정 | U/`Core/HyperBase/RemoteConfig/RemoteConfigManager.cs`의 로컬 dictionary. 시작 Gold 100, Undo 500, Extra Tube 1200, Daily Challenge Gold 100, Starter Pack 팝업 Lv3, 광고 기본 주기 2레벨/쿨다운 30초/최소 Lv2/reward ×3/banner true. U/`Core/Configuration/AdConfig.asset`의 현재 EnableAds/IAP/Banner/Interstitial/Rewarded는 모두 0, 자체 쿨다운 30초/최소 Lv3. | `FetchAndActivateAsync`는 로컬 초기화. Unity가 적용하며 S3 없음. 레거시 소비처의 상수와 활성 씬을 확인한 뒤 이전, 서버 연동 및 최초 앱 빌드 필요. 글에 기재된 dictionary 값은 서버 게임 경제값과 별개. | 설정을 사용하는 새 앱 세션/씬부터. 현재 저장 경제는 소급 변경하지 않는 전환 계약 필요. |
-| C 알림·활동 | [notifications.json](../config/dev/notifications.json), [infra/generate.py](../infra/generate.py), [activity-policy.ts](../src/activity-policy.ts). remoteEnabled=false, APNs sandbox, 공격·레이드 0초, 순위 추월 3,600초, Energy Full은 로컬. 활동창 24시간/최대 50건/TTL 30일 기본. | 알림 JSON은 DEV Lambda 환경 `NOTIFICATION_CONFIG`에 주입. 활동도 Lambda 환경. S3 게임 게시 미지원. 서버/인프라 변경, 로컬 알림 상수는 Unity 빌드 필요. | 새 Lambda 설정에서 처리하는 활동/알림부터. 기존 저장 TTL과 기기 예약 로컬 알림은 별도 상태. |
+| B 로컬 광고 설정 | U/ Core/HyperBase/RemoteConfig/RemoteConfigManager.cs와 Core/Configuration/AdConfig.asset의 로컬 설정. 퍼즐 경제 및 일일 퍼즐 설정은 제거됐다. | FetchAndActivateAsync는 Unity 로컬 초기화 경로. | 새 앱 세션부터. |
+| C 알림·활동 | [Notifications](15-notification-hub.md), [notifications.json](../config/dev/notifications.json), [activity-policy.ts](../src/activity-policy.ts). 에너지 완료는 기기 예약, 공격·레이드·친구 추월·운영 메시지는 FCM 대상. | DEV Push 설정의 초기값은 Lambda 설정. 배포 후 Live BO의 Push 정책 행 변경은 Router·Worker가 읽으며 Game Config Publish는 불필요. | 다음 Router·Worker 배치부터. 이미 예약된 로컬 알림은 앱에서 취소 또는 갱신. |
 | E 실결제·광고·전송 서비스 | U/`Core/HyperBase/Monetization/`, [notification-apns.ts](../src/notification-apns.ts), [Ops README](../../yalla-ops/README.md). 앱 상점 연결 코드/플래그와 실제 SKU 가격·가용성, 광고 서비스의 인벤토리, APNs/Telegram의 전달은 권한이 다르다. 활성 판매가/광고 캠페인은 본 조사에서 실측하지 않았다. | 스토어·광고 사업자·Apple·Telegram이 해당 외부 정책 결정. 서비스 콘솔, 앱 플래그나 SDK 계약 변경은 별도 배포. S3 Game Config 대상 아님. | 외부 사업자 가시화와 클라이언트 조회 주기에 따름. 이미 지급된 게임 자산과 구매 기록 유지. |
 
 ## 기존 배포·검증 재사용
@@ -119,6 +119,6 @@ Unity iOS Bundle ID와 저장소 DEV APNs 토픽은 `com.yalladrop.game`이다. 
 
 S3 결과 풀 1,000행의 기대 색상 비율은 RED 47.8%, BLUE 46.2%, GOLD 6.0%다. 기대 심볼 비율은 Y 8.2%, A 20.2%, L 20.5%, Star 27.8%, Crown 7.6%, Camel 15.7%다. 실제 플레이 정산의 관측값은 여기서 산출하지 않았다. 풀 SHA-256은 `9b9e957b83ccf2151a1ee4a8838a9dc81874e5157f9f58761432f9ce8c47fa68`다.
 
-배포된 DEV Player Lambda의 설정 버킷 및 환경이 위 S3 경로와 연결됨을 확인했다. 결과 풀 prefix는 `result-pools/v1/`, physicsVersion은 `fixed-fresh-round-v1`, 지갑 레이드 가방 가중치는 `0,2000,1000,0,0`이다. Player와 Incoming Raid Lambda 활동 환경값은 24시간/50건/30일이며, Incoming Raid EventBridge 규칙은 ENABLED, 15분 간격이다. Notification Router의 환경 JSON은 저장소와 의미상 일치한다. 이 조회는 Lambda 환경과 배포된 Config를 검증한 것으로, 실행 아티팩트와 로컬 소스의 바이트 일치 또는 실제 유저별 정산은 확인 범위에 포함되지 않는다. Staging/Prod 및 외부 사업자 값은 실측하지 않았다.
+배포된 DEV Player Lambda의 설정 버킷 및 환경이 위 S3 경로와 연결됨을 확인했다. 결과 풀 prefix는 `result-pools/v1/`, physicsVersion은 `fixed-fresh-round-v1`, 지갑 레이드 가방 가중치는 `0,2000,1000,0,0`이다. Player와 Incoming Raid Lambda 활동 환경값은 24시간/50건/30일이며, Incoming Raid EventBridge 규칙은 ENABLED, 15분 간격이다. Notification Router의 당시 환경 JSON은 조사 시점의 저장소와 일치했다. 2026-12-03 재조회 결과와 FCM 구현 차이는 [Push Notification](15-notification-hub.md)에 있다. 이 조회는 Lambda 환경과 배포된 Config를 검증한 것으로, 실행 아티팩트와 로컬 소스의 바이트 일치 또는 실제 유저별 정산은 확인 범위에 포함되지 않는다. Staging/Prod 및 외부 사업자 값은 실측하지 않았다.
 
 결과 풀 및 Game Config 버킷의 S3 Versioning 조회에서 상태값이 반환되지 않았다. 현재 게시기의 별도 history 객체가 교체 전 본문을 보관하므로, 복구 설계에서는 버킷 VersionId를 전제로 삼지 않는다.

@@ -4,8 +4,10 @@ import { DynamoDBDocumentClient, GetCommand, TransactWriteCommand } from '@aws-s
 import { ApiError, playerKey, type PlayerRepository } from './repository.js';
 import type { Principal } from './model.js';
 
-export const deviceInput = z.strictObject({deviceId:z.uuid(),token:z.string().regex(/^(?:[0-9a-fA-F]{2}){16,128}$/),
-  environment:z.enum(['sandbox','production'])});
+export const deviceInput = z.union([z.strictObject({deviceId:z.uuid(),token:z.string().regex(/^(?:[0-9a-fA-F]{2}){16,128}$/),
+  environment:z.enum(['sandbox','production']),provider:z.literal('apns').optional()}),
+  z.strictObject({deviceId:z.uuid(),token:z.string().regex(/^[A-Za-z0-9:_-]{20,4096}$/),
+    provider:z.literal('fcm'),platform:z.enum(['ios','android'])})]);
 const hash = (value:string) => createHash('sha256').update(value).digest('hex');
 export const deviceKey = (player:string, id:string) => playerKey(player,'PUSH#DEVICE#'+id);
 export const installationKey = (id:string) => ({PK:'SYSTEM#PUSH_INSTALLATION',SK:id});
@@ -22,20 +24,30 @@ export class NotificationDevices {
   }
   async register(principal:Principal,input:z.infer<typeof deviceInput>) {
     const player = await this.identity(principal);
-    const key = deviceKey(player,input.deviceId), token = input.token.toLowerCase();
-    const tokenHash = hash(input.environment+':'+token), owner = ownerKey(tokenHash);
+    const key = deviceKey(player,input.deviceId);
+    const fcm = input.provider === 'fcm';
+    const token = fcm ? input.token : input.token.toLowerCase();
+    const channel = fcm ? {provider:'fcm',platform:input.platform} : {provider:'apns',environment:input.environment};
+    const tokenHash = hash((fcm ? 'fcm' : input.environment)+':'+token), owner = ownerKey(tokenHash);
     const installation = installationKey(input.deviceId);
     const [previous, currentOwner, currentInstallation] = await Promise.all([this.read(key),this.read(owner),this.read(installation)]);
+    const oldInstallation = currentInstallation && currentInstallation.player !== player
+      ? await this.read(deviceKey(currentInstallation.player,input.deviceId)) : undefined;
+    const oldInstallationIsTokenOwner = currentOwner?.player === currentInstallation?.player &&
+      currentOwner?.deviceId === input.deviceId;
     const version = crypto.randomUUID();
     const expect = (old?:Record<string,unknown>) => old
       ? {ConditionExpression:'#v = :v',ExpressionAttributeNames:{'#v':'revision'},ExpressionAttributeValues:{':v':old.revision}}
       : {ConditionExpression:'attribute_not_exists(PK)'};
     await this.client.send(new TransactWriteCommand({TransactItems:[
-      {Put:{TableName:this.table,Item:{...key,token,tokenHash,environment:input.environment,deviceId:input.deviceId,revision:version,active:true},...expect(previous)}},
+      {Put:{TableName:this.table,Item:{...key,token,tokenHash,...channel,deviceId:input.deviceId,revision:version,active:true},...expect(previous)}},
       {Put:{TableName:this.table,Item:{...owner,player,deviceId:input.deviceId,revision:version},...expect(currentOwner)}},
       {Put:{TableName:this.table,Item:{...installation,player,revision:version},...expect(currentInstallation)}},
       ...(currentOwner && (currentOwner.player!==player || currentOwner.deviceId!==input.deviceId) ?
         [{Delete:{TableName:this.table,Key:deviceKey(currentOwner.player,currentOwner.deviceId),...expect(currentOwner)}}] : []),
+      ...(oldInstallation && !oldInstallationIsTokenOwner && oldInstallation.revision === currentInstallation?.revision ?
+        [{Delete:{TableName:this.table,Key:deviceKey(currentInstallation!.player,input.deviceId),...expect(oldInstallation)}},
+         {Delete:{TableName:this.table,Key:ownerKey(oldInstallation.tokenHash),...expect(oldInstallation)}}] : []),
       ...(previous && previous.tokenHash!==tokenHash ?
         [{Delete:{TableName:this.table,Key:ownerKey(previous.tokenHash),...expect(previous)}}] : []),
     ]}));

@@ -44,7 +44,9 @@ const distanceBoxRuleSchema = z.strictObject({
   repeat: z.enum(['REPEATING', 'ONCE']), priority: amount,
 });
 export type DistanceBoxRule = z.infer<typeof distanceBoxRuleSchema>;
+export const defaultEnergyCapacity = 30;
 const journeyBase = {
+  energyCapacity: positive.optional(),
   rates: journeyRatesSchema.optional(), distancePerChest: positiveDistance, repeat: z.enum(['REPEATING', 'ONCE']),
   costumeBoxes: z.record(distanceRewardId, distanceBoxSchema).optional(),
   distanceBoxes: z.array(distanceBoxRuleSchema).max(20).optional(),
@@ -103,6 +105,9 @@ export type EconomyConfigs = { [K in EconomyName]: GameConfig<K> };
 export interface ConfigSource {
   load<K extends ConfigName>(name: K): Promise<GameConfig<K>>;
   loadWorldBundle?(): Promise<[GameConfig<'world'>, GameConfig<'world-buildings'>, GameConfig<'world-rewards'>]>;
+}
+export async function loadEnergyCapacity(configs: ConfigSource): Promise<number> {
+  return (await configs.load('journey')).data.energyCapacity ?? defaultEnergyCapacity;
 }
 export function parseConfig<K extends ConfigName>(name: K, text: string, environment: string): GameConfig<K> {
   const parsed = z.strictObject({ schemaVersion: z.literal(1), environment: z.literal(environment),

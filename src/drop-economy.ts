@@ -2,7 +2,7 @@ import { nextDistanceBox, savedDistanceBoxProgress, type DistanceChestState } fr
 import { z } from 'zod';
 import { randomInt } from 'node:crypto';
 import { walletSchema, progressSchema, type Wallet, type Progress } from './model.js';
-import { defaultJourneyRates, type ConfigData, type DistanceBoxRule } from './game-config.js';
+import { defaultEnergyCapacity, defaultJourneyRates, type ConfigData, type DistanceBoxRule } from './game-config.js';
 import type { Outcome } from './pools.js';
 export const collectionSchema = z.strictObject({ schemaVersion: z.literal(1), version: z.number().int().positive(), updatedAt: z.string(),
   crownProgress: z.number().int().min(0).max(2), yallaYCount: z.number().int().min(0).max(5),
@@ -13,17 +13,17 @@ export type Collection = z.infer<typeof collectionSchema>;
 export const newCollection = (now: string): Collection => ({ schemaVersion: 1, version: 1, updatedAt: now,
   crownProgress: 0, yallaYCount: 0, yallaACount: 0, yallaLCount: 0, starProgress: 0, camelProgress: 0,
   jackpotTickets: 0, raidTickets: 0, shieldCount: 0 });
-export function recharge(input: Wallet, now: number): Wallet {
+export function recharge(input: Wallet, now: number, capacity = defaultEnergyCapacity): Wallet {
   const w = structuredClone(input); let time = BigInt(Math.max(1, Math.floor(now / 1000)));
   time = time > BigInt(w.energyRechargeHighWater) ? time : BigInt(w.energyRechargeHighWater);
   let anchor = BigInt(w.energyRechargeAnchor);
-  if (w.energy >= 50) anchor = 0n;
+  if (w.energy >= capacity) anchor = 0n;
   else {
     if (anchor === 0n) anchor = time;
     if (time < anchor) time = anchor;
     const ticks = (time - anchor) / 720n;
-    w.energy += Number(ticks > BigInt(50 - w.energy) ? BigInt(50 - w.energy) : ticks);
-    anchor = w.energy >= 50 ? 0n : anchor + ticks * 720n;
+    w.energy += Number(ticks > BigInt(capacity - w.energy) ? BigInt(capacity - w.energy) : ticks);
+    anchor = w.energy >= capacity ? 0n : anchor + ticks * 720n;
   }
   w.energyRechargeAnchor = String(anchor); w.energyRechargeHighWater = String(time); return w;
 }
@@ -47,7 +47,8 @@ export function grantShields(collection: Collection, amount: number, rules: Conf
 }
 export function settle(wallet: Wallet, progress: Progress, collection: Collection, actual: Outcome,
   prediction: string, energy: number, now: string, rules: ConfigData['collection'], journey: ConfigData['journey'],
-  checkpoint?: Omit<DistanceChestState, 'version'>, roll: () => number = () => randomInt(10000), welcomeEligible = false) {
+  checkpoint?: Omit<DistanceChestState, 'version'>, roll: () => number = () => randomInt(10000), welcomeEligible = false,
+  capacity = defaultEnergyCapacity) {
   const w = structuredClone(wallet), p = structuredClone(progress), c = structuredClone(collection);
   const rates = journey.rates ?? defaultJourneyRates;
   const m = multiplier(prediction, actual.color, rates.multipliers), yallaPoint = rates.yallaPoint * m * energy;
@@ -147,7 +148,7 @@ export function settle(wallet: Wallet, progress: Progress, collection: Collectio
   if ((c.jackpotTickets > rules.crown.maximumTickets && c.jackpotTickets > collection.jackpotTickets) || (c.raidTickets > rules.yalla.maximumTickets && c.raidTickets > collection.raidTickets)) throw new Error('Collection ticket capacity exceeded');
   w.yallaPoint += yallaPoint + distanceYallaPoint; w.energy += distanceEnergy + collectionEnergy;
   w.costumePoint += distanceCostumePoint;
-  if (w.energy >= 50) w.energyRechargeAnchor = '0';
+  if (w.energy >= capacity) w.energyRechargeAnchor = '0';
   for (const item of [w, p, c]) { item.version++; item.updatedAt = now; }
   return { wallet: walletSchema.parse(w), progress: progressSchema.parse(p), collection: collectionSchema.parse(c),
     journeyCheckpoint: { processedDistance: p.distance, claimedChestCount: String(claimed + count),

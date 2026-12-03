@@ -1,3 +1,4 @@
+import { loadEnergyCapacity } from './game-config.js';
 import { repairDiscountBands, repairDiscountWeight } from './friend-repair-config.js';
 import { activityExpiry, activityDisplayUntil, loadActivityPolicy, type ActivityPolicy } from './activity-policy.js';
 import { randomInt, randomUUID } from 'node:crypto';
@@ -190,10 +191,11 @@ export class FriendHelpService {
         const { data } = await this.configs.load('collection');
         percent = rollRepairDiscount(this.roll, data.friendRepairWeightsBps);
       }
-      const wallet = recharge(decodeWallet(storedWallet), now);
+      const capacity = await loadEnergyCapacity(this.configs);
+      const wallet = recharge(decodeWallet(storedWallet), now, capacity);
       const walletVersion = wallet.version++;
       wallet.energy += percent;
-      if (wallet.energy >= 50) wallet.energyRechargeAnchor = '0';
+      if (wallet.energy >= capacity) wallet.energyRechargeAnchor = '0';
       wallet.updatedAt = occurredAt;
       const savedYP = Math.min(selected.cost, Math.max(1, Math.floor(selected.cost * percent / 100)));
       const clover = cloverState({ ...cloverKey, remaining: current.remaining - 1, anchor: current.anchor ?? now }, now);

@@ -1,3 +1,4 @@
+import { loadEnergyCapacity } from './game-config.js';
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { GetParameterCommand, SSMClient } from '@aws-sdk/client-ssm';
 import { GetCommand, TransactWriteCommand, type DynamoDBDocumentClient, type TransactWriteCommandInput } from '@aws-sdk/lib-dynamodb';
@@ -159,12 +160,13 @@ export class PurchaseService {
       }
 
       const now = this.clock();
-      const after = recharge(before, now);
+      const capacity = await loadEnergyCapacity(this.configs);
+      const after = recharge(before, now, capacity);
       const reward = previous.rewardAmount;
       if (!reward || !previous.rewardType) throw new Error('Incomplete purchase reservation');
       if (previous.rewardType === 'ENERGY') {
         after.energy += reward;
-        if (after.energy >= 50) after.energyRechargeAnchor = '0';
+        if (after.energy >= capacity) after.energyRechargeAnchor = '0';
       } else after.yallaPoint += reward;
       after.updatedAt = new Date(now).toISOString();
       after.version++;

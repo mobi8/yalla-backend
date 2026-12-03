@@ -695,7 +695,7 @@ describe('Friend rank notification integration', () => {
       return {};
     });
     const apns = vi.fn().mockResolvedValue(200);
-    const deliver = worker({send:commands} as unknown as DynamoDBDocumentClient,'Players',{...policy,remoteEnabled:true},apns);
+    const deliver = worker({send:commands} as unknown as DynamoDBDocumentClient,'Players',{...policy,provider:'apns',remoteEnabled:true},apns);
     await deliver(event!);
     await deliver(event!);
     await deliver({...event!,eventId:'another-crossing'});

@@ -1,3 +1,4 @@
+import { loadEnergyCapacity } from './game-config.js';
 import { bingoBoxItems } from './bingo.js';
 import { changeCostumeQuantity } from './costume-inventory.js';
 import { rewardBoxTypes, costumeRewardBoxes, type rewardCurrencyTypes, type rewardCatalogItemSchema } from './reward-catalog.js';
@@ -58,7 +59,8 @@ export async function prepareCatalogRewards(player: string, configured: RewardIt
   const hasBoxes = configured.some(item => (rewardBoxTypes as readonly string[]).includes(item.rewardType));
   const costumes = [...costumeCounts].map(([itemId, quantity]) => ({ itemId, quantity }));
   const before = (await players.read(player))!.wallet;
-  const wallet = recharge(before, Date.parse(now));
+  const capacity = await loadEnergyCapacity(configs);
+  const wallet = recharge(before, Date.parse(now), capacity);
   const writes: Write[] = [];
   for (const { rewardType, rewardAmount } of items.slice()) {
     if (rewardType === 'Shield') {
@@ -91,7 +93,7 @@ export async function prepareCatalogRewards(player: string, configured: RewardIt
     writes.push({ sk: 'COSTUME', expectedVersion: stored?.version,
       value: { ...inventory, version: (stored?.version ?? 0) + 1 } });
   }
-  if (wallet.energy >= 50) wallet.energyRechargeAnchor = '0';
+  if (wallet.energy >= capacity) wallet.energyRechargeAnchor = '0';
   wallet.version++;
   wallet.updatedAt = now;
   return { items, costumes, hasBoxes, before, wallet, writes };

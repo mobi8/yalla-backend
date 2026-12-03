@@ -1,3 +1,4 @@
+import { loadEnergyCapacity } from './game-config.js';
 import { recordReferralBingoLines } from './referral-qualification.js';
 import { randomInt } from 'node:crypto';
 import type { BingoEvent } from './bingo-config.js';
@@ -53,7 +54,7 @@ export function bingoBoxItems(reward: Extract<Reward, { presentationType: 'Bingo
 }
 
 export class BingoMission {
-  constructor(private db: DropStore, private configs: ConfigSource) {}
+  constructor(private db: DropStore, protected configs: ConfigSource) {}
 
   async state(player: string, now: string) {
     const old = await this.db.get(player, STATE) as State | undefined;
@@ -169,7 +170,8 @@ export class BingoService extends BingoMission {
       const reward = await this.store.get(player, sk) as Entitlement | undefined;
       if (!reward) throw new ApiError(409, 'BINGO_REWARD_NOT_EARNED');
       const before = (await this.players.read(player))!.wallet;
-      const wallet = recharge(before, Date.parse(now));
+      const capacity = await loadEnergyCapacity(this.configs);
+      const wallet = recharge(before, Date.parse(now), capacity);
       const items: Item[] = reward.presentationType === 'JourneyChest'
         ? Array.from({ length: reward.rewardAmount }, () => rollJourneyReward(reward.journey!))
         : reward.presentationType === 'BingoBox' ? bingoBoxItems(reward) : [reward];
@@ -187,7 +189,7 @@ export class BingoService extends BingoMission {
         else wallet.yallaPoint += rewardAmount;
         return { rewardType, rewardAmount };
       });
-      if (wallet.energy >= 50) wallet.energyRechargeAnchor = '0';
+      if (wallet.energy >= capacity) wallet.energyRechargeAnchor = '0';
       wallet.version++;
       wallet.updatedAt = now;
       walletSchema.parse(wallet);

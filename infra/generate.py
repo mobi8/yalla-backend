@@ -289,6 +289,15 @@ notification_resource("NotificationDLQ", "AWS::SQS::Queue", {"QueueName": "yalla
 notification_resource("NotificationQueue", "AWS::SQS::Queue", {"QueueName": "yalla-dev-notification-push",
     "MessageRetentionPeriod": 345600, "VisibilityTimeout": 360, "SqsManagedSseEnabled": True,
     "RedrivePolicy": {"deadLetterTargetArn": arn("NotificationDLQ"), "maxReceiveCount": 5}})
+notification_resource("NotificationScheduleGroup", "AWS::Scheduler::ScheduleGroup", {"Name":"yalla-dev-push"})
+notification_resource("NotificationScheduleRole", "AWS::IAM::Role", {
+    "AssumeRolePolicyDocument":{"Version":"2012-10-17","Statement":[{
+        "Effect":"Allow","Principal":{"Service":"scheduler.amazonaws.com"},"Action":"sts:AssumeRole",
+        "Condition":{"StringEquals":{"aws:SourceAccount":ref("AWS::AccountId")},"ArnEquals":{"aws:SourceArn":arn("NotificationScheduleGroup")}}
+    }]},
+    "Policies":[{"PolicyName":"DeliverScheduledPush","PolicyDocument":{"Version":"2012-10-17","Statement":[{
+        "Effect":"Allow","Action":"sqs:SendMessage","Resource":[arn("NotificationQueue"),arn("NotificationDLQ")]
+    }]}}]})
 notification_resource("NotificationDevicePolicy", "AWS::IAM::Policy", {"PolicyName": "NotificationDevices",
     "Roles": [ref("PlayerRole")], "PolicyDocument": {"Version": "2012-10-17", "Statement": [{
       "Effect": "Allow", "Action": ["dynamodb:PutItem", "dynamodb:DeleteItem"], "Resource": arn("PlayerTable"),
@@ -300,10 +309,18 @@ for kind, handler, statements, env in [
       {"Effect":"Allow","Action":["dynamodb:DescribeStream","dynamodb:GetRecords","dynamodb:GetShardIterator","dynamodb:ListStreams"],
        "Resource":{"Fn::GetAtt":["PlayerTable","StreamArn"]}},
       {"Effect":"Allow","Action":["sqs:SendMessage"],"Resource":arn("NotificationQueue")},
+      {"Effect":"Allow","Action":["dynamodb:GetItem","dynamodb:PutItem","dynamodb:Query","dynamodb:UpdateItem"],
+       "Resource":arn("NotificationDeliveryTable")},
+      {"Effect":"Allow","Action":"scheduler:CreateSchedule",
+       "Resource":sub("arn:${AWS::Partition}:scheduler:${AWS::Region}:${AWS::AccountId}:schedule/${NotificationScheduleGroup}/push-*")},
+      {"Effect":"Allow","Action":"iam:PassRole","Resource":arn("NotificationScheduleRole"),
+       "Condition":{"StringEquals":{"iam:PassedToService":"scheduler.amazonaws.com"}}},
       {"Effect":"Allow","Action":["dynamodb:GetItem","dynamodb:Query"],"Resource":arn("PlayerTable"),
        "Condition":{"ForAllValues:StringLike":{"dynamodb:LeadingKeys":["PLAYER#*"]}}},
       {"Effect":"Allow","Action":["s3:GetObject"],"Resource":"arn:aws:s3:::yalla-result-pools-533266967583/game-config/dev/v1/world-buildings.json"},
-    ], {"PUSH_QUEUE_URL":ref("NotificationQueue"),"GAME_CONFIG_BUCKET":"yalla-result-pools-533266967583",
+    ], {"PUSH_QUEUE_URL":ref("NotificationQueue"),"PUSH_QUEUE_ARN":arn("NotificationQueue"),
+        "PUSH_DLQ_ARN":arn("NotificationDLQ"),"PUSH_SCHEDULE_GROUP":ref("NotificationScheduleGroup"),
+        "PUSH_SCHEDULE_ROLE":arn("NotificationScheduleRole"),"PUSH_DELIVERY_TABLE":ref("NotificationDeliveryTable"),"GAME_CONFIG_BUCKET":"yalla-result-pools-533266967583",
         "ENVIRONMENT":"dev","PLAYER_TABLE":ref("PlayerTable"),
         "RANKING_PERIOD_DAYS":resources["PlayerFunction"]["Properties"]["Environment"]["Variables"]["RANKING_PERIOD_DAYS"]}),
     ("Worker", "notification-worker", [
@@ -313,8 +330,10 @@ for kind, handler, statements, env in [
       {"Effect":"Allow","Action":"dynamodb:GetItem","Resource":arn("PlayerTable"),
        "Condition":{"ForAllValues:StringEquals":{"dynamodb:LeadingKeys":["SYSTEM#PUSH_INSTALLATION"]}}},
       {"Effect":"Allow","Action":["dynamodb:GetItem","dynamodb:PutItem","dynamodb:UpdateItem"],"Resource":arn("NotificationDeliveryTable")},
-      {"Effect":"Allow","Action":["ssm:GetParameter"],"Resource":sub("arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/yalla/dev/notifications/apns-private-key")},
-    ], {"APNS_PARAMETER":"/yalla/dev/notifications/apns-private-key","PLAYER_TABLE":ref("PlayerTable"),"PUSH_DELIVERY_TABLE":ref("NotificationDeliveryTable")}),
+      {"Effect":"Allow","Action":["ssm:GetParameter"],"Resource":[
+       sub("arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/yalla/dev/notifications/apns-private-key"),
+       sub("arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/yalla/dev/notifications/fcm-service-account")]},
+    ], {"FCM_PARAMETER":"/yalla/dev/notifications/fcm-service-account","APNS_PARAMETER":"/yalla/dev/notifications/apns-private-key","PLAYER_TABLE":ref("PlayerTable"),"PUSH_DELIVERY_TABLE":ref("NotificationDeliveryTable")}),
 ]:
     prefix = "Notification" + kind
     name = "yalla-dev-notification-" + kind.lower()
@@ -335,6 +354,8 @@ notification_resource("NotificationStreamMapping","AWS::Lambda::EventSourceMappi
     "FilterCriteria":{"Filters":[
       {"Pattern":json.dumps({"dynamodb":{"Keys":{"SK":{"S":[
          {"prefix":"INCOMING#RECEIPT#"},{"prefix":"INCOMING#WALLET_RAID#"}]}}}},separators=(",",":"))},
+      {"Pattern":json.dumps({"eventName":["INSERT"],"dynamodb":{"Keys":{"SK":{"S":[
+         {"prefix":"FRIEND_HELP#"},{"prefix":"ACTIVITY_FEED#COSTUME_GIFT:"}]}}}},separators=(",",":"))},
       {"Pattern":json.dumps({"eventName":["MODIFY"],"dynamodb":{"Keys":{"SK":{"S":[{"prefix":"ROUND#"}]}},
         "NewImage":{"status":{"S":["SETTLED"]},"rankDistance":{"S":[{"exists":True}]}}}},separators=(",",":"))},
     ]}})

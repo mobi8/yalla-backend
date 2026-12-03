@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { marshall } from '@aws-sdk/util-dynamodb';
-import { notificationMessage, notificationPolicy, receiptNotification } from '../src/notification-events.js';
+import { friendNotificationName, notificationMessage, notificationPolicy, receiptNotification, socialNotification } from '../src/notification-events.js';
 import { routeNotifications } from '../src/notification-router.js';
 import { dispatchBatch, worker } from '../src/notification-worker.js';
 import type { DynamoDBDocumentClient } from '@aws-sdk/lib-dynamodb';
@@ -36,6 +36,48 @@ describe('notification hub',()=>{
     expect(notificationMessage(hit,policy).body).toBe('Desert Bandit damaged your Shelter!');
     expect(receiptNotification(player,'INCOMING#RECEIPT#0002',{...base,outcome:'BLOCKED',shieldConsumed:true})?.eventType).toBe('ATTACK_BLOCKED');
     expect(receiptNotification(player,'INCOMING#RECEIPT#0002',{...base,outcome:'BLOCKED',shieldConsumed:false})).toBeUndefined();
+  });
+
+  it('routes only committed recipient inserts for human repairs and received costume gifts', async () => {
+    const actor = 'cf66a418-1f26-46ed-8e92-e8b58e4d84bf';
+    const id = 'a3b8aedc-3cb4-42fc-92dc-12ce62ba46b1';
+    const sender = { id: actor, type: 'PLAYER', nickname: 'Noura' };
+    const repair = { eventId: id, type: 'FRIEND_HELP_REPAIR', occurredAt: when, recipientId: player, sender,
+      savedYP: 50, buildingId: 'building-1', buildingName: 'Shelter' };
+    const gift = { eventId: 'COSTUME_GIFT:' + actor + ':' + id, type: 'COSTUME_GIFT', occurredAt: when,
+      recipientId: player, sender: { id: actor, type: 'PLAYER' }, itemId: 'camel_hat_star_cap' };
+    const repairKey = 'FRIEND_HELP#' + id;
+    const giftKey = 'ACTIVITY_FEED#' + gift.eventId;
+    const record = (SK: string, item: Record<string, unknown>, eventName = 'INSERT', owner = player) =>
+      ({ eventName, dynamodb: { SequenceNumber: '1', NewImage: marshall({ PK: 'PLAYER#' + owner, SK, ...item }) } });
+    const events = { ...policy.events,
+      FRIEND_REPAIR: { ...policy.events.FRIEND_REPAIR, push: true },
+      COSTUME_GIFT_RECEIVED: { ...policy.events.COSTUME_GIFT_RECEIVED, push: true } };
+    const publish = vi.fn();
+    const enrich = vi.fn(async (event: NonNullable<ReturnType<typeof socialNotification>>) =>
+      event.eventType === 'COSTUME_GIFT_RECEIVED' ? { ...event, actorDisplayName: friendNotificationName('  Noura  ') } : event);
+    await routeNotifications([
+      record(repairKey, repair), record(giftKey, { event: gift }), record(repairKey, repair, 'MODIFY'),
+      record(repairKey, { ...repair, savedYP: 0 }), record(repairKey, { ...repair, sender: { ...sender, type: 'BOT' } }),
+      record(repairKey, { ...repair, sender: { ...sender, id: player } }),
+      record(repairKey, { ...repair, type: 'FRIEND_HELP_THANKS' }),
+      record('FRIEND_HELP_REQUEST#' + id, { result: { event: repair } }),
+      record(giftKey, { event: gift }, 'INSERT', actor),
+      record(giftKey, { event: { ...gift, type: 'COSTUME_GIFT_SENT' } }),
+      record(giftKey, { event: { ...gift, itemId: 'invalid' } }),
+      record(giftKey + ':wrong', { event: gift }),
+    ], publish, { ...policy, remoteEnabled: true, events }, enrich);
+    expect(publish.mock.calls.map(([notice]) => [notice.eventType, notice.eventId, notice.recipientPlayerId, notice.actorPlayerId,
+      notificationMessage(notice, policy).body])).toEqual([
+      ['FRIEND_REPAIR', id, player, actor, 'Noura helped repair your Shelter!'],
+      ['COSTUME_GIFT_RECEIVED', gift.eventId, player, actor, 'Noura sent you a costume gift!'],
+    ]);
+    expect(friendNotificationName('YOU')).toBe('A friend');
+    expect(enrich).toHaveBeenCalledTimes(2);
+    publish.mockClear();
+    await routeNotifications([record(repairKey, repair), record(giftKey, { event: gift })],
+      publish, { ...policy, remoteEnabled: true });
+    expect(publish).not.toHaveBeenCalled();
   });
 
   it('acknowledges irrelevant stream records and retries only failed publishes',async()=>{

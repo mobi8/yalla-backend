@@ -8,7 +8,7 @@ import { createHash, randomInt, randomUUID } from 'node:crypto';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import { DynamoDBDocumentClient, GetCommand, TransactWriteCommand, type TransactWriteCommandInput, QueryCommand, NumberValue } from '@aws-sdk/lib-dynamodb';
 import { z } from 'zod';
-import { GameConfigs, type ConfigSource, type GameConfig } from './game-config.js';
+import { defaultEnergyCapacity, GameConfigs, loadEnergyCapacity, type ConfigSource, type GameConfig } from './game-config.js';
 import { ApiError, createDynamoRepository, firstDropWinKey, playerKey, type PlayerRepository } from './repository.js';
 import type { Principal, Save, Wallet, Progress } from './model.js';
 import { activityFeedItem, journeyReadKeys, withoutJourneyKeys } from './journey-read-keys.js';
@@ -119,7 +119,7 @@ export class DropService {
     return { ...current, progress: decimal(current.repeat === 'REPEATING' ? distance % target
       : distance > target ? target : distance), pending: false };
   }
-  private async snapshot(player: string, _session: Session | undefined) {
+  private async snapshot(player: string, energyCapacity: number) {
     for (let attempt = 0; attempt < 5; attempt++) {
       const s = await this.session(player);
       const save = await this.players.read(player); if (!save) throw new ApiError(404, 'PLAYER_NOT_FOUND');
@@ -133,7 +133,7 @@ export class DropService {
       const after = await this.session(player);
       // Every issue/settle/cancel changes this version. Never pair a stale issued Round with a settled Wallet.
       if (s?.version !== after?.version || s?.sessionId !== after?.sessionId) continue;
-      return { session: s ?? null, round: round ?? null, save, collection: collection ?? null, serverTime: now, bingo: bingo.view(bingoState, now),
+      return { session: s ?? null, round: round ?? null, save, collection: collection ?? null, energyCapacity, serverTime: now, bingo: bingo.view(bingoState, now),
         activeDistanceBox,
         welcomeFlow: await welcomeFlowStage(player, chests, this.db,
           async () => (await this.configs.load('journey').catch(() => undefined))?.data),
@@ -146,14 +146,15 @@ export class DropService {
     const player = await this.owner(principal);
     return this.retry(async () => {
       const save = (await this.players.read(player))!, nowMs = this.clock(), now = new Date(nowMs).toISOString();
-      const w = recharge(save.wallet, nowMs);
+      const capacity = await loadEnergyCapacity(this.configs);
+      const w = recharge(save.wallet, nowMs, capacity);
       if (JSON.stringify(w) !== JSON.stringify(save.wallet)) {
         w.version++; w.updatedAt = now;
         const writes: Write[] = [{ sk: 'WALLET', value: w, expectedVersion: save.wallet.version }];
         if (w.energy !== save.wallet.energy) writes.push(...this.receipt('recharge', `recharge:${w.version}`, `recharge:${w.version}`, save.wallet, w, {}, hash({ now }), now));
         await this.db.commit(player, writes);
       }
-      return this.snapshot(player, await this.session(player));
+      return this.snapshot(player, capacity);
     });
   }
   async open(principal: Principal) {
@@ -173,7 +174,7 @@ export class DropService {
   async round(principal: Principal, sessionId: string, roundId: string) {
     const player = await this.owner(principal); await this.session(player, sessionId);
     for (let attempt = 0; attempt < 5; attempt++) {
-      const snapshot = await this.snapshot(player, await this.session(player, sessionId));
+      const snapshot = await this.snapshot(player, await loadEnergyCapacity(this.configs));
       const round = await this.db.get(player, `ROUND#${roundId}`);
       if (!round || round.sessionId !== sessionId) throw new ApiError(404, 'ROUND_NOT_FOUND');
       const after = await this.session(player, sessionId);
@@ -196,14 +197,16 @@ export class DropService {
       if (s.pendingRoundId) throw new ApiError(409, 'ROUND_PENDING');
       if ((await this.db.get(player, 'BONUS#STATE'))?.run) throw new ApiError(409, 'BONUS_ACTIVE');
       const save = (await this.players.read(player))!, nowMs = this.clock(), now = new Date(nowMs).toISOString();
-      const w = recharge(save.wallet, nowMs);
+      const journeyConfig = await this.configs.load('journey');
+      const capacity = journeyConfig.data.energyCapacity ?? defaultEnergyCapacity;
+      const w = recharge(save.wallet, nowMs, capacity);
       if (w.energy < input.energyCost) throw new ApiError(409, 'INSUFFICIENT_ENERGY');
       w.energy -= input.energyCost;
-      if (w.energy < 50 && w.energyRechargeAnchor === '0') w.energyRechargeAnchor = w.energyRechargeHighWater;
+      if (w.energy < capacity && w.energyRechargeAnchor === '0') w.energyRechargeAnchor = w.energyRechargeHighWater;
       w.version++; w.updatedAt = now;
       const firstDropWin = s.completedRounds === 0 && (await this.db.get(player, firstDropWinKey))?.version === 1;
-      const [assigned, collectionConfig, journeyConfig] = await Promise.all([
-        this.pools.pick(firstDropWin ? input.prediction : undefined), this.configs.load('collection'), this.configs.load('journey'),
+      const [assigned, collectionConfig] = await Promise.all([
+        this.pools.pick(firstDropWin ? input.prediction : undefined), this.configs.load('collection'),
       ]);
       if (firstDropWin && assigned.expected.color !== input.prediction) throw new ApiError(503, 'RESULT_POOL_UNAVAILABLE');
       const roundId = this.uuid();
@@ -247,11 +250,12 @@ export class DropService {
           grants.push({ sk, expectedVersion: stored?.version, value: grantClover(stored, Date.parse(now), rewardAmount) });
         } else {
           const before = (await this.players.read(player))!.wallet;
-          const wallet = recharge(before, Date.parse(now));
+          const capacity = await loadEnergyCapacity(this.configs);
+          const wallet = recharge(before, Date.parse(now), capacity);
           if (rewardType === 'Energy') wallet.energy += rewardAmount;
           if (rewardType === 'YallaPoint') wallet.yallaPoint += rewardAmount;
           if (rewardType === 'CostumePoint') wallet.costumePoint += rewardAmount;
-          if (wallet.energy >= 50) wallet.energyRechargeAnchor = '0';
+          if (wallet.energy >= capacity) wallet.energyRechargeAnchor = '0';
           wallet.version++; wallet.updatedAt = now;
           grants.push({ sk: 'WALLET', expectedVersion: before.version, value: wallet },
             ...this.receipt('distance-box-claim', `distance-box:${id}`, `distance-box:${id}`, before, wallet, receipt, hash(id), now));
@@ -301,13 +305,15 @@ export class DropService {
       const save = (await this.players.read(player))!, nowMs = this.clock(), now = new Date(nowMs).toISOString();
       const oldCollection = collectionSchema.parse(await this.db.get(player, 'COLLECTION'));
       const collectionConfig = r.collectionConfig ?? await this.configs.load('collection');
-      const journeyConfig = r.journeyConfig ?? await this.configs.load('journey');
+      const currentJourneyConfig = await this.configs.load('journey');
+      const capacity = currentJourneyConfig.data.energyCapacity ?? defaultEnergyCapacity;
+      const journeyConfig = r.journeyConfig ?? currentJourneyConfig;
       const chestState = await this.db.get(player, distanceChestsKey) as DistanceChestState | undefined;
       const welcomeEligible = await this.isWelcomeEligible(player, journeyConfig.data);
       // If first-drop physics diverges, settle with the assigned winning ball and retain the observed result.
       const actual = r.firstDropWin && input.actual.color !== r.prediction ? r.expected : input.actual;
-      const result = settle(recharge(save.wallet, nowMs), save.progress, oldCollection, actual, r.prediction, r.energyCost, now,
-        collectionConfig.data, { ...journeyConfig.data, rates: r.journeyConfig?.data.rates }, chestState, undefined, welcomeEligible);
+      const result = settle(recharge(save.wallet, nowMs, capacity), save.progress, oldCollection, actual, r.prediction, r.energyCost, now,
+        collectionConfig.data, { ...journeyConfig.data, rates: r.journeyConfig?.data.rates }, chestState, undefined, welcomeEligible, capacity);
       const earned = result.boxAwards.map((rule, index) =>
         distanceBoxReceipt(rule, journeyConfig.data, roundId, index, now, () => rollJourneyReward(journeyConfig.data)));
       const cloverWrites: Write[] = [];
@@ -376,8 +382,9 @@ export class DropService {
       if (r.status !== 'ISSUED' || s.pendingRoundId !== roundId) throw new ApiError(409, 'ROUND_NOT_CANCELLABLE');
       if (this.clock() < Date.parse(r.cancelAfter)) throw new ApiError(409, 'CANCEL_TOO_EARLY');
       const save = (await this.players.read(player))!, now = new Date(this.clock()).toISOString();
-      const w = recharge(save.wallet, this.clock()); w.energy += r.energyCost;
-      if (w.energy >= 50) w.energyRechargeAnchor = '0'; w.version++; w.updatedAt = now;
+      const capacity = await loadEnergyCapacity(this.configs);
+      const w = recharge(save.wallet, this.clock(), capacity); w.energy += r.energyCost;
+      if (w.energy >= capacity) w.energyRechargeAnchor = '0'; w.version++; w.updatedAt = now;
       await this.db.commit(player, [{ sk: 'WALLET', value: w, expectedVersion: save.wallet.version },
         { sk: `ROUND#${roundId}`, value: { ...r, status: 'CANCELLED', version: r.version + 1, updatedAt: now }, expectedVersion: r.version },
         { sk: `SESSION#${sessionId}`, expectedVersion: s.version, value: { ...s, pendingRoundId: null,

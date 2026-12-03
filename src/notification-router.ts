@@ -1,13 +1,16 @@
+import { SchedulerClient, CreateScheduleCommand } from '@aws-sdk/client-scheduler';
+import { SQSClient, SendMessageCommand } from '@aws-sdk/client-sqs';
+import { administerPush, loadPushPolicy } from './notification-admin.js';
 import { z } from 'zod';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
-import { DynamoDBDocumentClient, QueryCommand, type QueryCommandInput, type QueryCommandOutput } from '@aws-sdk/lib-dynamodb';
+import { DynamoDBDocumentClient, GetCommand, QueryCommand, type QueryCommandInput, type QueryCommandOutput } from '@aws-sdk/lib-dynamodb';
 import { DynamoFriendsStore } from './friends-store.js';
 import { friendCrossings, settlementChange } from './friend-overtake.js';
 import { rankingPeriod } from './journey-read.js';
 import { scaled } from './drop-economy.js';
 import { unmarshall } from '@aws-sdk/util-dynamodb';
 import type { AttributeValue } from '@aws-sdk/client-dynamodb';
-import { readNotificationPolicy, receiptNotification, type NotificationEvent } from './notification-events.js';
+import { allowsNotification, friendNotificationName, readNotificationPolicy, receiptNotification, socialNotification, type NotificationEvent } from './notification-events.js';
 import { GameConfigs } from './game-config.js';
 
 type StreamRecord = {eventName?:string;dynamodb?:{SequenceNumber?:string;NewImage?:Record<string,AttributeValue>;OldImage?:Record<string,AttributeValue>}};
@@ -28,8 +31,9 @@ export async function routeNotifications(records: StreamRecord[], publish: (even
         if (settlement) for (const event of await crossings(settlement)) await publish(event);
       }
       if (!policy.remoteEnabled || record.eventName !== 'INSERT') continue;
-      const event = receiptNotification(PK.slice(7), SK, item);
-      if (event && policy.events[event.eventType].push === true) await publish(await enrich(event));
+      const player = PK.slice(7);
+      const event = receiptNotification(player, SK, item) ?? socialNotification(player, SK, item);
+      if (event && allowsNotification(event, policy)) await publish(await enrich(event));
     } catch {
       const seq = record.dynamodb?.SequenceNumber;
       if (!seq) throw new Error('NOTIFICATION_ROUTER_SEQUENCE_MISSING');
@@ -44,7 +48,7 @@ const simulation = z.strictObject({
   bot: z.string().regex(/^bot-player_10\d{2}$/), requestId: z.uuid(), occurredAt: z.iso.datetime(),
 });
 
-export async function handler(input:{Records:StreamRecord[]} | z.infer<typeof simulation>) {
+export async function handler(input: {Records:StreamRecord[]} | {action: string}) {
   const table = process.env.PLAYER_TABLE!;
   const client = DynamoDBDocumentClient.from(new DynamoDBClient({}));
   const store = new DynamoFriendsStore(client,table);
@@ -64,16 +68,34 @@ export async function handler(input:{Records:StreamRecord[]} | z.infer<typeof si
     } while (cursor);
     return distance;
   };
-  // Lambda's managed Node.js runtime provides these AWS SDK v3 transport clients.
-  const sdk = '@aws-sdk/client-sqs';
+  const deliveryTable = process.env.PUSH_DELIVERY_TABLE!;
+  const { policy } = await loadPushPolicy(client, deliveryTable);
+  const sqs = new SQSClient({});
   const publish = async (event: NotificationEvent) => {
-    const {SQSClient,SendMessageCommand} = await import(sdk);
-    await new SQSClient({}).send(new SendMessageCommand({QueueUrl:process.env.PUSH_QUEUE_URL,MessageBody:JSON.stringify(event)}));
+    await sqs.send(new SendMessageCommand({QueueUrl:process.env.PUSH_QUEUE_URL,MessageBody:JSON.stringify(event),
+      DelaySeconds:event.eventType === 'OPERATIONS' || event.test ? 0 : policy.events[event.eventType].delaySeconds ?? 0}));
   };
   const days = Number(process.env.RANKING_PERIOD_DAYS ?? 7);
-  if (!('Records' in input)) {
+  if ('action' in input) {
     // Direct IAM invocation of the DEV router only. No gameplay data is written.
     if (process.env.ENVIRONMENT !== 'dev') throw Error('DEV_ONLY');
+    if (input.action !== 'simulateFriendBotOvertake') {
+      if (input.action === 'sendPush') {
+        const { playerId } = z.object({ playerId: z.uuid() }).parse(input);
+        const { Item } = await client.send(new GetCommand({ TableName: table, Key: { PK: 'PLAYER#'+playerId, SK: 'PROFILE' } }));
+        if (!Item) throw new Error('PUSH_PLAYER_NOT_FOUND');
+      }
+      return administerPush(input, client, deliveryTable, publish, async (event, when) => {
+        await new SchedulerClient({}).send(new CreateScheduleCommand({
+          Name: 'push-' + event.eventId, ClientToken: event.eventId, GroupName: process.env.PUSH_SCHEDULE_GROUP,
+          ScheduleExpression: 'at(' + when.slice(0, 19) + ')', ScheduleExpressionTimezone: 'UTC',
+          FlexibleTimeWindow: { Mode: 'OFF' }, ActionAfterCompletion: 'DELETE',
+          Target: { Arn: process.env.PUSH_QUEUE_ARN, RoleArn: process.env.PUSH_SCHEDULE_ROLE,
+            Input: JSON.stringify(event), DeadLetterConfig: { Arn: process.env.PUSH_DLQ_ARN },
+            RetryPolicy: { MaximumEventAgeInSeconds: 3600, MaximumRetryAttempts: 5 } },
+        }));
+      });
+    }
     const test = simulation.parse(input);
     const now = Date.now();
     const period = rankingPeriod(now,days);
@@ -85,11 +107,19 @@ export async function handler(input:{Records:StreamRecord[]} | z.infer<typeof si
       player === test.bot ? own + 1n : score(player,start,through),
     {actor:test.bot,round:test.requestId,occurredAt:test.occurredAt,added:2n},days,now,true,test.recipient);
     // Simulation events enter the DEV queue only while real sending is disabled.
-    if (readNotificationPolicy().remoteEnabled) throw Error('SIMULATION_REQUIRES_APNS_DISABLED');
+    if (policy.remoteEnabled) throw Error('SIMULATION_REQUIRES_APNS_DISABLED');
     for (const event of events) await publish(event);
     return { queued: events.length, eventIds: events.map(event => event.eventId) };
   }
-  return routeNotifications(input.Records, publish, readNotificationPolicy(), async event => {
+  return routeNotifications(input.Records, publish, policy, async event => {
+    if (event.eventType === 'COSTUME_GIFT_RECEIVED' ||
+        (event.eventType === 'FRIEND_REPAIR' && event.actorDisplayName === 'A friend')) {
+      const { Item } = await client.send(new GetCommand({
+        TableName: table, Key: { PK: 'PLAYER#' + event.actorPlayerId, SK: 'PROFILE' },
+        ProjectionExpression: 'nickname', ConsistentRead: true,
+      }));
+      return { ...event, actorDisplayName: friendNotificationName(Item?.nickname) };
+    }
     if (event.eventType !== 'ATTACK_HIT') return event;
     const { data } = await configs.load('world-buildings');
     const id = event.payload.buildingId as (typeof data.defaults.buildings)[number]['id'];

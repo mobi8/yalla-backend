@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { expect, it } from 'vitest';
 import type { DynamoDropStore } from '../src/drop.js';
@@ -13,7 +14,8 @@ it('grants multiple rewards once, retains progress while disabled and preserves 
     { rewardType: 'Energy', rewardAmount: 4 }, { rewardType: 'Clover', rewardAmount: 3 },
   ] };
   const document = { data: { enabled: true, tiers: [tier] }, environment: 'dev', schemaVersion: 1, version: 'one' };
-  const configs: ConfigSource = { load: async name => parseConfig(name, JSON.stringify(document), 'dev') };
+  const journey = readFileSync(new URL('../config/dev/journey.json', import.meta.url), 'utf8');
+  const configs: ConfigSource = { load: async name => parseConfig(name, name === 'journey' ? journey : JSON.stringify(document), 'dev') };
   const credit = { _key: 'REFERRAL#QUALIFIED#existing' };
   const rows = new Map<string, Record<string, unknown>>([['WALLET', save.wallet]]);
   const store: Pick<DynamoDropStore, 'get' | 'list' | 'commit'> = {

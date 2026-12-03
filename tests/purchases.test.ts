@@ -11,6 +11,7 @@ const date = Date.parse('2026-12-02T12:00:00Z');
 const playerId = '11111111-1111-4111-8111-111111111111';
 const secret = 'test-secret-with-at-least-thirty-two-characters';
 const seed = readFileSync(new URL('../config/dev/shop.json', import.meta.url), 'utf8');
+const journey = readFileSync(new URL('../config/dev/journey.json', import.meta.url), 'utf8');
 const event = (changes = {}) => ({ event: {
   id: 'event-1', type: 'NON_RENEWING_PURCHASE', app_user_id: playerId, product_id: 'energy_test_01',
   transaction_id: 'test-1', store: 'TEST_STORE', environment: 'SANDBOX', purchased_at_ms: date,
@@ -37,7 +38,7 @@ function setup(deployment = 'dev') {
   const configs = parseConfig('shop', seed, 'dev');
   configs.data.products.find(row => row.internalProductId === 'gold_01')!.testStoreProductId = 'gold_test_01';
   const service = new PurchaseService(store, {
-    load: async name => parseConfig(name, JSON.stringify({ schemaVersion: 1, environment: 'dev', version: configs.version, data: configs.data }), 'dev'),
+    load: async name => parseConfig(name, name === 'journey' ? journey : JSON.stringify({ schemaVersion: 1, environment: 'dev', version: configs.version, data: configs.data }), 'dev'),
   }, deployment, async () => secret, () => date);
   return { service, store, records, events, configs, wallet: () => wallet };
 }

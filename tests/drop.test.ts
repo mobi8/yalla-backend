@@ -42,12 +42,13 @@ function fixture(rollEvent?: () => number, source = configs) {
   return { service, items, db, advance: (ms: number) => { time += ms; } };
 }
 describe('server drop economy', () => {
-  it('charges one per 12 minutes, stops at 50, preserves above-cap rewards and rollback floor', () => {
-    const w = newSave().wallet; w.energy = 45; w.energyRechargeAnchor = '1000'; w.energyRechargeHighWater = '1000';
-    expect(recharge(w, 1719000).energy).toBe(45); expect(recharge(w, 1720000).energy).toBe(46);
-    expect(recharge(w, 999999999).energy).toBe(50); expect(recharge(w, 999999999).energyRechargeAnchor).toBe('0');
+  it('charges one per 12 minutes, stops at the configured capacity, preserves above-cap rewards and rollback floor', () => {
+    const w = newSave().wallet; w.energy = 25; w.energyRechargeAnchor = '1000'; w.energyRechargeHighWater = '1000';
+    expect(recharge(w, 1719000).energy).toBe(25); expect(recharge(w, 1720000).energy).toBe(26);
+    expect(recharge(w, 999999999).energy).toBe(30);
+    expect(recharge(w, 999999999, 40).energy).toBe(40); expect(recharge(w, 999999999).energyRechargeAnchor).toBe('0');
     w.energy = 70; expect(recharge(w, 999999999).energy).toBe(70);
-    w.energy = 45; expect(recharge(w, 1).energyRechargeHighWater).toBe('1000');
+    w.energy = 25; expect(recharge(w, 1).energyRechargeHighWater).toBe('1000');
   });
   it('ports prediction, distance chest, Star and Camel collection rules', () => {
     const s = newSave(), c = newCollection('now'); s.progress.distance = '295'; c.starProgress = 4;
@@ -94,25 +95,32 @@ describe('drop transaction lifecycle', () => {
     const unassisted = await service.submit(principal, session, second.roundId, { ...submission, requestId: secondInput.requestId });
     expect(unassisted.round).toMatchObject({ actual, reward: { multiplier: 1 } });
   });
-  it('pins remote distance and point rates when a round is issued', async () => {
-    let yallaPoint = 10;
+  it('pins round reward rates while applying the current energy capacity', async () => {
+    let yallaPoint = 10, energyCapacity = 30;
     const source: ConfigSource = { load: async name => {
       const document = await configs.load(name);
       if (name === 'journey') Object.assign(document.data, {
-        rates: { ...defaultJourneyRates, yallaPoint,
+        energyCapacity, rates: { ...defaultJourneyRates, yallaPoint,
           distance: { ...defaultJourneyRates.distance, A: 12 }, multipliers: { miss: 3, match: 2, gold: 8 } },
       });
       return document;
     } };
-    const { service } = fixture(undefined, source);
-    const session = (await service.open(principal)).session!.sessionId;
+    const { service, items } = fixture(undefined, source);
+    const opened = await service.open(principal);
+    expect(opened.energyCapacity).toBe(30);
+    expect(opened.save.wallet.energy).toBe(50);
+    const session = opened.session!.sessionId;
     const issued = (await service.begin(principal, session, input())).round!;
     expect(issued.multiplier).toBe(3);
+    expect(items.get('WALLET').energyRechargeAnchor).toBe('0');
     yallaPoint = 99;
+    energyCapacity = 60;
     const settled = await service.submit(principal, session, issued.roundId, {
       requestId: input().requestId, actual, physicsVersion: assigned.physicsVersion,
     });
     expect(settled.round.reward).toMatchObject({ yallaPoint: 90, distance: '108', multiplier: 3 });
+    expect(settled.energyCapacity).toBe(60);
+    expect(settled.save.wallet.energyRechargeAnchor).not.toBe('0');
   });
   it('persists one ordered event per YALLA set and reuses the batch on resubmission', async () => {
     const rolls = [4999, 5000];

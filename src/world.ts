@@ -10,7 +10,7 @@ import { createDynamoRepository } from './repository.js';
 import { DynamoDropStore } from './drop.js';
 import { ApiError,type PlayerRepository } from './repository.js';
 import { type DropStore,type Write,DropService,type Session } from './drop.js';
-import { type ConfigSource } from './game-config.js';
+import { loadEnergyCapacity, type ConfigSource } from './game-config.js';
 import { loadWorldCatalog,villageRepairCost,buildingIds,type WorldCatalog } from './world-config.js';
 import { worldIdAt, worldIdSchema, worldIndex } from './world-ids.js';
 import { currentVillageDamage,progressSchema,walletSchema,type Principal,type Save } from './model.js';
@@ -205,7 +205,7 @@ export class WorldService {
      else if(reward.type==='DIAMOND')w.diamond+=reward.amount!; // Prepared legacy reward.
      else throw new ApiError(409,'WORLD_REWARD_UNSUPPORTED');
     }
-    if(w.energy>=50)w.energyRechargeAnchor='0';
+    if(w.energy>=await loadEnergyCapacity(this.configs))w.energyRechargeAnchor='0';
     p.worldRunComplete=true;p.worldCompletionCounts[p.worldId]=1;
     const unlocked=[...unlock.value.worldIds];if(def.nextWorldId&&!unlocked.includes(def.nextWorldId))unlocked.push(def.nextWorldId);
     if(def.nextWorldId)p.highestUnlockedWorld=Math.max(p.highestUnlockedWorld,worldIndex(def.nextWorldId));
