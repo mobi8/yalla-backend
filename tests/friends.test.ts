@@ -179,18 +179,19 @@ describe('Friend help cycle', () => {
     expect(await f.store.get(playerKey(a, 'WALLET'))).toMatchObject({ energy: 52, version: 2 });
   });
 
-  it('hides all helper bots at zero and exposes distinct villages with configured damage otherwise', async () => {
+  it('honors the disabled setting and caps enabled fallback at one bot with three damaged buildings', async () => {
     const hidden = fixture(undefined, true, undefined, { visibleBotCount: 0, damagedBuildingsPerBot: 3 });
     expect((await hidden.api(a, 'GET /friends/help')).entries).toEqual([]);
     await expect(hidden.api(a, 'GET /friends/help/visit', { targetId: bot }))
       .rejects.toMatchObject({ code: 'FRIEND_HELP_BOT_UNAVAILABLE' });
     const listed = fixture(undefined, true, undefined, { visibleBotCount: 2, damagedBuildingsPerBot: 4 });
     const list = await listed.api(a, 'GET /friends/help');
-    expect(list.entries.map((entry: {targetId: string; damagedBuildingCount: number}) =>
-      [entry.targetId, entry.damagedBuildingCount])).toEqual([[bot, 4], ['bot-player_1002', 4]]);
-    const village = await listed.api(a, 'GET /friends/help/visit', { targetId: 'bot-player_1002' });
-    expect(village).toMatchObject({ friend: { id: 'bot-player_1002' }, levels: [2, 2, 2, 2, 3] });
-    expect(village.repairs).toHaveLength(4);
+    expect(list.entries).toEqual([helperBotTarget]);
+    const village = await listed.api(a, 'GET /friends/help/visit', { targetId: bot });
+    expect(village).toMatchObject({ friend: { id: bot }, levels: [2, 2, 2, 3, 3] });
+    expect(village.repairs).toHaveLength(3);
+    await expect(listed.api(a, 'GET /friends/help/visit', { targetId: 'bot-player_1002' }))
+      .rejects.toMatchObject({ code: 'FRIEND_HELP_BOT_UNAVAILABLE' });
   });
 
   it('preserves excess clovers during reads and spending and restarts recharge only below five', async () => {
@@ -240,7 +241,41 @@ describe('Friend help cycle', () => {
     expect(first).toMatchObject({clover:{remaining:4}, energyReward:30});
     expect(await f.api(player, 'POST /friends/help/repair', {}, body)).toEqual(first);
     expect((await f.store.get(playerKey(player, 'WALLET')))?.energy).toBe(newSave().wallet.energy + 30);
+    const repairBot = () => f.api(player, 'POST /friends/help/repair', {}, {targetId, requestId: randomUUID()});
+    expect((await f.api(player, 'GET /friends/help')).entries).toMatchObject([{targetId, damagedBuildingCount: 2}]);
+    const [second, third] = await Promise.all([repairBot(), repairBot()]);
+    expect([second.clover.remaining, third.clover.remaining].sort()).toEqual([2, 3]);
+    expect(new Set([first, second, third].map(result => result.event.buildingId)).size).toBe(3);
+    await expect(repairBot()).rejects.toMatchObject({code: 'NO_HELP_ELIGIBLE_DAMAGE'});
+    expect(await f.api(player, 'GET /friends/help')).toMatchObject({entries: [], clover: {remaining: 2}});
+    expect(await f.api(player, 'GET /friends/help/visit', {targetId}))
+      .toMatchObject({repairs: [], levels: [3, 3, 3, 3, 3], clover: {remaining: 2}});
     expect(await f.store.get(playerKey(targetId, 'PROGRESS'))).toBeUndefined();
+  });
+
+  it('shows every eligible real friend across pages, even when the first raw page has no damage', async () => {
+    const f = await helpFixture();
+    const ownerCode = await f.service.code(a);
+    for (const friend of [c,d]) {
+      const request = await f.send(a, await f.service.code(friend));
+      await f.action(friend, ownerCode, request.requestId, 'accept');
+    }
+    const members = await f.service.members(a, 'LIST');
+    const damaged = (await f.store.get(playerKey(b, 'PROGRESS')))!;
+    const eligibleIds = members.slice(1).map(member => String(member.other));
+    f.store.rows.delete(key(playerKey(String(members[0]!.other), 'PROGRESS')));
+    for (const friend of eligibleIds) {
+      const progress = playerKey(friend, 'PROGRESS');
+      f.store.rows.set(key(progress), { ...damaged, ...progress });
+    }
+
+    const first = await f.api(a, 'GET /friends/help', {limit: 1});
+    expect(first.entries).toMatchObject([{targetId: eligibleIds[0], type: 'PLAYER'}]);
+    expect(first.entries).toHaveLength(1);
+    const second = await f.api(a, 'GET /friends/help', {limit: 1, cursor: first.nextCursor});
+    expect(second.entries).toMatchObject([{targetId: eligibleIds[1], type: 'PLAYER'}]);
+    expect(second.entries).toHaveLength(1);
+    expect(second.nextCursor).toBeNull();
   });
 
   it('returns the visited friend’s equipped costume without exposing inventory or using the visitor’s outfit', async () => {
@@ -402,7 +437,7 @@ describe('Friend help cycle', () => {
     const f = await helpFixture(1);
     const elapsed = hours * 60 * 60 * 1000;
     f.tick(elapsed);
-    expect((await f.api(a,'GET /friends/help')).entries).toMatchObject([{targetId:b,damagedBuildingCount:1}, helperBotTarget]);
+    expect((await f.api(a,'GET /friends/help')).entries).toMatchObject([{targetId:b,damagedBuildingCount:1}]);
     expect((await f.visit()).repairs).toMatchObject([{eligible:true}]);
     const {event} = await f.repair();
     expect(event.occurredAt).toBe(new Date(today + elapsed).toISOString());
@@ -432,7 +467,7 @@ describe('Friend help cycle', () => {
     await expect(f.repair()).rejects.toMatchObject({code:'NO_HELP_ELIGIBLE_DAMAGE'});
 
     updateDamage({worldRunId:damage.worldRunId,village:damage.village,buildings:{'building-1':'3'}});
-    expect((await f.api(a,'GET /friends/help')).entries).toMatchObject([{damagedBuildingCount:1}, helperBotTarget]);
+    expect((await f.api(a,'GET /friends/help')).entries).toMatchObject([{damagedBuildingCount:1}]);
     expect((await f.visit()).repairs).toMatchObject([{attackId:'3',eligible:true}]);
     const second = await f.repair();
     expect(second.event).toMatchObject({attackId:'3',savedYP:first.event.savedYP});
@@ -551,11 +586,8 @@ describe('Friends API', () => {
     const row = { ...playerKey(stale,'PROGRESS'), ...damaged, village: 2 };
     store.rows.set(key(row),row);
     const page = await api(a,'GET /friends/help',{limit:1});
-    expect(page.entries).toEqual([]);
-    expect(page.nextCursor).toBeTruthy();
-    const next = await api(a,'GET /friends/help',{limit:1,cursor:page.nextCursor});
-    expect(next.entries[0]).toMatchObject({code:await service.code(active),damagedBuildingCount:2});
-    expect(next.nextCursor).toBeNull();
+    expect(page.entries[0]).toMatchObject({code:await service.code(active),damagedBuildingCount:2});
+    expect(page.nextCursor).toBeNull();
   });
 
   it('attributes only eligible new players and atomically keeps the first inviter', async () => {

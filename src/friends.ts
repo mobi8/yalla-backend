@@ -202,25 +202,31 @@ export class FriendsService {
 
   private async help(player: string, {limit,cursor}: z.infer<typeof pageInput>) {
     const prefix = 'FRIENDS#LIST#';
-    const rows = await this.store.list(playerKey(player,'').PK,prefix,limit + 1,cursor && prefix + cursor);
-    const catalog = rows.length ? await this.friendHelp?.catalog() : undefined;
-    const entries = await Promise.all(rows.slice(0,limit).map(async row => {
-      const other = String(row.other);
-      if (isBot(other)) return;
-      const progress = await this.store.get(playerKey(other,'PROGRESS'));
-      if (!progress) return;
-      const village = decodeProgress(progress);
-      const damage = currentVillageDamage(village);
-      const world = catalog?.worlds.find(entry => entry.id === village.worldId);
-      const damagedBuildingCount = world && this.friendHelp
-        ? this.friendHelp.eligibleDamage(village, world).size
-        : buildingIds.filter(id => damage[id] && canHelpDamage(village, id)).length;
-      if (damagedBuildingCount > 0) return { ...await this.profile(other), targetId: other, damagedBuildingCount };
-    }));
-    return {
-      entries: [...entries.filter(entry => entry !== undefined), ...(!cursor && this.friendHelp ? await this.friendHelp.helperBots() : [])],
-      nextCursor: rows.length > limit ? rows[limit - 1]!.SK.slice(prefix.length) : null,
-    };
+    const pk = playerKey(player, '').PK;
+    let after = cursor && prefix + cursor;
+    let catalog: Awaited<ReturnType<FriendHelpService['catalog']>> | undefined;
+    do {
+      const rows = await this.store.list(pk, prefix, limit + 1, after);
+      if (rows.length && this.friendHelp) catalog ??= await this.friendHelp.catalog();
+      const entries = (await Promise.all(rows.slice(0, limit).map(async row => {
+        const other = String(row.other);
+        if (isBot(other)) return;
+        const progress = await this.store.get(playerKey(other, 'PROGRESS'));
+        if (!progress) return;
+        const village = decodeProgress(progress);
+        const world = catalog?.worlds.find(entry => entry.id === village.worldId);
+        const damage = currentVillageDamage(village);
+        const damagedBuildingCount = world && this.friendHelp
+          ? this.friendHelp.eligibleDamage(village, world).size
+          : buildingIds.filter(id => damage[id] && canHelpDamage(village, id)).length;
+        if (damagedBuildingCount > 0) return { ...await this.profile(other), targetId: other, damagedBuildingCount };
+      }))).filter(entry => entry !== undefined);
+      after = rows.length > limit ? rows[limit - 1]!.SK : undefined;
+      if (entries.length || cursor) return { entries, nextCursor: after?.slice(prefix.length) ?? null };
+    } while (after);
+
+    const bot = await this.friendHelp?.helperBot(player);
+    return { entries: bot && bot.target.damagedBuildingCount > 0 ? [bot.target] : [], nextCursor: null };
   }
 
   private async rank(player: string) {
