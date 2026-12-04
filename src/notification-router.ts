@@ -11,6 +11,7 @@ import { scaled } from './drop-economy.js';
 import { unmarshall } from '@aws-sdk/util-dynamodb';
 import type { AttributeValue } from '@aws-sdk/client-dynamodb';
 import { allowsNotification, friendNotificationName, readNotificationPolicy, receiptNotification, socialNotification, type NotificationEvent } from './notification-events.js';
+import { friendBotIdPattern } from './bots-config.js';
 import { GameConfigs } from './game-config.js';
 
 type StreamRecord = {eventName?:string;dynamodb?:{SequenceNumber?:string;NewImage?:Record<string,AttributeValue>;OldImage?:Record<string,AttributeValue>}};
@@ -45,7 +46,7 @@ export async function routeNotifications(records: StreamRecord[], publish: (even
 
 const simulation = z.strictObject({
   action: z.literal('simulateFriendBotOvertake'), recipient: z.uuid(),
-  bot: z.string().regex(/^bot-player_10\d{2}$/), requestId: z.uuid(), occurredAt: z.iso.datetime(),
+  bot: z.string().regex(friendBotIdPattern), requestId: z.uuid(), occurredAt: z.iso.datetime(),
 });
 
 export async function handler(input: {Records:StreamRecord[]} | {action: string}) {

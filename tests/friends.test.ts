@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { marshall } from '@aws-sdk/util-dynamodb';
 import { describe, expect, it, vi } from 'vitest';
-import { DEFAULT_BOTS } from '../src/bots-config.js';
+import { DEFAULT_BOTS, inactiveBotRoles, type BotsConfig } from '../src/bots-config.js';
 import { FriendHelpService, cloverState, helperBotTarget, rollRepairDiscount } from '../src/friend-help.js';
 import { parseConfig, type ConfigName } from '../src/game-config.js';
 import { FriendsService } from '../src/friends.js';
@@ -69,7 +69,7 @@ function seedAcceptedBot(store: Memory, player: string, time: number) {
 const localConfig = <K extends ConfigName>(name: K) =>
   parseConfig(name, readFileSync(new URL(`../config/dev/${name}.json`, import.meta.url), 'utf8'), 'dev');
 
-function fixture(mint?: () => string, withHelp = false, friendRepairWeightsBps?: number[], friendHelp?: { visibleBotCount: number; damagedBuildingsPerBot: number; dailyReset?: boolean }) {
+function fixture(mint?: () => string, withHelp = false, friendRepairWeightsBps?: number[], friendHelp?: BotsConfig['friendHelp'], bots = DEFAULT_BOTS.bots) {
   const store = new Memory();
   let now = today;
   const distances = new Map([[a,'30.0001'],[b,'20'],[bot,'20']]);
@@ -82,7 +82,7 @@ function fixture(mint?: () => string, withHelp = false, friendRepairWeightsBps?:
     {recentRankedPlayers: async () => [...distances.keys()], currentPeriodDistances: async ids => ({
       period: rankingPeriod(now,7),
       distances: new Map(ids.filter(id => distances.has(id)).map(id => [id,distances.get(id)!])),
-    })}, {load: async () => DEFAULT_BOTS},() => now,mint,
+    })}, {load: async () => ({ ...DEFAULT_BOTS, bots })},() => now,mint,
     withHelp ? new FriendHelpService(store, { load: async name => {
       const config = localConfig(name);
       if (name === 'collection' && friendRepairWeightsBps) {
@@ -90,7 +90,7 @@ function fixture(mint?: () => string, withHelp = false, friendRepairWeightsBps?:
           data: { ...config.data, friendRepairWeightsBps } }), 'dev');
       }
       return config;
-    } }, () => now, n => n - 1, undefined, { load: async () => ({ ...DEFAULT_BOTS, friendHelp }) }) : undefined);
+    } }, () => now, n => n - 1, undefined, { load: async () => ({ ...DEFAULT_BOTS, bots, friendHelp }) }) : undefined);
   const api = async (player: string, route: string, query = {}, body = {}): Promise<any> => service.route(principal(player),route,query,() => body);
   const send = async (sender: string, target: string, requestId = randomUUID(), referral = false) =>
     api(sender,'POST /friends/requests',{}, {code: target,requestId,referral});
@@ -193,6 +193,57 @@ describe('Friend help cycle', () => {
     expect(village.repairs).toHaveLength(4);
     await expect(listed.api(a, 'GET /friends/help/visit', { targetId: 'bot-player_1003' }))
       .rejects.toMatchObject({ code: 'FRIEND_HELP_BOT_UNAVAILABLE' });
+  });
+
+  it('uses the configured roster order and profiles while keeping existing bot relationships', async () => {
+    const bots = structuredClone(DEFAULT_BOTS.bots);
+    const legacy = bots[0]!;
+    legacy.nickname = 'Renamed Camel';
+    const added = {
+      id: 'player_bot_' + '1'.repeat(32), nickname: 'New Camel', avatarId: bots[1]!.avatarId,
+      attackEnabled: false, defenseEnabled: false,
+    };
+    bots.push(added);
+    const f = fixture(undefined, true, undefined, { visibleBotCount: 11, damagedBuildingsPerBot: 3 }, bots);
+    seedAcceptedBot(f.store, a, f.clock());
+    const before = structuredClone(f.store.rows);
+    const targetId = 'bot-' + added.id;
+    const list = await f.api(a, 'GET /friends/help');
+    expect(list.entries).toHaveLength(11);
+    expect(list.entries.at(-1)).toMatchObject({ targetId, nickname: added.nickname, avatarId: added.avatarId });
+    const visit = await f.api(a, 'GET /friends/help/visit', { targetId });
+    expect(visit.friend).toMatchObject({ id: targetId, nickname: added.nickname, avatarId: added.avatarId });
+    expect(list.entries[0]).toMatchObject({ targetId: bot, nickname: legacy.nickname });
+    expect(f.store.rows).toEqual(before);
+  });
+
+  it('applies HELP eligibility before the visibility limit and keeps repair state when a role is toggled', async () => {
+    const bots = structuredClone(DEFAULT_BOTS.bots);
+    const first = bots[0]!;
+    bots[0] = { id: first.id, avatarId: first.avatarId, roles: { ...inactiveBotRoles, attackTarget: true } };
+    const added = {
+      id: 'player_bot_' + '2'.repeat(32), nickname: 'Helper', avatarId: first.avatarId,
+      roles: { ...inactiveBotRoles, helpTarget: true },
+    };
+    bots.splice(1, 0, added);
+    const f = fixture(undefined, true, undefined, { visibleBotCount: 1, damagedBuildingsPerBot: 3 }, bots);
+    const wallet = playerKey(a, 'WALLET');
+    f.store.rows.set(key(wallet), { ...wallet, ...newSave().wallet });
+    const targetId = 'bot-' + added.id;
+    expect((await f.api(a, 'GET /friends/help')).entries).toMatchObject([{ targetId, damagedBuildingCount: 3 }]);
+    const body = { targetId, requestId: randomUUID() };
+    const repair = await f.api(a, 'POST /friends/help/repair', {}, body);
+    expect(repair).toMatchObject({ energyReward: 30, clover: { remaining: 4 } });
+
+    added.roles.helpTarget = false;
+    expect((await f.api(a, 'GET /friends/help')).entries).toMatchObject([{ targetId: 'bot-player_1002' }]);
+    await expect(f.api(a, 'GET /friends/help/visit', { targetId })).rejects.toMatchObject({ code: 'FRIEND_HELP_BOT_UNAVAILABLE' });
+    await expect(f.api(a, 'POST /friends/help/repair', {}, { targetId, requestId: randomUUID() }))
+      .rejects.toMatchObject({ code: 'FRIEND_HELP_BOT_UNAVAILABLE' });
+    expect(await f.api(a, 'POST /friends/help/repair', {}, body)).toEqual(repair);
+
+    added.roles.helpTarget = true;
+    expect((await f.api(a, 'GET /friends/help')).entries).toMatchObject([{ targetId, damagedBuildingCount: 2 }]);
   });
 
   it('restores configured bot damage at UTC midnight and keeps repair history per bot', async () => {

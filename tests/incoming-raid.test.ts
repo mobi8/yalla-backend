@@ -2,7 +2,7 @@ import { startWalletRaid, walletRaidDebit, WALLET_RAID_PREFIX } from '../src/inc
 import { NumberValue } from '@aws-sdk/lib-dynamodb';
 import { describe,it,expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { botsSchema, DEFAULT_BOTS, DEV_RAID_PLAYER } from '../src/bots-config.js';
+import { botsSchema, DEFAULT_BOTS, DEV_RAID_PLAYER, botRoles, inactiveBotRoles } from '../src/bots-config.js';
 import { IncomingRaidService,nextAttackAt,newIncomingSchedule,type IncomingStore } from '../src/incoming-raid.js';
 import { isRaidCandidate } from '../src/player-activity.js';
 import { newCollection } from '../src/drop-economy.js';
@@ -146,6 +146,15 @@ describe('incoming raid worker',()=>{
 
  it('checks independent actions and counts shield blocks and zero-YP raids toward separate UTC-day caps', async () => {
   const settings = structuredClone(config);
+  const attackBot = settings.bots[0]!;
+  const raidBot = {
+    id: 'player_bot_' + '1'.repeat(32), nickname: 'New Camel', avatarId: attackBot.avatarId,
+    roles: { ...inactiveBotRoles, raidActor: true },
+  };
+  Object.assign(attackBot, { roles: { ...botRoles(attackBot), raidActor: false } });
+  delete attackBot.attackEnabled;
+  delete attackBot.defenseEnabled;
+  settings.bots.push(raidBot);
   settings.offlinePolicy!.walletRaid!.minimumTargetYP = 0;
   settings.offlinePolicy!.actions = {
     ATTACK: { enabled: true, checkIntervalMinutes: 15, cooldownMinutes: 30, dailyLimit: 2 },
@@ -173,7 +182,8 @@ describe('incoming raid worker',()=>{
   const raidReceipts = () => [...rows.keys()].filter(key => key.startsWith(WALLET_RAID_PREFIX));
   await worker.run(t);
   expect(rows.get('COLLECTION').shieldCount).toBe(2);
-  expect(rows.get(raidReceipts()[0]!)).toMatchObject({ outcome: 'MISS', stolenYP: 0 });
+  expect(rows.get(raidReceipts()[0]!)).toMatchObject({ actorId: raidBot.id, outcome: 'MISS', stolenYP: 0 });
+  expect([...rows.values()].find(row => row.eventType === 'ATTACK')).toMatchObject({ botId: attackBot.id });
   expect(rows.get('INCOMING#SCHEDULE').actions).toMatchObject({ ATTACK: { dayCount: 1 }, RAID: { dayCount: 1 } });
   now = t + 15 * 60_000;
   await worker.run(now);
@@ -185,12 +195,19 @@ describe('incoming raid worker',()=>{
   now = t + 60 * 60_000;
   await worker.run(now);
   expect(rows.get('COLLECTION').shieldCount).toBe(1); // Both shield blocks counted.
-  settings.offlinePolicy!.actions.ATTACK!.enabled = false;
+  attackBot.roles!.attackActor = false;
   settings.offlinePolicy!.actions.RAID!.dailyLimit = null;
   now = t + 90 * 60_000;
   await worker.run(now);
   expect(rows.get('COLLECTION').shieldCount).toBe(1);
   expect(raidReceipts()).toHaveLength(2);
+  settings.offlinePolicy!.actions = undefined;
+  settings.offlinePolicy!.attackRaidWeights = { ATTACK: 1, RAID: 0 };
+  now = t + 120 * 60_000;
+  const before = structuredClone(rows.get('INCOMING#SCHEDULE'));
+  await worker.run(now);
+  expect(rows.get('INCOMING#SCHEDULE')).toEqual(before);
+  expect(raidReceipts()).toHaveLength(2); // A weighted ATTACK with no actor does not become a RAID.
  });
 
  it('uses strict five-minute and inclusive 24-hour activity boundaries',()=>{

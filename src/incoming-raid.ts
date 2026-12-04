@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import { DynamoDBDocumentClient, GetCommand, QueryCommand, TransactWriteCommand } from '@aws-sdk/lib-dynamodb';
 import { collectionSchema } from './drop-economy.js';
-import { BotsConfigs, DEV_RAID_PLAYER, type BotsConfig, type BotsSource } from './bots-config.js';
+import { botRoles, BotsConfigs, DEV_RAID_PLAYER, type BotsConfig, type BotsSource } from './bots-config.js';
 import { currentVillageDamage, profileSchema } from './model.js';
 import { buildingIds } from './world-config.js';
 import { regenerateRaidBots } from './raid-bots.js';
@@ -62,7 +62,11 @@ export class IncomingRaidService {
     const config=await this.configs.load();
     if (!config.incomingRaid.enabled) return;
     if (config.incomingRaid.targetOffline) {
-      if (!this.store.offline || !config.bots.some(bot => bot.attackEnabled)) return;
+      const hasActors = {
+        ATTACK: config.bots.some(bot => botRoles(bot).attackActor),
+        RAID: config.bots.some(bot => botRoles(bot).raidActor),
+      };
+      if (!this.store.offline || (!hasActors.ATTACK && !hasActors.RAID)) return;
       const now = this.clock();
       const policy = config.offlinePolicy;
       const slot = policy ? scheduledSlot(scheduledAt ?? now, policy.scheduleMinutes) : undefined;
@@ -87,7 +91,7 @@ export class IncomingRaidService {
       }
       const pendingChecks = [];
       for (const check of checks) {
-        if (slot === undefined || !await this.store.slotUsed?.(slot, check.slotAction)) pendingChecks.push(check);
+        if (hasActors[check.action] && (slot === undefined || !await this.store.slotUsed?.(slot, check.slotAction))) pendingChecks.push(check);
       }
       if (!pendingChecks.length) return;
       if (policy || config.devFastMode) await this.rechargeDevBots(DEV_RAID_PLAYER, config, now);
@@ -137,7 +141,7 @@ export class IncomingRaidService {
         (action === 'ATTACK' && !slotAction && (c.offlinePolicy?.attackRaidWeights?.ATTACK ?? 1) === 0) ||
         (c.incomingRaid.allowedPlayerIds.length && !c.incomingRaid.allowedPlayerIds.includes(player)) ||
         (c.devFastMode && !c.incomingRaid.targetOffline && player !== DEV_RAID_PLAYER) || !profileSchema.shape.playerId.safeParse(player).success) return;
-    const active = c.bots.filter(bot => bot.attackEnabled);
+    const active = c.bots.filter(bot => action === 'ATTACK' ? botRoles(bot).attackActor : botRoles(bot).raidActor);
     if (!active.length) return;
     if ((await this.store.get(player, 'PROFILE'))?.playerId !== player) return;
     const walletRaid = c.offlinePolicy?.walletRaid;

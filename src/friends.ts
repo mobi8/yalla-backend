@@ -3,7 +3,7 @@ import type { ReferralService } from './referral.js';
 import { referralQualification } from './referral-qualification.js';
 import { randomInt, randomUUID } from 'node:crypto';
 import { z } from 'zod';
-import type { BotsSource } from './bots-config.js';
+import { botPresentation, friendBotIdPattern as botPattern, type BotsSource } from './bots-config.js';
 import { acceptedFriends } from './friend-overtake.js';
 import { scaled } from './drop-economy.js';
 import type { JourneyReadService } from './journey-read.js';
@@ -16,7 +16,6 @@ import type { FriendsStore, Item, Write } from './friends-store.js';
 
 const alphabet = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 const codePattern = /^YAL-[2-9A-HJ-NP-Z]{3}-[2-9A-HJ-NP-Z]{3}$/;
-const botPattern = /^bot-player_10\d{2}$/;
 const newCode = () => {
   const chunk = () => Array.from({ length: 3 }, () => alphabet[randomInt(alphabet.length)]).join('');
   return `YAL-${chunk()}-${chunk()}`;
@@ -81,7 +80,7 @@ export class FriendsService {
   private async profile(player: string) {
     if (isBot(player)) {
       const bot = (await this.bots.load()).bots.find(entry => `bot-${entry.id}` === player);
-      return { code: player, nickname: bot?.id ?? 'Camel', avatarId: bot?.avatarId ?? null, type: 'BOT' };
+      return { code: player, ...(bot ? botPresentation(bot) : { nickname: 'Camel', avatarId: null }), type: 'BOT' };
     }
     const row = await this.store.get(playerKey(player, 'PROFILE'));
     return { code: await this.code(player), nickname: row?.nickname ?? 'Player', avatarId: row?.avatarId ?? null, type: 'PLAYER' };

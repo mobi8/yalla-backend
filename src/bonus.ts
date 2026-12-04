@@ -5,10 +5,10 @@ import { activityPartition } from './journey-read-keys.js';
 import { ACTIVITY_KEY, INACTIVE_AFTER_MS, OFFLINE_AFTER_MS } from './player-activity.js';
 import { loadPlayerWalletRaidPolicy, PLAYER_WALLET_RAID_COOLDOWN_MS } from './player-wallet-raid.js';
 import { walletRaidBags, walletRaidDebit, WALLET_RAID_PREFIX } from './incoming-wallet-raid.js';
-import { newBonusState, prepareBotAttack, syncRaidBots } from './raid-bots.js';
+import { mirrorBots, newBonusState, prepareBotAttack, syncRaidBots } from './raid-bots.js';
 export { mirrorBots } from './raid-bots.js';
 import { regenBot } from './balance.js';
-import { BotsConfigs, type BotsSource } from './bots-config.js';
+import { botPresentation, botRoles, BotsConfigs, type BotsSource } from './bots-config.js';
 import { createHash, randomInt, randomUUID } from 'node:crypto';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import { DynamoDBDocumentClient } from '@aws-sdk/lib-dynamodb';
@@ -128,8 +128,20 @@ export class BonusService {
       if (state.version!==after?.version) continue;
       const jackpotConfig=state.jackpot && !state.jackpot.acknowledged ? state.jackpot.config : await this.configs.load('jackpot');
       const raidConfig=state.raid.activeRaid?.config ?? currentRaidConfig;
-      const visibleBots=state.raid.bots.filter((b:Item)=>(b.worldId===drop.save.progress.worldId && b.village===drop.save.progress.village && botSettings.bots.some(t=>t.id===b.profileTemplateId && t.defenseEnabled)) || b.botId===state.raid.activeRaid?.botId);
-      const visibleState:Item={...state,raid:{...state.raid,bots:visibleBots}};
+      const eventType = active ? active.eventType ?? 'ATTACK'
+        : state.run?.kind === 'Raid' ? state.run.eventTypes?.[state.run.completed] ?? 'ATTACK' : undefined;
+      const profiles = new Map(botSettings.bots.map(bot => [bot.id, bot]));
+      const visibleBots = mirrorBots(drop.save.progress, currentRaidConfig, bots, botSettings, true).flatMap(bot => {
+        const profile = profiles.get(bot.profileTemplateId);
+        if (bot.botId !== active?.botId) {
+          if (!profile || bot.worldId !== drop.save.progress.worldId || bot.village !== drop.save.progress.village) return [];
+          const { attackTarget, raidTarget } = botRoles(profile);
+          const eligible = eventType === 'ATTACK' ? attackTarget : eventType === 'RAID' ? raidTarget : attackTarget || raidTarget;
+          if (!eligible) return [];
+        }
+        return [{ ...bot, ...(profile && botPresentation(profile)) }];
+      });
+      const visibleState: Item = { ...state, raid: { ...state.raid, bots: visibleBots } };
       const incomingRaid=(await this.db.list(player,'INCOMING#RECEIPT#',40)).sort((a,b)=>b._key.localeCompare(a._key)).slice(0,40).map(({_key,...record})=>record);
       const walletRaid = botSettings.offlinePolicy ? await this.db.list(player, WALLET_RAID_PREFIX, 40) : [];
       const incomingActivity = [
@@ -365,13 +377,18 @@ export class BonusService {
         : config.data.playerWalletRaid ?? this.legacyWalletPolicy();
       const walletTarget = input.targetPlayerId && eventType === 'RAID' && await this.eligibleWalletTarget(input.targetPlayerId, walletPolicy.minimumTargetYP);
       const bots=syncRaidBots(ctx.save.progress,config,botSettings,state.raid.bots,now);
-      const botIndex=bots.findIndex(b=>b.worldId===ctx.save.progress.worldId && b.village===ctx.save.progress.village &&
-        (!input.botId || input.botId===b.botId) && botSettings.bots.some(t=>t.id===b.profileTemplateId && t.defenseEnabled));
-      const currentBot=bots[botIndex];
+      const candidates = target ? [] : mirrorBots(ctx.save.progress, config, bots, botSettings, true);
+      const eligibleIds = new Set(botSettings.bots.filter(bot =>
+        eventType === 'ATTACK' ? botRoles(bot).attackTarget : botRoles(bot).raidTarget).map(bot => bot.id));
+      const botIndex=candidates.findIndex(b=>b.worldId===ctx.save.progress.worldId && b.village===ctx.save.progress.village &&
+        (!input.botId || input.botId===b.botId) && eligibleIds.has(b.profileTemplateId));
+      const currentBot=candidates[botIndex];
       if(!target && !currentBot) throw new ApiError(400,'INVALID_RAID_TARGET');
       const bot=!target && currentBot && eventType==='ATTACK' && attackEconomy
         ? prepareBotAttack(currentBot,attackEconomy) : currentBot;
-      if(bot && bot!==currentBot) bots[botIndex]=bot;
+      // Managed profiles become stored opponents only once selected.
+      if (bot && botIndex >= bots.length) bots.push(bot);
+      else if (bot && bot !== currentBot) bots[botIndex] = bot;
       const opponent = target ? {
         botId: input.targetPlayerId!, worldId: target.progress.worldId, village: target.progress.village,
         stateVersion: target.progress.version, facilityLevels: target.progress.facilityLevels,

@@ -303,10 +303,10 @@ export async function handler(event: HttpEvent | z.infer<typeof opsNicknameReque
     const table = process.env.PLAYER_TABLE;
     const client = DynamoDBDocumentClient.from(new DynamoDBClient({}));
     const activity = new PlayerActivity(client, table);
-    const journey = createJourneyReadService(table, players, configs);
+    const bots = new BotsConfigs();
+    const journey = createJourneyReadService(table, players, configs, bots);
     const friendsClient = DynamoDBDocumentClient.from(new DynamoDBClient({}), { unmarshallOptions: playerNumberOptions });
     const friendsStore = new DynamoFriendsStore(friendsClient, table);
-    const bots = new BotsConfigs();
     const inviteParameter = process.env.CHOTTULINK_API_KEY_PARAMETER;
     const friends = new FriendsService(friendsStore, players, journey, bots, undefined, undefined,
       new FriendHelpService(friendsStore, configs, undefined, undefined, undefined, bots), new FriendsRankingService(new DynamoFriendsRankingStore(friendsClient, table)),

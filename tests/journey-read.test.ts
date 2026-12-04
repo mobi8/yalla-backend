@@ -10,11 +10,12 @@ import { activityFeedItem, journeyReadKeys, privateActivity } from '../src/journ
 import { newSave, type Principal } from '../src/model.js';
 import type { PlayerService } from '../src/service.js';
 
+import { DEFAULT_BOTS, type BotsSource } from '../src/bots-config.js';
 import { loadActivityPolicy, type ActivityPolicy } from '../src/activity-policy.js';
 
 const now = Date.parse('2026-11-19T12:00:00.000Z');
 const signedIn = (subject:string):Principal => ({ provider:'guest', subject });
-function fixture(policy = loadActivityPolicy(), clock = () => now, configs?: ConfigSource) {
+function fixture(policy = loadActivityPolicy(), clock = () => now, configs?: ConfigSource, bots?: BotsSource) {
   const first = newSave(), second = newSave(), third = newSave();
   const [a,b,c] = [first,second,third].map(save=>save.profile.playerId) as [string,string,string];
   const items = new Map<string,Record<string,any>>();
@@ -45,7 +46,7 @@ function fixture(policy = loadActivityPolicy(), clock = () => now, configs?: Con
       }))};
     },
   };
-  const read = new JourneyReadService({find:async p=>[a,b,c].includes(p.subject)?p.subject:undefined},store,1,clock,policy,configs);
+  const read = new JourneyReadService({find:async p=>[a,b,c].includes(p.subject)?p.subject:undefined},store,1,clock,policy,configs,bots);
   return {a,b,c,put,read};
 }
 const attack = (player:string, sequence:number, outcome:'HIT'|'BLOCKED', occurredAt = '2026-11-19T10:00:00Z') => ({
@@ -103,6 +104,18 @@ describe('Journey read APIs',()=>{
     expect((await read.ranking(signedIn(a),{scope:'period',limit:20,periodStart:'2026-11-18T00:00:00.000Z'})).me.distanceMeters).toBe('200');
     expect((await read.ranking(signedIn(a),{scope:'total',limit:20})).me.distanceMeters).toBe('2100.1');
     expect(rankingPeriod(now,7).startsAt).toBe('2026-11-16T00:00:00.000Z');
+  });
+  it('resolves the current bot profile for previously saved activity', async () => {
+    const config = structuredClone(DEFAULT_BOTS);
+    const bot = { ...config.bots[0]!, id: 'player_bot_' + '1'.repeat(32), nickname: 'New Camel' };
+    config.bots.push(bot);
+    const { a, read, put } = fixture(undefined, undefined, undefined, { load: async () => config });
+    put(a, 'INCOMING#RECEIPT#0001', { ...attack(a, 1, 'HIT'), botId: bot.id });
+    const active = await read.activity(signedIn(a), { limit: 10 });
+    expect(active.events[0]).toMatchObject({ attacker: { id: bot.id, nickname: bot.nickname, avatarId: bot.avatarId } });
+    bot.nickname = 'Renamed Camel';
+    const updated = await read.activity(signedIn(a), { limit: 10 });
+    expect(updated.events[0]).toMatchObject({ eventId: active.events[0]!.eventId, attacker: { nickname: bot.nickname } });
   });
   it('returns only owner activity, hides misses and smoke, and pages settled unique events newest first',async()=>{
     const {a,b,read,put}=fixture();

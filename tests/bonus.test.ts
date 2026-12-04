@@ -1,5 +1,5 @@
 import { describe,it,expect } from 'vitest';
-import { DEFAULT_BOTS } from '../src/bots-config.js';
+import { DEFAULT_BOTS, inactiveBotRoles } from '../src/bots-config.js';
 import { IncomingRaidService, newIncomingSchedule } from '../src/incoming-raid.js';
 import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
@@ -391,6 +391,51 @@ describe('atomic bonus lifecycle',()=>{
     await expect(f.bonus.attack(p,id,{requestId:randomUUID(),facilityId:1})).rejects.toMatchObject({code:'RESULT_CONFLICT'});
     await f.bonus.acknowledge(p,'Raid',id);await f.bonus.finish(p,'Raid');expect(f.items.get('WALLET').yallaPoint).toBe(100);
   });
+  it('projects managed profiles at read time and retains a selected bot after defense is turned off', async () => {
+    const f = await fixture('Raid', 1);
+    const original = f.botSettings.bots[0]!;
+    const newBot = {
+      ...original, id: 'player_bot_' + '1'.repeat(32), nickname: 'New Camel', attackEnabled: false,
+    };
+    f.botSettings.bots.push(newBot);
+    const before = await f.bonus.get(p);
+    const managed = before.bonus.raid.bots.find((bot: { profileTemplateId: string }) => bot.profileTemplateId === newBot.id);
+    expect(managed).toMatchObject({ nickname: 'New Camel', avatarId: newBot.avatarId, shieldCount: 0 });
+    expect(f.items.get('BONUS#STATE').raid.bots).toHaveLength(10);
+
+    await f.bonus.ensure(p, 'Raid');
+    const issued = await f.bonus.beginRaid(p, { requestId: randomUUID(), botId: managed.botId });
+    expect(issued.result!.operation.botId).toBe(managed.botId);
+    const stored = structuredClone(f.items.get('BONUS#STATE').raid.bots);
+    expect(stored.at(-1)).not.toHaveProperty('nickname');
+    newBot.nickname = 'Renamed Camel';
+    newBot.avatarId = f.botSettings.bots[1]!.avatarId;
+    newBot.defenseEnabled = false;
+    const active = await f.bonus.get(p);
+    expect(active.bonus.raid.bots.at(-1)).toMatchObject({ botId: managed.botId, nickname: newBot.nickname, avatarId: newBot.avatarId });
+    await f.bonus.cancelRaid(p, issued.result!.operation.raidId);
+    expect((await f.bonus.get(p)).bonus.raid.bots).toHaveLength(10);
+    expect(f.items.get('BONUS#STATE').raid.bots).toEqual(stored);
+  });
+  it.each(['ATTACK', 'RAID'] as const)('lists and accepts only bots eligible for %s', async eventType => {
+    const f = await fixture('Raid', 1);
+    f.items.get('BONUS#batch#Raid').eventTypes = [eventType];
+    const [attack, raid] = f.botSettings.bots;
+    const attackId = attack!.id;
+    const raidId = raid!.id;
+    f.botSettings.bots = f.botSettings.bots.map(({ attackEnabled, defenseEnabled, ...bot }) => ({
+      ...bot, roles: { ...inactiveBotRoles, attackTarget: bot.id === attackId, raidTarget: bot.id === raidId },
+    }));
+    const expected = eventType === 'ATTACK' ? attackId : raidId;
+    const rejected = eventType === 'ATTACK' ? raidId : attackId;
+    const ready = await f.bonus.ensure(p, 'Raid');
+    expect(ready.bonus.raid.bots.map((bot: { profileTemplateId: string }) => bot.profileTemplateId)).toEqual([expected]);
+    await expect(f.bonus.beginRaid(p, { requestId: randomUUID(), botId: `bot:dunes:v1:${rejected}` }))
+      .rejects.toMatchObject({ code: 'INVALID_RAID_TARGET' });
+    const started = await f.bonus.beginRaid(p, { requestId: randomUUID() });
+    expect(started.result!.operation).toMatchObject({ eventType, botId: `bot:dunes:v1:${expected}` });
+  });
+
   it('fills a legacy roster and persists missing timers during a bonus read', async () => {
     const f = await fixture('Raid', 1);
     await f.bonus.get(p);

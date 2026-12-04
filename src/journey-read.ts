@@ -1,3 +1,4 @@
+import { botPresentation, BotsConfigs, DEFAULT_BOTS, type BotsSource } from './bots-config.js';
 import { type ConfigSource, GameConfigs } from './game-config.js';
 import { distanceChestsKey, welcomeEligibilityKey } from './distance-boxes.js';
 import { activityCutoff, activityDisplayUntil, loadActivityPolicy } from './activity-policy.js';
@@ -115,7 +116,8 @@ type Score = { player: string; order: string; distance: string };
 export class JourneyReadService {
   private cachedPeriod?: { start: string; expires: number; scores: Promise<Score[]> };
   constructor(private players: Pick<PlayerRepository, 'find'>, private store: JourneyReadStore,
-    private days: number, private clock = Date.now, private activityPolicy = loadActivityPolicy(), private configs?: ConfigSource) {}
+    private days: number, private clock = Date.now, private activityPolicy = loadActivityPolicy(), private configs?: ConfigSource,
+    private bots: BotsSource = { load: async () => DEFAULT_BOTS }) {}
 
   private async owner(principal: Principal) {
     const player = await this.players.find(principal);
@@ -298,10 +300,14 @@ export class JourneyReadService {
     const participants = visible.flatMap(record => record.social ? [] :
       [record.event.attacker, record.event.defender].filter(party => party.type === 'PLAYER').map(party => party.id));
     const profiles = await this.profiles([...participants, ...senders.flatMap(sender => sender ? [sender.id] : [])]);
-    const named = (party: { id: string; type: string }) => ({
-      ...party, nickname: party.type === 'BOT' ? party.id : profiles.get(party.id)?.nickname ?? null,
-      ...(party.type === 'PLAYER' ? { avatarId: profiles.get(party.id)?.avatarId ?? null } : {}),
-    });
+    const hasBots = visible.some(record => !record.social &&
+      [record.event.attacker, record.event.defender].some(party => party.type === 'BOT'));
+    const botProfiles = hasBots ? new Map((await this.bots.load()).bots.map(bot => [bot.id, botPresentation(bot)])) : undefined;
+    const named = (party: { id: string; type: string }) => {
+      if (party.type === 'BOT') return { ...party, ...(botProfiles?.get(party.id) ?? { nickname: party.id }) };
+      const profile = profiles.get(party.id);
+      return { ...party, nickname: profile?.nickname ?? null, avatarId: profile?.avatarId ?? null };
+    };
     const events = visible.map<Record<string, unknown>>(({social,event,until}, index) => {
       const displayUntil = new Date(until).toISOString();
       if (!social) return { ...event, displayUntil, attacker: named(event.attacker), defender: named(event.defender) };
@@ -334,8 +340,8 @@ export class JourneyReadService {
   }
 }
 
-export function createJourneyReadService(table: string, players: PlayerRepository, configs: ConfigSource = new GameConfigs()) {
+export function createJourneyReadService(table: string, players: PlayerRepository, configs: ConfigSource = new GameConfigs(), bots: BotsSource = new BotsConfigs()) {
   const parsed = z.coerce.number().int().min(1).max(31).parse(process.env.RANKING_PERIOD_DAYS ?? '1');
   const client = DynamoDBDocumentClient.from(new DynamoDBClient({}), { unmarshallOptions: playerNumberOptions });
-  return new JourneyReadService(players, new DynamoJourneyReadStore(client, table), parsed, Date.now, loadActivityPolicy(), configs);
+  return new JourneyReadService(players, new DynamoJourneyReadStore(client, table), parsed, Date.now, loadActivityPolicy(), configs, bots);
 }

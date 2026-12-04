@@ -3,7 +3,7 @@ import { repairDiscountBands, repairDiscountWeight } from './friend-repair-confi
 import { activityExpiry, activityDisplayUntil, loadActivityPolicy, type ActivityPolicy } from './activity-policy.js';
 import { randomInt, randomUUID } from 'node:crypto';
 import { z } from 'zod';
-import { DEFAULT_BOTS, defaultFriendHelp, type BotsSource } from './bots-config.js';
+import { DEFAULT_BOTS, botPresentation, botRoles, defaultFriendHelp, friendBotIdPattern, type BotsSource } from './bots-config.js';
 import { recharge } from './drop-economy.js';
 import type { FriendsStore, Item, Key, Write } from './friends-store.js';
 import type { ConfigSource } from './game-config.js';
@@ -20,7 +20,7 @@ export const helperBotTarget = {
   targetId: `bot-${helperBot.id}`, code: `bot-${helperBot.id}`,
   nickname: helperBot.id, avatarId: helperBot.avatarId, type: 'BOT', damagedBuildingCount: defaultFriendHelp.damagedBuildingsPerBot,
 } as const;
-const visitInput = z.strictObject({ targetId: z.union([z.uuid(), z.string().regex(/^bot-player_10\d{2}$/)]) });
+const visitInput = z.strictObject({ targetId: z.union([z.uuid(), z.string().regex(friendBotIdPattern)]) });
 const helpInput = visitInput.extend({ requestId: z.uuid() });
 const interval = 4 * 60 * 60 * 1000;
 const capacity = 5;
@@ -71,7 +71,7 @@ export class FriendHelpService {
     const settings = { ...defaultFriendHelp, ...config.friendHelp };
     const damageIds = buildingIds.slice(0, settings.damagedBuildingsPerBot);
     const day = new Date(now).toISOString().slice(0, 10);
-    const visible = config.bots.slice(0, settings.visibleBotCount);
+    const visible = config.bots.filter(bot => botRoles(bot).helpTarget).slice(0, settings.visibleBotCount);
     return Promise.all(visible.filter(bot => !targetId || targetId === `bot-${bot.id}`).map(async bot => {
       const id = `bot-${bot.id}`;
       const key = playerKey(player, bot.id === helperBot.id ? 'FRIEND_HELP_BOT' : `FRIEND_HELP_BOT#${bot.id}`);
@@ -80,7 +80,7 @@ export class FriendHelpService {
       const repaired = settings.dailyReset && storedDay < day ? [] : (row?.repaired ?? []) as string[];
       const remaining = damageIds.filter(building => !repaired.includes(building));
       return {
-        target: { targetId: id, code: id, nickname: bot.id, avatarId: bot.avatarId, type: 'BOT' as const,
+        target: { targetId: id, code: id, ...botPresentation(bot), type: 'BOT' as const,
           damagedBuildingCount: remaining.length },
         remaining, repaired, row, key, day: storedDay > day ? storedDay : day,
       };

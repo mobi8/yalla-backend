@@ -1,5 +1,5 @@
 import { regenBot } from './balance.js';
-import { type BotsConfig } from './bots-config.js';
+import { botRoles, newBotIdPattern, type BotsConfig } from './bots-config.js';
 import type { GameConfig } from './game-config.js';
 import type { Save } from './model.js';
 import { rollBotLevels, type AttackEconomy } from './raid-economy.js';
@@ -17,16 +17,21 @@ export function prepareBotAttack(bot: ShieldedBot, policy: AttackEconomy): Shiel
     damagedFacilities:buildingIds.map(()=>false), stateVersion:bot.stateVersion+1};
 }
 
-export function mirrorBots(progress: Save['progress'], config: GameConfig<'raid'>, previous: Item[], botConfig?: BotsConfig) {
-  const current = (botConfig?.bots ?? config.data.botTemplates).map(template => {
+export function mirrorBots<T extends Item>(progress: Save['progress'], config: GameConfig<'raid'>, previous: T[], botConfig?: BotsConfig, includeManaged = false): (T | ShieldedBot)[] {
+  const existingIds = new Set(previous.map(b => b.botId));
+  const templates = botConfig ? botConfig.bots.filter(bot => {
+    const roles = botRoles(bot);
+    return !newBotIdPattern.test(bot.id) || (includeManaged && (roles.attackTarget || roles.raidTarget));
+  }) : config.data.botTemplates;
+  const added = templates.flatMap(template => {
     const botId = `bot:${encodeURIComponent(progress.worldId)}:v${progress.village}:${template.id}`;
-    return previous.find(b => b.botId === botId) ?? { botId, profileTemplateId: template.id,
+    if (existingIds.has(botId)) return [];
+    return [{ botId, profileTemplateId: template.id,
       worldId: progress.worldId, village: progress.village,
       facilityLevels: config.data.initialFacilityLevels?.slice() ?? [1,1,1,1,1],
-      shieldCount: config.data.initialShieldCounts[config.data.botTemplates.findIndex(t=>t.id===template.id)] ?? 0, stateVersion: 1 };
+      shieldCount: config.data.initialShieldCounts[config.data.botTemplates.findIndex(t=>t.id===template.id)] ?? 0, stateVersion: 1 }];
   });
-  const existingIds = new Set(previous.map(b => b.botId));
-  return [...previous, ...current.filter(bot => !existingIds.has(bot.botId))];
+  return [...previous, ...added];
 }
 export function syncRaidBots(progress: Save['progress'], config: GameConfig<'raid'>, settings: BotsConfig, previous: Item[], now: number) {
   return regenerateRaidBots(mirrorBots(progress, config, previous, settings), settings, now);
