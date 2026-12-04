@@ -1,7 +1,7 @@
 import { loadEnergyCapacity } from './game-config.js';
 import { recordReferralBingoLines } from './referral-qualification.js';
 import { randomInt } from 'node:crypto';
-import type { BingoEvent } from './bingo-config.js';
+import { maximumBingoRewardTiers, type BingoEvent } from './bingo-config.js';
 import type { DropStore, Write } from './drop.js';
 import { recharge, rollJourneyReward } from './drop-economy.js';
 import { grantClover } from './friend-help.js';
@@ -147,10 +147,10 @@ export class BingoService extends BingoMission {
     for (let attempt = 0; attempt < 5; attempt++) {
       const now = this.now();
       const state = await this.state(player, now);
-      // Each board earns at most four rewards. Reading four oldest keys always includes every
+      // Reading up to one full board of oldest keys includes every
       // outstanding reward from the oldest period, even when reward IDs sort differently by tier.
       if (!state.pendingCount) return { bingo: this.view(state, now, []) };
-      const pending = await this.store.list(player, PENDING, 4, false);
+      const pending = await this.store.list(player, PENDING, maximumBingoRewardTiers, false);
       if ((await this.store.get(player, STATE))?.version === (state.version || undefined))
         return { bingo: this.view(state, now, pending.map(({ _key, ...entry }) => entry as Entitlement)) };
     }

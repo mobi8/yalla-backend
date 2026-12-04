@@ -108,19 +108,23 @@ describe('daily Bingo Mission', () => {
   });
 
   it('requires the configured multiplier and preserves the board’s rules until reset', async () => {
-    const { service, record, config, changeConfig, advance } = fixture();
+    const { service, record, config, changeConfig, advance, all } = fixture();
     await record({ type: 'Multiplier', multiplier: 1 });
     expect((await service.get(principal)).bingo.missions[3]?.progress).toBe(0);
     await record({ type: 'Multiplier', multiplier: 2 });
     const next = config();
     next.data.missions[3].requiredCount = 3;
+    next.data.rewards.push({ ...next.data.rewards[0], rewardId: 'lines-2', requiredLines: 2 });
     changeConfig(next);
+    expect((await service.get(principal)).bingo.rewards).toHaveLength(4);
     expect((await service.get(principal)).bingo.missions[3]).toMatchObject({ progress: 1, completed: true });
     advance(1000);
     await record({ type: 'Multiplier', multiplier: 2 });
-    expect((await service.get(principal)).bingo.missions[3]).toMatchObject({
-      requiredCount: 3, progress: 1, completed: false,
-    });
+    const nextBoard = (await service.get(principal)).bingo;
+    expect(nextBoard.missions[3]).toMatchObject({ requiredCount: 3, progress: 1, completed: false });
+    expect(nextBoard.rewards).toHaveLength(5);
+    await record(...all, { type: 'Multiplier', multiplier: 2 });
+    expect((await service.get(principal)).bingo.pending?.map(reward => reward.requiredLines)).toEqual([1, 2, 3, 5, 8]);
   });
 
   it('keeps earned and paid rewards through reset and returns the same concurrent claim receipt', async () => {
