@@ -222,11 +222,18 @@ export class FriendsService {
         if (damagedBuildingCount > 0) return { ...await this.profile(other), targetId: other, damagedBuildingCount };
       }))).filter(entry => entry !== undefined);
       after = rows.length > limit ? rows[limit - 1]!.SK : undefined;
-      if (entries.length || cursor) return { entries, nextCursor: after?.slice(prefix.length) ?? null };
+      if (entries.length || cursor) return {
+        entries: cursor ? entries : [...entries, ...await this.helpBotEntries(player)],
+        nextCursor: after?.slice(prefix.length) ?? null,
+      };
     } while (after);
 
-    const bot = await this.friendHelp?.helperBot(player);
-    return { entries: bot && bot.target.damagedBuildingCount > 0 ? [bot.target] : [], nextCursor: null };
+    return { entries: await this.helpBotEntries(player), nextCursor: null };
+  }
+
+  private async helpBotEntries(player: string) {
+    const bots = await this.friendHelp?.helperBots(player) ?? [];
+    return bots.filter(bot => bot.target.damagedBuildingCount > 0).map(bot => bot.target);
   }
 
   private async rank(player: string) {

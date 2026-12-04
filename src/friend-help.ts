@@ -16,7 +16,6 @@ const eventInput = z.strictObject({ eventId: z.uuid() });
 const giftEventId = z.string().regex(/^COSTUME_GIFT:[^:]+:[^:]+$/).max(128);
 const thanksInput = z.strictObject({ eventId: z.union([z.uuid(), giftEventId]) });
 const helperBot = DEFAULT_BOTS.bots[0]!;
-const botDamageIds = buildingIds.slice(0, defaultFriendHelp.damagedBuildingsPerBot);
 export const helperBotTarget = {
   targetId: `bot-${helperBot.id}`, code: `bot-${helperBot.id}`,
   nickname: helperBot.id, avatarId: helperBot.avatarId, type: 'BOT', damagedBuildingCount: defaultFriendHelp.damagedBuildingsPerBot,
@@ -67,23 +66,30 @@ export class FriendHelpService {
     private roll = randomInt, private activityPolicy = loadActivityPolicy(),
     private bots: BotsSource = { load: async () => DEFAULT_BOTS }) {}
 
-  async helperBot(player: string) {
+  async helperBots(player: string, now = this.clock(), targetId?: string) {
     const config = await this.bots.load();
-    if (config.friendHelp?.visibleBotCount === 0) return;
-    const bot = config.bots[0] ?? helperBot;
-    const targetId = `bot-${bot.id}`;
-    const row = await this.store.get(playerKey(player, 'FRIEND_HELP_BOT'));
-    const repaired = (row?.repaired ?? []) as string[];
-    return {
-      target: { targetId, code: targetId, nickname: bot.id, avatarId: bot.avatarId, type: 'BOT' as const,
-        damagedBuildingCount: defaultFriendHelp.damagedBuildingsPerBot - repaired.length },
-      repaired, row,
-    };
+    const settings = { ...defaultFriendHelp, ...config.friendHelp };
+    const damageIds = buildingIds.slice(0, settings.damagedBuildingsPerBot);
+    const day = new Date(now).toISOString().slice(0, 10);
+    const visible = config.bots.slice(0, settings.visibleBotCount);
+    return Promise.all(visible.filter(bot => !targetId || targetId === `bot-${bot.id}`).map(async bot => {
+      const id = `bot-${bot.id}`;
+      const key = playerKey(player, bot.id === helperBot.id ? 'FRIEND_HELP_BOT' : `FRIEND_HELP_BOT#${bot.id}`);
+      const row = await this.store.get(key);
+      const storedDay = typeof row?.day === 'string' ? row.day : '';
+      const repaired = settings.dailyReset && storedDay < day ? [] : (row?.repaired ?? []) as string[];
+      const remaining = damageIds.filter(building => !repaired.includes(building));
+      return {
+        target: { targetId: id, code: id, nickname: bot.id, avatarId: bot.avatarId, type: 'BOT' as const,
+          damagedBuildingCount: remaining.length },
+        remaining, repaired, row, key, day: storedDay > day ? storedDay : day,
+      };
+    }));
   }
 
-  private async helperBotFor(player: string, targetId: string) {
-    const bot = await this.helperBot(player);
-    if (bot?.target.targetId !== targetId) throw new ApiError(404, 'FRIEND_HELP_BOT_UNAVAILABLE');
+  private async helperBotFor(player: string, targetId: string, now = this.clock()) {
+    const [bot] = await this.helperBots(player, now, targetId);
+    if (!bot) throw new ApiError(404, 'FRIEND_HELP_BOT_UNAVAILABLE');
     return bot;
   }
 
@@ -139,7 +145,7 @@ export class FriendHelpService {
     const [catalog, row] = await Promise.all([this.catalog(), this.store.get(playerKey(player, 'PROGRESS'))]);
     const progress = row ? decodeProgress(row) : null;
     const world = catalog.worlds.find(entry => entry.id === progress?.worldId) ?? catalog.worlds[0]!;
-    const damaged = new Set(botDamageIds.filter(id => !bot.repaired.includes(id)));
+    const damaged = new Set(bot.remaining);
     const repairs = world.buildings.filter(building => damaged.has(building.id)).map(building => ({
       buildingId: building.id, attackId: `help-bot:${building.id}`,
       cost: Math.ceil((building.levels[1]?.upgradeCost ?? 0) / 2), name: building.displayName,
@@ -173,9 +179,9 @@ export class FriendHelpService {
         if (receipt.targetId !== targetId) throw new ApiError(409, 'IDEMPOTENCY_CONFLICT');
         return receipt.result;
       }
-      const bot = targetId.startsWith('bot-') ? await this.helperBotFor(player, targetId) : undefined;
-      const target = bot ? null : await this.target(player, targetId);
       const now = this.clock(), occurredAt = new Date(now).toISOString();
+      const bot = targetId.startsWith('bot-') ? await this.helperBotFor(player, targetId, now) : undefined;
+      const target = bot ? null : await this.target(player, targetId);
       const [village, row, sender, storedWallet] = await Promise.all([
         bot ? this.botVillage(player, bot) : this.village(target!.progress), this.store.get(cloverKey), this.party(player), this.store.get(walletKey),
       ]);
@@ -221,7 +227,7 @@ export class FriendHelpService {
       if (bot) {
         const version = Number(bot.row?.version ?? 0);
         recipientWrites.push({
-          item: { ...playerKey(player, 'FRIEND_HELP_BOT'), repaired: [...bot.repaired, selected.buildingId], version: version + 1 },
+          item: { ...bot.key, day: bot.day, repaired: [...bot.repaired, selected.buildingId], version: version + 1 },
           expected: bot.row ? version : null,
         });
       }

@@ -5,6 +5,11 @@ import {newSave,type Save,type Principal,progressSchema} from '../src/model.js';
 import {parseConfig,type ConfigName,type ConfigSource} from '../src/game-config.js';
 import {loadWorldCatalog,worldConfigSchema,worldRewardsSchema,costumeBoxIds} from '../src/world-config.js';
 import {WorldService} from '../src/world.js';
+import {createHandler} from '../src/handler.js';
+import {FriendHelpService} from '../src/friend-help.js';
+import type {FriendsStore, Key} from '../src/friends-store.js';
+import {decodeProgress, playerKey} from '../src/repository.js';
+import type {PlayerService} from '../src/service.js';
 import {IncomingRaidService,newIncomingSchedule} from '../src/incoming-raid.js';
 import {DEFAULT_BOTS} from '../src/bots-config.js';
 import {DropService,type Write} from '../src/drop.js';
@@ -62,6 +67,66 @@ describe('World 100 catalog and compatibility',()=>{
  });
 });
 describe('World economy and one-way progress',()=>{
+ const playerAttackId=BigInt('0xffffffffffff4fffbfffffffffffffff').toString();
+ it.each([
+  {attackId:'1234567890123456', withHelp:false, cost:11},
+  {attackId:playerAttackId, withHelp:false, cost:11},
+  {attackId:playerAttackId, withHelp:true, cost:8},
+ ])('repairs saved attack $attackId through the API (friend help: $withHelp)',async({attackId,withHelp,cost})=>{
+  const f=await fixture();
+  const progress=f.items.get('PROGRESS');
+  const owner=f.items.get('PROFILE').playerId as string;
+  const buildingId='building-1';
+  f.live.get('world-buildings').data.defaults.upgradePrices=[11,21,31,41];
+  progress.facilityLevels=[2,1,1,1,1];
+  progress.villageDamage={worldRunId:progress.worldRunId,village:progress.village,
+   buildings:{[buildingId]:attackId},levelsBefore:{[buildingId]:3}};
+
+  if(withHelp){
+   const helper=newSave(progress.updatedAt);
+   const helperId=helper.profile.playerId;
+   const key=({PK,SK}:Key)=>PK===playerKey(owner,SK).PK ? SK : `${PK}/${SK}`;
+   f.items.set(key(playerKey(helperId,'WALLET')),helper.wallet);
+   f.items.set(`FRIENDS#PAIR#${[owner,helperId].sort().join('#')}/STATE`,{state:'ACCEPTED',revision:randomUUID()});
+   const store:FriendsStore={
+    get:async item=>structuredClone(f.items.get(key(item))),
+    list:async()=>[],
+    commit:async writes=>{
+     for(const write of writes) if('item' in write){
+      const itemKey=key(write.item);
+      f.items.set(itemKey,structuredClone(itemKey==='PROGRESS'?decodeProgress(write.item):write.item));
+     }
+     return true;
+    },
+   };
+   const help=new FriendHelpService(store,f.configs,()=>Date.parse(progress.updatedAt),max=>max-1);
+   const requestId=randomUUID();
+   const sendHelp=()=>help.route(helperId,'POST /friends/help/repair',{},()=>({targetId:owner,requestId}));
+   const helped=await sendHelp();
+   expect(helped).toMatchObject({event:{attackId,savedYP:3,remainingCost:8},clover:{remaining:4}});
+   expect(await sendHelp()).toEqual(helped);
+  }
+
+  const handler=createHandler({} as PlayerService,async()=>principal,undefined,undefined,undefined,f.service);
+  const command={...await f.cmd(),buildingId,attackId};
+  const repair=(body:typeof command)=>handler({rawPath:'/worlds/repair',
+   requestContext:{http:{method:'POST'}},body:JSON.stringify(body)});
+  const invalid=await repair({...command,attackId:'1'.repeat(40)});
+  expect(invalid.statusCode).toBe(400);
+  const stale=await repair({...command,attackId:attackId.slice(0,-1)+'0'});
+  expect(stale.statusCode).toBe(409);
+  expect(JSON.parse(stale.body)).toEqual({error:'BUILDING_DAMAGE_CHANGED'});
+  expect(f.items.get('WALLET').yallaPoint).toBe(1000);
+
+  const results=await Promise.all([repair(command),repair(command)]);
+  for(const response of results){
+   expect(response.statusCode).toBe(200);
+   expect(JSON.parse(response.body)).toMatchObject({result:{attackId,cost},
+    worldState:{levels:[3,1,1,1,1],repairs:[]},save:{wallet:{yallaPoint:1000-cost}}});
+  }
+  expect((await repair({...command,requestId:randomUUID()})).statusCode).toBe(409);
+  expect(f.items.get('WALLET').yallaPoint).toBe(1000-cost);
+ });
  it('downgrades only an eligible building and atomically restores its lost level at half price',async()=>{
   const f=await fixture(),p=f.items.get('PROGRESS'),player=f.items.get('PROFILE').playerId;
   const now=Date.parse(p.updatedAt);

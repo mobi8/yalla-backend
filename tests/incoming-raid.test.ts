@@ -7,9 +7,10 @@ import { IncomingRaidService,nextAttackAt,newIncomingSchedule,type IncomingStore
 import { isRaidCandidate } from '../src/player-activity.js';
 import { newCollection } from '../src/drop-economy.js';
 import { currentVillageDamage, newSave } from '../src/model.js';
+import { parseConfig, type ConfigName } from '../src/game-config.js';
 const config=botsSchema.parse(JSON.parse(readFileSync(new URL('../config/dev/bots.json',import.meta.url),'utf8')));
 const t=Date.parse('2026-01-01T12:00:00Z');
-function fixture(shields:number, fast=false) {
+function fixture(shields:number, fast=false, modern=false) {
  let now=t;
  const values=new Map<string,any>([['INCOMING#SCHEDULE',{...newIncomingSchedule(DEV_RAID_PLAYER,t-86400000),dueAt:new Date(t-1000).toISOString()}],['COLLECTION',{...newCollection(new Date(t).toISOString()),shieldCount:shields}]]);
  values.set('PROFILE', {playerId: DEV_RAID_PLAYER});
@@ -22,9 +23,46 @@ function fixture(shields:number, fast=false) {
  delete c.offlinePolicy;
  if (fast) c.devFastMode = true;
  c.incomingRaid.enabled=true; c.incomingRaid.allowedPlayerIds=[DEV_RAID_PLAYER];
- return {values,c,service:new IncomingRaidService(db,{load:async()=>c},()=>now),advance:()=>{now+=60000;}};
+ const economy=modern ? {load:async <K extends ConfigName>(name:K)=>parseConfig(name,
+  readFileSync(new URL(`../config/dev/${name}.json`,import.meta.url),'utf8'),'dev')} : undefined;
+ return {values,c,service:new IncomingRaidService(db,{load:async()=>c},()=>now,economy),advance:()=>{now+=60000;}};
 }
 describe('incoming raid worker',()=>{
+ it('keeps shields for unbuilt/damaged villages and consumes one for an eligible modern ATTACK',async()=>{
+  const {values,service}=fixture(1,false,true);
+  const p=values.get('PROGRESS');
+  p.facilityLevels=[2,1,1,1,1];
+  p.villageDamage={worldRunId:p.worldRunId,village:p.village,buildings:{'building-1':'9'}};
+  expect(await service.execute(DEV_RAID_PLAYER)).toBeUndefined();
+  expect(values.get('COLLECTION').shieldCount).toBe(1);
+  p.facilityLevels[1]=3;
+  expect(await service.execute(DEV_RAID_PLAYER)).toBe(true);
+  expect(values.get('COLLECTION').shieldCount).toBe(0);
+  expect(values.get('PROGRESS').facilityLevels).toEqual([2,3,1,1,1]);
+  expect(values.get('INCOMING#RECEIPT#0000000000000001')).toMatchObject({outcome:'BLOCKED'});
+ });
+ it('records the destroyed construction stage even on the modern non-offline-policy schedule',async()=>{
+  const {values,service}=fixture(0,false,true);
+  values.get('PROGRESS').facilityLevels=[3,1,1,1,1];
+  expect(await service.execute(DEV_RAID_PLAYER)).toBe(true);
+  expect(values.get('PROGRESS')).toMatchObject({facilityLevels:[2,1,1,1,1],
+   villageDamage:{levelsBefore:{'building-1':3}}});
+  expect(values.get('INCOMING#RECEIPT#0000000000000001')).toMatchObject({outcome:'HIT',levelBefore:3,levelAfter:2});
+ });
+ it('burns the selected common wallet bags without consuming a shield',async()=>{
+  const {values,c,service}=fixture(2,false,true);
+  c.offlinePolicy={...config.offlinePolicy!,walletRaid:{enabled:true,protectedBalanceBps:8000,
+   bagWeightsBps:[1000,500,500,0,0],minimumTargetYP:0}};
+  values.set('WALLET',{...newSave().wallet,yallaPoint:99});
+  expect(await service.execute(DEV_RAID_PLAYER,c,undefined,'RAID')).toBeUndefined();
+  values.get('WALLET').yallaPoint=100;
+  expect(await service.execute(DEV_RAID_PLAYER,c,undefined,'RAID')).toBe(true);
+  const receipt=values.get(WALLET_RAID_PREFIX+'0000000000000001');
+  expect(receipt.bags.slice().sort((a:number,b:number)=>a-b)).toEqual([0,0,10,20,20]);
+  expect(receipt).toMatchObject({burnedYP:receipt.selectedYP,shieldConsumed:false,balanceAfter:100-receipt.selectedYP});
+  expect(values.get('WALLET').yallaPoint).toBe(100-receipt.selectedYP);
+  expect(values.get('COLLECTION').shieldCount).toBe(2);
+ });
  it('defaults to disabled with ten independent profiles',()=>{expect(DEFAULT_BOTS.incomingRaid.enabled).toBe(false);expect(config.incomingRaid.targetOffline).toBe(true);expect(config.incomingRaid.allowedPlayerIds).toEqual([]);expect(config.bots).toHaveLength(10);expect(config.bots.filter(b=>b.attackEnabled).map(b=>b.id)).toEqual(['player_1001']);expect(config.bots.every(b=>b.defenseEnabled)).toBe(true);});
  it.each([3,2,1,0])('settles offline shield %i and is idempotent under concurrent calls',async n=>{
   const f=fixture(n);await Promise.all([f.service.execute(DEV_RAID_PLAYER),f.service.execute(DEV_RAID_PLAYER)]);

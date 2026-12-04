@@ -12,6 +12,7 @@ import { decodeProgress, decodeWallet, encodeProgress, encodeWallet, playerKey, 
 
 import { activityFeedItem, journeyReadKeys } from './journey-read-keys.js';
 import { startWalletRaid, walletRaidDebit, WALLET_RAID_PREFIX } from './incoming-wallet-raid.js';
+import { GameConfigs, type ConfigSource } from './game-config.js';
 
 const MINUTE=60000, DAY=86400000, SHARDS=16;
 const digest=(s:string)=>createHash('sha256').update(s).digest();
@@ -53,10 +54,10 @@ export interface IncomingStore {
   slotUsed?(slot: number, action?: IncomingAction): Promise<boolean>;
   due(now:string, shard:string):Promise<{playerId:string}[]>;
   get(player:string, sk:string):Promise<Record<string,any>|undefined>;
-  commit(player:string,writes:IncomingWrite[],guard?: RaidGuard):Promise<void>;
+  commit(player:string,writes:IncomingWrite[],guard?: RaidGuard,progressVersion?: number):Promise<void>;
 }
 export class IncomingRaidService {
-  constructor(private store:IncomingStore,private configs:BotsSource,private clock=Date.now) {}
+  constructor(private store:IncomingStore,private configs:BotsSource,private clock=Date.now,private economy?: ConfigSource) {}
   async run(scheduledAt?: number, eventId?: string) {
     const config=await this.configs.load();
     if (!config.incomingRaid.enabled) return;
@@ -139,8 +140,15 @@ export class IncomingRaidService {
     const active = c.bots.filter(bot => bot.attackEnabled);
     if (!active.length) return;
     if ((await this.store.get(player, 'PROFILE'))?.playerId !== player) return;
-    const raidConfig = c.offlinePolicy?.walletRaid;
-    if (action === 'RAID' && (!raidConfig?.enabled || !raidConfig.bagWeightsBps)) return;
+    const walletRaid = c.offlinePolicy?.walletRaid;
+    if (action === 'RAID' && !walletRaid?.enabled) return;
+    const economy = (await this.economy?.load('raid'))?.data;
+    const commonRaid = economy?.raidEconomy;
+    const raidConfig = commonRaid
+      ? {...commonRaid, protectedBalanceBps:10000-commonRaid.maxLootBps}
+      : walletRaid;
+    if (action === 'RAID' && !raidConfig?.bagWeightsBps) return;
+    const completedStagesOnly=!!economy?.attackEconomy;
     let raidPlan: ReturnType<typeof startWalletRaid> | undefined;
     for(let attempt=0;attempt<5;attempt++) {
       try {
@@ -179,6 +187,7 @@ export class IncomingRaidService {
         const writes:IncomingWrite[]=[
           {sk:'INCOMING#SCHEDULE',value:next,expectedVersion:storedSchedule?.version}
         ];
+        let progressVersion: number | undefined;
         const trackAction = () => ({
           lastSettledAt: iso,
           actions: {...schedule.actions, [action]: {day, dayCount: actionCount + 1, lastSettledAt: iso}},
@@ -221,28 +230,31 @@ export class IncomingRaidService {
           const attackId=`${schedule.sequence}`;
           const blocked=collection.shieldCount>0;
           let hit;
-          if (!blocked) {
+          if (!blocked || completedStagesOnly) {
             const stored=await this.store.get(player,'PROGRESS');
             if (!stored) return;
             const progress=decodeProgress(stored);
             const damage=currentVillageDamage(progress);
+            const applyLevelLoss=!!policy || completedStagesOnly;
             const healthy=buildingIds.filter((id, index) => !damage[id] &&
-              (!policy || (!progress.worldRunComplete && progress.facilityLevels[index]! > 1)));
-            if (healthy.length) {
+              (!applyLevelLoss || ((!progress.worldRunComplete || (completedStagesOnly && blocked)) && progress.facilityLevels[index]! > 1)));
+            if (completedStagesOnly && !healthy.length) return;
+            if (blocked) progressVersion=progress.version;
+            else if (healthy.length) {
               const buildingId=healthy[digest(`${player}:${attackId}:building`).readUInt32BE(0)%healthy.length]!;
               const index = buildingIds.indexOf(buildingId);
               const facilityLevels = [...progress.facilityLevels];
               const levelBefore = facilityLevels[index]!;
-              if (policy) facilityLevels[index] = levelBefore - 1;
+              if (applyLevelLoss) facilityLevels[index] = levelBefore - 1;
               hit={worldId:progress.worldId,worldRunId:progress.worldRunId,village:progress.village,buildingId,
-                ...(policy ? {levelBefore, levelAfter: facilityLevels[index]} : {})};
+                ...(applyLevelLoss ? {levelBefore, levelAfter: facilityLevels[index]} : {})};
               const levelsBefore = Object.keys(damage).length ? progress.villageDamage?.levelsBefore : undefined;
               writes.push({sk:'PROGRESS',expectedVersion:progress.version,value:{...progress,facilityLevels,
                 version:progress.version+1,updatedAt:iso,
                 villageDamage:{worldRunId:progress.worldRunId,village:progress.village,buildings:{...damage,[buildingId]:attackId},
                   ...(Object.keys(damage).length && progress.villageDamage?.help ? {help: progress.villageDamage.help} : {}),
-                  ...(policy ? {levelsBefore:{...levelsBefore,[buildingId]:levelBefore}} : {})}}});
-              if (policy) {
+                  ...(applyLevelLoss ? {levelsBefore:{...levelsBefore,[buildingId]:levelBefore}} : {})}}});
+              if (applyLevelLoss) {
                 const sk = `WORLD#${progress.worldId}`;
                 const world = await this.store.get(player, sk);
                 if (world?.status === 'COMPLETE') return;
@@ -265,7 +277,7 @@ export class IncomingRaidService {
                 shieldConsumed:blocked,result:blocked?'BlockedByShield':'Success',outcome:blocked?'BLOCKED':'HIT',...hit}});
           }
         }
-        await this.store.commit(player,writes,guard);
+        await this.store.commit(player,writes,guard,progressVersion);
         return writes.length > 1;
       } catch(e) {
         if(!(e instanceof Error) || !['TransactionCanceledException','ConditionalCheckFailedException'].includes(e.name)) throw e;
@@ -307,7 +319,7 @@ export class DynamoIncomingStore implements IncomingStore {
     const {Item} = await this.client.send(new GetCommand({TableName: this.table, Key: this.slotKey(action), ConsistentRead: true}));
     return typeof Item?.slot === 'number' && Item.slot >= slot;
   }
-  async commit(player:string,writes:IncomingWrite[],guard?: RaidGuard) {
+  async commit(player:string,writes:IncomingWrite[],guard?: RaidGuard,progressVersion?: number) {
     await this.client.send(new TransactWriteCommand({TransactItems:[
       ...writes.map(w=>({Put:{TableName:this.table,Item:{...playerKey(player,w.sk),...(w.sk === 'PROGRESS' ? encodeProgress(decodeProgress(w.value)) :
           w.sk === 'WALLET' ? encodeWallet(decodeWallet(w.value)) : w.value), ...journeyReadKeys(player,w.sk,w.value,false)},
@@ -320,6 +332,8 @@ export class DynamoIncomingStore implements IncomingStore {
       ...(guard ? [{ConditionCheck: {TableName: this.table, Key: playerKey(player, ACTIVITY_KEY),
         ConditionExpression: 'lastActiveAt BETWEEN :oldest AND :latest',
         ExpressionAttributeValues: {':oldest': guard.oldest, ':latest': guard.latest}}}] : []),
+      ...(progressVersion === undefined ? [] : [{ConditionCheck: {TableName:this.table, Key:playerKey(player,'PROGRESS'),
+        ConditionExpression:'#v = :v', ExpressionAttributeNames:{'#v':'version'}, ExpressionAttributeValues:{':v':progressVersion}}}]),
       ...(guard?.slot === undefined || writes.length === 1 ? [] : [{Put: {TableName: this.table,
         Item: {...this.slotKey(guard.slotAction), slot: guard.slot},
         ConditionExpression: 'attribute_not_exists(#slot) OR #slot < :slot',
@@ -330,7 +344,7 @@ export class DynamoIncomingStore implements IncomingStore {
 let service:IncomingRaidService|undefined;
 export async function handler(event?: {time?: string; id?: string}) {
   if(!process.env.PLAYER_TABLE) throw Error('PLAYER_TABLE_NOT_CONFIGURED');
-  service??=new IncomingRaidService(new DynamoIncomingStore(DynamoDBDocumentClient.from(new DynamoDBClient({}), {unmarshallOptions: playerNumberOptions}),process.env.PLAYER_TABLE),new BotsConfigs());
+  service??=new IncomingRaidService(new DynamoIncomingStore(DynamoDBDocumentClient.from(new DynamoDBClient({}), {unmarshallOptions: playerNumberOptions}),process.env.PLAYER_TABLE),new BotsConfigs(),Date.now,new GameConfigs());
   const scheduledAt = Date.parse(event?.time ?? '');
   await service.run(Number.isFinite(scheduledAt) ? scheduledAt : undefined, event?.id);
 }

@@ -86,9 +86,13 @@ export async function loadWorldCatalog(configs:ConfigSource) {
 }
 export type WorldCatalog=Awaited<ReturnType<typeof loadWorldCatalog>>;
 
+export function completedStageCost(prices: readonly (number | null | undefined)[], level: number) {
+ return prices[level - 2] ?? null;
+}
+
 export function villageRepairCost(progress: import('./model.js').Progress, building: WorldCatalog['worlds'][number]['buildings'][number]) {
  const level = progress.villageDamage?.levelsBefore?.[building.id] ?? progress.facilityLevels[buildingIds.indexOf(building.id)]!;
- const base = Math.ceil(building.levels[Math.max(0, level - 2)]!.upgradeCost! / 2);
+ const base = Math.ceil(completedStageCost(building.levels.map(stage => stage.upgradeCost), Math.max(2, level))! / 2);
  const help = progress.villageDamage?.help?.[building.id];
  return Math.max(0, base - (help?.savedYP ?? 0));
 }

@@ -1,18 +1,9 @@
 {
   "schemaVersion": 1,
   "environment": "dev",
-  "version": "raid-v4",
+  "version": "raid-v5",
   "data": {
     "attackWeight": 5000,
-    "bags": {
-      "count": 5,
-      "winners": 3,
-      "picks": 3,
-      "minGold": 100,
-      "maxGold": 300,
-      "goldCap": 900,
-      "costumePointPerWin": 1
-    },
     "costumePrices": {
       "camel_hat_star_cap": 1,
       "camel_hat_turkey": 1,
@@ -37,15 +28,7 @@
       "camel_tail_universe": 1
     },
     "ticketCost": 1,
-    "multiplier": 10,
     "shieldMaximum": 3,
-    "initialFacilityLevels": [
-      1,
-      1,
-      1,
-      1,
-      1
-    ],
     "initialShieldCounts": [
       0,
       0,
@@ -54,8 +37,6 @@
       0,
       0
     ],
-    "eligibleUpgradeCost": 10,
-    "levelSource": "CONFIG_INITIAL",
     "shieldRule": "CONSUME_ONE_BLOCK_ALL",
     "botTemplates": [
       {
@@ -82,6 +63,26 @@
         "id": "player_1007",
         "avatarId": "ede370ced3294d71ae386fe138bc2c32"
       }
-    ]
+    ],
+    "attackEconomy": {
+      "successBps": 9000,
+      "blockedBps": 1000,
+      "botMinLevel": 1,
+      "botMaxLevel": 4
+    },
+    "raidEconomy": {
+      "botWalletMinBps": 1000,
+      "botWalletMaxBps": 2000,
+      "bagWeightsBps": [
+        2000,
+        2000,
+        1000,
+        0,
+        0
+      ],
+      "maxLootBps": 5000,
+      "minimumTargetYP": 100
+    },
+    "costumePointPerWin": 1
   }
 }

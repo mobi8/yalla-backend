@@ -17,7 +17,8 @@ import { currentVillageDamage,progressSchema,walletSchema,type Principal,type Sa
 type Item=Record<string,any>;
 export const worldCommand=z.strictObject({requestId:z.string().uuid(),worldId:worldIdSchema,configRevision:z.string().regex(/^[a-f0-9]{64}$/)});
 export const upgradeCommand=worldCommand.extend({buildingId:z.enum(buildingIds),expectedLevel:z.number().int().min(1).max(5)});
-export const repairCommand=worldCommand.extend({buildingId:z.enum(buildingIds),attackId:z.string().regex(/^\d{1,16}$/)});
+// Bot attacks use decimal sequences. Player attacks store 128-bit UUIDs as up to 39 decimal digits.
+export const repairCommand=worldCommand.extend({buildingId:z.enum(buildingIds),attackId:z.string().regex(/^\d{1,39}$/)});
 type WorldAction='upgrade'|'repair'|'complete'|'select';
 const hash=(v:unknown)=>createHash('sha256').update(JSON.stringify(v)).digest('hex');
 const meta=(now:string,version=1)=>({schemaVersion:1,version,updatedAt:now});

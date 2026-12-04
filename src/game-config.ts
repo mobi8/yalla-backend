@@ -3,6 +3,7 @@ import { gameTipsConfigSchema } from './game-tips-config.js';
 import { disabledReferral, referralConfigSchema } from './referral-config.js';
 import { friendRepairWeightsSchema } from './friend-repair-config.js';
 import { playerWalletRaidConfigSchema } from './player-wallet-raid.js';
+import { attackEconomySchema, raidEconomySchema } from './raid-economy.js';
 import { createHash } from 'node:crypto';
 import { S3Client, GetObjectCommand, ListObjectsV2Command } from '@aws-sdk/client-s3';
 import { z } from 'zod';
@@ -77,7 +78,10 @@ export const jackpotConfigSchema = z.strictObject({ ticketCost: z.literal(1), we
   rewards: z.array(amount).length(6), rewardType: z.literal('YallaPoint') })
   .refine(v => v.weights.reduce((a,b) => a+b,0) === 10000, 'Jackpot weights must sum to 10000');
 export const defaultCostumeGiftDailyLimit = 5;
-export const raidConfigSchema = z.strictObject({ ticketCost: z.literal(1), multiplier: positive, shieldMaximum: amount.max(3),
+export const raidConfigSchema = z.strictObject({ ticketCost: z.literal(1), multiplier: positive.optional(), shieldMaximum: amount.max(3),
+  attackEconomy: attackEconomySchema.optional(),
+  raidEconomy: raidEconomySchema.optional(),
+  costumePointPerWin: amount.optional(),
   playerWalletRaid: playerWalletRaidConfigSchema.optional(),
   playerAttackBuildingPriceBps: amount.max(10000).optional(),
   attackWeight: amount.max(10000).optional(),
@@ -86,10 +90,17 @@ export const raidConfigSchema = z.strictObject({ ticketCost: z.literal(1), multi
     .refine(b => b.winners <= b.count && b.picks <= b.count && b.minGold <= b.maxGold, 'Invalid RAID bag rules').optional(),
   costumeGiftDailyLimit: amount.optional(),
   costumePrices: z.record(z.string().regex(/^[a-z0-9_-]{1,100}$/), positive).optional(),
-  initialFacilityLevels: z.array(positive.max(5)).length(5), initialShieldCounts: z.array(amount.max(3)).length(6),
-  eligibleUpgradeCost: positive, levelSource: z.literal('CONFIG_INITIAL'), shieldRule: z.literal('CONSUME_ONE_BLOCK_ALL'),
+  initialFacilityLevels: z.array(positive.max(5)).length(5).optional(), initialShieldCounts: z.array(amount.max(3)).length(6),
+  eligibleUpgradeCost: positive.optional(), levelSource: z.literal('CONFIG_INITIAL').optional(), shieldRule: z.literal('CONSUME_ONE_BLOCK_ALL'),
   botTemplates: z.array(z.strictObject({ id: z.enum(botIds), avatarId: z.string().regex(/^[a-f0-9]{32}$/) })).length(6),
-}).refine(v => new Set(v.botTemplates.map(b => b.id)).size === 6 && v.initialShieldCounts.every(s => s <= v.shieldMaximum), 'Invalid bot profiles/shields');
+}).refine(v => new Set(v.botTemplates.map(b => b.id)).size === 6 && v.initialShieldCounts.every(s => s <= v.shieldMaximum), 'Invalid bot profiles/shields')
+  .refine(v => !!v.attackEconomy === !!v.raidEconomy &&
+    (v.attackEconomy
+      ? v.costumePointPerWin !== undefined && [v.multiplier,v.eligibleUpgradeCost,v.levelSource,v.initialFacilityLevels,
+        v.playerAttackBuildingPriceBps,v.playerWalletRaid,v.bags].every(value => value === undefined)
+      : v.multiplier !== undefined && v.eligibleUpgradeCost !== undefined && v.initialFacilityLevels !== undefined &&
+        v.levelSource !== undefined && v.costumePointPerWin === undefined),
+  'Use one complete ATTACK/RAID economy format');
 export const configSchemas = { shop: shopConfigSchema, 'game-tips': gameTipsConfigSchema, 'referral-rewards': referralConfigSchema, 'daily-gifts': dailyGiftsConfigSchema, bingo: bingoConfigSchema, world:worldConfigSchema, 'world-buildings':worldBuildingsSchema, 'world-rewards':worldRewardsSchema, collection: collectionConfigSchema, journey: journeyConfigSchema, jackpot: jackpotConfigSchema, raid: raidConfigSchema };
 export type ConfigName = keyof typeof configSchemas;
 export type ConfigData = { [K in ConfigName]: z.infer<typeof configSchemas[K]> };
@@ -102,9 +113,11 @@ export const economyLimit = 1_000_000;
 export const configJson = (value: unknown) => JSON.stringify(value);
 export type EconomyDocuments = { [K in EconomyName]: ConfigDocument<K> };
 export type EconomyConfigs = { [K in EconomyName]: GameConfig<K> };
+type WorldBundle = [GameConfig<'world'>, GameConfig<'world-buildings'>, GameConfig<'world-rewards'>];
 export interface ConfigSource {
   load<K extends ConfigName>(name: K): Promise<GameConfig<K>>;
-  loadWorldBundle?(): Promise<[GameConfig<'world'>, GameConfig<'world-buildings'>, GameConfig<'world-rewards'>]>;
+  loadWorldBundle?(): Promise<WorldBundle>;
+  loadRaidSnapshot?(): Promise<{config: GameConfig<'raid'>; loadWorldBundle(): Promise<WorldBundle>}>;
 }
 export async function loadEnergyCapacity(configs: ConfigSource): Promise<number> {
   return (await configs.load('journey')).data.energyCapacity ?? defaultEnergyCapacity;
@@ -141,8 +154,18 @@ export class GameConfigs implements ConfigSource {
     }
     return this.loadLegacy(name);
   }
-  async loadWorldBundle(): Promise<[GameConfig<'world'>, GameConfig<'world-buildings'>, GameConfig<'world-rewards'>]> {
+  async loadWorldBundle(): Promise<WorldBundle> {
     const release = await this.loadRelease();
+    return this.worldBundleFor(release);
+  }
+  async loadRaidSnapshot() {
+    const release = await this.loadRelease();
+    return {
+      config: release ? structuredClone(release.raid) : await this.loadLegacy('raid'),
+      loadWorldBundle: () => this.worldBundleFor(release),
+    };
+  }
+  private async worldBundleFor(release: EconomyConfigs | undefined): Promise<WorldBundle> {
     if (release) return structuredClone([release.world, release['world-buildings'], release['world-rewards']]);
     return Promise.all([this.loadLegacy('world'), this.loadLegacy('world-buildings'), this.loadLegacy('world-rewards')]);
   }

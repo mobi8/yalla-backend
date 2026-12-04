@@ -118,7 +118,11 @@ resources["IncomingRole"] = {"Type":"AWS::IAM::Role", "Properties":{
         {"Effect":"Allow","Action":["logs:CreateLogStream","logs:PutLogEvents"],"Resource":sub("${IncomingLogs.Arn}:*")},
         {"Effect":"Allow","Action":["dynamodb:GetItem","dynamodb:PutItem","dynamodb:ConditionCheckItem"],"Resource":arn("PlayerTable")},
         {"Effect":"Allow","Action":["dynamodb:Query"],"Resource":[sub("${PlayerTable.Arn}/index/" + name) for name in ("IncomingDue", "PlayerActivity")]},
-        {"Effect":"Allow","Action":["s3:GetObject"],"Resource":sub("arn:aws:s3:::yalla-result-pools-533266967583/game-config/${Environment}/v1/bots.json")}
+        {"Effect":"Allow","Action":["s3:GetObject"],"Resource":[
+            sub("arn:aws:s3:::yalla-result-pools-533266967583/game-config/${Environment}/v1/" + key)
+            for key in ("bots.json", "raid.json", "economy-release.json")]},
+        {"Effect":"Allow","Action":["s3:ListBucket"],"Resource":"arn:aws:s3:::yalla-result-pools-533266967583",
+         "Condition":{"StringEquals":{"s3:prefix":sub("game-config/${Environment}/v1/economy-release.json")}}}
     ]}}]}}
 resources["IncomingFunction"] = {"Type":"AWS::Lambda::Function","DependsOn":"IncomingLogs","Properties":{
     "FunctionName":sub("yalla-${Environment}-incoming-raid"),"Runtime":"nodejs24.x","Architectures":["arm64"],

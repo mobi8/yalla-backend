@@ -22,8 +22,9 @@ const actionPolicySchema = z.strictObject({
 const friendHelpSchema = z.strictObject({
   visibleBotCount: z.number().int().min(0).max(botIds.length).optional(),
   damagedBuildingsPerBot: z.number().int().min(1).max(5).optional(),
+  dailyReset: z.boolean().optional(),
 });
-export const defaultFriendHelp = { visibleBotCount: 1, damagedBuildingsPerBot: 3 };
+export const defaultFriendHelp = { visibleBotCount: 1, damagedBuildingsPerBot: 3, dailyReset: false };
 const offlinePolicySchema = z.strictObject({
   scheduleMinutes: z.number().int().min(1).max(1440),
   offlineMinMinutes: z.number().int().min(0),

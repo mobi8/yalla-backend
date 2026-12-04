@@ -3,9 +3,9 @@ import { changeCostumeQuantity, costumeQuantities, costumeQuantity } from './cos
 import { activityExpiry, loadActivityPolicy } from './activity-policy.js';
 import { activityPartition } from './journey-read-keys.js';
 import { ACTIVITY_KEY, INACTIVE_AFTER_MS, OFFLINE_AFTER_MS } from './player-activity.js';
-import { loadPlayerWalletRaidPolicy } from './player-wallet-raid.js';
-import { startWalletRaid, walletRaidDebit, WALLET_RAID_PREFIX } from './incoming-wallet-raid.js';
-import { newBonusState, syncRaidBots } from './raid-bots.js';
+import { loadPlayerWalletRaidPolicy, PLAYER_WALLET_RAID_COOLDOWN_MS } from './player-wallet-raid.js';
+import { walletRaidBags, walletRaidDebit, WALLET_RAID_PREFIX } from './incoming-wallet-raid.js';
+import { newBonusState, prepareBotAttack, syncRaidBots } from './raid-bots.js';
 export { mirrorBots } from './raid-bots.js';
 import { regenBot } from './balance.js';
 import { BotsConfigs, type BotsSource } from './bots-config.js';
@@ -17,7 +17,8 @@ import { ApiError, decodeProgress, decodeWallet, playerKey, playerNumberOptions,
 import { DropService, DynamoDropStore, type DropStore, type Write, type Session } from './drop.js';
 import { defaultCostumeGiftDailyLimit, GameConfigs, type ConfigSource, type GameConfig } from './game-config.js';
 import { collectionSchema, newCollection, type Collection } from './drop-economy.js';
-import { buildingIds, loadWorldCatalog } from './world-config.js';
+import { buildingIds, completedStageCost, loadWorldCatalog } from './world-config.js';
+import { attackStageReward, rollBotWallet } from './raid-economy.js';
 import { currentVillageDamage, walletSchema, type Principal, type Save } from './model.js';
 export const bonusInput = z.strictObject({ requestId: z.string().uuid() });
 export const kindInput = z.strictObject({ kind: z.enum(['Jackpot','Raid']) });
@@ -43,7 +44,7 @@ const ATTACK_COOLDOWN_MS = 60 * 60_000;
 const meta = (now: string, version = 1) => ({ schemaVersion: 1, version, updatedAt: now });
 function publicRaidReceipt(record: Item|undefined) {
   if (!record) return undefined;
-  const {bagGold, ...visible}=record;
+  const {bagGold, virtualWalletYP, ...visible}=record;
   return visible;
 }
 export function jackpotSegment(weights: number[], roll: number) {
@@ -61,7 +62,9 @@ function dailyGiftStatus(counter: Item | undefined, limit: number, now: string) 
 
 export class BonusService {
   constructor(private players: PlayerRepository, private db: BonusStore, private drops: DropService,
-    private configs: ConfigSource = new GameConfigs(), private clock = Date.now, private roll = () => randomInt(10000), private botsConfig: BotsSource = new BotsConfigs(), private walletRaid = loadPlayerWalletRaidPolicy()) {}
+    private configs: ConfigSource = new GameConfigs(), private clock = Date.now, private roll = () => randomInt(10000),
+    private botsConfig: BotsSource = new BotsConfigs(), private walletRaid?: ReturnType<typeof loadPlayerWalletRaidPolicy>) {}
+  private legacyWalletPolicy() { return this.walletRaid ??= loadPlayerWalletRaidPolicy(); }
   private now() { return new Date(this.clock()).toISOString(); }
   private async owner(p: Principal) { const id = await this.players.find(p); if (!id) throw new ApiError(404,'PLAYER_NOT_FOUND'); return id; }
   private async retry<T>(action: () => Promise<T>): Promise<T> {
@@ -232,11 +235,24 @@ export class BonusService {
       return profile && { playerId, nickname: profile.nickname, avatarId: profile.avatarId };
     }));
     const targets = entries.filter(entry => entry != null);
-    return { entries: eventType === 'ATTACK' ? await this.withAttackAvailability(principal, targets) : targets };
+    return { entries: eventType === 'ATTACK' ? await this.withAttackAvailability(principal, targets)
+      : await this.filterWalletRaidTargets(targets) };
   }
 
-  private attackableFacilities(progress: Save['progress'], shields: number) {
+  async filterWalletRaidTargets<T extends {playerId?: string}>(entries:T[]) {
+    const policy=(await this.configs.load('raid')).data.raidEconomy;
+    if (!policy) return entries;
+    const included=await Promise.all(entries.map(async entry=>{
+      const wallet=entry.playerId && await this.db.get(entry.playerId,'WALLET');
+      return !!wallet && decodeWallet(wallet).yallaPoint>=policy.minimumTargetYP;
+    }));
+    return entries.filter((_,index)=>included[index]);
+  }
+
+  private attackableFacilities(progress: Save['progress'], shields: number, completedStagesOnly: boolean) {
     const damage = currentVillageDamage(progress);
+    if (completedStagesOnly) return progress.facilityLevels.map((level, index) =>
+      level > 1 && !damage[buildingIds[index]!] && (!progress.worldRunComplete || shields > 0));
     return progress.facilityLevels.map((level, index) => shields > 0 ||
       (!progress.worldRunComplete && level > 1 && !damage[buildingIds[index]!]));
   }
@@ -249,6 +265,7 @@ export class BonusService {
   }
 
   async withAttackAvailability<T extends {playerId?: string}>(principal: Principal, entries: T[]) {
+    const completedStagesOnly = !!(await this.configs.load('raid')).data.attackEconomy;
     const player = await this.owner(principal);
     return Promise.all(entries.map(async entry => {
       if (!entry.playerId) return entry;
@@ -261,7 +278,7 @@ export class BonusService {
       const availableAt = this.attackCooldownUntil(cooldown);
       const reason = !progress ? 'UNAVAILABLE'
         : availableAt ? 'COOLDOWN'
-        : this.attackableFacilities(decodeProgress(progress), collection?.shieldCount ?? 0).some(Boolean)
+        : this.attackableFacilities(decodeProgress(progress), collection?.shieldCount ?? 0, completedStagesOnly).some(Boolean)
           ? null : 'NO_ATTACKABLE_BUILDINGS';
       return {...entry, attackAvailability:{reason, availableAt, available: reason === null}};
     }));
@@ -296,7 +313,7 @@ export class BonusService {
     const offlineMin = policy ? policy.offlineMinMinutes * 60_000 : OFFLINE_AFTER_MS;
     const offlineMax = policy ? policy.offlineMaxHours * 3600_000 : INACTIVE_AFTER_MS;
     if (!(age >= offlineMin && age <= offlineMax)) throw new ApiError(409, 'RAID_TARGET_ONLINE_OR_INACTIVE');
-    if (cooldown && now - Date.parse(cooldown.updatedAt) < this.walletRaid.cooldownMs)
+    if (cooldown && now - Date.parse(cooldown.updatedAt) < (this.walletRaid?.cooldownMs ?? PLAYER_WALLET_RAID_COOLDOWN_MS))
       throw new ApiError(409, 'RAID_TARGET_COOLDOWN');
     const wallet = row && decodeWallet(row);
     if (!wallet || wallet.yallaPoint < policyMinimum)
@@ -334,18 +351,27 @@ export class BonusService {
         }
       }
       if(active && !replaced) { if(input.targetPlayerId || (input.botId && active.botId!==input.botId)) throw new ApiError(409,'RAID_ACTIVE'); id=active.raidId; return; }
-      const ctx=await this.context(player),config=await this.configs.load('raid'), botSettings=await this.botsConfig.load();
+      const ctx=await this.context(player);
+      const snapshot=await this.configs.loadRaidSnapshot?.();
+      const config=snapshot?.config ?? await this.configs.load('raid');
+      const botSettings=await this.botsConfig.load();
       if(ctx.collection.raidTickets<config.data.ticketCost) throw new ApiError(409,'INSUFFICIENT_RAID_TICKETS');
       const now=this.clock();
       const eventType=state.run.eventTypes?.[state.run.completed] ?? 'ATTACK';
       const target = input.targetPlayerId && await this.playerTarget(player, input.targetPlayerId, eventType);
-      const walletPolicy = config.data.playerWalletRaid ?? this.walletRaid;
+      const {attackEconomy,raidEconomy}=config.data;
+      const walletPolicy = raidEconomy
+        ? {...raidEconomy,protectedBalanceBps:10000-raidEconomy.maxLootBps}
+        : config.data.playerWalletRaid ?? this.legacyWalletPolicy();
       const walletTarget = input.targetPlayerId && eventType === 'RAID' && await this.eligibleWalletTarget(input.targetPlayerId, walletPolicy.minimumTargetYP);
       const bots=syncRaidBots(ctx.save.progress,config,botSettings,state.raid.bots,now);
-      const eligible=bots.filter(b=>b.worldId===ctx.save.progress.worldId && b.village===ctx.save.progress.village &&
-        botSettings.bots.some(t=>t.id===b.profileTemplateId && t.defenseEnabled));
-      const bot=input.botId?eligible.find(b=>b.botId===input.botId):eligible[0];
-      if(!target && !bot) throw new ApiError(400,'INVALID_RAID_TARGET');
+      const botIndex=bots.findIndex(b=>b.worldId===ctx.save.progress.worldId && b.village===ctx.save.progress.village &&
+        (!input.botId || input.botId===b.botId) && botSettings.bots.some(t=>t.id===b.profileTemplateId && t.defenseEnabled));
+      const currentBot=bots[botIndex];
+      if(!target && !currentBot) throw new ApiError(400,'INVALID_RAID_TARGET');
+      const bot=!target && currentBot && eventType==='ATTACK' && attackEconomy
+        ? prepareBotAttack(currentBot,attackEconomy) : currentBot;
+      if(bot && bot!==currentBot) bots[botIndex]=bot;
       const opponent = target ? {
         botId: input.targetPlayerId!, worldId: target.progress.worldId, village: target.progress.village,
         stateVersion: target.progress.version, facilityLevels: target.progress.facilityLevels,
@@ -353,9 +379,23 @@ export class BonusService {
       if (target && eventType === 'ATTACK' &&
           this.attackCooldownUntil(await this.db.get(player, this.attackCooldownKey(input.targetPlayerId!))))
         throw new ApiError(409, 'ATTACK_TARGET_COOLDOWN');
-      const attackable = target && this.attackableFacilities(target.progress, target.collection.shieldCount);
-      const costs: (number | null)[] = opponent.facilityLevels.map((_level: number, index: number) =>
-        !attackable || attackable[index] ? config.data.eligibleUpgradeCost : null);
+      const needsCatalog = eventType==='ATTACK' ? !!attackEconomy : !!raidEconomy && !target;
+      const catalogSource=snapshot
+        ? {load:this.configs.load.bind(this.configs), loadWorldBundle:snapshot.loadWorldBundle} : this.configs;
+      const catalog = needsCatalog ? await loadWorldCatalog(catalogSource) : undefined;
+      const world = catalog?.worlds.find(entry=>entry.id===opponent.worldId);
+      if(needsCatalog && !world) throw new ApiError(503,'RAID_WORLD_PRICE_UNAVAILABLE');
+      const stagePrices = world && buildingIds.map(buildingId =>
+        world.buildings.find(entry=>entry.id===buildingId)!.levels.map(level=>level.upgradeCost));
+      const attackable = target && this.attackableFacilities(target.progress, target.collection.shieldCount, !!attackEconomy);
+      const costs: (number | null)[] = opponent.facilityLevels.map((level: number, index: number) => {
+        if (attackable && !attackable[index]) return null;
+        if (eventType==='ATTACK' && attackEconomy) {
+          if (!target && bot!.damagedFacilities[index]) return null;
+          return completedStageCost(stagePrices![index]!,level);
+        }
+        return config.data.eligibleUpgradeCost ?? null;
+      });
       if (target && eventType === 'ATTACK' && costs.every(cost => cost === null))
         throw new ApiError(409, 'ATTACK_TARGET_NO_ELIGIBLE_BUILDINGS');
       const playerTarget = target ? {
@@ -364,19 +404,27 @@ export class BonusService {
         shieldCount: target.collection.shieldCount,
       } : undefined;
       const bags=eventType==='RAID'?config.data.bags:undefined;
-      if(eventType==='RAID' && !bags)throw new ApiError(503,'RAID_BAGS_NOT_CONFIGURED');
+      if(eventType==='RAID' && !bags && !raidEconomy)throw new ApiError(503,'RAID_BAGS_NOT_CONFIGURED');
+      const virtualWalletYP=eventType==='RAID' && raidEconomy && !target
+        ? rollBotWallet(stagePrices!.flat().reduce<number>((total,price)=>total+(price ?? 0),0),raidEconomy)
+        : undefined;
       const operation={raidId:id,eventType,attackerId:player,botId:opponent.botId,worldId:opponent.worldId,village:opponent.village,botStateVersion:opponent.stateVersion,
-        configurationVersion:config.version,ticketCost:config.data.ticketCost,multiplier:config.data.multiplier,
+        configurationVersion:config.version,ticketCost:config.data.ticketCost,multiplier:config.data.multiplier ?? 1,
         eligibleCosts:costs,config,
         ...(playerTarget ? {playerTarget} : {}),
-        ...(walletTarget ? {bagCount:5,pickLimit:3,walletPolicy} : bags ? {bagCount:bags.count,pickLimit:bags.picks} : {})};
-      const bagGold=walletTarget ? startWalletRaid(walletTarget.wallet.yallaPoint,walletPolicy.bagWeightsBps).bags : bags && Array.from({length:bags.count},(_,i)=>i<bags.winners?randomInt(bags.minGold,bags.maxGold+1):0);
-      if(bagGold && !walletTarget)for(let i=bagGold.length-1;i>0;i--){
+        ...(eventType==='ATTACK' && attackEconomy ? {usesCompletedStagePricing:true} : {}),
+        ...(eventType==='ATTACK' && attackEconomy && target ? {stagePrices} : {}),
+        ...(virtualWalletYP !== undefined || walletTarget ? {bagCount:5,pickLimit:3,walletPolicy} : bags ? {bagCount:bags.count,pickLimit:bags.picks} : {})};
+      const startYP=walletTarget ? walletTarget.wallet.yallaPoint : virtualWalletYP;
+      const bagGold=startYP !== undefined ? walletRaidBags(startYP,walletPolicy.bagWeightsBps)
+        : bags && Array.from({length:bags.count},(_,i)=>i<bags.winners?randomInt(bags.minGold,bags.maxGold+1):0);
+      if(bagGold && startYP === undefined)for(let i=bagGold.length-1;i>0;i--){
         const j=randomInt(i+1);
         [bagGold[i],bagGold[j]]=[bagGold[j]!,bagGold[i]!];
       }
       await this.write(player,state,{...state,raid:{...state.raid,bots,activeRaid:operation}},ctx,[{sk:`RAID#${id}`,value:{...meta(this.now()),operation,
         ...(bagGold?{bagGold,picks:[]}:{}),
+        ...(virtualWalletYP !== undefined ? {virtualWalletYP} : {}),
         ...(input.replaceRaidId ? {replacedRaidId:input.replaceRaidId} : {}),
         acknowledged:false,status:'READY',batchKey:state.run.batchKey,sequence:state.run.completed+1}},
         ...(replaced ? [{sk:`RAID#${replacementId}`, value:{...replaced,status:'CANCELLED',
@@ -403,8 +451,13 @@ export class BonusService {
       const bot=storedBot && regenBot(storedBot as {shieldCount:number; shieldRegenAt?:string | null},this.clock(),(await this.botsConfig.load()).shield.regenHours) as Item;
       if(!bot || bot.stateVersion!==op.botStateVersion) throw new ApiError(409,'BOT_STATE_CHANGED');
       const blocked=bot.shieldCount>0;
-      let reward=op.eligibleCosts[input.facilityId]*op.multiplier;
-      if(blocked) {
+      const priceAtStart=op.eligibleCosts[input.facilityId];
+      const policy=config.data.attackEconomy;
+      const levelBefore=bot.facilityLevels[input.facilityId];
+      if(policy && (priceAtStart==null || levelBefore<=1 || bot.damagedFacilities?.[input.facilityId]))
+        throw new ApiError(409,'RAID_TARGET_FACILITY_UNAVAILABLE');
+      let reward=policy ? attackStageReward(priceAtStart,blocked,policy) : priceAtStart*op.multiplier;
+      if(blocked && !policy) {
         const catalog=await loadWorldCatalog(this.configs);
         const world=catalog.worlds.find(entry=>entry.id===op.worldId);
         const building=world?.buildings.find(entry=>entry.id===buildingIds[input.facilityId]);
@@ -414,12 +467,22 @@ export class BonusService {
         if(price==null) throw new ApiError(503,'ATTACK_BUILDING_PRICE_UNAVAILABLE');
         reward=Math.floor(price/10);
       }
+      const hit=policy && !blocked;
+      const facilityLevels=bot.facilityLevels.slice();
+      const damagedFacilities=bot.damagedFacilities?.slice();
+      if(hit){
+        facilityLevels[input.facilityId]=levelBefore-1;
+        damagedFacilities[input.facilityId]=true;
+      }
       const result={raidId:id,attackerId:player,defenderId:bot.botId,attackerEntityType:'LocalPlayer',defenderEntityType:'SystemBot',
         selectedFacilityId:input.facilityId,worldId:op.worldId,village:op.village,result:blocked?'BlockedByShield':'Success',rewardAmount:reward,
-        outcome:blocked?'BLOCKED':'HIT',shieldConsumed:blocked,...(blocked?{blockedRewardEligible:true}:{}),timestamp:this.now()};
+        outcome:blocked?'BLOCKED':'HIT',shieldConsumed:blocked,...(blocked?{blockedRewardEligible:true}:{}),
+        ...(hit?{buildingId:buildingIds[input.facilityId],levelBefore,levelAfter:facilityLevels[input.facilityId]}:{}),timestamp:this.now()};
       const wallet=walletSchema.parse({...ctx.save.wallet,yallaPoint:ctx.save.wallet.yallaPoint+reward,...meta(this.now(),ctx.save.wallet.version+1)});
       const collection=collectionSchema.parse({...ctx.collection,raidTickets:ctx.collection.raidTickets-op.ticketCost,...meta(this.now(),ctx.collection.version+1)});
-      const raid={...state.raid,bots:state.raid.bots.map((b:Item)=>b.botId===bot.botId?{...bot,shieldCount:bot.shieldCount-(blocked?1:0),shieldRegenAt:blocked && bot.shieldCount>=3 ? this.now() : bot.shieldRegenAt,stateVersion:bot.stateVersion+1}:b),
+      const raid={...state.raid,bots:state.raid.bots.map((b:Item)=>b.botId===bot.botId?{...bot,
+        ...(hit?{facilityLevels,damagedFacilities}:{}),
+        shieldCount:bot.shieldCount-(blocked?1:0),shieldRegenAt:blocked && bot.shieldCount>=3 ? this.now() : bot.shieldRegenAt,stateVersion:bot.stateVersion+1}:b),
         activities:[...state.raid.activities,result].slice(-40)};
       await this.write(player,state,{...state,raid},ctx,[{sk:'WALLET',value:wallet,expectedVersion:ctx.save.wallet.version},
         {sk:'COLLECTION',value:collection,expectedVersion:ctx.collection.version},
@@ -446,15 +509,23 @@ export class BonusService {
     const buildingId = buildingIds[facility]!;
     const levelBefore = progress.facilityLevels[facility]!;
     const damage = currentVillageDamage(progress);
-    if (op.eligibleCosts[facility] == null || (!blocked && (progress.worldRunComplete || levelBefore <= 1 || damage[buildingId])))
+    const config=op.config as GameConfig<'raid'>;
+    const policy=config.data.attackEconomy;
+    const unavailable=policy ? !this.attackableFacilities(progress,collection.shieldCount,true)[facility]
+      : !blocked && (progress.worldRunComplete || levelBefore <= 1 || damage[buildingId]);
+    if (op.eligibleCosts[facility] == null || unavailable)
       throw new ApiError(409, 'RAID_TARGET_FACILITY_UNAVAILABLE');
 
     const now = this.now();
     const attackId = BigInt(`0x${id.replaceAll('-', '')}`).toString();
     const levelAfter = levelBefore - Number(!blocked);
     let reward = op.eligibleCosts[facility] * op.multiplier;
-    const buildingPriceBps = (op.config as GameConfig<'raid'>).data.playerAttackBuildingPriceBps;
-    if (blocked || buildingPriceBps !== undefined) {
+    const buildingPriceBps = config.data.playerAttackBuildingPriceBps;
+    if (policy) {
+      const price=completedStageCost(op.stagePrices[facility],levelBefore);
+      if(price==null) throw new ApiError(503,'ATTACK_BUILDING_PRICE_UNAVAILABLE');
+      reward=attackStageReward(price,blocked,policy);
+    } else if (blocked || buildingPriceBps !== undefined) {
       const catalog = await loadWorldCatalog(this.configs);
       const building = catalog.worlds.find(world => world.id === progress.worldId)?.buildings[facility];
       const price = building?.levels[Math.min(levelBefore, 4) - 1]?.upgradeCost;
@@ -583,10 +654,10 @@ export class BonusService {
       const writes:Write[]=[{sk:key,value:next,expectedVersion:record.version}];
       if(nextPicks.length===(op.pickLimit ?? rules.picks)){
         const selected = nextPicks.reduce((sum,p)=>sum+p.gold,0);
-        const transfer = op.playerTarget && await this.settleWalletRaid(player, op.playerTarget.playerId, id, Math.min(selected, 2147483647 - ctx.save.wallet.yallaPoint), now, op.walletPolicy ?? this.walletRaid);
-        const rewardAmount = transfer ? transfer.rewardAmount : Math.min(rules.goldCap, selected);
+        const transfer = op.playerTarget && await this.settleWalletRaid(player, op.playerTarget.playerId, id, Math.min(selected, 2147483647 - ctx.save.wallet.yallaPoint), now, op.walletPolicy ?? this.legacyWalletPolicy());
+        const rewardAmount = transfer ? transfer.rewardAmount : config.data.raidEconomy ? selected : Math.min(rules.goldCap, selected);
         const costumePoint = transfer && !rewardAmount ? 0 :
-          nextPicks.filter(p=>p.outcome==='GOLD').length*rules.costumePointPerWin;
+          nextPicks.filter(p=>p.outcome==='GOLD').length*(config.data.costumePointPerWin ?? rules.costumePointPerWin);
         const result={raidId:id,eventType:'RAID',defenderId:op.botId,rewardAmount,costumePoint,timestamp:now,
           ...(transfer ? {attackerId:player,attackerEntityType:'LocalPlayer',defenderEntityType:'RemotePlayer',
             stolenYP:rewardAmount,outcome:rewardAmount>0?'HIT':'MISS',targetUnavailable:transfer.unavailable} : {})};

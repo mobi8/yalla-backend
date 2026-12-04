@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 const basisPoints = z.number().int().min(0).max(5000);
+export const PLAYER_WALLET_RAID_COOLDOWN_MS = 60 * 60_000;
 const bagWeightsSchema = z.tuple([basisPoints, basisPoints, basisPoints, basisPoints, basisPoints])
   .refine(weights => weights.some(weight => weight > 0) && weights.reduce((total, weight) => total + weight, 0) <= 5000);
 
@@ -20,6 +21,6 @@ export function loadPlayerWalletRaidPolicy(weights: string | null | undefined = 
       .split(',').map(value => value.trim() === '' ? NaN : Number(value))),
     protectedBalanceBps: 5000,
     minimumTargetYP: 100,
-    cooldownMs: 60 * 60_000,
+    cooldownMs: PLAYER_WALLET_RAID_COOLDOWN_MS,
   };
 }

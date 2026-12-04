@@ -11,10 +11,11 @@ import { currentVillageDamage, newSave,type Principal,type Save } from '../src/m
 import { newCollection,settle } from '../src/drop-economy.js';
 import type { PlayerRepository } from '../src/repository.js';
 import { ListObjectsV2Command, type S3Client } from '@aws-sdk/client-s3';
+import { defaultAttackEconomy, defaultRaidEconomy, raidEconomySchema, rateAmount, rollBotLevels } from '../src/raid-economy.js';
 const load=<K extends ConfigName>(name:K)=>parseConfig(name,readFileSync(new URL(`../config/dev/${name}.json`,import.meta.url),'utf8'),'dev');
 process.env.ENVIRONMENT='dev';process.env.RESULT_POLICY='PERMISSIVE';
 const p:Principal={provider:'guest',subject:'owner'};
-async function fixture(kind:'Jackpot'|'Raid'='Jackpot',count=2, raidOverrides: Partial<ConfigData['raid']> = {}) {
+async function fixture(kind:'Jackpot'|'Raid'='Jackpot',count=2, raidOverrides: Partial<ConfigData['raid']> = {}, modern=false) {
   const save=newSave('2026-11-17T00:00:00.000Z'),items=new Map<string,any>([['PROFILE',save.profile],['PROGRESS',save.progress],['WALLET',save.wallet]]);
   const player=save.profile.playerId;
   const partitions = new Map<string, Map<string, any>>([[player, items]]);
@@ -47,7 +48,17 @@ async function fixture(kind:'Jackpot'|'Raid'='Jackpot',count=2, raidOverrides: P
       wallet:partition(id).get('WALLET')}) as Save,create:async()=>{}};
   const configs:ConfigSource={load:async name=>{
     const result = load(name);
-    if (name === 'raid') Object.assign(result.data, raidOverrides);
+    if (name === 'raid') {
+      const data=result.data as ConfigData['raid'];
+      if (!modern) {
+        delete data.attackEconomy;
+        delete data.raidEconomy;
+        delete data.costumePointPerWin;
+        Object.assign(data,{multiplier:10,eligibleUpgradeCost:10,initialFacilityLevels:[1,1,1,1,1],levelSource:'CONFIG_INITIAL',
+          bags:{count:5,winners:3,picks:3,minGold:100,maxGold:300,goldCap:900,costumePointPerWin:1}});
+      }
+      Object.assign(data, raidOverrides);
+    }
     return result;
   }};
   const drops=new DropService(players,db,{pick:async()=>{throw new Error('No pool needed');}},()=>Date.parse(save.wallet.updatedAt),undefined,configs);
@@ -103,11 +114,13 @@ describe('versioned S3 game config',()=>{
     const source = new GameConfigs(s3, 'bucket', 'dev', () => now);
     const [world, buildings, rewards] = await source.loadWorldBundle();
     expect(new Set([world.data.releaseId, buildings.data.releaseId, rewards.data.releaseId]).size).toBe(1);
-    expect((await source.load('raid')).version).toBe('raid-v4');
+    expect((await source.load('raid')).version).toBe('raid-v5');
+    const issued = await source.loadRaidSnapshot();
     expect(reads).toBe(1);
     now = 60000;
     text = '{}';
     await expect(source.loadWorldBundle()).rejects.toMatchObject({ code: 'GAME_CONFIG_INVALID' });
+    expect((await issued.loadWorldBundle())[1].contentHash).toBe(buildings.contentHash);
     expect(reads).toBe(2);
   });
   it('reproduces each jackpot probability bucket for all 10000 rolls',()=>{
@@ -237,6 +250,12 @@ describe('atomic bonus lifecycle',()=>{
     await f.bonus.ensure(p,'Raid');
     const id=randomUUID();
     await f.bonus.beginRaid(p,{requestId:id});
+    // A publication between begin and pick does not change a legacy session's payout.
+    f.configs.load=async name=>{
+      const config=load(name);
+      if(name==='raid') (config.data as ConfigData['raid']).costumePrices={[itemId]:2};
+      return config;
+    };
     for(const [bagId,gold] of (f.items.get(`RAID#${id}`).bagGold as number[]).entries())
       if(gold)await f.bonus.pick(p,id,{requestId:randomUUID(),bagId});
     expect(f.items.get('WALLET')).toMatchObject({yallaPoint:900,costumePoint:3});
@@ -636,6 +655,139 @@ describe('player wallet RAID', () => {
     expect(f.items.get(`RAID#${second.requestId}`).result).toMatchObject({rewardAmount:0,targetUnavailable:true});
     expect(rows.get('WALLET').yallaPoint).toBe(configured ? 1000 : 1000 - reward);
     expect(rows.get('PLAYER_RAID#COOLDOWN').version).toBe(1);
+  });
+});
+
+describe('completed-stage ATTACK and shared wallet RAID', () => {
+  it('pins bot stages and prices, excludes unbuilt and damaged buildings, and settles each hit once', async () => {
+    expect(rollBotLevels(defaultAttackEconomy,5,(min: number,max?: number) => max===undefined?0:min)).toEqual([2,1,1,1,1]);
+    const attackEconomy={...defaultAttackEconomy,botMinLevel:3,botMaxLevel:3};
+    const f=await fixture('Raid',3,{attackEconomy},true);
+    const fromDisk=f.configs.load;
+    let prices=[50,100,200,500];
+    f.configs.load=async name=>{
+      const config=await fromDisk(name);
+      if(name==='world-buildings') (config.data as ConfigData['world-buildings']).defaults.upgradePrices=prices;
+      return config;
+    };
+    const save=f.save.progress;
+    const botId=`bot:${save.worldId}:v${save.village}:player_1001`;
+    await f.bonus.ensure(p,'Raid');
+    const seeded=f.items.get('BONUS#STATE');
+    seeded.raid.bots.find((bot:{botId:string})=>bot.botId===botId).shieldCount=1;
+    const begin=()=>f.bonus.beginRaid(p,{requestId:randomUUID(),botId});
+    const blocked=await begin();
+    const blockId=blocked.result!.operation.raidId;
+    expect(blocked.bonus.raid.bots[0].facilityLevels).toEqual([3,3,3,3,3]);
+    expect(blocked.result!.operation.eligibleCosts).toEqual([100,100,100,100,100]);
+    const strike={requestId:randomUUID(),facilityId:0};
+    const defense=await f.bonus.attack(p,blockId,strike);
+    expect(defense.result!.result).toMatchObject({rewardAmount:10,shieldConsumed:true});
+    expect(defense.bonus.raid.bots[0]).toMatchObject({shieldCount:0,facilityLevels:[3,3,3,3,3]});
+    await f.bonus.acknowledge(p,'Raid',blockId);
+
+    const id=(await begin()).result!.operation.raidId;
+    prices=[500,1000,2000,5000];
+    attackEconomy.successBps=5000;
+    const [hit,replay]=await Promise.all([f.bonus.attack(p,id,strike),f.bonus.attack(p,id,strike)]);
+    expect(hit.result!.result).toMatchObject({rewardAmount:90,levelBefore:3,levelAfter:2});
+    expect(replay.result!.result).toEqual(hit.result!.result);
+    expect(hit.bonus.raid.bots[0]).toMatchObject({facilityLevels:[2,3,3,3,3],damagedFacilities:[true,false,false,false,false]});
+    expect(hit.save.wallet.yallaPoint).toBe(100);
+    expect(f.items.get('COLLECTION').raidTickets).toBe(1);
+    await f.bonus.acknowledge(p,'Raid',id);
+    const next=(await begin()).result!.operation;
+    expect(next.eligibleCosts).toEqual([null,1000,1000,1000,1000]);
+    await expect(f.bonus.attack(p,next.raidId,strike)).rejects.toMatchObject({code:'RAID_TARGET_FACILITY_UNAVAILABLE'});
+    const priced=await f.bonus.attack(p,next.raidId,{...strike,facilityId:1});
+    expect(priced.result!.result.rewardAmount).toBe(500);
+  });
+
+  it.each([false,true])('uses a remote target’s world, completed stages and live shield (shield: %s)', async blocked => {
+    const f=await fixture('Raid',1,{},true);
+    const remote=newSave(f.save.wallet.updatedAt), defender=remote.profile.playerId, attacker=f.save.profile.playerId;
+    remote.progress.worldId='palace';
+    remote.progress.highestUnlockedWorld=4;
+    remote.progress.facilityLevels=[1,3,4,5,2];
+    remote.progress.villageDamage={worldRunId:remote.progress.worldRunId,village:1,buildings:{'building-3':'7'}};
+    const rows=f.partition(defender);
+    rows.set('PROFILE',remote.profile);
+    rows.set('PROGRESS',remote.progress);
+    rows.set('WALLET',remote.wallet);
+    rows.set('COLLECTION',newCollection(remote.wallet.updatedAt));
+    f.partition(`FRIENDS#PAIR#${[attacker,defender].sort().join('#')}`).set('STATE',{state:'ACCEPTED',revision:randomUUID()});
+    const fromDisk=f.configs.load;
+    f.configs.load=async name=>{
+      const config=await fromDisk(name);
+      if(name==='world-buildings') (config.data as ConfigData['world-buildings']).worldOverrides.palace={upgradePrices:[50,100,200,500]};
+      return config;
+    };
+    await f.bonus.ensure(p,'Raid');
+    const requestId='ffffffff-ffff-4fff-bfff-ffffffffffff';
+    const opened=await f.bonus.beginRaid(p,{requestId,targetPlayerId:defender});
+    expect(opened.result!.operation).toMatchObject({worldId:'palace',eligibleCosts:[null,100,null,500,50]});
+    if(blocked) rows.set('COLLECTION',{...rows.get('COLLECTION'),shieldCount:1});
+    const attack=(facilityId:number)=>f.bonus.attack(p,requestId,{requestId:randomUUID(),facilityId});
+    for(const facilityId of [0,2]) await expect(attack(facilityId)).rejects.toMatchObject({code:'RAID_TARGET_FACILITY_UNAVAILABLE'});
+    expect(f.items.get('COLLECTION').raidTickets).toBe(1);
+    const settled=await attack(3);
+    expect(settled.result!.result).toMatchObject({rewardAmount:blocked?50:450,shieldConsumed:blocked});
+    expect(rows.get('PROGRESS').facilityLevels[3]).toBe(blocked?5:4);
+    expect(rows.get('COLLECTION').shieldCount).toBe(0);
+    expect(rows.get('WALLET').yallaPoint).toBe(remote.wallet.yallaPoint);
+    if(!blocked) expect(currentVillageDamage(rows.get('PROGRESS'))['building-4']).toHaveLength(39);
+  });
+
+  it.each([false,true])('pins shared bags and settles once (real target: %s)', async realPlayer => {
+    const f=await fixture('Raid',1,{},true);
+    f.items.get('BONUS#batch#Raid').eventTypes=['RAID'];
+    const remote=newSave(f.save.wallet.updatedAt), target=remote.profile.playerId, attacker=f.save.profile.playerId;
+    const rows=f.partition(target);
+    rows.set('PROFILE',remote.profile);
+    rows.set('PROGRESS',remote.progress);
+    rows.set('WALLET',{...remote.wallet,yallaPoint:99});
+    rows.set('ACTIVITY',{lastActiveAt:f.save.wallet.updatedAt});
+    f.partition(`FRIENDS#PAIR#${[attacker,target].sort().join('#')}`).set('STATE',{state:'ACCEPTED',revision:randomUUID()});
+    f.advance(6*60_000);
+    await f.bonus.ensure(p,'Raid');
+    const requestId=randomUUID(), input={requestId,...(realPlayer?{targetPlayerId:target}:{})};
+    if(realPlayer){
+      expect(await f.bonus.filterWalletRaidTargets([{playerId:target}])).toEqual([]);
+      await expect(f.bonus.beginRaid(p,input)).rejects.toMatchObject({code:'RAID_TARGET_BALANCE_TOO_LOW'});
+      rows.set('WALLET',{...remote.wallet,yallaPoint:500});
+      expect(await f.bonus.filterWalletRaidTargets([{playerId:target}])).toEqual([{playerId:target}]);
+    }
+    const opened=await f.bonus.beginRaid(p,input);
+    const stored=f.items.get(`RAID#${requestId}`);
+    const balance=realPlayer?500:stored.virtualWalletYP;
+    if(!realPlayer) {expect(balance).toBeGreaterThanOrEqual(20);expect(balance).toBeLessThanOrEqual(40);}
+    const bags=stored.bagGold as number[];
+    expect(bags.slice().sort((a,b)=>a-b)).toEqual([0,0,rateAmount(balance,1000),rateAmount(balance,2000),rateAmount(balance,2000)]);
+    expect(opened.result!.operation).toMatchObject({bagCount:5,pickLimit:3});
+    expect(opened.result).not.toHaveProperty('virtualWalletYP');
+    const fromDisk=f.configs.load;
+    f.configs.load=async name=>{
+      const config=await fromDisk(name);
+      if(name==='raid') Object.assign(config.data,{raidEconomy:{...defaultRaidEconomy,minimumTargetYP:1000},costumePointPerWin:9});
+      return config;
+    };
+    if(realPlayer) rows.set('WALLET',{...remote.wallet,yallaPoint:100});
+    const picks=bags.flatMap((gold,bagId)=>gold>0?[{bagId,requestId:randomUUID()}]:[]);
+    await f.bonus.pick(p,requestId,picks[0]!);
+    await f.bonus.pick(p,requestId,picks[1]!);
+    const [a,b]=await Promise.all([f.bonus.pick(p,requestId,picks[2]!),f.bonus.pick(p,requestId,picks[2]!)]);
+    const reward=realPlayer?50:bags.reduce((sum,gold)=>sum+gold,0);
+    expect(a.result!.result).toMatchObject({rewardAmount:reward,costumePoint:3});
+    expect(b.result!.result).toEqual(a.result!.result);
+    expect(f.items.get('WALLET').yallaPoint).toBe(reward);
+    expect(f.items.get('COLLECTION').raidTickets).toBe(0);
+    expect(rows.get('WALLET').yallaPoint).toBe(realPlayer?50:99);
+  });
+
+  it('rejects shared bag totals above the cap or the hard 50% limit', () => {
+    expect(raidEconomySchema.safeParse(defaultRaidEconomy).success).toBe(true);
+    expect(raidEconomySchema.safeParse({...defaultRaidEconomy,maxLootBps:4999}).success).toBe(false);
+    expect(raidEconomySchema.safeParse({...defaultRaidEconomy,maxLootBps:5001}).success).toBe(false);
   });
 });
 

@@ -2,12 +2,17 @@ import { randomInt } from 'node:crypto';
 
 export const WALLET_RAID_PREFIX = 'INCOMING#WALLET_RAID#';
 
-export function startWalletRaid(startYP: number, bagWeightsBps: readonly number[], roll = randomInt) {
+export function walletRaidBags(startYP: number, bagWeightsBps: readonly number[], roll = randomInt) {
   const bags = bagWeightsBps.map(weight => Math.floor(startYP * weight / 10000));
   for (let i = bags.length - 1; i > 0; i--) {
     const j = roll(i + 1);
     [bags[i], bags[j]] = [bags[j]!, bags[i]!];
   }
+  return bags;
+}
+
+export function startWalletRaid(startYP: number, bagWeightsBps: readonly number[], roll = randomInt) {
+  const bags = walletRaidBags(startYP, bagWeightsBps, roll);
   const remaining = bags.map((_, i) => i);
   const picks = Array.from({length: 3}, () => {
     const [bagId] = remaining.splice(roll(remaining.length), 1);

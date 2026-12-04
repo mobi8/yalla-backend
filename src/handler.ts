@@ -80,12 +80,14 @@ export function createHandler(service: PlayerService, authenticate: Authenticate
           return response(200, await friends.invite(event.rawPath.slice('/invites/'.length)));
         if (event.rawPath.startsWith('/friends/')) {
           const principal = await authenticate(event);
-          const { attack, ...query } = event.queryStringParameters ?? {};
+          const { attack, raid, ...query } = event.queryStringParameters ?? {};
           const result = await friends.route(principal, route, query, () => body(event));
-          if (route === 'GET /friends/list' && attack === '1') {
+          if (route === 'GET /friends/list' && (attack === '1' || raid === '1')) {
             if (!bonuses) throw new ApiError(503, 'BONUS_NOT_CONFIGURED');
             const page = result as {entries: Array<{playerId?: string}>; nextCursor: string | null};
-            return response(200, {...page, entries: await bonuses.withAttackAvailability(principal, page.entries)});
+            const entries=attack === '1' ? await bonuses.withAttackAvailability(principal,page.entries)
+              : await bonuses.filterWalletRaidTargets(page.entries);
+            return response(200, {...page, entries});
           }
           return response(200, result);
         }

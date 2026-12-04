@@ -69,7 +69,7 @@ function seedAcceptedBot(store: Memory, player: string, time: number) {
 const localConfig = <K extends ConfigName>(name: K) =>
   parseConfig(name, readFileSync(new URL(`../config/dev/${name}.json`, import.meta.url), 'utf8'), 'dev');
 
-function fixture(mint?: () => string, withHelp = false, friendRepairWeightsBps?: number[], friendHelp?: { visibleBotCount: number; damagedBuildingsPerBot: number }) {
+function fixture(mint?: () => string, withHelp = false, friendRepairWeightsBps?: number[], friendHelp?: { visibleBotCount: number; damagedBuildingsPerBot: number; dailyReset?: boolean }) {
   const store = new Memory();
   let now = today;
   const distances = new Map([[a,'30.0001'],[b,'20'],[bot,'20']]);
@@ -179,19 +179,37 @@ describe('Friend help cycle', () => {
     expect(await f.store.get(playerKey(a, 'WALLET'))).toMatchObject({ energy: 52, version: 2 });
   });
 
-  it('honors the disabled setting and caps enabled fallback at one bot with three damaged buildings', async () => {
+  it('honors the configured number of bots and damaged buildings', async () => {
     const hidden = fixture(undefined, true, undefined, { visibleBotCount: 0, damagedBuildingsPerBot: 3 });
     expect((await hidden.api(a, 'GET /friends/help')).entries).toEqual([]);
     await expect(hidden.api(a, 'GET /friends/help/visit', { targetId: bot }))
       .rejects.toMatchObject({ code: 'FRIEND_HELP_BOT_UNAVAILABLE' });
     const listed = fixture(undefined, true, undefined, { visibleBotCount: 2, damagedBuildingsPerBot: 4 });
     const list = await listed.api(a, 'GET /friends/help');
-    expect(list.entries).toEqual([helperBotTarget]);
+    expect(list.entries).toMatchObject([{targetId: bot, damagedBuildingCount: 4},
+      {targetId: 'bot-player_1002', damagedBuildingCount: 4}]);
     const village = await listed.api(a, 'GET /friends/help/visit', { targetId: bot });
-    expect(village).toMatchObject({ friend: { id: bot }, levels: [2, 2, 2, 3, 3] });
-    expect(village.repairs).toHaveLength(3);
-    await expect(listed.api(a, 'GET /friends/help/visit', { targetId: 'bot-player_1002' }))
+    expect(village).toMatchObject({ friend: { id: bot }, levels: [2, 2, 2, 2, 3] });
+    expect(village.repairs).toHaveLength(4);
+    await expect(listed.api(a, 'GET /friends/help/visit', { targetId: 'bot-player_1003' }))
       .rejects.toMatchObject({ code: 'FRIEND_HELP_BOT_UNAVAILABLE' });
+  });
+
+  it('restores configured bot damage at UTC midnight and keeps repair history per bot', async () => {
+    const f = fixture(undefined, true, undefined, { visibleBotCount: 2, damagedBuildingsPerBot: 1, dailyReset: true });
+    const wallet = playerKey(a, 'WALLET');
+    f.store.rows.set(key(wallet), { ...wallet, ...newSave().wallet });
+    const nextMidnight = Date.parse(new Date(f.clock()).toISOString().slice(0, 10)) + 86_400_000;
+    f.tick(nextMidnight - f.clock() - 1);
+    const body = { targetId: bot, requestId: randomUUID() };
+    const first = await f.api(a, 'POST /friends/help/repair', {}, body);
+    expect((await f.api(a, 'GET /friends/help')).entries)
+      .toMatchObject([{ targetId: 'bot-player_1002', damagedBuildingCount: 1 }]);
+    f.tick(1);
+    expect((await f.api(a, 'GET /friends/help')).entries).toHaveLength(2);
+    expect(await f.api(a, 'POST /friends/help/repair', {}, body)).toEqual(first);
+    await f.api(a, 'POST /friends/help/repair', {}, { ...body, requestId: randomUUID() });
+    expect((await f.api(a, 'GET /friends/help')).entries).toHaveLength(1);
   });
 
   it('preserves excess clovers during reads and spending and restarts recharge only below five', async () => {
@@ -250,6 +268,8 @@ describe('Friend help cycle', () => {
     expect(await f.api(player, 'GET /friends/help')).toMatchObject({entries: [], clover: {remaining: 2}});
     expect(await f.api(player, 'GET /friends/help/visit', {targetId}))
       .toMatchObject({repairs: [], levels: [3, 3, 3, 3, 3], clover: {remaining: 2}});
+    f.tick(86_400_000);
+    expect((await f.api(player, 'GET /friends/help')).entries).toEqual([]);
     expect(await f.store.get(playerKey(targetId, 'PROGRESS'))).toBeUndefined();
   });
 
@@ -270,8 +290,7 @@ describe('Friend help cycle', () => {
     }
 
     const first = await f.api(a, 'GET /friends/help', {limit: 1});
-    expect(first.entries).toMatchObject([{targetId: eligibleIds[0], type: 'PLAYER'}]);
-    expect(first.entries).toHaveLength(1);
+    expect(first.entries).toMatchObject([{targetId: eligibleIds[0], type: 'PLAYER'}, helperBotTarget]);
     const second = await f.api(a, 'GET /friends/help', {limit: 1, cursor: first.nextCursor});
     expect(second.entries).toMatchObject([{targetId: eligibleIds[1], type: 'PLAYER'}]);
     expect(second.entries).toHaveLength(1);
@@ -437,7 +456,7 @@ describe('Friend help cycle', () => {
     const f = await helpFixture(1);
     const elapsed = hours * 60 * 60 * 1000;
     f.tick(elapsed);
-    expect((await f.api(a,'GET /friends/help')).entries).toMatchObject([{targetId:b,damagedBuildingCount:1}]);
+    expect((await f.api(a,'GET /friends/help')).entries).toMatchObject([{targetId:b,damagedBuildingCount:1}, helperBotTarget]);
     expect((await f.visit()).repairs).toMatchObject([{eligible:true}]);
     const {event} = await f.repair();
     expect(event.occurredAt).toBe(new Date(today + elapsed).toISOString());
@@ -467,7 +486,7 @@ describe('Friend help cycle', () => {
     await expect(f.repair()).rejects.toMatchObject({code:'NO_HELP_ELIGIBLE_DAMAGE'});
 
     updateDamage({worldRunId:damage.worldRunId,village:damage.village,buildings:{'building-1':'3'}});
-    expect((await f.api(a,'GET /friends/help')).entries).toMatchObject([{damagedBuildingCount:1}]);
+    expect((await f.api(a,'GET /friends/help')).entries).toMatchObject([{targetId:b,damagedBuildingCount:1}, helperBotTarget]);
     expect((await f.visit()).repairs).toMatchObject([{attackId:'3',eligible:true}]);
     const second = await f.repair();
     expect(second.event).toMatchObject({attackId:'3',savedYP:first.event.savedYP});
