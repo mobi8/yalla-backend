@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "environment": "dev",
-  "version": "localization-v1",
+  "version": "localization-v3",
   "data": {
     "languages": {
       "en": {
@@ -324,7 +324,7 @@
           "es-419": "Regalos diarios",
           "id": "Hadiah Harian",
           "tr": "Günlük Hediyeler",
-          "ko": "출석 선물",
+          "ko": "일일 선물",
           "ja": "デイリーギフト",
           "de": "Tagesgeschenke",
           "fr": "Cadeaux du jour"
@@ -468,16 +468,16 @@
       "feature.referral": {
         "category": "feature",
         "copy": {
-          "en": "Invite Friends",
-          "ru": "Пригласить друзей",
-          "pt-BR": "Convidar amigos",
-          "es-419": "Invitar amigos",
-          "id": "Undang Teman",
-          "tr": "Arkadaş Davet Et",
-          "ko": "친구 초대",
-          "ja": "友だちを招待",
-          "de": "Freunde einladen",
-          "fr": "Inviter des amis"
+          "en": "Invite",
+          "ru": "Пригласить",
+          "pt-BR": "Convidar",
+          "es-419": "Invitar",
+          "id": "Undang",
+          "tr": "Davet Et",
+          "ko": "초대",
+          "ja": "招待",
+          "de": "Einladen",
+          "fr": "Inviter"
         }
       },
       "feature.ranking": {
@@ -4018,6 +4018,2976 @@
           "ja": "コスチュームギフト",
           "de": "Kostümgeschenke",
           "fr": "Cadeaux costumes"
+        }
+      },
+      "camel.yalla": {
+        "category": "camel",
+        "copy": {
+          "en": "Yalla!",
+          "ru": "Yalla!",
+          "pt-BR": "Yalla!",
+          "es-419": "Yalla!",
+          "id": "Yalla!",
+          "tr": "Yalla!",
+          "ko": "Yalla!",
+          "ja": "Yalla!",
+          "de": "Yalla!",
+          "fr": "Yalla!"
+        }
+      },
+      "camel.habibi": {
+        "category": "camel",
+        "copy": {
+          "en": "Habibi!",
+          "ru": "Habibi!",
+          "pt-BR": "Habibi!",
+          "es-419": "Habibi!",
+          "id": "Habibi!",
+          "tr": "Habibi!",
+          "ko": "Habibi!",
+          "ja": "Habibi!",
+          "de": "Habibi!",
+          "fr": "Habibi!"
+        }
+      },
+      "camel.greeting": {
+        "category": "camel",
+        "copy": {
+          "en": "{yalla}\n<color=#A31308>{habibi}</color>",
+          "ru": "{yalla}\n<color=#A31308>{habibi}</color>",
+          "pt-BR": "{yalla}\n<color=#A31308>{habibi}</color>",
+          "es-419": "{yalla}\n<color=#A31308>{habibi}</color>",
+          "id": "{yalla}\n<color=#A31308>{habibi}</color>",
+          "tr": "{yalla}\n<color=#A31308>{habibi}</color>",
+          "ko": "{yalla}\n<color=#A31308>{habibi}</color>",
+          "ja": "{yalla}\n<color=#A31308>{habibi}</color>",
+          "de": "{yalla}\n<color=#A31308>{habibi}</color>",
+          "fr": "{yalla}\n<color=#A31308>{habibi}</color>"
+        }
+      },
+      "camel.pick_color": {
+        "category": "camel",
+        "copy": {
+          "en": "Pick a\n<color=#A31308>Color!</color>",
+          "ru": "Выбери\n<color=#A31308>цвет!</color>",
+          "pt-BR": "Escolha\n<color=#A31308>uma cor!</color>",
+          "es-419": "¡Elige\n<color=#A31308>un color!</color>",
+          "id": "Pilih\n<color=#A31308>warna!</color>",
+          "tr": "Bir renk\n<color=#A31308>seç!</color>",
+          "ko": "색을\n<color=#A31308>골라요!</color>",
+          "ja": "色を\n<color=#A31308>選んでね！</color>",
+          "de": "Wähle\n<color=#A31308>eine Farbe!</color>",
+          "fr": "Choisis\n<color=#A31308>une couleur !</color>"
+        }
+      },
+      "camel.oops": {
+        "category": "camel",
+        "copy": {
+          "en": "<color=#82150D>Oops!</color>",
+          "ru": "<color=#82150D>Упс!</color>",
+          "pt-BR": "<color=#82150D>Ops!</color>",
+          "es-419": "<color=#82150D>¡Ups!</color>",
+          "id": "<color=#82150D>Ups!</color>",
+          "tr": "<color=#82150D>Eyvah!</color>",
+          "ko": "<color=#82150D>앗!</color>",
+          "ja": "<color=#82150D>あっ！</color>",
+          "de": "<color=#82150D>Ups!</color>",
+          "fr": "<color=#82150D>Oups !</color>"
+        }
+      },
+      "camel.yay": {
+        "category": "camel",
+        "copy": {
+          "en": "<size=138%><b><color=#FFD46A>YAY!</color></b></size>",
+          "ru": "<size=138%><b><color=#FFD46A>УРА!</color></b></size>",
+          "pt-BR": "<size=138%><b><color=#FFD46A>OBA!</color></b></size>",
+          "es-419": "<size=138%><b><color=#FFD46A>¡GENIAL!</color></b></size>",
+          "id": "<size=138%><b><color=#FFD46A>HORE!</color></b></size>",
+          "tr": "<size=138%><b><color=#FFD46A>YAŞASIN!</color></b></size>",
+          "ko": "<size=138%><b><color=#FFD46A>와!</color></b></size>",
+          "ja": "<size=138%><b><color=#FFD46A>やった！</color></b></size>",
+          "de": "<size=138%><b><color=#FFD46A>JUHU!</color></b></size>",
+          "fr": "<size=138%><b><color=#FFD46A>OUAIS !</color></b></size>"
+        }
+      },
+      "reward.save_error": {
+        "category": "reward",
+        "copy": {
+          "en": "Could not save reward. Please retry.",
+          "ru": "Не удалось сохранить награду. Попробуй ещё раз.",
+          "pt-BR": "Não foi possível salvar o prêmio. Tente de novo.",
+          "es-419": "No se pudo guardar el premio. Inténtalo de nuevo.",
+          "id": "Hadiah gagal disimpan. Coba lagi.",
+          "tr": "Ödül kaydedilemedi. Tekrar dene.",
+          "ko": "보상을 저장하지 못했어요. 다시 시도해 주세요.",
+          "ja": "報酬を保存できませんでした。もう一度お試しください。",
+          "de": "Belohnung konnte nicht gespeichert werden. Versuche es erneut.",
+          "fr": "Impossible d’enregistrer la récompense. Réessaie."
+        }
+      },
+      "common.confirming": {
+        "category": "common",
+        "copy": {
+          "en": "Confirming…",
+          "ru": "Подтверждение…",
+          "pt-BR": "Confirmando…",
+          "es-419": "Confirmando…",
+          "id": "Mengonfirmasi…",
+          "tr": "Onaylanıyor…",
+          "ko": "확인 중…",
+          "ja": "確認中…",
+          "de": "Wird bestätigt …",
+          "fr": "Confirmation…"
+        }
+      },
+      "common.confirm_error": {
+        "category": "common",
+        "copy": {
+          "en": "Unable to confirm",
+          "ru": "Не удалось подтвердить",
+          "pt-BR": "Não foi possível confirmar",
+          "es-419": "No se pudo confirmar",
+          "id": "Gagal mengonfirmasi",
+          "tr": "Onaylanamadı",
+          "ko": "확인할 수 없어요",
+          "ja": "確認できません",
+          "de": "Bestätigung fehlgeschlagen",
+          "fr": "Confirmation impossible"
+        }
+      },
+      "common.tap_retry": {
+        "category": "common",
+        "copy": {
+          "en": "Tap {action} to retry",
+          "ru": "Нажми «{action}» для повтора",
+          "pt-BR": "Toque em {action} para tentar de novo",
+          "es-419": "Toca {action} para reintentar",
+          "id": "Ketuk {action} untuk coba lagi",
+          "tr": "Tekrar denemek için {action} düğmesine dokun",
+          "ko": "{action} 버튼을 눌러 다시 시도하세요",
+          "ja": "{action}をタップして再試行",
+          "de": "Tippe auf {action}, um es erneut zu versuchen",
+          "fr": "Touche {action} pour réessayer"
+        }
+      },
+      "common.close_error": {
+        "category": "common",
+        "copy": {
+          "en": "Could not close. Please retry.",
+          "ru": "Не удалось закрыть. Попробуй ещё раз.",
+          "pt-BR": "Não foi possível fechar. Tente de novo.",
+          "es-419": "No se pudo cerrar. Inténtalo de nuevo.",
+          "id": "Gagal menutup. Coba lagi.",
+          "tr": "Kapatılamadı. Tekrar dene.",
+          "ko": "닫을 수 없어요. 다시 시도해 주세요.",
+          "ja": "閉じられませんでした。再試行してください。",
+          "de": "Schließen fehlgeschlagen. Versuche es erneut.",
+          "fr": "Impossible de fermer. Réessaie."
+        }
+      },
+      "common.processing": {
+        "category": "common",
+        "copy": {
+          "en": "Processing…",
+          "ru": "Обработка…",
+          "pt-BR": "Processando…",
+          "es-419": "Procesando…",
+          "id": "Memproses…",
+          "tr": "İşleniyor…",
+          "ko": "처리 중…",
+          "ja": "処理中…",
+          "de": "Wird verarbeitet …",
+          "fr": "Traitement…"
+        }
+      },
+      "energy.pack_limit": {
+        "category": "energy",
+        "copy": {
+          "en": "Energy balance cannot fit another pack.",
+          "ru": "Нет места для нового набора энергии.",
+          "pt-BR": "Não cabe outro pacote de energia.",
+          "es-419": "No hay espacio para otro paquete de energía.",
+          "id": "Tidak muat satu paket energi lagi.",
+          "tr": "Bir enerji paketi daha sığmıyor.",
+          "ko": "에너지 팩을 더 충전할 수 없어요.",
+          "ja": "エナジーパックをこれ以上追加できません。",
+          "de": "Ein weiteres Energiepaket passt nicht mehr.",
+          "fr": "Pas assez de place pour un autre pack d’énergie."
+        }
+      },
+      "energy.not_enough": {
+        "category": "energy",
+        "copy": {
+          "en": "Not enough energy.",
+          "ru": "Не хватает энергии.",
+          "pt-BR": "Energia insuficiente.",
+          "es-419": "Te falta energía.",
+          "id": "Energi tidak cukup.",
+          "tr": "Yeterli enerji yok.",
+          "ko": "에너지가 부족해요.",
+          "ja": "エナジーが足りません。",
+          "de": "Nicht genug Energie.",
+          "fr": "Tu manques d’énergie."
+        }
+      },
+      "energy.refill": {
+        "category": "energy",
+        "copy": {
+          "en": "Refill Energy",
+          "ru": "Пополнить энергию",
+          "pt-BR": "Recarregar Energia",
+          "es-419": "Recargar Energía",
+          "id": "Isi Ulang Energi",
+          "tr": "Enerji Doldur",
+          "ko": "에너지 충전",
+          "ja": "エナジー補充",
+          "de": "Energie auffüllen",
+          "fr": "Recharger l’énergie"
+        }
+      },
+      "energy.diamond_cost": {
+        "category": "energy",
+        "copy": {
+          "en": "{amount} Diamond",
+          "ru": "Алмазы: {amount}",
+          "pt-BR": "Diamantes: {amount}",
+          "es-419": "Diamantes: {amount}",
+          "id": "Berlian: {amount}",
+          "tr": "{amount} Elmas",
+          "ko": "다이아 {amount}개",
+          "ja": "ダイヤ {amount}",
+          "de": "Diamanten: {amount}",
+          "fr": "Diamants : {amount}"
+        }
+      },
+      "shop.not_enough_diamonds": {
+        "category": "shop",
+        "copy": {
+          "en": "Not enough diamonds.",
+          "ru": "Не хватает алмазов.",
+          "pt-BR": "Diamantes insuficientes.",
+          "es-419": "Te faltan diamantes.",
+          "id": "Berlian tidak cukup.",
+          "tr": "Yeterli elmas yok.",
+          "ko": "다이아가 부족해요.",
+          "ja": "ダイヤが足りません。",
+          "de": "Nicht genug Diamanten.",
+          "fr": "Tu manques de diamants."
+        }
+      },
+      "shop.loading_products": {
+        "category": "shop",
+        "copy": {
+          "en": "Loading products…",
+          "ru": "Загрузка товаров…",
+          "pt-BR": "Carregando produtos…",
+          "es-419": "Cargando productos…",
+          "id": "Memuat produk…",
+          "tr": "Ürünler yükleniyor…",
+          "ko": "상품을 불러오는 중…",
+          "ja": "商品を読み込み中…",
+          "de": "Angebote werden geladen …",
+          "fr": "Chargement des offres…"
+        }
+      },
+      "shop.load_error": {
+        "category": "shop",
+        "copy": {
+          "en": "Unable to load products. Reopen Shop to retry.",
+          "ru": "Не удалось загрузить товары. Открой магазин снова.",
+          "pt-BR": "Não foi possível carregar os produtos. Abra a loja de novo.",
+          "es-419": "No se pudieron cargar los productos. Reabre la tienda.",
+          "id": "Produk gagal dimuat. Buka toko lagi.",
+          "tr": "Ürünler yüklenemedi. Mağazayı tekrar aç.",
+          "ko": "상품을 불러올 수 없어요. 상점을 다시 열어 주세요.",
+          "ja": "商品を読み込めません。ショップを開き直してください。",
+          "de": "Angebote konnten nicht geladen werden. Öffne den Shop erneut.",
+          "fr": "Impossible de charger les offres. Rouvre la boutique."
+        }
+      },
+      "shop.waiting_purchase": {
+        "category": "shop",
+        "copy": {
+          "en": "Waiting for purchase result…",
+          "ru": "Ожидаем результат покупки…",
+          "pt-BR": "Aguardando a confirmação da compra…",
+          "es-419": "Esperando el resultado de la compra…",
+          "id": "Menunggu hasil pembelian…",
+          "tr": "Satın alma sonucu bekleniyor…",
+          "ko": "구매 결과를 기다리는 중…",
+          "ja": "購入結果を確認中…",
+          "de": "Kaufergebnis wird abgewartet …",
+          "fr": "En attente du résultat de l’achat…"
+        }
+      },
+      "shop.purchase_failed": {
+        "category": "shop",
+        "copy": {
+          "en": "Purchase failed. Please try again.",
+          "ru": "Покупка не удалась. Попробуй ещё раз.",
+          "pt-BR": "A compra falhou. Tente de novo.",
+          "es-419": "La compra falló. Inténtalo de nuevo.",
+          "id": "Pembelian gagal. Coba lagi.",
+          "tr": "Satın alma başarısız. Tekrar dene.",
+          "ko": "구매하지 못했어요. 다시 시도해 주세요.",
+          "ja": "購入に失敗しました。もう一度お試しください。",
+          "de": "Kauf fehlgeschlagen. Versuche es erneut.",
+          "fr": "L’achat a échoué. Réessaie."
+        }
+      },
+      "friends.gifts_unavailable": {
+        "category": "friends",
+        "copy": {
+          "en": "Gifts are unavailable. Try again.",
+          "ru": "Подарки недоступны. Попробуй ещё раз.",
+          "pt-BR": "Presentes indisponíveis. Tente de novo.",
+          "es-419": "Regalos no disponibles. Inténtalo de nuevo.",
+          "id": "Hadiah tidak tersedia. Coba lagi.",
+          "tr": "Hediyeler kullanılamıyor. Tekrar dene.",
+          "ko": "선물을 이용할 수 없어요. 다시 시도해 주세요.",
+          "ja": "ギフトを利用できません。再試行してください。",
+          "de": "Geschenke sind nicht verfügbar. Versuche es erneut.",
+          "fr": "Cadeaux indisponibles. Réessaie."
+        }
+      },
+      "friends.open_gifts_error": {
+        "category": "friends",
+        "copy": {
+          "en": "Could not open Gifts. Try again.",
+          "ru": "Не удалось открыть подарки. Попробуй ещё раз.",
+          "pt-BR": "Não foi possível abrir os presentes. Tente de novo.",
+          "es-419": "No se pudieron abrir los regalos. Inténtalo de nuevo.",
+          "id": "Hadiah gagal dibuka. Coba lagi.",
+          "tr": "Hediyeler açılamadı. Tekrar dene.",
+          "ko": "선물 화면을 열지 못했어요. 다시 시도해 주세요.",
+          "ja": "ギフトを開けませんでした。再試行してください。",
+          "de": "Geschenke konnten nicht geöffnet werden. Versuche es erneut.",
+          "fr": "Impossible d’ouvrir les cadeaux. Réessaie."
+        }
+      },
+      "friends.invalid_clipboard": {
+        "category": "friends",
+        "copy": {
+          "en": "Clipboard does not contain a friend code.",
+          "ru": "В буфере обмена нет кода друга.",
+          "pt-BR": "Não há código de amigo na área de transferência.",
+          "es-419": "No hay un código de amigo en el portapapeles.",
+          "id": "Tidak ada kode teman di papan klip.",
+          "tr": "Panoda arkadaş kodu yok.",
+          "ko": "클립보드에 친구 코드가 없어요.",
+          "ja": "クリップボードにフレンドコードがありません。",
+          "de": "In der Zwischenablage ist kein Freundescode.",
+          "fr": "Le presse-papiers ne contient aucun code ami."
+        }
+      },
+      "friends.enter_code": {
+        "category": "friends",
+        "copy": {
+          "en": "Enter a code like {example}.",
+          "ru": "Введи код, например {example}.",
+          "pt-BR": "Digite um código como {example}.",
+          "es-419": "Ingresa un código como {example}.",
+          "id": "Masukkan kode seperti {example}.",
+          "tr": "{example} gibi bir kod gir.",
+          "ko": "{example} 형식의 코드를 입력하세요.",
+          "ja": "{example}のようなコードを入力してください。",
+          "de": "Gib einen Code wie {example} ein.",
+          "fr": "Saisis un code comme {example}."
+        }
+      },
+      "friends.empty": {
+        "category": "friends",
+        "copy": {
+          "en": "No friends yet",
+          "ru": "Друзей пока нет",
+          "pt-BR": "Você ainda não tem amigos",
+          "es-419": "Aún no tienes amigos",
+          "id": "Belum ada teman",
+          "tr": "Henüz arkadaş yok",
+          "ko": "아직 친구가 없어요",
+          "ja": "フレンドはまだいません",
+          "de": "Noch keine Freunde",
+          "fr": "Aucun ami pour l’instant"
+        }
+      },
+      "friends.invite_loading": {
+        "category": "friends",
+        "copy": {
+          "en": "Loading invite…",
+          "ru": "Загрузка приглашения…",
+          "pt-BR": "Carregando convite…",
+          "es-419": "Cargando invitación…",
+          "id": "Memuat undangan…",
+          "tr": "Davet yükleniyor…",
+          "ko": "초대장을 불러오는 중…",
+          "ja": "招待を読み込み中…",
+          "de": "Einladung wird geladen …",
+          "fr": "Chargement de l’invitation…"
+        }
+      },
+      "friends.qr_error": {
+        "category": "friends",
+        "copy": {
+          "en": "QR unavailable",
+          "ru": "QR-код недоступен",
+          "pt-BR": "Código QR indisponível",
+          "es-419": "Código QR no disponible",
+          "id": "Kode QR tidak tersedia",
+          "tr": "QR kodu kullanılamıyor",
+          "ko": "QR 코드를 불러올 수 없어요",
+          "ja": "QRコードを取得できません",
+          "de": "QR-Code nicht verfügbar",
+          "fr": "Code QR indisponible"
+        }
+      },
+      "costume.update_error": {
+        "category": "costume",
+        "copy": {
+          "en": "Could not update costume. Try again.",
+          "ru": "Не удалось сменить костюм. Попробуй ещё раз.",
+          "pt-BR": "Não foi possível atualizar o traje. Tente de novo.",
+          "es-419": "No se pudo cambiar el disfraz. Inténtalo de nuevo.",
+          "id": "Kostum gagal diperbarui. Coba lagi.",
+          "tr": "Kostüm değiştirilemedi. Tekrar dene.",
+          "ko": "코스튬을 변경하지 못했어요. 다시 시도해 주세요.",
+          "ja": "コスチュームを変更できませんでした。再試行してください。",
+          "de": "Kostüm konnte nicht geändert werden. Versuche es erneut.",
+          "fr": "Impossible de changer de costume. Réessaie."
+        }
+      },
+      "jackpot.spin_error": {
+        "category": "jackpot",
+        "copy": {
+          "en": "Could not save spin. Try again.",
+          "ru": "Не удалось сохранить вращение. Попробуй ещё раз.",
+          "pt-BR": "Não foi possível salvar o giro. Tente de novo.",
+          "es-419": "No se pudo guardar el giro. Inténtalo de nuevo.",
+          "id": "Putaran gagal disimpan. Coba lagi.",
+          "tr": "Çevirme kaydedilemedi. Tekrar dene.",
+          "ko": "룰렛 결과를 저장하지 못했어요. 다시 시도해 주세요.",
+          "ja": "スピンを保存できませんでした。再試行してください。",
+          "de": "Dreh konnte nicht gespeichert werden. Versuche es erneut.",
+          "fr": "Impossible d’enregistrer le tour. Réessaie."
+        }
+      },
+      "jackpot.saved_retry": {
+        "category": "jackpot",
+        "copy": {
+          "en": "Reward saved. Tap Spin to retry.",
+          "ru": "Награда сохранена. Нажми «Крутить» для повтора.",
+          "pt-BR": "Prêmio salvo. Toque em Girar para tentar de novo.",
+          "es-419": "Premio guardado. Toca Girar para reintentar.",
+          "id": "Hadiah tersimpan. Ketuk Putar untuk coba lagi.",
+          "tr": "Ödül kaydedildi. Tekrar denemek için Çevir’e dokun.",
+          "ko": "보상을 저장했어요. 돌리기를 눌러 다시 시도하세요.",
+          "ja": "報酬を保存しました。「回す」をタップして再試行。",
+          "de": "Belohnung gespeichert. Tippe auf Drehen, um es erneut zu versuchen.",
+          "fr": "Récompense enregistrée. Touche Tourner pour réessayer."
+        }
+      },
+      "shelter.repair_result_error": {
+        "category": "shelter",
+        "copy": {
+          "en": "Could not read the repair result. Tap to retry.",
+          "ru": "Не удалось получить результат ремонта. Нажми для повтора.",
+          "pt-BR": "Não foi possível ver o resultado do conserto. Toque para tentar de novo.",
+          "es-419": "No se pudo consultar el resultado de la reparación. Toca para reintentar.",
+          "id": "Hasil perbaikan gagal dimuat. Ketuk untuk coba lagi.",
+          "tr": "Onarım sonucu alınamadı. Tekrar denemek için dokun.",
+          "ko": "수리 결과를 불러오지 못했어요. 탭해 다시 시도하세요.",
+          "ja": "修理結果を取得できません。タップして再試行。",
+          "de": "Reparaturergebnis nicht verfügbar. Tippe zum Wiederholen.",
+          "fr": "Résultat de la réparation indisponible. Touche pour réessayer."
+        }
+      },
+      "shelter.help_result_error": {
+        "category": "shelter",
+        "copy": {
+          "en": "Could not show the result. Tap Help to retry.",
+          "ru": "Не удалось показать результат. Нажми «Помочь» для повтора.",
+          "pt-BR": "Não foi possível mostrar o resultado. Toque em Ajudar para tentar de novo.",
+          "es-419": "No se pudo mostrar el resultado. Toca Ayudar para reintentar.",
+          "id": "Hasil gagal ditampilkan. Ketuk Bantu untuk coba lagi.",
+          "tr": "Sonuç gösterilemedi. Tekrar denemek için Yardım Et’e dokun.",
+          "ko": "결과를 표시할 수 없어요. 도움을 눌러 다시 시도하세요.",
+          "ja": "結果を表示できません。「手伝う」をタップして再試行。",
+          "de": "Ergebnis nicht verfügbar. Tippe auf Helfen, um es erneut zu versuchen.",
+          "fr": "Résultat indisponible. Touche Aider pour réessayer."
+        }
+      },
+      "world.distance_left": {
+        "category": "world",
+        "copy": {
+          "en": "{distance} m to go",
+          "ru": "Осталось {distance} м",
+          "pt-BR": "Faltam {distance} m",
+          "es-419": "Faltan {distance} m",
+          "id": "{distance} m lagi",
+          "tr": "{distance} m kaldı",
+          "ko": "{distance}m 남음",
+          "ja": "あと{distance} m",
+          "de": "Noch {distance} m",
+          "fr": "Encore {distance} m"
+        }
+      },
+      "world.distance_value": {
+        "category": "world",
+        "copy": {
+          "en": "Distance: {distance}",
+          "ru": "Дистанция: {distance}",
+          "pt-BR": "Distância: {distance}",
+          "es-419": "Distancia: {distance}",
+          "id": "Jarak: {distance}",
+          "tr": "Mesafe: {distance}",
+          "ko": "이동 거리: {distance}",
+          "ja": "移動距離：{distance}",
+          "de": "Strecke: {distance}",
+          "fr": "Distance : {distance}"
+        }
+      },
+      "world.unavailable": {
+        "category": "world",
+        "copy": {
+          "en": "World unavailable",
+          "ru": "Мир недоступен",
+          "pt-BR": "Mundo indisponível",
+          "es-419": "Mundo no disponible",
+          "id": "Dunia tidak tersedia",
+          "tr": "Dünya kullanılamıyor",
+          "ko": "이용할 수 없는 월드",
+          "ja": "ワールドを利用できません",
+          "de": "Welt nicht verfügbar",
+          "fr": "Monde indisponible"
+        }
+      },
+      "drop.entry_error": {
+        "category": "drop",
+        "copy": {
+          "en": "Could not save entry. No session started.",
+          "ru": "Не удалось сохранить вход. Игра не началась.",
+          "pt-BR": "Não foi possível salvar a entrada. A partida não começou.",
+          "es-419": "No se pudo guardar la entrada. No se inició la partida.",
+          "id": "Entri gagal disimpan. Sesi belum dimulai.",
+          "tr": "Giriş kaydedilemedi. Oturum başlamadı.",
+          "ko": "입장을 저장하지 못했어요. 게임은 시작되지 않았어요.",
+          "ja": "入場を保存できませんでした。ゲームは開始されていません。",
+          "de": "Eintritt nicht gespeichert. Die Runde wurde nicht gestartet.",
+          "fr": "Entrée non enregistrée. La partie n’a pas commencé."
+        }
+      },
+      "drop.unavailable": {
+        "category": "drop",
+        "copy": {
+          "en": "Game is unavailable.",
+          "ru": "Игра недоступна.",
+          "pt-BR": "Jogo indisponível.",
+          "es-419": "Juego no disponible.",
+          "id": "Game tidak tersedia.",
+          "tr": "Oyun kullanılamıyor.",
+          "ko": "게임을 이용할 수 없어요.",
+          "ja": "ゲームを利用できません。",
+          "de": "Spiel nicht verfügbar.",
+          "fr": "Jeu indisponible."
+        }
+      },
+      "friends.request_sent": {
+        "category": "friends",
+        "copy": {
+          "en": "Friend request sent",
+          "ru": "Запрос отправлен",
+          "pt-BR": "Pedido de amizade enviado",
+          "es-419": "Solicitud de amistad enviada",
+          "id": "Permintaan teman terkirim",
+          "tr": "Arkadaşlık isteği gönderildi",
+          "ko": "친구 요청을 보냈어요",
+          "ja": "フレンド申請を送りました",
+          "de": "Freundschaftsanfrage gesendet",
+          "fr": "Demande d’ami envoyée"
+        }
+      },
+      "friends.already": {
+        "category": "friends",
+        "copy": {
+          "en": "Already friends",
+          "ru": "Вы уже друзья",
+          "pt-BR": "Vocês já são amigos",
+          "es-419": "Ya son amigos",
+          "id": "Sudah berteman",
+          "tr": "Zaten arkadaşsınız",
+          "ko": "이미 친구예요",
+          "ja": "すでにフレンドです",
+          "de": "Ihr seid bereits befreundet",
+          "fr": "Vous êtes déjà amis"
+        }
+      },
+      "friends.request_closed": {
+        "category": "friends",
+        "copy": {
+          "en": "Friend request is no longer pending",
+          "ru": "Запрос больше не ожидает ответа",
+          "pt-BR": "O pedido de amizade já foi resolvido",
+          "es-419": "La solicitud ya no está pendiente",
+          "id": "Permintaan sudah diproses",
+          "tr": "Arkadaşlık isteği artık beklemede değil",
+          "ko": "대기 중인 친구 요청이 아니에요",
+          "ja": "フレンド申請は保留中ではありません",
+          "de": "Anfrage ist nicht mehr offen",
+          "fr": "La demande n’est plus en attente"
+        }
+      },
+      "friends.request_pending": {
+        "category": "friends",
+        "copy": {
+          "en": "Request pending",
+          "ru": "Запрос ожидает ответа",
+          "pt-BR": "Pedido pendente",
+          "es-419": "Solicitud pendiente",
+          "id": "Permintaan tertunda",
+          "tr": "İstek beklemede",
+          "ko": "요청 대기 중",
+          "ja": "申請保留中",
+          "de": "Anfrage offen",
+          "fr": "Demande en attente"
+        }
+      },
+      "friends.request_duplicate": {
+        "category": "friends",
+        "copy": {
+          "en": "Request already pending",
+          "ru": "Запрос уже отправлен",
+          "pt-BR": "Já há um pedido pendente",
+          "es-419": "Ya hay una solicitud pendiente",
+          "id": "Sudah ada permintaan tertunda",
+          "tr": "Zaten bekleyen bir istek var",
+          "ko": "이미 대기 중인 요청이 있어요",
+          "ja": "すでに送信済みの申請があります",
+          "de": "Anfrage ist bereits offen",
+          "fr": "Une demande est déjà en attente"
+        }
+      },
+      "friends.your_code": {
+        "category": "friends",
+        "copy": {
+          "en": "Your friend code",
+          "ru": "Твой код друга",
+          "pt-BR": "Seu código de amigo",
+          "es-419": "Tu código de amigo",
+          "id": "Kode temanmu",
+          "tr": "Arkadaş kodun",
+          "ko": "내 친구 코드",
+          "ja": "自分のフレンドコード",
+          "de": "Dein Freundescode",
+          "fr": "Ton code ami"
+        }
+      },
+      "friends.found": {
+        "category": "friends",
+        "copy": {
+          "en": "Friend code found",
+          "ru": "Код друга найден",
+          "pt-BR": "Código de amigo encontrado",
+          "es-419": "Código de amigo encontrado",
+          "id": "Kode teman ditemukan",
+          "tr": "Arkadaş kodu bulundu",
+          "ko": "친구 코드를 찾았어요",
+          "ja": "フレンドコードが見つかりました",
+          "de": "Freundescode gefunden",
+          "fr": "Code ami trouvé"
+        }
+      },
+      "friends.not_found": {
+        "category": "friends",
+        "copy": {
+          "en": "Friend code not found",
+          "ru": "Код друга не найден",
+          "pt-BR": "Código de amigo não encontrado",
+          "es-419": "No encontramos el código de amigo",
+          "id": "Kode teman tidak ditemukan",
+          "tr": "Arkadaş kodu bulunamadı",
+          "ko": "친구 코드를 찾을 수 없어요",
+          "ja": "フレンドコードが見つかりません",
+          "de": "Freundescode nicht gefunden",
+          "fr": "Code ami introuvable"
+        }
+      },
+      "friends.check_code": {
+        "category": "friends",
+        "copy": {
+          "en": "Check the friend code",
+          "ru": "Проверь код друга",
+          "pt-BR": "Confira o código de amigo",
+          "es-419": "Revisa el código de amigo",
+          "id": "Periksa kode teman",
+          "tr": "Arkadaş kodunu kontrol et",
+          "ko": "친구 코드를 확인해 주세요",
+          "ja": "フレンドコードを確認してください",
+          "de": "Prüfe den Freundescode",
+          "fr": "Vérifie le code ami"
+        }
+      },
+      "friends.player_not_found": {
+        "category": "friends",
+        "copy": {
+          "en": "Player not found.",
+          "ru": "Игрок не найден.",
+          "pt-BR": "Jogador não encontrado.",
+          "es-419": "No encontramos al jugador.",
+          "id": "Pemain tidak ditemukan.",
+          "tr": "Oyuncu bulunamadı.",
+          "ko": "플레이어를 찾을 수 없어요.",
+          "ja": "プレイヤーが見つかりません。",
+          "de": "Spieler nicht gefunden.",
+          "fr": "Joueur introuvable."
+        }
+      },
+      "friends.gift_duplicate": {
+        "category": "friends",
+        "copy": {
+          "en": "You need a duplicate to send this gift.",
+          "ru": "Для подарка нужен дубликат.",
+          "pt-BR": "Você precisa de um item repetido para presentear.",
+          "es-419": "Necesitas un objeto repetido para enviarlo.",
+          "id": "Kamu perlu item duplikat untuk mengirim hadiah ini.",
+          "tr": "Bunu hediye etmek için bir kopya gerekli.",
+          "ko": "중복 아이템만 선물할 수 있어요.",
+          "ja": "重複したアイテムだけ贈れます。",
+          "de": "Zum Verschenken brauchst du ein Duplikat.",
+          "fr": "Il te faut un objet en double pour l’offrir."
+        }
+      },
+      "friends.gift_self": {
+        "category": "friends",
+        "copy": {
+          "en": "You cannot send a gift to yourself.",
+          "ru": "Нельзя дарить подарки себе.",
+          "pt-BR": "Você não pode se enviar um presente.",
+          "es-419": "No puedes enviarte un regalo.",
+          "id": "Kamu tidak bisa mengirim hadiah ke diri sendiri.",
+          "tr": "Kendine hediye gönderemezsin.",
+          "ko": "나에게는 선물할 수 없어요.",
+          "ja": "自分にはギフトを送れません。",
+          "de": "Du kannst dir selbst kein Geschenk senden.",
+          "fr": "Tu ne peux pas t’envoyer un cadeau."
+        }
+      },
+      "friends.gift_retry_original": {
+        "category": "friends",
+        "copy": {
+          "en": "Retry the original gift first.",
+          "ru": "Сначала повтори отправку первого подарка.",
+          "pt-BR": "Tente enviar o primeiro presente novamente.",
+          "es-419": "Vuelve a intentar enviar el primer regalo.",
+          "id": "Coba kirim ulang hadiah sebelumnya dulu.",
+          "tr": "Önce önceki hediyeyi tekrar göndermeyi dene.",
+          "ko": "먼저 이전 선물 보내기를 다시 시도하세요.",
+          "ja": "先に前のギフトの送信を再試行してください。",
+          "de": "Versuche zuerst, das ursprüngliche Geschenk erneut zu senden.",
+          "fr": "Réessaie d’envoyer le premier cadeau."
+        }
+      },
+      "friends.gift_confirm_error": {
+        "category": "friends",
+        "copy": {
+          "en": "Could not confirm the gift. Try again.",
+          "ru": "Не удалось подтвердить подарок. Попробуй ещё раз.",
+          "pt-BR": "Não foi possível confirmar o presente. Tente de novo.",
+          "es-419": "No se pudo confirmar el regalo. Inténtalo de nuevo.",
+          "id": "Hadiah gagal dikonfirmasi. Coba lagi.",
+          "tr": "Hediye onaylanamadı. Tekrar dene.",
+          "ko": "선물을 확인하지 못했어요. 다시 시도해 주세요.",
+          "ja": "ギフトを確認できません。再試行してください。",
+          "de": "Geschenk konnte nicht bestätigt werden. Versuche es erneut.",
+          "fr": "Impossible de confirmer le cadeau. Réessaie."
+        }
+      },
+      "friends.gift_limit": {
+        "category": "friends",
+        "copy": {
+          "en": "Daily gift limit reached.",
+          "ru": "Дневной лимит подарков исчерпан.",
+          "pt-BR": "Limite diário de presentes atingido.",
+          "es-419": "Alcanzaste el límite diario de regalos.",
+          "id": "Batas hadiah harian tercapai.",
+          "tr": "Günlük hediye sınırına ulaştın.",
+          "ko": "오늘 선물 한도에 도달했어요.",
+          "ja": "今日のギフト上限に達しました。",
+          "de": "Tägliches Geschenklimit erreicht.",
+          "fr": "Limite quotidienne de cadeaux atteinte."
+        }
+      },
+      "friends.gifts_loading": {
+        "category": "friends",
+        "copy": {
+          "en": "Loading gifts…",
+          "ru": "Загрузка подарков…",
+          "pt-BR": "Carregando presentes…",
+          "es-419": "Cargando regalos…",
+          "id": "Memuat hadiah…",
+          "tr": "Hediyeler yükleniyor…",
+          "ko": "선물을 불러오는 중…",
+          "ja": "ギフトを読み込み中…",
+          "de": "Geschenke werden geladen …",
+          "fr": "Chargement des cadeaux…"
+        }
+      },
+      "friends.gifts_history_empty": {
+        "category": "friends",
+        "copy": {
+          "en": "No gift history yet!",
+          "ru": "Истории подарков пока нет!",
+          "pt-BR": "Ainda não há histórico de presentes!",
+          "es-419": "¡Todavía no hay historial de regalos!",
+          "id": "Belum ada riwayat hadiah!",
+          "tr": "Henüz hediye geçmişi yok!",
+          "ko": "아직 선물 내역이 없어요!",
+          "ja": "ギフト履歴はまだありません！",
+          "de": "Noch kein Geschenkverlauf!",
+          "fr": "Aucun historique de cadeaux !"
+        }
+      },
+      "friends.gifts_history_error": {
+        "category": "friends",
+        "copy": {
+          "en": "Could not load all gift history. Tap HISTORY to retry.",
+          "ru": "Не удалось загрузить историю подарков. Нажми «История» для повтора.",
+          "pt-BR": "Não foi possível carregar todo o histórico. Toque em Histórico para tentar de novo.",
+          "es-419": "No se pudo cargar todo el historial. Toca Historial para reintentar.",
+          "id": "Riwayat hadiah gagal dimuat. Ketuk Riwayat untuk coba lagi.",
+          "tr": "Hediye geçmişi yüklenemedi. Tekrar denemek için Geçmiş’e dokun.",
+          "ko": "선물 내역을 모두 불러오지 못했어요. 내역을 눌러 다시 시도하세요.",
+          "ja": "ギフト履歴を読み込めませんでした。「履歴」をタップして再試行。",
+          "de": "Geschenkverlauf nicht vollständig geladen. Tippe auf Verlauf, um es erneut zu versuchen.",
+          "fr": "Impossible de charger tout l’historique. Touche Historique pour réessayer."
+        }
+      },
+      "friends.gifts_no_duplicates": {
+        "category": "friends",
+        "copy": {
+          "en": "No extra costumes yet!",
+          "ru": "Пока нет лишних костюмов!",
+          "pt-BR": "Você ainda não tem trajes repetidos!",
+          "es-419": "¡Aún no tienes disfraces repetidos!",
+          "id": "Belum ada kostum duplikat!",
+          "tr": "Henüz fazla kostüm yok!",
+          "ko": "아직 중복 코스튬이 없어요!",
+          "ja": "重複したコスチュームはまだありません！",
+          "de": "Noch keine doppelten Kostüme!",
+          "fr": "Aucun costume en double !"
+        }
+      },
+      "friends.thanks_expired": {
+        "category": "friends",
+        "copy": {
+          "en": "The time to thank this gift has expired.",
+          "ru": "Срок для благодарности истёк.",
+          "pt-BR": "O prazo para agradecer pelo presente acabou.",
+          "es-419": "Terminó el plazo para agradecer este regalo.",
+          "id": "Waktu untuk berterima kasih sudah habis.",
+          "tr": "Bu hediye için teşekkür süresi doldu.",
+          "ko": "선물에 감사 인사를 보낼 수 있는 기간이 끝났어요.",
+          "ja": "ギフトのお礼を送れる期間が終了しました。",
+          "de": "Die Frist zum Bedanken ist abgelaufen.",
+          "fr": "Le délai pour remercier a expiré."
+        }
+      },
+      "friends.thanks_error": {
+        "category": "friends",
+        "copy": {
+          "en": "Could not send thanks for this gift.",
+          "ru": "Не удалось отправить благодарность.",
+          "pt-BR": "Não foi possível agradecer por este presente.",
+          "es-419": "No se pudo enviar el agradecimiento.",
+          "id": "Ucapan terima kasih gagal dikirim.",
+          "tr": "Bu hediye için teşekkür gönderilemedi.",
+          "ko": "감사 인사를 보내지 못했어요.",
+          "ja": "ギフトのお礼を送れませんでした。",
+          "de": "Dank für das Geschenk konnte nicht gesendet werden.",
+          "fr": "Impossible d’envoyer un remerciement pour ce cadeau."
+        }
+      },
+      "referral.refresh_error": {
+        "category": "referral",
+        "copy": {
+          "en": "Unable to refresh rewards. Retrying…",
+          "ru": "Не удалось обновить награды. Повторяем…",
+          "pt-BR": "Não foi possível atualizar os prêmios. Tentando de novo…",
+          "es-419": "No se pudieron actualizar los premios. Reintentando…",
+          "id": "Hadiah gagal diperbarui. Mencoba lagi…",
+          "tr": "Ödüller yenilenemedi. Tekrar deneniyor…",
+          "ko": "보상 정보를 갱신하지 못했어요. 다시 시도 중…",
+          "ja": "報酬を更新できませんでした。再試行中…",
+          "de": "Belohnungen konnten nicht aktualisiert werden. Neuer Versuch …",
+          "fr": "Impossible d’actualiser les récompenses. Nouvelle tentative…"
+        }
+      },
+      "bingo.load_error": {
+        "category": "bingo",
+        "copy": {
+          "en": "Couldn’t load Bingo. Tap to retry.",
+          "ru": "Не удалось загрузить бинго. Нажми для повтора.",
+          "pt-BR": "Não foi possível carregar o bingo. Toque para tentar de novo.",
+          "es-419": "No se pudo cargar el bingo. Toca para reintentar.",
+          "id": "Bingo gagal dimuat. Ketuk untuk coba lagi.",
+          "tr": "Bingo yüklenemedi. Tekrar denemek için dokun.",
+          "ko": "빙고를 불러오지 못했어요. 탭해 다시 시도하세요.",
+          "ja": "ビンゴを読み込めません。タップして再試行。",
+          "de": "Bingo konnte nicht geladen werden. Tippe zum Wiederholen.",
+          "fr": "Impossible de charger le bingo. Touche pour réessayer."
+        }
+      },
+      "shelter.repair": {
+        "category": "shelter",
+        "copy": {
+          "en": "Repair",
+          "ru": "Починить",
+          "pt-BR": "Consertar",
+          "es-419": "Reparar",
+          "id": "Perbaiki",
+          "tr": "Onar",
+          "ko": "수리",
+          "ja": "修理",
+          "de": "Reparieren",
+          "fr": "Réparer"
+        }
+      },
+      "shelter.repaired": {
+        "category": "shelter",
+        "copy": {
+          "en": "Repaired",
+          "ru": "Починено",
+          "pt-BR": "Consertados",
+          "es-419": "Reparados",
+          "id": "Diperbaiki",
+          "tr": "Onarılan",
+          "ko": "수리 완료",
+          "ja": "修理済み",
+          "de": "Repariert",
+          "fr": "Réparés"
+        }
+      },
+      "shelter.saved": {
+        "category": "shelter",
+        "copy": {
+          "en": "Saved",
+          "ru": "Сэкономлено",
+          "pt-BR": "Economia",
+          "es-419": "Ahorro",
+          "id": "Hemat",
+          "tr": "Tasarruf",
+          "ko": "절약",
+          "ja": "節約",
+          "de": "Gespart",
+          "fr": "Économisé"
+        }
+      },
+      "energy.countdown": {
+        "category": "energy",
+        "copy": {
+          "en": "+{amount} Energy in {time}",
+          "ru": "+{amount} энергии через {time}",
+          "pt-BR": "+{amount} de energia em {time}",
+          "es-419": "+{amount} de energía en {time}",
+          "id": "+{amount} energi dalam {time}",
+          "tr": "{time} sonra +{amount} enerji",
+          "ko": "{time} 후 에너지 +{amount}",
+          "ja": "あと{time}でエナジー+{amount}",
+          "de": "+{amount} Energie in {time}",
+          "fr": "+{amount} d’énergie dans {time}"
+        }
+      },
+      "friends.send_count": {
+        "category": "friends",
+        "copy": {
+          "en": "Send ({count})",
+          "ru": "Отправить ({count})",
+          "pt-BR": "Enviar ({count})",
+          "es-419": "Enviar ({count})",
+          "id": "Kirim ({count})",
+          "tr": "Gönder ({count})",
+          "ko": "보내기 ({count})",
+          "ja": "送る（{count}）",
+          "de": "Senden ({count})",
+          "fr": "Envoyer ({count})"
+        }
+      },
+      "bingo.time_left": {
+        "category": "bingo",
+        "copy": {
+          "en": "{time} left",
+          "ru": "Осталось {time}",
+          "pt-BR": "Faltam {time}",
+          "es-419": "Quedan {time}",
+          "id": "Sisa {time}",
+          "tr": "{time} kaldı",
+          "ko": "{time} 남음",
+          "ja": "残り{time}",
+          "de": "Noch {time}",
+          "fr": "Encore {time}"
+        }
+      },
+      "drop.wallet_points": {
+        "category": "drop",
+        "copy": {
+          "en": "YALLA POINT {amount}",
+          "ru": "ОЧКИ YALLA: {amount}",
+          "pt-BR": "PONTOS YALLA {amount}",
+          "es-419": "PUNTOS YALLA {amount}",
+          "id": "POIN YALLA {amount}",
+          "tr": "YALLA PUANI {amount}",
+          "ko": "얄라 포인트 {amount}",
+          "ja": "ヤラポイント {amount}",
+          "de": "YALLA-PUNKTE {amount}",
+          "fr": "POINTS YALLA {amount}"
+        }
+      },
+      "shop.empty": {
+        "category": "shop",
+        "copy": {
+          "en": "No products available.",
+          "ru": "Нет доступных товаров.",
+          "pt-BR": "Nenhum produto disponível.",
+          "es-419": "No hay productos disponibles.",
+          "id": "Tidak ada produk tersedia.",
+          "tr": "Kullanılabilir ürün yok.",
+          "ko": "판매 중인 상품이 없어요.",
+          "ja": "購入できる商品はありません。",
+          "de": "Keine Produkte verfügbar.",
+          "fr": "Aucun produit disponible."
+        }
+      },
+      "shop.prices_unavailable": {
+        "category": "shop",
+        "copy": {
+          "en": "Prices unavailable.",
+          "ru": "Цены недоступны.",
+          "pt-BR": "Preços indisponíveis.",
+          "es-419": "Precios no disponibles.",
+          "id": "Harga tidak tersedia.",
+          "tr": "Fiyatlar kullanılamıyor.",
+          "ko": "가격을 불러올 수 없어요.",
+          "ja": "価格を取得できません。",
+          "de": "Preise nicht verfügbar.",
+          "fr": "Prix indisponibles."
+        }
+      },
+      "shop.cancelled": {
+        "category": "shop",
+        "copy": {
+          "en": "Purchase cancelled.",
+          "ru": "Покупка отменена.",
+          "pt-BR": "Compra cancelada.",
+          "es-419": "Compra cancelada.",
+          "id": "Pembelian dibatalkan.",
+          "tr": "Satın alma iptal edildi.",
+          "ko": "구매를 취소했어요.",
+          "ja": "購入をキャンセルしました。",
+          "de": "Kauf abgebrochen.",
+          "fr": "Achat annulé."
+        }
+      },
+      "shop.success": {
+        "category": "shop",
+        "copy": {
+          "en": "Purchase successful.",
+          "ru": "Покупка прошла успешно.",
+          "pt-BR": "Compra concluída.",
+          "es-419": "Compra exitosa.",
+          "id": "Pembelian berhasil.",
+          "tr": "Satın alma tamamlandı.",
+          "ko": "구매가 완료됐어요.",
+          "ja": "購入が完了しました。",
+          "de": "Kauf erfolgreich.",
+          "fr": "Achat réussi."
+        }
+      },
+      "shop.refunded": {
+        "category": "shop",
+        "copy": {
+          "en": "Purchase refunded.",
+          "ru": "Деньги за покупку возвращены.",
+          "pt-BR": "Compra reembolsada.",
+          "es-419": "Compra reembolsada.",
+          "id": "Pembelian dikembalikan dananya.",
+          "tr": "Satın alma iade edildi.",
+          "ko": "구매가 환불됐어요.",
+          "ja": "購入が返金されました。",
+          "de": "Kauf erstattet.",
+          "fr": "Achat remboursé."
+        }
+      },
+      "shelter.help_energy": {
+        "category": "shelter",
+        "copy": {
+          "en": "Help a friend. Earn Energy!",
+          "ru": "Помоги другу и получи энергию!",
+          "pt-BR": "Ajude um amigo e ganhe energia!",
+          "es-419": "¡Ayuda a un amigo y gana energía!",
+          "id": "Bantu teman, dapatkan energi!",
+          "tr": "Arkadaşına yardım et, enerji kazan!",
+          "ko": "친구를 돕고 에너지를 받으세요!",
+          "ja": "フレンドを助けてエナジーをゲット！",
+          "de": "Hilf einem Freund und verdiene Energie!",
+          "fr": "Aide un ami et gagne de l’énergie !"
+        }
+      },
+      "shelter.no_clover": {
+        "category": "shelter",
+        "copy": {
+          "en": "No Clover available.",
+          "ru": "Нет клевера.",
+          "pt-BR": "Sem trevos disponíveis.",
+          "es-419": "No tienes tréboles.",
+          "id": "Tidak ada semanggi.",
+          "tr": "Yoncan yok.",
+          "ko": "클로버가 없어요.",
+          "ja": "クローバーがありません。",
+          "de": "Kein Klee verfügbar.",
+          "fr": "Aucun trèfle disponible."
+        }
+      },
+      "shelter.no_repairs": {
+        "category": "shelter",
+        "copy": {
+          "en": "No repairs available.",
+          "ru": "Чинить нечего.",
+          "pt-BR": "Nada para consertar.",
+          "es-419": "No hay nada que reparar.",
+          "id": "Tidak ada yang perlu diperbaiki.",
+          "tr": "Onarılacak bir şey yok.",
+          "ko": "수리할 곳이 없어요.",
+          "ja": "修理できる施設がありません。",
+          "de": "Nichts zu reparieren.",
+          "fr": "Rien à réparer."
+        }
+      },
+      "shelter.help_confirm_error": {
+        "category": "shelter",
+        "copy": {
+          "en": "Could not confirm help. Tap to retry.",
+          "ru": "Не удалось подтвердить помощь. Нажми для повтора.",
+          "pt-BR": "Não foi possível confirmar a ajuda. Toque para tentar de novo.",
+          "es-419": "No se pudo confirmar la ayuda. Toca para reintentar.",
+          "id": "Bantuan gagal dikonfirmasi. Ketuk untuk coba lagi.",
+          "tr": "Yardım onaylanamadı. Tekrar denemek için dokun.",
+          "ko": "도움을 확인하지 못했어요. 탭해 다시 시도하세요.",
+          "ja": "お手伝いを確認できません。タップして再試行。",
+          "de": "Hilfe konnte nicht bestätigt werden. Tippe zum Wiederholen.",
+          "fr": "Impossible de confirmer l’aide. Touche pour réessayer."
+        }
+      },
+      "reward.ready": {
+        "category": "reward",
+        "copy": {
+          "en": "Reward ready",
+          "ru": "Награда ждёт",
+          "pt-BR": "Prêmio disponível",
+          "es-419": "Premio disponible",
+          "id": "Hadiah siap",
+          "tr": "Ödül hazır",
+          "ko": "받을 보상이 있어요",
+          "ja": "報酬を受け取れます",
+          "de": "Belohnung verfügbar",
+          "fr": "Récompense disponible"
+        }
+      },
+      "ranking.empty": {
+        "category": "ranking",
+        "copy": {
+          "en": "No ranking yet",
+          "ru": "Рейтинга пока нет",
+          "pt-BR": "Ainda não há ranking",
+          "es-419": "Todavía no hay clasificación",
+          "id": "Belum ada peringkat",
+          "tr": "Henüz sıralama yok",
+          "ko": "아직 랭킹이 없어요",
+          "ja": "ランキングはまだありません",
+          "de": "Noch keine Rangliste",
+          "fr": "Aucun classement pour l’instant"
+        }
+      },
+      "ranking.total": {
+        "category": "ranking",
+        "copy": {
+          "en": "Total Ranking",
+          "ru": "Общий рейтинг",
+          "pt-BR": "Ranking geral",
+          "es-419": "Clasificación general",
+          "id": "Peringkat total",
+          "tr": "Genel sıralama",
+          "ko": "전체 랭킹",
+          "ja": "総合ランキング",
+          "de": "Gesamtrangliste",
+          "fr": "Classement général"
+        }
+      },
+      "bingo.line_count": {
+        "category": "bingo",
+        "copy": {
+          "en": "Lines: {count}",
+          "ru": "Линии: {count}",
+          "pt-BR": "Linhas: {count}",
+          "es-419": "Líneas: {count}",
+          "id": "Baris: {count}",
+          "tr": "Çizgi: {count}",
+          "ko": "빙고 줄: {count}",
+          "ja": "ライン：{count}",
+          "de": "Reihen: {count}",
+          "fr": "Lignes : {count}"
+        }
+      },
+      "referral.friend_count": {
+        "category": "referral",
+        "copy": {
+          "en": "Friends: {count}",
+          "ru": "Друзья: {count}",
+          "pt-BR": "Amigos: {count}",
+          "es-419": "Amigos: {count}",
+          "id": "Teman: {count}",
+          "tr": "Arkadaşlar: {count}",
+          "ko": "친구: {count}명",
+          "ja": "フレンド：{count}人",
+          "de": "Freunde: {count}",
+          "fr": "Amis : {count}"
+        }
+      },
+      "common.play": {
+        "category": "common",
+        "copy": {
+          "en": "Play",
+          "ru": "Играть",
+          "pt-BR": "Jogar",
+          "es-419": "Jugar",
+          "id": "Main",
+          "tr": "Oyna",
+          "ko": "플레이",
+          "ja": "プレイ",
+          "de": "Spielen",
+          "fr": "Jouer"
+        }
+      },
+      "referral.bingo_one": {
+        "category": "referral",
+        "copy": {
+          "en": "3. Complete a Bingo Line",
+          "ru": "3. Соберите линию бинго",
+          "pt-BR": "3. Complete uma linha de bingo",
+          "es-419": "3. Completa una línea de bingo",
+          "id": "3. Selesaikan satu baris Bingo",
+          "tr": "3. Bir Bingo çizgisi tamamla",
+          "ko": "3. 빙고 한 줄 완성하기",
+          "ja": "3. ビンゴを1ラインそろえる",
+          "de": "3. Eine Bingo-Reihe abschließen",
+          "fr": "3. Complète une ligne de bingo"
+        }
+      },
+      "referral.bingo_many": {
+        "category": "referral",
+        "copy": {
+          "en": "3. Complete {count} Bingo Lines",
+          "ru": "3. Соберите линии бинго: {count}",
+          "pt-BR": "3. Complete {count} linhas de bingo",
+          "es-419": "3. Completa {count} líneas de bingo",
+          "id": "3. Selesaikan {count} baris Bingo",
+          "tr": "3. {count} Bingo çizgisi tamamla",
+          "ko": "3. 빙고 {count}줄 완성하기",
+          "ja": "3. ビンゴを{count}ラインそろえる",
+          "de": "3. {count} Bingo-Reihen abschließen",
+          "fr": "3. Complète {count} lignes de bingo"
+        }
+      },
+      "referral.bingo_default": {
+        "category": "referral",
+        "copy": {
+          "en": "3. Complete Bingo Lines",
+          "ru": "3. Соберите линии бинго",
+          "pt-BR": "3. Complete linhas de bingo",
+          "es-419": "3. Completa líneas de bingo",
+          "id": "3. Selesaikan baris Bingo",
+          "tr": "3. Bingo çizgilerini tamamla",
+          "ko": "3. 빙고 줄 완성하기",
+          "ja": "3. ビンゴのラインをそろえる",
+          "de": "3. Bingo-Reihen abschließen",
+          "fr": "3. Complète des lignes de bingo"
+        }
+      },
+      "referral.bingo_rule_one": {
+        "category": "referral",
+        "copy": {
+          "en": "Your invited friends must complete their first Bingo line after sending the friend request. The line requirement is set when they send it.",
+          "ru": "Приглашённые друзья должны собрать первую линию бинго после отправки запроса в друзья. Условие фиксируется при отправке запроса.",
+          "pt-BR": "Seus convidados precisam completar a primeira linha de bingo depois de enviar o pedido de amizade. A meta é definida no envio.",
+          "es-419": "Tus invitados deben completar su primera línea de bingo después de enviar la solicitud de amistad. La meta se fija al enviarla.",
+          "id": "Teman yang kamu undang harus menyelesaikan baris Bingo pertama setelah mengirim permintaan pertemanan. Syarat ditetapkan saat permintaan dikirim.",
+          "tr": "Davet ettiğin arkadaşların, arkadaşlık isteği gönderdikten sonra ilk Bingo çizgisini tamamlamalı. Koşul, istek gönderildiğinde belirlenir.",
+          "ko": "초대한 친구가 친구 요청을 보낸 뒤 첫 빙고 줄을 완성해야 해요. 조건은 친구 요청을 보낼 때 확정돼요.",
+          "ja": "招待したフレンドは、フレンド申請を送った後に最初のビンゴラインをそろえる必要があります。条件は申請時に決まります。",
+          "de": "Eingeladene Freunde müssen nach ihrer Freundschaftsanfrage die erste Bingo-Reihe abschließen. Die Vorgabe wird beim Senden der Anfrage festgelegt.",
+          "fr": "Tes amis invités doivent compléter leur première ligne de bingo après avoir envoyé leur demande d’ami. L’objectif est fixé lors de l’envoi."
+        }
+      },
+      "referral.bingo_rule_many": {
+        "category": "referral",
+        "copy": {
+          "en": "Your invited friends must complete {count} Bingo lines after sending the friend request. The line requirement is set when they send it.",
+          "ru": "Приглашённым друзьям нужно собрать линии бинго после отправки запроса в друзья. Нужно линий: {count}. Условие фиксируется при отправке запроса.",
+          "pt-BR": "Seus convidados precisam completar {count} linhas de bingo depois de enviar o pedido de amizade. A meta é definida no envio.",
+          "es-419": "Tus invitados deben completar {count} líneas de bingo después de enviar la solicitud de amistad. La meta se fija al enviarla.",
+          "id": "Teman yang kamu undang harus menyelesaikan {count} baris Bingo setelah mengirim permintaan pertemanan. Syarat ditetapkan saat permintaan dikirim.",
+          "tr": "Davet ettiğin arkadaşların, arkadaşlık isteği gönderdikten sonra {count} Bingo çizgisi tamamlamalı. Koşul, istek gönderildiğinde belirlenir.",
+          "ko": "초대한 친구가 친구 요청을 보낸 뒤 빙고 {count}줄을 완성해야 해요. 조건은 친구 요청을 보낼 때 확정돼요.",
+          "ja": "招待したフレンドは、フレンド申請を送った後にビンゴを{count}ラインそろえる必要があります。条件は申請時に決まります。",
+          "de": "Eingeladene Freunde müssen nach ihrer Freundschaftsanfrage {count} Bingo-Reihen abschließen. Die Vorgabe wird beim Senden der Anfrage festgelegt.",
+          "fr": "Tes amis invités doivent compléter {count} lignes de bingo après avoir envoyé leur demande d’ami. L’objectif est fixé lors de l’envoi."
+        }
+      },
+      "referral.bingo_unavailable": {
+        "category": "referral",
+        "copy": {
+          "en": "The Bingo line requirement is currently unavailable.",
+          "ru": "Условие по бинго сейчас недоступно.",
+          "pt-BR": "A meta de bingo está indisponível no momento.",
+          "es-419": "La meta de bingo no está disponible por ahora.",
+          "id": "Syarat Bingo saat ini tidak tersedia.",
+          "tr": "Bingo koşulu şu anda kullanılamıyor.",
+          "ko": "현재 빙고 조건을 확인할 수 없어요.",
+          "ja": "現在ビンゴの条件を確認できません。",
+          "de": "Die Bingo-Vorgabe ist gerade nicht verfügbar.",
+          "fr": "L’objectif de bingo est indisponible pour l’instant."
+        }
+      },
+      "raid.select_facility": {
+        "category": "raid",
+        "copy": {
+          "en": "Select one facility to attack",
+          "ru": "Выбери здание для атаки",
+          "pt-BR": "Escolha um prédio para atacar",
+          "es-419": "Elige un edificio para atacar",
+          "id": "Pilih satu bangunan untuk diserang",
+          "tr": "Saldırmak için bir bina seç",
+          "ko": "공격할 시설을 선택하세요",
+          "ja": "攻撃する施設を選んでね",
+          "de": "Wähle ein Gebäude zum Angreifen",
+          "fr": "Choisis un bâtiment à attaquer"
+        }
+      },
+      "raid.no_facilities": {
+        "category": "raid",
+        "copy": {
+          "en": "No facilities available. Change target.",
+          "ru": "Нет зданий для атаки. Смени цель.",
+          "pt-BR": "Não há prédios para atacar. Troque de alvo.",
+          "es-419": "No hay edificios para atacar. Cambia de objetivo.",
+          "id": "Tidak ada bangunan untuk diserang. Ganti target.",
+          "tr": "Saldırılacak bina yok. Hedefi değiştir.",
+          "ko": "공격할 시설이 없어요. 대상을 바꿔 주세요.",
+          "ja": "攻撃できる施設がありません。対象を変更してください。",
+          "de": "Keine Gebäude verfügbar. Wechsle das Ziel.",
+          "fr": "Aucun bâtiment disponible. Change de cible."
+        }
+      },
+      "raid.retry_bag": {
+        "category": "raid",
+        "copy": {
+          "en": "Retry the same bag",
+          "ru": "Повтори с тем же мешком",
+          "pt-BR": "Tente de novo com o mesmo saco",
+          "es-419": "Reintenta con el mismo saco",
+          "id": "Coba lagi dengan kantong yang sama",
+          "tr": "Aynı torbayı tekrar dene",
+          "ko": "같은 가방으로 다시 시도하세요",
+          "ja": "同じ袋で再試行してね",
+          "de": "Versuche es mit demselben Beutel erneut",
+          "fr": "Réessaie avec le même sac"
+        }
+      },
+      "raid.target_gone": {
+        "category": "raid",
+        "copy": {
+          "en": "Target no longer available",
+          "ru": "Цель больше недоступна",
+          "pt-BR": "Alvo não está mais disponível",
+          "es-419": "El objetivo ya no está disponible",
+          "id": "Target sudah tidak tersedia",
+          "tr": "Hedef artık kullanılamıyor",
+          "ko": "대상을 더 이상 선택할 수 없어요",
+          "ja": "このターゲットはもう選べません",
+          "de": "Ziel nicht mehr verfügbar",
+          "fr": "Cible désormais indisponible"
+        }
+      },
+      "raid.attack_save_error": {
+        "category": "raid",
+        "copy": {
+          "en": "Attack could not be saved. Try again.",
+          "ru": "Не удалось сохранить атаку. Попробуй ещё раз.",
+          "pt-BR": "Não foi possível salvar o ataque. Tente de novo.",
+          "es-419": "No se pudo guardar el ataque. Inténtalo de nuevo.",
+          "id": "Serangan gagal disimpan. Coba lagi.",
+          "tr": "Saldırı kaydedilemedi. Tekrar dene.",
+          "ko": "공격을 저장하지 못했어요. 다시 시도해 주세요.",
+          "ja": "攻撃を保存できませんでした。再試行してください。",
+          "de": "Angriff konnte nicht gespeichert werden. Versuche es erneut.",
+          "fr": "Impossible d’enregistrer l’attaque. Réessaie."
+        }
+      },
+      "raid.no_more_friends": {
+        "category": "raid",
+        "copy": {
+          "en": "No other friends yet.",
+          "ru": "Других друзей пока нет.",
+          "pt-BR": "Ainda não há outros amigos.",
+          "es-419": "Aún no hay otros amigos.",
+          "id": "Belum ada teman lain.",
+          "tr": "Henüz başka arkadaş yok.",
+          "ko": "아직 다른 친구가 없어요.",
+          "ja": "ほかのフレンドはまだいません。",
+          "de": "Noch keine weiteren Freunde.",
+          "fr": "Pas encore d’autres amis."
+        }
+      },
+      "raid.no_more_targets": {
+        "category": "raid",
+        "copy": {
+          "en": "No other targets yet.",
+          "ru": "Других целей пока нет.",
+          "pt-BR": "Ainda não há outros alvos.",
+          "es-419": "Aún no hay otros objetivos.",
+          "id": "Belum ada target lain.",
+          "tr": "Henüz başka hedef yok.",
+          "ko": "아직 다른 대상이 없어요.",
+          "ja": "ほかのターゲットはまだありません。",
+          "de": "Noch keine weiteren Ziele.",
+          "fr": "Pas encore d’autres cibles."
+        }
+      },
+      "raid.targets_load_error": {
+        "category": "raid",
+        "copy": {
+          "en": "Could not load targets. Select a tab to retry.",
+          "ru": "Не удалось загрузить цели. Выбери вкладку для повтора.",
+          "pt-BR": "Não foi possível carregar os alvos. Selecione uma aba para tentar de novo.",
+          "es-419": "No se pudieron cargar los objetivos. Selecciona una pestaña para reintentar.",
+          "id": "Target gagal dimuat. Pilih tab untuk coba lagi.",
+          "tr": "Hedefler yüklenemedi. Tekrar denemek için bir sekme seç.",
+          "ko": "대상을 불러오지 못했어요. 탭을 선택해 다시 시도하세요.",
+          "ja": "対象を読み込めません。タブを選んで再試行してください。",
+          "de": "Ziele konnten nicht geladen werden. Wähle einen Tab zum Wiederholen.",
+          "fr": "Impossible de charger les cibles. Sélectionne un onglet pour réessayer."
+        }
+      },
+      "raid.attack_cooldown": {
+        "category": "raid",
+        "copy": {
+          "en": "This target is on cooldown. Choose another target.",
+          "ru": "Эта цель пока недоступна. Выбери другую.",
+          "pt-BR": "Este alvo está em espera. Escolha outro.",
+          "es-419": "Este objetivo está en pausa. Elige otro.",
+          "id": "Target ini sedang dalam jeda. Pilih target lain.",
+          "tr": "Bu hedef bekleme süresinde. Başka bir hedef seç.",
+          "ko": "이 대상은 대기 시간 중이에요. 다른 대상을 선택하세요.",
+          "ja": "この対象はクールダウン中です。別の対象を選んでね。",
+          "de": "Dieses Ziel hat eine Abklingzeit. Wähle ein anderes.",
+          "fr": "Cette cible est en récupération. Choisis-en une autre."
+        }
+      },
+      "raid.no_buildings": {
+        "category": "raid",
+        "copy": {
+          "en": "No buildings to attack. Choose another target.",
+          "ru": "Нет зданий для атаки. Выбери другую цель.",
+          "pt-BR": "Não há prédios para atacar. Escolha outro alvo.",
+          "es-419": "No hay edificios para atacar. Elige otro objetivo.",
+          "id": "Tidak ada bangunan untuk diserang. Pilih target lain.",
+          "tr": "Saldırılacak bina yok. Başka bir hedef seç.",
+          "ko": "공격할 건물이 없어요. 다른 대상을 선택하세요.",
+          "ja": "攻撃できる建物がありません。別の対象を選んでね。",
+          "de": "Keine Gebäude zum Angreifen. Wähle ein anderes Ziel.",
+          "fr": "Aucun bâtiment à attaquer. Choisis une autre cible."
+        }
+      },
+      "raid.recent_raid": {
+        "category": "raid",
+        "copy": {
+          "en": "This target was raided recently.",
+          "ru": "На эту цель недавно нападали.",
+          "pt-BR": "Este alvo foi saqueado recentemente.",
+          "es-419": "Este objetivo fue asaltado hace poco.",
+          "id": "Target ini baru saja diserbu.",
+          "tr": "Bu hedefe yakın zamanda baskın yapıldı.",
+          "ko": "최근 레이드를 당한 대상이에요.",
+          "ja": "この対象は最近レイドされました。",
+          "de": "Dieses Ziel wurde kürzlich überfallen.",
+          "fr": "Cette cible a récemment subi un raid."
+        }
+      },
+      "raid.unavailable": {
+        "category": "raid",
+        "copy": {
+          "en": "This target is unavailable for Raid.",
+          "ru": "Эта цель недоступна для налёта.",
+          "pt-BR": "Este alvo não está disponível para saque.",
+          "es-419": "Este objetivo no está disponible para asalto.",
+          "id": "Target ini tidak bisa diserbu.",
+          "tr": "Bu hedefe baskın yapılamaz.",
+          "ko": "레이드할 수 없는 대상이에요.",
+          "ja": "この対象にはレイドできません。",
+          "de": "Dieses Ziel kann nicht überfallen werden.",
+          "fr": "Cette cible ne peut pas subir de raid."
+        }
+      },
+      "raid.change_error": {
+        "category": "raid",
+        "copy": {
+          "en": "Could not change target. Please try again.",
+          "ru": "Не удалось сменить цель. Попробуй ещё раз.",
+          "pt-BR": "Não foi possível trocar de alvo. Tente de novo.",
+          "es-419": "No se pudo cambiar el objetivo. Inténtalo de nuevo.",
+          "id": "Target gagal diganti. Coba lagi.",
+          "tr": "Hedef değiştirilemedi. Tekrar dene.",
+          "ko": "대상을 바꾸지 못했어요. 다시 시도해 주세요.",
+          "ja": "対象を変更できません。もう一度お試しください。",
+          "de": "Ziel konnte nicht gewechselt werden. Versuche es erneut.",
+          "fr": "Impossible de changer de cible. Réessaie."
+        }
+      },
+      "energy.select_amount": {
+        "category": "energy",
+        "copy": {
+          "en": "Select Energy with + ({amount} per Diamond).",
+          "ru": "Выбери энергию кнопкой + ({amount} за алмаз).",
+          "pt-BR": "Use + para escolher a energia ({amount} por diamante).",
+          "es-419": "Elige energía con + ({amount} por diamante).",
+          "id": "Pilih energi dengan + ({amount} per berlian).",
+          "tr": "+ ile enerji seç (elmas başına {amount}).",
+          "ko": "+ 버튼으로 에너지를 선택하세요 (다이아당 {amount}).",
+          "ja": "＋でエナジーを選んでね（ダイヤ1個で{amount}）。",
+          "de": "Wähle Energie mit + ({amount} pro Diamant).",
+          "fr": "Choisis l’énergie avec + ({amount} par diamant)."
+        }
+      },
+      "drop.opening": {
+        "category": "drop",
+        "copy": {
+          "en": "Opening Yalla Drop…",
+          "ru": "Запуск Yalla Drop…",
+          "pt-BR": "Abrindo Yalla Drop…",
+          "es-419": "Abriendo Yalla Drop…",
+          "id": "Membuka Yalla Drop…",
+          "tr": "Yalla Drop açılıyor…",
+          "ko": "Yalla Drop을 여는 중…",
+          "ja": "Yalla Dropを開いています…",
+          "de": "Yalla Drop wird geöffnet …",
+          "fr": "Ouverture de Yalla Drop…"
+        }
+      },
+      "drop.resuming": {
+        "category": "drop",
+        "copy": {
+          "en": "Resuming session…",
+          "ru": "Продолжаем игру…",
+          "pt-BR": "Retomando a partida…",
+          "es-419": "Reanudando la partida…",
+          "id": "Melanjutkan sesi…",
+          "tr": "Oyun sürdürülüyor…",
+          "ko": "게임을 이어가는 중…",
+          "ja": "セッションを再開中…",
+          "de": "Sitzung wird fortgesetzt …",
+          "fr": "Reprise de la partie…"
+        }
+      },
+      "drop.starting": {
+        "category": "drop",
+        "copy": {
+          "en": "Starting session…",
+          "ru": "Начинаем игру…",
+          "pt-BR": "Iniciando a partida…",
+          "es-419": "Iniciando la partida…",
+          "id": "Memulai sesi…",
+          "tr": "Oyun başlatılıyor…",
+          "ko": "게임을 시작하는 중…",
+          "ja": "セッションを開始中…",
+          "de": "Sitzung wird gestartet …",
+          "fr": "Démarrage de la partie…"
+        }
+      },
+      "raid.shields": {
+        "category": "raid",
+        "copy": {
+          "en": "Shields: {count}",
+          "ru": "Щиты: {count}",
+          "pt-BR": "Escudos: {count}",
+          "es-419": "Escudos: {count}",
+          "id": "Perisai: {count}",
+          "tr": "Kalkan: {count}",
+          "ko": "방패 {count}개",
+          "ja": "シールド：{count}",
+          "de": "Schilde: {count}",
+          "fr": "Boucliers : {count}"
+        }
+      },
+      "raid.attack_progress": {
+        "category": "raid",
+        "copy": {
+          "en": "Attack {current}/{total}",
+          "ru": "Атака {current}/{total}",
+          "pt-BR": "Ataque {current}/{total}",
+          "es-419": "Ataque {current}/{total}",
+          "id": "Serangan {current}/{total}",
+          "tr": "Saldırı {current}/{total}",
+          "ko": "공격 {current}/{total}",
+          "ja": "攻撃 {current}/{total}",
+          "de": "Angriff {current}/{total}",
+          "fr": "Attaque {current}/{total}"
+        }
+      },
+      "raid.attack_loot": {
+        "category": "raid",
+        "copy": {
+          "en": "Attack Loot",
+          "ru": "Добыча за атаку",
+          "pt-BR": "Saque do ataque",
+          "es-419": "Botín del ataque",
+          "id": "Jarahan Serangan",
+          "tr": "Saldırı Ganimeti",
+          "ko": "공격 전리품",
+          "ja": "攻撃の戦利品",
+          "de": "Angriffsbeute",
+          "fr": "Butin d’attaque"
+        }
+      },
+      "raid.attack_loot_multiplier": {
+        "category": "raid",
+        "copy": {
+          "en": "Attack Loot ×{multiplier}",
+          "ru": "Добыча за атаку ×{multiplier}",
+          "pt-BR": "Saque do ataque ×{multiplier}",
+          "es-419": "Botín del ataque ×{multiplier}",
+          "id": "Jarahan Serangan ×{multiplier}",
+          "tr": "Saldırı Ganimeti ×{multiplier}",
+          "ko": "공격 전리품 ×{multiplier}",
+          "ja": "攻撃の戦利品 ×{multiplier}",
+          "de": "Angriffsbeute ×{multiplier}",
+          "fr": "Butin d’attaque ×{multiplier}"
+        }
+      },
+      "energy.unit_price": {
+        "category": "energy",
+        "copy": {
+          "en": "1 Diamond = {amount} Energy",
+          "ru": "1 алмаз = {amount} энергии",
+          "pt-BR": "1 diamante = {amount} de energia",
+          "es-419": "1 diamante = {amount} de energía",
+          "id": "1 berlian = {amount} energi",
+          "tr": "1 elmas = {amount} enerji",
+          "ko": "다이아 1개 = 에너지 {amount}",
+          "ja": "ダイヤ1個＝エナジー{amount}",
+          "de": "1 Diamant = {amount} Energie",
+          "fr": "1 diamant = {amount} d’énergie"
+        }
+      },
+      "energy.reward_amount": {
+        "category": "energy",
+        "copy": {
+          "en": "+{amount} Energy",
+          "ru": "+{amount} энергии",
+          "pt-BR": "+{amount} de energia",
+          "es-419": "+{amount} de energía",
+          "id": "+{amount} energi",
+          "tr": "+{amount} enerji",
+          "ko": "에너지 +{amount}",
+          "ja": "エナジー +{amount}",
+          "de": "+{amount} Energie",
+          "fr": "+{amount} d’énergie"
+        }
+      },
+      "energy.unavailable": {
+        "category": "energy",
+        "copy": {
+          "en": "Energy unavailable",
+          "ru": "Энергия недоступна",
+          "pt-BR": "Energia indisponível",
+          "es-419": "Energía no disponible",
+          "id": "Energi tidak tersedia",
+          "tr": "Enerji kullanılamıyor",
+          "ko": "에너지를 받을 수 없어요",
+          "ja": "エナジーを受け取れません",
+          "de": "Energie nicht verfügbar",
+          "fr": "Énergie indisponible"
+        }
+      },
+      "energy.save_error": {
+        "category": "energy",
+        "copy": {
+          "en": "Could not save purchase.",
+          "ru": "Не удалось сохранить покупку.",
+          "pt-BR": "Não foi possível salvar a compra.",
+          "es-419": "No se pudo guardar la compra.",
+          "id": "Pembelian gagal disimpan.",
+          "tr": "Satın alma kaydedilemedi.",
+          "ko": "구매를 저장하지 못했어요.",
+          "ja": "購入を保存できませんでした。",
+          "de": "Kauf konnte nicht gespeichert werden.",
+          "fr": "Impossible d’enregistrer l’achat."
+        }
+      },
+      "referral.guide": {
+        "category": "referral",
+        "copy": {
+          "en": "How It Works",
+          "ru": "Как это работает",
+          "pt-BR": "Como funciona",
+          "es-419": "Cómo funciona",
+          "id": "Cara kerjanya",
+          "tr": "Nasıl çalışır?",
+          "ko": "이용 방법",
+          "ja": "遊び方",
+          "de": "So funktioniert’s",
+          "fr": "Comment ça marche"
+        }
+      },
+      "referral.guide_invite": {
+        "category": "referral",
+        "copy": {
+          "en": "1. Invite Friends",
+          "ru": "1. Пригласите друзей",
+          "pt-BR": "1. Convide amigos",
+          "es-419": "1. Invita a tus amigos",
+          "id": "1. Undang teman",
+          "tr": "1. Arkadaşlarını davet et",
+          "ko": "1. 친구 초대하기",
+          "ja": "1. フレンドを招待する",
+          "de": "1. Freunde einladen",
+          "fr": "1. Invite tes amis"
+        }
+      },
+      "referral.guide_invite_body": {
+        "category": "referral",
+        "copy": {
+          "en": "Share your personal invite link with friends.",
+          "ru": "Поделитесь своей ссылкой с друзьями.",
+          "pt-BR": "Compartilhe seu link de convite com amigos.",
+          "es-419": "Comparte tu enlace de invitación con tus amigos.",
+          "id": "Bagikan tautan undanganmu kepada teman.",
+          "tr": "Davet bağlantını arkadaşlarınla paylaş.",
+          "ko": "내 초대 링크를 친구에게 공유하세요.",
+          "ja": "自分の招待リンクをフレンドにシェアしよう。",
+          "de": "Teile deinen Einladungslink mit Freunden.",
+          "fr": "Partage ton lien d’invitation avec tes amis."
+        }
+      },
+      "referral.guide_new": {
+        "category": "referral",
+        "copy": {
+          "en": "2. New Players Only",
+          "ru": "2. Только новые игроки",
+          "pt-BR": "2. Só para novos jogadores",
+          "es-419": "2. Solo jugadores nuevos",
+          "id": "2. Khusus pemain baru",
+          "tr": "2. Yalnızca yeni oyuncular",
+          "ko": "2. 신규 플레이어만 참여",
+          "ja": "2. 新規プレイヤー限定",
+          "de": "2. Nur neue Spieler",
+          "fr": "2. Nouveaux joueurs uniquement"
+        }
+      },
+      "referral.guide_new_body": {
+        "category": "referral",
+        "copy": {
+          "en": "Your friends must be new to Yalla Journey and join through your invite link. They have 24 hours after account creation to send the friend request.",
+          "ru": "Друзья должны быть новичками в Yalla Journey и войти по вашей ссылке. Запрос в друзья нужно отправить в течение 24 часов после создания аккаунта.",
+          "pt-BR": "Seus amigos precisam ser novos no Yalla Journey e entrar pelo seu link. Eles têm 24 horas após criar a conta para enviar o pedido de amizade.",
+          "es-419": "Tus amigos deben ser nuevos en Yalla Journey y entrar con tu enlace. Tienen 24 horas desde que crean su cuenta para enviar la solicitud de amistad.",
+          "id": "Temanmu harus pemain baru Yalla Journey dan bergabung lewat tautanmu. Mereka punya 24 jam setelah membuat akun untuk mengirim permintaan pertemanan.",
+          "tr": "Arkadaşların Yalla Journey’de yeni olmalı ve bağlantınla katılmalı. Hesap açtıktan sonra arkadaşlık isteği göndermek için 24 saatleri var.",
+          "ko": "친구는 초대 링크로 가입한 Yalla Journey 신규 플레이어여야 해요. 계정을 만든 뒤 24시간 안에 친구 요청을 보내야 해요.",
+          "ja": "フレンドはYalla Journeyの新規プレイヤーで、招待リンクから参加する必要があります。アカウント作成から24時間以内にフレンド申請を送ってください。",
+          "de": "Deine Freunde müssen neu bei Yalla Journey sein und über deinen Link beitreten. Nach der Kontoerstellung haben sie 24 Stunden für die Freundschaftsanfrage.",
+          "fr": "Tes amis doivent découvrir Yalla Journey via ton lien. Après avoir créé leur compte, ils ont 24 heures pour envoyer leur demande d’ami."
+        }
+      },
+      "referral.guide_rewards": {
+        "category": "referral",
+        "copy": {
+          "en": "4. Earn Rewards",
+          "ru": "4. Получайте награды",
+          "pt-BR": "4. Ganhe prêmios",
+          "es-419": "4. Gana premios",
+          "id": "4. Dapatkan hadiah",
+          "tr": "4. Ödül kazan",
+          "ko": "4. 보상 받기",
+          "ja": "4. 報酬を獲得する",
+          "de": "4. Belohnungen verdienen",
+          "fr": "4. Gagne des récompenses"
+        }
+      },
+      "referral.guide_rewards_body": {
+        "category": "referral",
+        "copy": {
+          "en": "Reach invitation milestones and claim your rewards!",
+          "ru": "Достигайте целей по приглашениям и забирайте награды!",
+          "pt-BR": "Alcance as metas de convites e resgate seus prêmios!",
+          "es-419": "¡Alcanza las metas de invitación y recoge tus premios!",
+          "id": "Capai target undangan dan ambil hadiahmu!",
+          "tr": "Davet hedeflerine ulaş ve ödüllerini al!",
+          "ko": "친구 초대 목표를 달성하고 보상을 받으세요!",
+          "ja": "招待の目標を達成して報酬を受け取ろう！",
+          "de": "Erreiche Einladungsziele und hol deine Belohnungen ab!",
+          "fr": "Atteins les objectifs d’invitation et récupère tes récompenses !"
+        }
+      },
+      "referral.guide_unique": {
+        "category": "referral",
+        "copy": {
+          "en": "Each invited friend counts only once.",
+          "ru": "Каждый приглашённый друг учитывается один раз.",
+          "pt-BR": "Cada amigo convidado conta uma vez.",
+          "es-419": "Cada amigo invitado cuenta una sola vez.",
+          "id": "Setiap teman yang diundang dihitung sekali.",
+          "tr": "Her davet edilen arkadaş bir kez sayılır.",
+          "ko": "초대한 친구는 한 번만 집계돼요.",
+          "ja": "招待したフレンドは1人につき1回だけカウントされます。",
+          "de": "Jeder eingeladene Freund zählt einmal.",
+          "fr": "Chaque ami invité ne compte qu’une fois."
+        }
+      },
+      "common.got_it": {
+        "category": "common",
+        "copy": {
+          "en": "Got it",
+          "ru": "Понятно",
+          "pt-BR": "Entendi",
+          "es-419": "Entendido",
+          "id": "Mengerti",
+          "tr": "Anladım",
+          "ko": "알겠어요",
+          "ja": "わかった",
+          "de": "Verstanden",
+          "fr": "Compris"
+        }
+      },
+      "friends.scan_invite": {
+        "category": "friends",
+        "copy": {
+          "en": "Scan to invite friends!",
+          "ru": "Сканируй, чтобы пригласить друзей!",
+          "pt-BR": "Escaneie para convidar amigos!",
+          "es-419": "¡Escanea para invitar amigos!",
+          "id": "Pindai untuk mengundang teman!",
+          "tr": "Arkadaşlarını davet etmek için okut!",
+          "ko": "스캔해서 친구를 초대하세요!",
+          "ja": "スキャンしてフレンドを招待！",
+          "de": "Scanne den Code, um Freunde einzuladen!",
+          "fr": "Scanne pour inviter des amis !"
+        }
+      },
+      "daily.status_unavailable": {
+        "category": "daily",
+        "copy": {
+          "en": "Daily Gifts status unavailable.",
+          "ru": "Статус подарков дня недоступен.",
+          "pt-BR": "O status dos presentes diários está indisponível.",
+          "es-419": "El estado de los regalos diarios no está disponible.",
+          "id": "Status Hadiah Harian tidak tersedia.",
+          "tr": "Günlük Hediyeler durumu kullanılamıyor.",
+          "ko": "출석 선물 상태를 확인할 수 없어요.",
+          "ja": "デイリーギフトの状態を確認できません。",
+          "de": "Status der Tagesgeschenke nicht verfügbar.",
+          "fr": "Statut des cadeaux du jour indisponible."
+        }
+      },
+      "drop.session_complete": {
+        "category": "drop",
+        "copy": {
+          "en": "Session complete",
+          "ru": "Игра завершена",
+          "pt-BR": "Partida concluída",
+          "es-419": "Partida completada",
+          "id": "Sesi selesai",
+          "tr": "Oyun tamamlandı",
+          "ko": "게임 완료",
+          "ja": "セッション完了",
+          "de": "Sitzung abgeschlossen",
+          "fr": "Partie terminée"
+        }
+      },
+      "drop.session_ended": {
+        "category": "drop",
+        "copy": {
+          "en": "Session ended",
+          "ru": "Игра закончилась",
+          "pt-BR": "Partida encerrada",
+          "es-419": "Partida finalizada",
+          "id": "Sesi berakhir",
+          "tr": "Oyun sona erdi",
+          "ko": "게임 종료",
+          "ja": "セッション終了",
+          "de": "Sitzung beendet",
+          "fr": "Partie finie"
+        }
+      },
+      "collection.rewards": {
+        "category": "collection",
+        "copy": {
+          "en": "Collection Rewards",
+          "ru": "Награды коллекции",
+          "pt-BR": "Prêmios da coleção",
+          "es-419": "Premios de colección",
+          "id": "Hadiah koleksi",
+          "tr": "Koleksiyon ödülleri",
+          "ko": "컬렉션 보상",
+          "ja": "コレクション報酬",
+          "de": "Sammlungsbelohnungen",
+          "fr": "Récompenses de collection"
+        }
+      },
+      "world.reward": {
+        "category": "world",
+        "copy": {
+          "en": "World Reward",
+          "ru": "Награда за мир",
+          "pt-BR": "Prêmio do mundo",
+          "es-419": "Premio del mundo",
+          "id": "Hadiah dunia",
+          "tr": "Dünya ödülü",
+          "ko": "월드 보상",
+          "ja": "ワールド報酬",
+          "de": "Weltbelohnung",
+          "fr": "Récompense du monde"
+        }
+      },
+      "world.new_unlocked": {
+        "category": "world",
+        "copy": {
+          "en": "New world unlocked!",
+          "ru": "Открыт новый мир!",
+          "pt-BR": "Novo mundo desbloqueado!",
+          "es-419": "¡Nuevo mundo desbloqueado!",
+          "id": "Dunia baru terbuka!",
+          "tr": "Yeni dünya açıldı!",
+          "ko": "새 월드가 열렸어요!",
+          "ja": "新しいワールドが解放された！",
+          "de": "Neue Welt freigeschaltet!",
+          "fr": "Nouveau monde débloqué !"
+        }
+      },
+      "world.next": {
+        "category": "world",
+        "copy": {
+          "en": "Next world",
+          "ru": "Следующий мир",
+          "pt-BR": "Próximo mundo",
+          "es-419": "Siguiente mundo",
+          "id": "Dunia berikutnya",
+          "tr": "Sıradaki dünya",
+          "ko": "다음 월드",
+          "ja": "次のワールド",
+          "de": "Nächste Welt",
+          "fr": "Monde suivant"
+        }
+      },
+      "world.all_complete": {
+        "category": "world",
+        "copy": {
+          "en": "All worlds complete!",
+          "ru": "Все миры пройдены!",
+          "pt-BR": "Todos os mundos concluídos!",
+          "es-419": "¡Todos los mundos completados!",
+          "id": "Semua dunia selesai!",
+          "tr": "Tüm dünyalar tamamlandı!",
+          "ko": "모든 월드를 완료했어요!",
+          "ja": "全ワールドクリア！",
+          "de": "Alle Welten geschafft!",
+          "fr": "Tous les mondes sont terminés !"
+        }
+      },
+      "world.journey_complete": {
+        "category": "world",
+        "copy": {
+          "en": "Journey complete",
+          "ru": "Путешествие завершено",
+          "pt-BR": "Jornada concluída",
+          "es-419": "Viaje completado",
+          "id": "Perjalanan selesai",
+          "tr": "Yolculuk tamamlandı",
+          "ko": "여정 완료",
+          "ja": "旅を完了",
+          "de": "Reise abgeschlossen",
+          "fr": "Voyage terminé"
+        }
+      },
+      "shelter.help_complete": {
+        "category": "shelter",
+        "copy": {
+          "en": "Help complete!",
+          "ru": "Помощь оказана!",
+          "pt-BR": "Ajuda concluída!",
+          "es-419": "¡Ayuda completada!",
+          "id": "Bantuan selesai!",
+          "tr": "Yardım tamamlandı!",
+          "ko": "도움 완료!",
+          "ja": "お手伝い完了！",
+          "de": "Hilfe abgeschlossen!",
+          "fr": "Entraide terminée !"
+        }
+      },
+      "shelter.repair_percent": {
+        "category": "shelter",
+        "copy": {
+          "en": "{percent}% Repair",
+          "ru": "Ремонт: {percent}%",
+          "pt-BR": "{percent}% de reparo",
+          "es-419": "{percent}% de reparación",
+          "id": "Perbaikan {percent}%",
+          "tr": "%{percent} Onarım",
+          "ko": "수리 {percent}%",
+          "ja": "修理 {percent}%",
+          "de": "{percent}% Reparatur",
+          "fr": "{percent} % de réparation"
+        }
+      },
+      "raid.miss": {
+        "category": "raid",
+        "copy": {
+          "en": "Miss",
+          "ru": "Промах",
+          "pt-BR": "Errou",
+          "es-419": "Fallaste",
+          "id": "Meleset",
+          "tr": "Iska",
+          "ko": "빗나감",
+          "ja": "ハズレ",
+          "de": "Daneben",
+          "fr": "Raté"
+        }
+      },
+      "raid.find_another": {
+        "category": "raid",
+        "copy": {
+          "en": "Find Another Target",
+          "ru": "Найти другую цель",
+          "pt-BR": "Buscar outro alvo",
+          "es-419": "Buscar otro objetivo",
+          "id": "Cari target lain",
+          "tr": "Başka hedef bul",
+          "ko": "다른 대상 찾기",
+          "ja": "別の対象を探す",
+          "de": "Anderes Ziel finden",
+          "fr": "Trouver une autre cible"
+        }
+      },
+      "common.tip": {
+        "category": "common",
+        "copy": {
+          "en": "Tip",
+          "ru": "Совет",
+          "pt-BR": "Dica",
+          "es-419": "Consejo",
+          "id": "Tips",
+          "tr": "İpucu",
+          "ko": "팁",
+          "ja": "ヒント",
+          "de": "Tipp",
+          "fr": "Astuce"
+        }
+      },
+      "costume.not_enough_points": {
+        "category": "costume",
+        "copy": {
+          "en": "Not enough Costume Points.",
+          "ru": "Не хватает очков костюмов.",
+          "pt-BR": "Pontos de traje insuficientes.",
+          "es-419": "No tienes suficientes puntos de disfraz.",
+          "id": "Poin kostum tidak cukup.",
+          "tr": "Yeterli kostüm puanı yok.",
+          "ko": "코스튬 포인트가 부족해요.",
+          "ja": "コスチュームポイントが足りません。",
+          "de": "Nicht genug Kostümpunkte.",
+          "fr": "Tu manques de points de costume."
+        }
+      },
+      "raid.cooldown": {
+        "category": "raid",
+        "copy": {
+          "en": "Cooldown",
+          "ru": "Перезарядка",
+          "pt-BR": "Em espera",
+          "es-419": "En pausa",
+          "id": "Jeda",
+          "tr": "Bekleme süresi",
+          "ko": "대기 시간",
+          "ja": "クールダウン",
+          "de": "Abklingzeit",
+          "fr": "Récupération"
+        }
+      },
+      "raid.cooldown_minutes": {
+        "category": "raid",
+        "copy": {
+          "en": "Cooldown · {count} min left",
+          "ru": "Перезарядка · осталось {count} мин",
+          "pt-BR": "Em espera · faltam {count} min",
+          "es-419": "En pausa · faltan {count} min",
+          "id": "Jeda · sisa {count} mnt",
+          "tr": "Bekleme süresi · {count} dk kaldı",
+          "ko": "대기 시간 · {count}분 남음",
+          "ja": "クールダウン・残り{count}分",
+          "de": "Abklingzeit · noch {count} Min.",
+          "fr": "Récupération · encore {count} min"
+        }
+      },
+      "raid.no_attackable": {
+        "category": "raid",
+        "copy": {
+          "en": "No buildings to attack",
+          "ru": "Нет зданий для атаки",
+          "pt-BR": "Não há prédios para atacar",
+          "es-419": "No hay edificios para atacar",
+          "id": "Tidak ada bangunan untuk diserang",
+          "tr": "Saldırılacak bina yok",
+          "ko": "공격할 건물이 없어요",
+          "ja": "攻撃できる建物がありません",
+          "de": "Keine Gebäude zum Angreifen",
+          "fr": "Aucun bâtiment à attaquer"
+        }
+      },
+      "raid.attack_unavailable": {
+        "category": "raid",
+        "copy": {
+          "en": "Attack unavailable",
+          "ru": "Атака недоступна",
+          "pt-BR": "Ataque indisponível",
+          "es-419": "Ataque no disponible",
+          "id": "Serangan tidak tersedia",
+          "tr": "Saldırı kullanılamıyor",
+          "ko": "공격할 수 없어요",
+          "ja": "攻撃できません",
+          "de": "Angriff nicht verfügbar",
+          "fr": "Attaque indisponible"
+        }
+      },
+      "raid.open_error": {
+        "category": "raid",
+        "copy": {
+          "en": "Raid could not open. Please try again.",
+          "ru": "Не удалось открыть налёт. Попробуй ещё раз.",
+          "pt-BR": "Não foi possível abrir o saque. Tente de novo.",
+          "es-419": "No se pudo abrir el asalto. Inténtalo de nuevo.",
+          "id": "Serbuan gagal dibuka. Coba lagi.",
+          "tr": "Baskın açılamadı. Tekrar dene.",
+          "ko": "레이드를 열지 못했어요. 다시 시도해 주세요.",
+          "ja": "レイドを開けませんでした。再試行してください。",
+          "de": "Überfall konnte nicht geöffnet werden. Versuche es erneut.",
+          "fr": "Impossible d’ouvrir le raid. Réessaie."
+        }
+      },
+      "jackpot.open_error": {
+        "category": "jackpot",
+        "copy": {
+          "en": "Wheel could not open. Retry.",
+          "ru": "Не удалось открыть колесо. Попробуй ещё раз.",
+          "pt-BR": "Não foi possível abrir a roleta. Tente de novo.",
+          "es-419": "No se pudo abrir la ruleta. Reintenta.",
+          "id": "Roda gagal dibuka. Coba lagi.",
+          "tr": "Çark açılamadı. Tekrar dene.",
+          "ko": "룰렛을 열 수 없어요. 다시 시도하세요.",
+          "ja": "ルーレットを開けません。再試行してください。",
+          "de": "Rad konnte nicht geöffnet werden. Versuche es erneut.",
+          "fr": "Impossible d’ouvrir la roue. Réessaie."
+        }
+      },
+      "collection.bonus_open_error": {
+        "category": "collection",
+        "copy": {
+          "en": "Bonus could not open. Retry to continue.",
+          "ru": "Не удалось открыть бонус. Повтори, чтобы продолжить.",
+          "pt-BR": "Não foi possível abrir o bônus. Tente de novo para continuar.",
+          "es-419": "No se pudo abrir el bono. Reintenta para continuar.",
+          "id": "Bonus tidak bisa dibuka. Coba lagi untuk lanjut.",
+          "tr": "Bonus açılamadı. Devam etmek için tekrar dene.",
+          "ko": "보너스를 열 수 없어요. 다시 시도해 주세요.",
+          "ja": "ボーナスを開けません。再試行して続けてください。",
+          "de": "Bonus konnte nicht geöffnet werden. Versuche es erneut, um fortzufahren.",
+          "fr": "Impossible d’ouvrir le bonus. Réessaie pour continuer."
+        }
+      },
+      "world.next_distance": {
+        "category": "world",
+        "copy": {
+          "en": "Next\n{distance} m",
+          "ru": "Далее\n{distance} м",
+          "pt-BR": "Próximo\n{distance} m",
+          "es-419": "Siguiente\n{distance} m",
+          "id": "Berikutnya\n{distance} m",
+          "tr": "Sonraki\n{distance} m",
+          "ko": "다음\n{distance}m",
+          "ja": "次まで\n{distance} m",
+          "de": "Weiter\n{distance} m",
+          "fr": "Suivant\n{distance} m"
+        }
+      },
+      "common.thanks": {
+        "category": "common",
+        "copy": {
+          "en": "Thanks",
+          "ru": "Спасибо",
+          "pt-BR": "Obrigado!",
+          "es-419": "Gracias",
+          "id": "Terima kasih",
+          "tr": "Teşekkür et",
+          "ko": "감사 인사",
+          "ja": "お礼",
+          "de": "Danke",
+          "fr": "Merci"
+        }
+      },
+      "common.thanked": {
+        "category": "common",
+        "copy": {
+          "en": "Thanked",
+          "ru": "Благодарность отправлена",
+          "pt-BR": "Agradecimento enviado",
+          "es-419": "Agradecimiento enviado",
+          "id": "Ucapan terkirim",
+          "tr": "Teşekkür edildi",
+          "ko": "인사 보냄",
+          "ja": "お礼済み",
+          "de": "Bedankt",
+          "fr": "Remercié"
+        }
+      },
+      "time.now": {
+        "category": "time",
+        "copy": {
+          "en": "Just now",
+          "ru": "Только что",
+          "pt-BR": "Agora mesmo",
+          "es-419": "Ahora mismo",
+          "id": "Baru saja",
+          "tr": "Az önce",
+          "ko": "방금",
+          "ja": "たった今",
+          "de": "Gerade eben",
+          "fr": "À l’instant"
+        }
+      },
+      "time.minutes": {
+        "category": "time",
+        "copy": {
+          "en": "{count}m ago",
+          "ru": "{count} мин назад",
+          "pt-BR": "Há {count} min",
+          "es-419": "Hace {count} min",
+          "id": "{count} mnt lalu",
+          "tr": "{count} dk önce",
+          "ko": "{count}분 전",
+          "ja": "{count}分前",
+          "de": "Vor {count} Min.",
+          "fr": "Il y a {count} min"
+        }
+      },
+      "time.hours": {
+        "category": "time",
+        "copy": {
+          "en": "{count}h ago",
+          "ru": "{count} ч назад",
+          "pt-BR": "Há {count} h",
+          "es-419": "Hace {count} h",
+          "id": "{count} jam lalu",
+          "tr": "{count} sa önce",
+          "ko": "{count}시간 전",
+          "ja": "{count}時間前",
+          "de": "Vor {count} Std.",
+          "fr": "Il y a {count} h"
+        }
+      },
+      "time.days": {
+        "category": "time",
+        "copy": {
+          "en": "{count}d ago",
+          "ru": "{count} дн назад",
+          "pt-BR": "Há {count} d",
+          "es-419": "Hace {count} d",
+          "id": "{count} hari lalu",
+          "tr": "{count} gün önce",
+          "ko": "{count}일 전",
+          "ja": "{count}日前",
+          "de": "Vor {count} T.",
+          "fr": "Il y a {count} j"
+        }
+      },
+      "activity.gift": {
+        "category": "activity",
+        "copy": {
+          "en": "Sent you a gift!",
+          "ru": "Отправил тебе подарок!",
+          "pt-BR": "Enviou um presente para você!",
+          "es-419": "¡Te envió un regalo!",
+          "id": "Mengirimimu hadiah!",
+          "tr": "Sana hediye gönderdi!",
+          "ko": "선물을 보냈어요!",
+          "ja": "ギフトを送ってくれた！",
+          "de": "Hat dir ein Geschenk geschickt!",
+          "fr": "T’a envoyé un cadeau !"
+        }
+      },
+      "activity.gift_item": {
+        "category": "activity",
+        "copy": {
+          "en": "Sent you a gift! <b><color=#16822B>{item}</color></b>",
+          "ru": "Подарок для тебя: <b><color=#16822B>{item}</color></b>!",
+          "pt-BR": "Enviou um presente: <b><color=#16822B>{item}</color></b>!",
+          "es-419": "¡Te regaló <b><color=#16822B>{item}</color></b>!",
+          "id": "Mengirim hadiah <b><color=#16822B>{item}</color></b>!",
+          "tr": "Sana <b><color=#16822B>{item}</color></b> hediye etti!",
+          "ko": "<b><color=#16822B>{item}</color></b> 선물을 보냈어요!",
+          "ja": "<b><color=#16822B>{item}</color></b>を贈ってくれた！",
+          "de": "Hat dir <b><color=#16822B>{item}</color></b> geschenkt!",
+          "fr": "T’a offert <b><color=#16822B>{item}</color></b> !"
+        }
+      },
+      "activity.help": {
+        "category": "activity",
+        "copy": {
+          "en": "<b><color=#16822B>{percent}%</color></b> off your repair.",
+          "ru": "Скидка на ремонт: <b><color=#16822B>{percent}%</color></b>.",
+          "pt-BR": "<b><color=#16822B>{percent}%</color></b> de desconto no seu reparo.",
+          "es-419": "<b><color=#16822B>{percent}%</color></b> de descuento en tu reparación.",
+          "id": "Diskon perbaikan <b><color=#16822B>{percent}%</color></b>.",
+          "tr": "Onarımına <b><color=#16822B>%{percent}</color></b> indirim.",
+          "ko": "수리비 <b><color=#16822B>{percent}%</color></b> 할인.",
+          "ja": "修理費が<b><color=#16822B>{percent}%</color></b>オフ。",
+          "de": "<b><color=#16822B>{percent}%</color></b> Rabatt auf deine Reparatur.",
+          "fr": "<b><color=#16822B>{percent} %</color></b> de réduction sur ta réparation."
+        }
+      },
+      "activity.gift_thanks": {
+        "category": "activity",
+        "copy": {
+          "en": "<b><color=#16822B>Thanked you</color></b> for the costume gift!",
+          "ru": "<b><color=#16822B>Спасибо</color></b> за костюм!",
+          "pt-BR": "<b><color=#16822B>Agradeceu</color></b> pelo traje!",
+          "es-419": "¡<b><color=#16822B>Te agradeció</color></b> por el disfraz!",
+          "id": "<b><color=#16822B>Berterima kasih</color></b> atas kostumnya!",
+          "tr": "Kostüm hediyesi için <b><color=#16822B>teşekkür etti</color></b>!",
+          "ko": "코스튬 선물에 <b><color=#16822B>감사 인사</color></b>를 보냈어요!",
+          "ja": "コスチュームギフトの<b><color=#16822B>お礼</color></b>が届いた！",
+          "de": "Hat dir für das Kostüm <b><color=#16822B>gedankt</color></b>!",
+          "fr": "T’a <b><color=#16822B>remercié</color></b> pour le costume !"
+        }
+      },
+      "activity.help_thanks": {
+        "category": "activity",
+        "copy": {
+          "en": "<b><color=#16822B>Thanked you</color></b> for helping!",
+          "ru": "<b><color=#16822B>Спасибо</color></b> за помощь!",
+          "pt-BR": "<b><color=#16822B>Agradeceu</color></b> pela ajuda!",
+          "es-419": "¡<b><color=#16822B>Te agradeció</color></b> por ayudar!",
+          "id": "<b><color=#16822B>Berterima kasih</color></b> atas bantuanmu!",
+          "tr": "Yardımın için <b><color=#16822B>teşekkür etti</color></b>!",
+          "ko": "도움에 <b><color=#16822B>감사 인사</color></b>를 보냈어요!",
+          "ja": "お手伝いの<b><color=#16822B>お礼</color></b>が届いた！",
+          "de": "Hat dir für deine Hilfe <b><color=#16822B>gedankt</color></b>!",
+          "fr": "T’a <b><color=#16822B>remercié</color></b> pour ton aide !"
+        }
+      },
+      "activity.raid_in": {
+        "category": "activity",
+        "copy": {
+          "en": "Stole <b><color=#CB3020>{loot}</color></b> from you.",
+          "ru": "Украл у тебя <b><color=#CB3020>{loot}</color></b>.",
+          "pt-BR": "Roubou <b><color=#CB3020>{loot}</color></b> de você.",
+          "es-419": "Te robó <b><color=#CB3020>{loot}</color></b>.",
+          "id": "Mencuri <b><color=#CB3020>{loot}</color></b> darimu.",
+          "tr": "Senden <b><color=#CB3020>{loot}</color></b> çaldı.",
+          "ko": "<b><color=#CB3020>{loot}</color></b>를 훔쳐 갔어요.",
+          "ja": "<b><color=#CB3020>{loot}</color></b>を盗まれた。",
+          "de": "Hat dir <b><color=#CB3020>{loot}</color></b> gestohlen.",
+          "fr": "T’a volé <b><color=#CB3020>{loot}</color></b>."
+        }
+      },
+      "activity.raid_out": {
+        "category": "activity",
+        "copy": {
+          "en": "You stole <b><color=#16822B>{loot}</color></b>.",
+          "ru": "Ты украл <b><color=#16822B>{loot}</color></b>.",
+          "pt-BR": "Você roubou <b><color=#16822B>{loot}</color></b>.",
+          "es-419": "Robaste <b><color=#16822B>{loot}</color></b>.",
+          "id": "Kamu mencuri <b><color=#16822B>{loot}</color></b>.",
+          "tr": "<b><color=#16822B>{loot}</color></b> çaldın.",
+          "ko": "<b><color=#16822B>{loot}</color></b>를 훔쳤어요.",
+          "ja": "<b><color=#16822B>{loot}</color></b>を奪った。",
+          "de": "Du hast <b><color=#16822B>{loot}</color></b> gestohlen.",
+          "fr": "Tu as volé <b><color=#16822B>{loot}</color></b>."
+        }
+      },
+      "activity.shield_in": {
+        "category": "activity",
+        "copy": {
+          "en": "Your Shield <b><color=#16822B>blocked</color></b> the attack.",
+          "ru": "Твой щит <b><color=#16822B>отразил</color></b> атаку.",
+          "pt-BR": "Seu escudo <b><color=#16822B>bloqueou</color></b> o ataque.",
+          "es-419": "Tu escudo <b><color=#16822B>bloqueó</color></b> el ataque.",
+          "id": "Perisaimu <b><color=#16822B>menahan</color></b> serangan.",
+          "tr": "Kalkanın saldırıyı <b><color=#16822B>engelledi</color></b>.",
+          "ko": "방패가 공격을 <b><color=#16822B>막았어요</color></b>.",
+          "ja": "シールドが攻撃を<b><color=#16822B>防いだ</color></b>。",
+          "de": "Dein Schild hat den Angriff <b><color=#16822B>abgewehrt</color></b>.",
+          "fr": "Ton bouclier a <b><color=#16822B>bloqué</color></b> l’attaque."
+        }
+      },
+      "activity.shield_out": {
+        "category": "activity",
+        "copy": {
+          "en": "Their Shield <b><color=#CB3020>blocked</color></b> your attack.",
+          "ru": "Их щит <b><color=#CB3020>отразил</color></b> твою атаку.",
+          "pt-BR": "O escudo do alvo <b><color=#CB3020>bloqueou</color></b> seu ataque.",
+          "es-419": "Su escudo <b><color=#CB3020>bloqueó</color></b> tu ataque.",
+          "id": "Perisai mereka <b><color=#CB3020>menahan</color></b> seranganmu.",
+          "tr": "Kalkanları saldırını <b><color=#CB3020>engelledi</color></b>.",
+          "ko": "상대방의 방패가 공격을 <b><color=#CB3020>막았어요</color></b>.",
+          "ja": "相手のシールドに攻撃を<b><color=#CB3020>防がれた</color></b>。",
+          "de": "Der gegnerische Schild hat deinen Angriff <b><color=#CB3020>abgewehrt</color></b>.",
+          "fr": "Son bouclier a <b><color=#CB3020>bloqué</color></b> ton attaque."
+        }
+      },
+      "activity.hit_in": {
+        "category": "activity",
+        "copy": {
+          "en": "<b><color=#CB3020>Damaged</color></b> your building.<b><color=#CB3020>{levels}</color></b>",
+          "ru": "<b><color=#CB3020>Повредил</color></b> твоё здание.<b><color=#CB3020>{levels}</color></b>",
+          "pt-BR": "<b><color=#CB3020>Danificou</color></b> seu prédio.<b><color=#CB3020>{levels}</color></b>",
+          "es-419": "<b><color=#CB3020>Dañó</color></b> tu edificio.<b><color=#CB3020>{levels}</color></b>",
+          "id": "<b><color=#CB3020>Merusak</color></b> bangunanmu.<b><color=#CB3020>{levels}</color></b>",
+          "tr": "Binana <b><color=#CB3020>hasar verdi</color></b>.<b><color=#CB3020>{levels}</color></b>",
+          "ko": "내 시설이 <b><color=#CB3020>파손</color></b>됐어요.<b><color=#CB3020>{levels}</color></b>",
+          "ja": "建物が<b><color=#CB3020>壊された</color></b>。<b><color=#CB3020>{levels}</color></b>",
+          "de": "Hat dein Gebäude <b><color=#CB3020>beschädigt</color></b>.<b><color=#CB3020>{levels}</color></b>",
+          "fr": "A <b><color=#CB3020>endommagé</color></b> ton bâtiment.<b><color=#CB3020>{levels}</color></b>"
+        }
+      },
+      "activity.hit_out": {
+        "category": "activity",
+        "copy": {
+          "en": "You <b><color=#16822B>damaged</color></b> their building.<b><color=#16822B>{levels}</color></b>",
+          "ru": "Ты <b><color=#16822B>повредил</color></b> их здание.<b><color=#16822B>{levels}</color></b>",
+          "pt-BR": "Você <b><color=#16822B>danificou</color></b> o prédio do alvo.<b><color=#16822B>{levels}</color></b>",
+          "es-419": "<b><color=#16822B>Dañaste</color></b> su edificio.<b><color=#16822B>{levels}</color></b>",
+          "id": "Kamu <b><color=#16822B>merusak</color></b> bangunan mereka.<b><color=#16822B>{levels}</color></b>",
+          "tr": "Binalarına <b><color=#16822B>hasar verdin</color></b>.<b><color=#16822B>{levels}</color></b>",
+          "ko": "상대방의 시설을 <b><color=#16822B>파손</color></b>했어요.<b><color=#16822B>{levels}</color></b>",
+          "ja": "相手の建物を<b><color=#16822B>壊した</color></b>。<b><color=#16822B>{levels}</color></b>",
+          "de": "Du hast ihr Gebäude <b><color=#16822B>beschädigt</color></b>.<b><color=#16822B>{levels}</color></b>",
+          "fr": "Tu as <b><color=#16822B>endommagé</color></b> son bâtiment.<b><color=#16822B>{levels}</color></b>"
+        }
+      },
+      "clover.next": {
+        "category": "clover",
+        "copy": {
+          "en": "{current}/{total} · Next +1 in {time}",
+          "ru": "{current}/{total} · +1 через {time}",
+          "pt-BR": "{current}/{total} · +1 em {time}",
+          "es-419": "{current}/{total} · +1 en {time}",
+          "id": "{current}/{total} · +1 dalam {time}",
+          "tr": "{current}/{total} · {time} sonra +1",
+          "ko": "{current}/{total} · {time} 후 +1",
+          "ja": "{current}/{total}・あと{time}で+1",
+          "de": "{current}/{total} · +1 in {time}",
+          "fr": "{current}/{total} · +1 dans {time}"
+        }
+      },
+      "clover.refreshing": {
+        "category": "clover",
+        "copy": {
+          "en": "Refreshing clovers…",
+          "ru": "Обновляем клевер…",
+          "pt-BR": "Atualizando trevos…",
+          "es-419": "Actualizando tréboles…",
+          "id": "Memperbarui semanggi…",
+          "tr": "Yoncalar yenileniyor…",
+          "ko": "클로버를 갱신하는 중…",
+          "ja": "クローバーを更新中…",
+          "de": "Klee wird aktualisiert …",
+          "fr": "Actualisation des trèfles…"
+        }
+      },
+      "clover.unavailable": {
+        "category": "clover",
+        "copy": {
+          "en": "Clover balance unavailable",
+          "ru": "Количество клевера недоступно",
+          "pt-BR": "Saldo de trevos indisponível",
+          "es-419": "Saldo de tréboles no disponible",
+          "id": "Saldo semanggi tidak tersedia",
+          "tr": "Yonca bakiyesi kullanılamıyor",
+          "ko": "클로버 수량을 확인할 수 없어요",
+          "ja": "クローバーの残数を確認できません",
+          "de": "Kleebestand nicht verfügbar",
+          "fr": "Solde de trèfles indisponible"
+        }
+      },
+      "clover.full": {
+        "category": "clover",
+        "copy": {
+          "en": "{count}/{count} · MAX",
+          "ru": "{count}/{count} · МАКС.",
+          "pt-BR": "{count}/{count} · MÁX.",
+          "es-419": "{count}/{count} · MÁX.",
+          "id": "{count}/{count} · MAKS.",
+          "tr": "{count}/{count} · MAKS.",
+          "ko": "{count}/{count} · 최대",
+          "ja": "{count}/{count}・最大",
+          "de": "{count}/{count} · MAX.",
+          "fr": "{count}/{count} · MAX."
+        }
+      },
+      "item.shield_reward": {
+        "category": "item",
+        "copy": {
+          "en": "Shield +{amount}",
+          "ru": "Щит +{amount}",
+          "pt-BR": "Escudo +{amount}",
+          "es-419": "Escudo +{amount}",
+          "id": "Perisai +{amount}",
+          "tr": "Kalkan +{amount}",
+          "ko": "방패 +{amount}",
+          "ja": "シールド +{amount}",
+          "de": "Schild +{amount}",
+          "fr": "Bouclier +{amount}"
+        }
+      },
+      "ranking.distance_period": {
+        "category": "ranking",
+        "copy": {
+          "en": "{days}-Day Distance · UTC",
+          "ru": "Дистанция за {days} дн. · UTC",
+          "pt-BR": "Distância de {days} dias · UTC",
+          "es-419": "Distancia de {days} días · UTC",
+          "id": "Jarak {days} hari · UTC",
+          "tr": "{days} Günlük Mesafe · UTC",
+          "ko": "{days}일 이동 거리 · UTC",
+          "ja": "{days}日間の移動距離 · UTC",
+          "de": "Strecke über {days} Tage · UTC",
+          "fr": "Distance sur {days} jours · UTC"
+        }
+      },
+      "ranking.distance_daily": {
+        "category": "ranking",
+        "copy": {
+          "en": "Daily Distance · UTC",
+          "ru": "Дистанция за день · UTC",
+          "pt-BR": "Distância diária · UTC",
+          "es-419": "Distancia diaria · UTC",
+          "id": "Jarak harian · UTC",
+          "tr": "Günlük Mesafe · UTC",
+          "ko": "일간 이동 거리 · UTC",
+          "ja": "1日の移動距離 · UTC",
+          "de": "Tagesstrecke · UTC",
+          "fr": "Distance quotidienne · UTC"
+        }
+      },
+      "ranking.distance_weekly": {
+        "category": "ranking",
+        "copy": {
+          "en": "Weekly Distance · UTC",
+          "ru": "Дистанция за неделю · UTC",
+          "pt-BR": "Distância semanal · UTC",
+          "es-419": "Distancia semanal · UTC",
+          "id": "Jarak mingguan · UTC",
+          "tr": "Haftalık Mesafe · UTC",
+          "ko": "주간 이동 거리 · UTC",
+          "ja": "週間の移動距離 · UTC",
+          "de": "Wochenstrecke · UTC",
+          "fr": "Distance hebdomadaire · UTC"
+        }
+      },
+      "costume.none_uncollected": {
+        "category": "costume",
+        "copy": {
+          "en": "No uncollected items",
+          "ru": "Все предметы собраны",
+          "pt-BR": "Você já tem todos os itens",
+          "es-419": "Ya tienes todos los objetos",
+          "id": "Semua item sudah terkumpul",
+          "tr": "Tüm eşyalar toplandı",
+          "ko": "모든 아이템을 모았어요",
+          "ja": "すべてのアイテムを入手済み",
+          "de": "Alle Gegenstände gesammelt",
+          "fr": "Tous les objets sont obtenus"
+        }
+      },
+      "costume.try_it_on": {
+        "category": "costume",
+        "copy": {
+          "en": "Try it on!",
+          "ru": "Примерь!",
+          "pt-BR": "Experimente!",
+          "es-419": "¡Pruébatelo!",
+          "id": "Coba pakai!",
+          "tr": "Üzerinde dene!",
+          "ko": "입어 보기!",
+          "ja": "試着しよう！",
+          "de": "Anprobieren!",
+          "fr": "Essaie-le !"
+        }
+      },
+      "referral.menu": {
+        "category": "referral",
+        "copy": {
+          "en": "Invite",
+          "ru": "Пригласить",
+          "pt-BR": "Convidar",
+          "es-419": "Invitar",
+          "id": "Undang",
+          "tr": "Davet Et",
+          "ko": "초대",
+          "ja": "招待",
+          "de": "Einladen",
+          "fr": "Inviter"
+        }
+      },
+      "referral.intro": {
+        "category": "referral",
+        "copy": {
+          "en": "Invite friends <color=#A46729>and earn rewards!</color>",
+          "ru": "Приглашай друзей <color=#A46729>и получай награды!</color>",
+          "pt-BR": "Convide amigos <color=#A46729>e ganhe prêmios!</color>",
+          "es-419": "Invita amigos <color=#A46729>y gana premios!</color>",
+          "id": "Undang teman <color=#A46729>dan dapatkan hadiah!</color>",
+          "tr": "Arkadaşlarını davet et <color=#A46729>ve ödül kazan!</color>",
+          "ko": "친구를 초대하고 <color=#A46729>보상을 받으세요!</color>",
+          "ja": "フレンドを招待して<color=#A46729>報酬をゲット！</color>",
+          "de": "Lade Freunde ein <color=#A46729>und verdiene Belohnungen!</color>",
+          "fr": "Invite des amis <color=#A46729>et gagne des récompenses !</color>"
+        }
+      },
+      "referral.tier_one": {
+        "category": "referral",
+        "copy": {
+          "en": "{count} Friend",
+          "ru": "{count} друг",
+          "pt-BR": "{count} amigo",
+          "es-419": "{count} amigo",
+          "id": "{count} teman",
+          "tr": "{count} arkadaş",
+          "ko": "친구 {count}명",
+          "ja": "フレンド{count}人",
+          "de": "{count} Freund",
+          "fr": "{count} ami"
+        }
+      },
+      "referral.tier_many": {
+        "category": "referral",
+        "copy": {
+          "en": "{count} Friends",
+          "ru": "Друзей: {count}",
+          "pt-BR": "{count} amigos",
+          "es-419": "{count} amigos",
+          "id": "{count} teman",
+          "tr": "{count} arkadaş",
+          "ko": "친구 {count}명",
+          "ja": "フレンド{count}人",
+          "de": "{count} Freunde",
+          "fr": "{count} amis"
+        }
+      },
+      "referral.reward_amount": {
+        "category": "referral",
+        "copy": {
+          "en": "{amount} <size=79%>{item}</size>",
+          "ru": "{amount} <size=79%>{item}</size>",
+          "pt-BR": "{amount} <size=79%>{item}</size>",
+          "es-419": "{amount} <size=79%>{item}</size>",
+          "id": "{amount} <size=79%>{item}</size>",
+          "tr": "{amount} <size=79%>{item}</size>",
+          "ko": "<size=79%>{item}</size> {amount}",
+          "ja": "<size=79%>{item}</size> {amount}",
+          "de": "{amount} <size=79%>{item}</size>",
+          "fr": "{amount} <size=79%>{item}</size>"
+        }
+      },
+      "referral.claimed": {
+        "category": "referral",
+        "copy": {
+          "en": "Claimed",
+          "ru": "Получено",
+          "pt-BR": "Resgatado",
+          "es-419": "Recibido",
+          "id": "Diambil",
+          "tr": "Alındı",
+          "ko": "받기 완료",
+          "ja": "受取済み",
+          "de": "Abgeholt",
+          "fr": "Récupéré"
+        }
+      },
+      "referral.share_link": {
+        "category": "referral",
+        "copy": {
+          "en": "Share Link",
+          "ru": "Поделиться ссылкой",
+          "pt-BR": "Compartilhar link",
+          "es-419": "Compartir enlace",
+          "id": "Bagikan tautan",
+          "tr": "Bağlantıyı paylaş",
+          "ko": "링크 공유",
+          "ja": "リンクを共有",
+          "de": "Link teilen",
+          "fr": "Partager le lien"
+        }
+      },
+      "item.coin": {
+        "category": "item",
+        "copy": {
+          "en": "Coin",
+          "ru": "Монеты",
+          "pt-BR": "Moedas",
+          "es-419": "Monedas",
+          "id": "Koin",
+          "tr": "Para",
+          "ko": "코인",
+          "ja": "コイン",
+          "de": "Münzen",
+          "fr": "Pièces"
+        }
+      },
+      "item.costume_box_bronze": {
+        "category": "item",
+        "copy": {
+          "en": "Bronze Costume Box",
+          "ru": "Бронзовый сундук костюмов",
+          "pt-BR": "Caixa de traje bronze",
+          "es-419": "Caja de disfraz de bronce",
+          "id": "Kotak kostum perunggu",
+          "tr": "Bronz kostüm kutusu",
+          "ko": "브론즈 코스튬 상자",
+          "ja": "ブロンズ衣装ボックス",
+          "de": "Bronze-Kostümkiste",
+          "fr": "Coffre de costume bronze"
+        }
+      },
+      "item.costume_box_silver": {
+        "category": "item",
+        "copy": {
+          "en": "Silver Costume Box",
+          "ru": "Серебряный сундук костюмов",
+          "pt-BR": "Caixa de traje prata",
+          "es-419": "Caja de disfraz de plata",
+          "id": "Kotak kostum perak",
+          "tr": "Gümüş kostüm kutusu",
+          "ko": "실버 코스튬 상자",
+          "ja": "シルバー衣装ボックス",
+          "de": "Silber-Kostümkiste",
+          "fr": "Coffre de costume argent"
+        }
+      },
+      "item.costume_box_gold": {
+        "category": "item",
+        "copy": {
+          "en": "Gold Costume Box",
+          "ru": "Золотой сундук костюмов",
+          "pt-BR": "Caixa de traje ouro",
+          "es-419": "Caja de disfraz de oro",
+          "id": "Kotak kostum emas",
+          "tr": "Altın kostüm kutusu",
+          "ko": "골드 코스튬 상자",
+          "ja": "ゴールド衣装ボックス",
+          "de": "Gold-Kostümkiste",
+          "fr": "Coffre de costume or"
+        }
+      },
+      "collection.yalla_card": {
+        "category": "collection",
+        "copy": {
+          "en": "Yalla Card",
+          "ru": "Карта Yalla",
+          "pt-BR": "Cartão Yalla",
+          "es-419": "Tarjeta Yalla",
+          "id": "Kartu Yalla",
+          "tr": "Yalla Kartı",
+          "ko": "얄라 카드",
+          "ja": "ヤラカード",
+          "de": "Yalla-Karte",
+          "fr": "Carte Yalla"
+        }
+      },
+      "collection.yalla_card_reward": {
+        "category": "collection",
+        "copy": {
+          "en": "1 set = 1 raid or 1 attack",
+          "ru": "1 набор = 1 налёт или 1 атака",
+          "pt-BR": "1 conjunto = 1 saque ou 1 ataque",
+          "es-419": "1 set = 1 asalto o 1 ataque",
+          "id": "1 set = 1 serbuan atau 1 serangan",
+          "tr": "1 set = 1 baskın veya 1 saldırı",
+          "ko": "1세트 = 레이드 또는 공격 1회",
+          "ja": "1セットでレイドか攻撃を1回",
+          "de": "1 Set = 1 Überfall oder 1 Angriff",
+          "fr": "1 set = 1 raid ou 1 attaque"
+        }
+      },
+      "collection.yalla_card_limit": {
+        "category": "collection",
+        "copy": {
+          "en": "Up to {count} sets",
+          "ru": "Наборы: до {count}",
+          "pt-BR": "Até {count} conjuntos",
+          "es-419": "Hasta {count} sets",
+          "id": "Maks. {count} set",
+          "tr": "En fazla {count} set",
+          "ko": "최대 {count}세트",
+          "ja": "最大{count}セット",
+          "de": "Bis zu {count} Sets",
+          "fr": "Jusqu’à {count} sets"
+        }
+      },
+      "friends.gifts_daily": {
+        "category": "friends",
+        "copy": {
+          "en": "Gifts left today: {remaining} of {limit} · Resets at {time} UTC",
+          "ru": "Подарков сегодня: {remaining} из {limit} · Сброс в {time} UTC",
+          "pt-BR": "Presentes hoje: {remaining} de {limit} · Reinicia às {time} UTC",
+          "es-419": "Regalos de hoy: {remaining} de {limit} · Reinicio a las {time} UTC",
+          "id": "Hadiah hari ini: {remaining} dari {limit} · Reset {time} UTC",
+          "tr": "Bugünkü hediyeler: {remaining}/{limit} · {time} UTC’de yenilenir",
+          "ko": "오늘 남은 선물: {remaining}/{limit} · {time} UTC 초기화",
+          "ja": "今日の残りギフト：{remaining}/{limit}・{time} UTCに更新",
+          "de": "Geschenke heute: {remaining} von {limit} · Reset um {time} UTC",
+          "fr": "Cadeaux aujourd’hui : {remaining} sur {limit} · Réinitialisation à {time} UTC"
+        }
+      },
+      "friends.gifts_daily_unknown": {
+        "category": "friends",
+        "copy": {
+          "en": "Gifts left today: —",
+          "ru": "Подарков сегодня: —",
+          "pt-BR": "Presentes hoje: —",
+          "es-419": "Regalos de hoy: —",
+          "id": "Hadiah hari ini: —",
+          "tr": "Bugünkü hediyeler: —",
+          "ko": "오늘 남은 선물: —",
+          "ja": "今日の残りギフト：—",
+          "de": "Geschenke heute: —",
+          "fr": "Cadeaux aujourd’hui : —"
+        }
+      },
+      "friends.gift_received": {
+        "category": "friends",
+        "copy": {
+          "en": "Received",
+          "ru": "Получено",
+          "pt-BR": "Recebido",
+          "es-419": "Recibido",
+          "id": "Diterima",
+          "tr": "Alındı",
+          "ko": "받음",
+          "ja": "受取済み",
+          "de": "Erhalten",
+          "fr": "Reçu"
+        }
+      },
+      "daily.header_top": {
+        "category": "daily",
+        "copy": {
+          "en": "Daily",
+          "ru": "Подарки",
+          "pt-BR": "Presentes",
+          "es-419": "Regalos",
+          "id": "Hadiah",
+          "tr": "Günlük",
+          "ko": "일일",
+          "ja": "デイリー",
+          "de": "Tages",
+          "fr": "Cadeaux"
+        }
+      },
+      "daily.header_bottom": {
+        "category": "daily",
+        "copy": {
+          "en": "Gifts",
+          "ru": "дня",
+          "pt-BR": "diários",
+          "es-419": "diarios",
+          "id": "Harian",
+          "tr": "Hediyeler",
+          "ko": "선물",
+          "ja": "ギフト",
+          "de": "Geschenke",
+          "fr": "du jour"
+        }
+      },
+      "bingo.header_top": {
+        "category": "bingo",
+        "copy": {
+          "en": "Bingo",
+          "ru": "Бинго",
+          "pt-BR": "Bingo",
+          "es-419": "Bingo",
+          "id": "Bingo",
+          "tr": "Bingo",
+          "ko": "빙고",
+          "ja": "ビンゴ",
+          "de": "Bingo",
+          "fr": "Bingo"
+        }
+      },
+      "bingo.header_bottom": {
+        "category": "bingo",
+        "copy": {
+          "en": "Mission",
+          "ru": "Задания",
+          "pt-BR": "Missões",
+          "es-419": "Misiones",
+          "id": "Misi",
+          "tr": "Görevleri",
+          "ko": "미션",
+          "ja": "ミッション",
+          "de": "Missionen",
+          "fr": "Missions"
+        }
+      },
+      "shelter.luck_header": {
+        "category": "shelter",
+        "copy": {
+          "en": "Luck",
+          "ru": "Удача",
+          "pt-BR": "Sorte",
+          "es-419": "Suerte",
+          "id": "Hoki",
+          "tr": "Şans",
+          "ko": "행운",
+          "ja": "幸運",
+          "de": "Glück",
+          "fr": "Chance"
+        }
+      },
+      "referral.header": {
+        "category": "referral",
+        "copy": {
+          "en": "Invite Friends!",
+          "ru": "Пригласи друзей!",
+          "pt-BR": "Convide amigos!",
+          "es-419": "¡Invita a tus amigos!",
+          "id": "Undang teman!",
+          "tr": "Arkadaşlarını davet et!",
+          "ko": "친구 초대!",
+          "ja": "友だちを招待！",
+          "de": "Freunde einladen!",
+          "fr": "Invite tes amis !"
+        }
+      },
+      "shelter.friends_helped": {
+        "category": "shelter",
+        "copy": {
+          "en": "Friend Help",
+          "ru": "Помощь друзей",
+          "pt-BR": "Ajuda amiga",
+          "es-419": "Ayuda de amigos",
+          "id": "Bantuan Teman",
+          "tr": "Arkadaş Yardımı",
+          "ko": "친구 도움",
+          "ja": "フレンドの助け",
+          "de": "Freundeshilfe",
+          "fr": "Aide des amis"
         }
       }
     }

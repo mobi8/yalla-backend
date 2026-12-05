@@ -22,8 +22,9 @@ export function copyFormat(value: string): string | undefined {
     else if (token === '<b>') stack.push('b');
     else if (token === '<i>') stack.push('i');
     else if (/^<color=#[0-9a-f]{6}(?:[0-9a-f]{2})?>$/i.test(token)) stack.push('color');
+    else if (/^<size=(?:[5-9][0-9]|1[0-9][0-9]|200)%>$/.test(token)) stack.push('size');
     else if (token === '<br>' || token === '<br/>') continue;
-    else if (/^<\/(?:b|i|color)>$/.test(token) && stack.pop() === token.slice(2, -1)) continue;
+    else if (/^<\/(?:b|i|color|size)>$/.test(token) && stack.pop() === token.slice(2, -1)) continue;
     else return undefined;
   }
   return stack.length ? undefined : [...variables].sort().join(',');
