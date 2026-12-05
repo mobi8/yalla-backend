@@ -1,3 +1,4 @@
+import { localeSchema } from "./localization-config.js";
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 
@@ -18,6 +19,7 @@ export const profileSchema = z.strictObject({
   nickname: z.string().min(1), avatarId: z.string().min(1), createdAt: z.iso.datetime(),
   // Only new accounts are implemented. Importing/complete policies need a migration contract.
   migrationState: z.literal('new'),
+  preferredLocale: localeSchema.optional(),
 });
 export const progressSchema = z.strictObject({
   ...state, worldId: worldIdSchema, village: z.number().int().min(1).max(5),

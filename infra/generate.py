@@ -189,7 +189,8 @@ routes = [("AuthGuest", "POST /auth/guest", "Auth"), ("AuthRefresh", "POST /auth
           ("GuestCreate", "POST /players/guest", "Player"),
            ("PlayerHeartbeat", "POST /players/me/heartbeat", "Player"), ("ProfileGet", "GET /players/me", "Player"),
            ("ProfileAvatar", "POST /players/me/avatar", "Player"),
-          ("SaveGet", "GET /players/me/save", "Player"), ("ProgressGet", "GET /players/me/progress", "Player"), ("WalletGet", "GET /players/me/wallet", "Player")]
+          ("SaveGet", "GET /players/me/save", "Player"), ("LocalePut", "PUT /players/me/locale", "Player"),
+          ("LocalizationGet", "GET /localization", "Player"), ("LocalizationPackGet", "GET /localization/{locale}", "Player"), ("ProgressGet", "GET /players/me/progress", "Player"), ("WalletGet", "GET /players/me/wallet", "Player")]
 routes += [("DropSessionOpen", "POST /drop/sessions", "Player"),
            ("DropChestClaim", "POST /drop/chests/claim", "Player"),
            ("DropSessionActive", "GET /drop/sessions/active", "Player"),
@@ -328,6 +329,7 @@ for kind, handler, statements, env in [
         "ENVIRONMENT":"dev","PLAYER_TABLE":ref("PlayerTable"),
         "RANKING_PERIOD_DAYS":resources["PlayerFunction"]["Properties"]["Environment"]["Variables"]["RANKING_PERIOD_DAYS"]}),
     ("Worker", "notification-worker", [
+      {"Effect":"Allow","Action":["s3:GetObject"],"Resource":"arn:aws:s3:::yalla-result-pools-533266967583/game-config/dev/v1/localization.json"},
       {"Effect":"Allow","Action":["sqs:ReceiveMessage","sqs:DeleteMessage","sqs:GetQueueAttributes"],"Resource":arn("NotificationQueue")},
       {"Effect":"Allow","Action":["dynamodb:Query","dynamodb:GetItem","dynamodb:UpdateItem"],"Resource":arn("PlayerTable"),
        "Condition":{"ForAllValues:StringLike":{"dynamodb:LeadingKeys":["PLAYER#*"]}}},
@@ -337,7 +339,7 @@ for kind, handler, statements, env in [
       {"Effect":"Allow","Action":["ssm:GetParameter"],"Resource":[
        sub("arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/yalla/dev/notifications/apns-private-key"),
        sub("arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/yalla/dev/notifications/fcm-service-account")]},
-    ], {"FCM_PARAMETER":"/yalla/dev/notifications/fcm-service-account","APNS_PARAMETER":"/yalla/dev/notifications/apns-private-key","PLAYER_TABLE":ref("PlayerTable"),"PUSH_DELIVERY_TABLE":ref("NotificationDeliveryTable")}),
+    ], {"GAME_CONFIG_BUCKET":"yalla-result-pools-533266967583","ENVIRONMENT":"dev","FCM_PARAMETER":"/yalla/dev/notifications/fcm-service-account","APNS_PARAMETER":"/yalla/dev/notifications/apns-private-key","PLAYER_TABLE":ref("PlayerTable"),"PUSH_DELIVERY_TABLE":ref("NotificationDeliveryTable")}),
 ]:
     prefix = "Notification" + kind
     name = "yalla-dev-notification-" + kind.lower()

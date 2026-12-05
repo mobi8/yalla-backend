@@ -1,0 +1,58 @@
+import { createHash } from 'node:crypto';
+import { z } from 'zod';
+
+export const locales = ['en', 'ru', 'pt-BR', 'es-419', 'id', 'tr', 'ko', 'ja', 'de', 'fr', 'ar', 'hi'] as const;
+export const localeSchema = z.enum(locales);
+export type Locale = z.infer<typeof localeSchema>;
+export const fontIds = ['lilita-one', 'liberation-sans', 'noto-sans-black', 'noto-sans-kr-black', 'noto-sans-jp-black'] as const;
+const font = z.enum(fontIds);
+const language = z.strictObject({ enabled: z.boolean(), font, fallbacks: z.array(font).max(4) })
+  .refine(value => !value.fallbacks.includes(value.font) && new Set(value.fallbacks).size === value.fallbacks.length,
+    { path: ['fallbacks'], message: 'Fallback fonts must be distinct and exclude the primary font.' });
+const key = z.string().regex(/^[a-z][a-z0-9_-]*(\.[a-z0-9_-]+)+$/).max(128);
+const entry = z.strictObject({ category: z.string().trim().min(1).max(64),
+  copy: z.partialRecord(localeSchema, z.string().trim().min(1).max(2000)).and(z.object({ en: z.string() })) });
+
+export function copyFormat(value: string): string | undefined {
+  const variables = new Set<string>();
+  const stack: string[] = [];
+  for (const match of value.matchAll(/\{[^{}]*\}|[{}]|<[^<>]*>|[<>]/g)) {
+    const token = match[0];
+    if (/^\{[a-zA-Z][a-zA-Z0-9_]*\}$/.test(token)) variables.add(token);
+    else if (token === '<b>') stack.push('b');
+    else if (token === '<i>') stack.push('i');
+    else if (/^<color=#[0-9a-f]{6}(?:[0-9a-f]{2})?>$/i.test(token)) stack.push('color');
+    else if (token === '<br>' || token === '<br/>') continue;
+    else if (/^<\/(?:b|i|color)>$/.test(token) && stack.pop() === token.slice(2, -1)) continue;
+    else return undefined;
+  }
+  return stack.length ? undefined : [...variables].sort().join(',');
+}
+
+export const localizationConfigSchema = z.strictObject({
+  languages: z.record(localeSchema, language),
+  entries: z.record(key, entry),
+}).superRefine(({ languages, entries }, context) => {
+  if (!languages.en.enabled || languages.ar.enabled || languages.hi.enabled)
+    context.addIssue({ code: 'custom', path: ['languages'], message: 'English is required. Arabic and Hindi are reserved for phase two.' });
+  for (const [id, { copy }] of Object.entries(entries)) {
+    const notification = /^notification\.([a-z_]+)\.(title|body|fallback)$/.exec(id);
+    for (const [locale, value] of Object.entries(copy)) {
+      const format = copyFormat(value);
+      if (notification && (/[<>]/.test(value) || value.length > (notification[2] === 'title' ? 120 : 500)))
+        context.addIssue({ code: 'custom', path: ['entries', id, 'copy', locale], message: 'Push copy must be plain text and within its title or body limit.' });
+      if (format === undefined || format !== copyFormat(copy.en))
+        context.addIssue({ code: 'custom', path: ['entries', id, 'copy', locale], message: 'Invalid TMP tags or mismatched variables.' });
+    }
+  }
+});
+
+export type LocalizationConfig = z.infer<typeof localizationConfigSchema>;
+
+export function localizationPack(config: LocalizationConfig, locale: Locale) {
+  const strings = Object.fromEntries(Object.entries(config.entries).sort(([a], [b]) => a.localeCompare(b))
+    .flatMap(([id, { copy }]) => copy[locale] === undefined ? [] : [[id, copy[locale]]]));
+  const { font, fallbacks } = config.languages[locale];
+  const pack = { locale, font, fallbacks, strings };
+  return { ...pack, version: createHash('sha256').update(JSON.stringify(pack)).digest('hex') };
+}

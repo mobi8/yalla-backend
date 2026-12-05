@@ -1,4 +1,5 @@
 import { shopConfigSchema } from './shop-config.js';
+import { localizationConfigSchema } from "./localization-config.js";
 import { gameTipsConfigSchema } from './game-tips-config.js';
 import { disabledReferral, referralConfigSchema } from './referral-config.js';
 import { friendRepairWeightsSchema } from './friend-repair-config.js';
@@ -101,7 +102,7 @@ export const raidConfigSchema = z.strictObject({ ticketCost: z.literal(1), multi
       : v.multiplier !== undefined && v.eligibleUpgradeCost !== undefined && v.initialFacilityLevels !== undefined &&
         v.levelSource !== undefined && v.costumePointPerWin === undefined),
   'Use one complete ATTACK/RAID economy format');
-export const configSchemas = { shop: shopConfigSchema, 'game-tips': gameTipsConfigSchema, 'referral-rewards': referralConfigSchema, 'daily-gifts': dailyGiftsConfigSchema, bingo: bingoConfigSchema, world:worldConfigSchema, 'world-buildings':worldBuildingsSchema, 'world-rewards':worldRewardsSchema, collection: collectionConfigSchema, journey: journeyConfigSchema, jackpot: jackpotConfigSchema, raid: raidConfigSchema };
+export const configSchemas = { localization: localizationConfigSchema, shop: shopConfigSchema, 'game-tips': gameTipsConfigSchema, 'referral-rewards': referralConfigSchema, 'daily-gifts': dailyGiftsConfigSchema, bingo: bingoConfigSchema, world:worldConfigSchema, 'world-buildings':worldBuildingsSchema, 'world-rewards':worldRewardsSchema, collection: collectionConfigSchema, journey: journeyConfigSchema, jackpot: jackpotConfigSchema, raid: raidConfigSchema };
 export type ConfigName = keyof typeof configSchemas;
 export type ConfigData = { [K in ConfigName]: z.infer<typeof configSchemas[K]> };
 export interface GameConfig<K extends ConfigName> { schemaVersion: 1; environment: string; version: string; contentHash: string; data: ConfigData[K] }

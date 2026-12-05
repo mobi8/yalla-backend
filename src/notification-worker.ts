@@ -1,3 +1,5 @@
+import { GameConfigs, type ConfigSource } from './game-config.js';
+import { localeSchema } from './localization-config.js';
 import { historyKey, loadPushPolicy } from './notification-admin.js';
 import { fcmClient } from './notification-fcm.js';
 import { installationKey } from './notification-devices.js';
@@ -21,7 +23,7 @@ export async function dispatchBatch(records:QueueRecord[], process:(event:Notifi
 }
 
 export function worker(client:DynamoDBDocumentClient, table:string, policy:ReturnType<typeof readNotificationPolicy>,
-  send?:Send, deliveryTable=table) {
+  send?:Send, deliveryTable=table, configs?: ConfigSource) {
   return async (event:NotificationEvent) => {
     const rule = policy.events[event.eventType];
     const fcm = policy.provider === 'fcm';
@@ -64,6 +66,21 @@ export function worker(client:DynamoDBDocumentClient, table:string, policy:Retur
           ExpressionAttributeNames:{'#until':'until'},ExpressionAttributeValues:{':now':now,':id':event.eventId}}));
       } catch (error) {if (conflict(error)) { await summary('COOLDOWN'); return; } throw error;}
     }
+    const localizedMessage = async () => {
+      if (!configs) return notificationMessage(event, policy);
+      try {
+        const { Item } = await client.send(new GetCommand({ TableName: table, Key: { PK, SK: 'PROFILE' } }));
+        const locale = localeSchema.safeParse(Item?.preferredLocale);
+        if (locale.success && locale.data !== 'en') {
+          const document = await configs.load('localization');
+          return notificationMessage(event, policy, { config: document.data, locale: locale.data });
+        }
+      } catch (error) {
+        console.warn('Notification localization unavailable', error instanceof Error ? error.name : 'UnknownError');
+      }
+      return notificationMessage(event, policy);
+    };
+    const message = await localizedMessage();
     const result = await Promise.allSettled(devices.map(async device => {
       if (!eligible(device)) return;
       const Key = fcm ? historyKey(event, device.deviceId) : {PK,SK:'PUSH#DELIVERY#'+digest(event.eventId+':APNS:'+device.deviceId)};
@@ -91,7 +108,7 @@ export function worker(client:DynamoDBDocumentClient, table:string, policy:Retur
       if (!latest?.active || latest.revision !== device.revision ||
           installation?.player!==event.recipientPlayerId || installation.revision!==device.revision) {await finish('SKIPPED',false,0);return;}
       let status;
-      try {status=await send(device.token,event,notificationMessage(event,policy));}
+      try {status=await send(device.token,event,message);}
       catch {
         if (fcm) { await finish('FAILED',true,0); throw new Error('FCM_AUTH_RETRY'); }
         await finish('UNKNOWN',false,0);
@@ -112,6 +129,8 @@ export function worker(client:DynamoDBDocumentClient, table:string, policy:Retur
     if (manual) await summary('PROCESSED');
   };
 }
+
+const localizationConfigs = new GameConfigs();
 
 let fcmCache: { secret: string; send: Send } | undefined;
 
@@ -144,5 +163,5 @@ export async function handler(input:{Records:QueueRecord[]}) {
       if (!(error instanceof Error) || error.name !== 'ParameterNotFound') throw error;
     }
   }
-  return dispatchBatch(input.Records,worker(client,process.env.PLAYER_TABLE!,policy,send,table));
+  return dispatchBatch(input.Records,worker(client,process.env.PLAYER_TABLE!,policy,send,table,localizationConfigs));
 }

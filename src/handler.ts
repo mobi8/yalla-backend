@@ -1,3 +1,4 @@
+import { localeSchema, locales, localizationPack } from "./localization-config.js";
 import { DynamoPurchaseStore, PurchaseService, revenueCatSecret } from './purchases.js';
 import { shopCatalog, shopStoreSchema } from './shop-config.js';
 import { FriendInviteLinks, chottuIntegrationKey } from './friend-invite-links.js';
@@ -73,6 +74,29 @@ export function createHandler(service: PlayerService, authenticate: Authenticate
         if (route.endsWith('/refresh')) return response(200, { tokens: await identity.refresh(input.data.refreshToken) });
         await identity.revoke(input.data.refreshToken);
         return response(200, { revoked: true });
+      }
+      if (route === 'GET /localization' || route.startsWith('GET /localization/')) {
+        await authenticate(event);
+        const config = await configs?.load('localization');
+        if (!config) throw new ApiError(503, 'LOCALIZATION_NOT_CONFIGURED');
+        if (route === 'GET /localization') return response(200, { languages: locales.map(locale => ({
+          locale, ...config.data.languages[locale], version: config.data.languages[locale].enabled ?
+            localizationPack(config.data, locale).version : null,
+        })) });
+        const locale = localeSchema.safeParse(event.rawPath.slice('/localization/'.length));
+        if (!locale.success || !config.data.languages[locale.data].enabled)
+          throw new ApiError(404, 'LOCALE_UNAVAILABLE');
+        return response(200, localizationPack(config.data, locale.data));
+      }
+      if (route === 'PUT /players/me/locale') {
+        const principal = await authenticate(event);
+        const input = z.strictObject({ locale: localeSchema }).safeParse(body(event));
+        if (!input.success) throw new ApiError(400, 'INVALID_REQUEST');
+        if (input.data.locale !== 'en') {
+          const config = await configs?.load('localization');
+          if (!config?.data.languages[input.data.locale].enabled) throw new ApiError(409, 'LOCALE_UNAVAILABLE');
+        }
+        return response(200, await service.setPreferredLocale(principal, input.data.locale));
       }
       if (event.rawPath.startsWith('/friends/') || event.rawPath.startsWith('/invites/')) {
         if (!friends) throw new ApiError(503, 'FRIENDS_NOT_CONFIGURED');

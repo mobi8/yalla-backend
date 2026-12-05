@@ -18,6 +18,15 @@ export class PlayerService {
     if (!profile) throw new ApiError(404, 'PLAYER_NOT_FOUND');
     return profile;
   }
+  async setPreferredLocale(principal: Principal, locale: NonNullable<Save['profile']['preferredLocale']>) {
+    const player = await this.repository.find(principal);
+    if (!player) throw new ApiError(404, 'PLAYER_NOT_FOUND');
+    if (!this.repository.setPreferredLocale) throw new ApiError(503, 'PLAYER_LOCALE_NOT_CONFIGURED');
+    const profile = await this.repository.setPreferredLocale(player, locale);
+    if (!profile) throw new ApiError(404, 'PLAYER_NOT_FOUND');
+    return { preferredLocale: profile.preferredLocale };
+  }
+
   async createGuest(principal: Principal): Promise<{ created: boolean; save: Save }> {
     if (principal.provider !== 'guest') throw new ApiError(403, 'GUEST_REQUIRED');
     const existing = await this.repository.find(principal);

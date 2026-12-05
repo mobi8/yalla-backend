@@ -18,6 +18,7 @@ export interface PlayerRepository {
   find(principal: Principal): Promise<string | undefined>;
   read(playerId: string): Promise<Save | undefined>;
   create(principal: Principal, save: Save): Promise<void>;
+  setPreferredLocale?(playerId: string, locale: NonNullable<Profile["preferredLocale"]>): Promise<Profile | undefined>;
   setAvatar?(playerId: string, avatarId: string): Promise<Profile | undefined>;
 }
 type Writes = NonNullable<TransactWriteCommandInput['TransactItems']>;
@@ -119,13 +120,21 @@ export class DynamoPlayerRepository implements PlayerRepository {
   }
 
   async setAvatar(playerId: string, avatarId: string): Promise<Profile | undefined> {
+    return this.setProfilePreference(playerId, { avatarId });
+  }
+
+  async setPreferredLocale(playerId: string, preferredLocale: NonNullable<Profile['preferredLocale']>) {
+    return this.setProfilePreference(playerId, { preferredLocale });
+  }
+
+  private async setProfilePreference(playerId: string, change: Partial<Pick<Profile, 'avatarId' | 'preferredLocale'>>) {
     return this.retryProfileWrite(async () => {
       const key = playerKey(playerId, 'PROFILE');
       const { Item } = await this.client.send(new GetCommand({ TableName: this.table, Key: key, ConsistentRead: true }));
       if (!Item) return undefined;
       const profile = readProfile(Item, playerId);
-      if (profile.avatarId === avatarId) return profile;
-      const updated = { ...profile, avatarId, version: profile.version + 1, updatedAt: new Date().toISOString() };
+      if (Object.entries(change).every(([key, value]) => profile[key as keyof Profile] === value)) return profile;
+      const updated = { ...profile, ...change, version: profile.version + 1, updatedAt: new Date().toISOString() };
       await this.commit([{ Put: {
         TableName: this.table, Item: { ...key, ...updated }, ConditionExpression: '#version = :version',
         ExpressionAttributeNames: { '#version': 'version' },

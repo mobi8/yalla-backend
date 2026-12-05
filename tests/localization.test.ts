@@ -1,0 +1,66 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { parseConfig } from '../src/game-config.js';
+import { locales, localizationPack } from '../src/localization-config.js';
+import { notificationEvent, notificationMessage, notificationPolicy } from '../src/notification-events.js';
+
+const seed = readFileSync(new URL('../config/dev/localization.json', import.meta.url), 'utf8');
+const config = parseConfig('localization', seed, 'dev').data;
+const pushPolicy = notificationPolicy.parse(JSON.parse(
+  readFileSync(new URL('../config/dev/notifications.json', import.meta.url), 'utf8')));
+
+describe('localization catalog', () => {
+  it('ships complete packs for ten enabled languages and reserves Arabic and Hindi', () => {
+    for (const locale of locales) {
+      const pack = localizationPack(config, locale);
+      if (locale === 'ar' || locale === 'hi') {
+        expect(config.languages[locale].enabled).toBe(false);
+        expect(pack.strings).toEqual({});
+      } else {
+        expect(config.languages[locale].enabled).toBe(true);
+        expect(Object.keys(pack.strings)).toHaveLength(Object.keys(config.entries).length);
+      }
+    }
+  });
+
+  it('updates only the version of the pack being edited', () => {
+    const edited = structuredClone(config);
+    edited.entries['daily.day']!.copy.fr = 'Jour {day}';
+    expect(localizationPack(edited, 'fr').version).not.toBe(localizationPack(config, 'fr').version);
+    expect(localizationPack(edited, 'en').version).toBe(localizationPack(config, 'en').version);
+  });
+
+  it('rejects malformed markup and variables that differ from English', () => {
+    for (const invalid of ['DAY {rank}', '<b>DAY {day}</i>', '<link=example>DAY {day}</link>']) {
+      const document = JSON.parse(seed);
+      document.data.entries['daily.day'].copy.fr = invalid;
+      expect(() => parseConfig('localization', JSON.stringify(document), 'dev')).toThrow();
+    }
+  });
+
+  it('renders a localized push with the facility name and falls back to the English policy', () => {
+    const event = notificationEvent.parse({
+      eventId: 'attack-1', eventType: 'ATTACK_HIT', occurredAt: '2026-12-05T10:00:00.000Z',
+      actorPlayerId: 'actor', actorDisplayName: 'Sam', recipientPlayerId: 'c805f5e5-c1dc-43f8-a563-882c30fd4ea6',
+      payload: { buildingId: 'building-1', buildingName: 'Shelter' },
+    });
+    expect(notificationMessage(event, pushPolicy, { config, locale: 'ko' })).toEqual({
+      title: '마을이 공격받았어요!', body: 'Sam 님이 시설을 파괴했어요: 쉼터!',
+    });
+    const edited = structuredClone(config);
+    delete edited.entries['notification.attack_hit.body']!.copy.ko;
+    expect(notificationMessage(event, pushPolicy, { config: edited, locale: 'ko' })).toEqual({
+      title: 'Your village was attacked!', body: 'Sam damaged your Shelter!',
+    });
+  });
+
+  it('uses operations translations only for an active recipient locale', () => {
+    const event = notificationEvent.parse({
+      eventId: 'operations-1', eventType: 'OPERATIONS', occurredAt: '2026-12-05T10:00:00.000Z',
+      actorPlayerId: 'operator', actorDisplayName: 'YallaDrop', recipientPlayerId: 'c805f5e5-c1dc-43f8-a563-882c30fd4ea6',
+      payload: { title: 'News', body: 'New event', test: false, translations: { fr: { title: 'Actus', body: 'Nouvel événement' } } },
+    });
+    expect(notificationMessage(event, pushPolicy, { config, locale: 'fr' })).toEqual({ title: 'Actus', body: 'Nouvel événement' });
+    expect(notificationMessage(event, pushPolicy, { config, locale: 'ja' })).toEqual({ title: 'News', body: 'New event' });
+  });
+});

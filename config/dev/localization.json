@@ -1,0 +1,4025 @@
+{
+  "schemaVersion": 1,
+  "environment": "dev",
+  "version": "localization-v1",
+  "data": {
+    "languages": {
+      "en": {
+        "enabled": true,
+        "font": "lilita-one",
+        "fallbacks": [
+          "liberation-sans"
+        ]
+      },
+      "ru": {
+        "enabled": true,
+        "font": "noto-sans-black",
+        "fallbacks": [
+          "liberation-sans"
+        ]
+      },
+      "pt-BR": {
+        "enabled": true,
+        "font": "lilita-one",
+        "fallbacks": [
+          "liberation-sans"
+        ]
+      },
+      "es-419": {
+        "enabled": true,
+        "font": "lilita-one",
+        "fallbacks": [
+          "liberation-sans"
+        ]
+      },
+      "id": {
+        "enabled": true,
+        "font": "lilita-one",
+        "fallbacks": [
+          "liberation-sans"
+        ]
+      },
+      "tr": {
+        "enabled": true,
+        "font": "lilita-one",
+        "fallbacks": [
+          "liberation-sans"
+        ]
+      },
+      "ko": {
+        "enabled": true,
+        "font": "noto-sans-kr-black",
+        "fallbacks": [
+          "liberation-sans"
+        ]
+      },
+      "ja": {
+        "enabled": true,
+        "font": "noto-sans-jp-black",
+        "fallbacks": [
+          "liberation-sans"
+        ]
+      },
+      "de": {
+        "enabled": true,
+        "font": "lilita-one",
+        "fallbacks": [
+          "liberation-sans"
+        ]
+      },
+      "fr": {
+        "enabled": true,
+        "font": "lilita-one",
+        "fallbacks": [
+          "liberation-sans"
+        ]
+      },
+      "ar": {
+        "enabled": false,
+        "font": "lilita-one",
+        "fallbacks": [
+          "liberation-sans"
+        ]
+      },
+      "hi": {
+        "enabled": false,
+        "font": "lilita-one",
+        "fallbacks": [
+          "liberation-sans"
+        ]
+      }
+    },
+    "entries": {
+      "settings.title": {
+        "category": "settings",
+        "copy": {
+          "en": "Settings",
+          "ru": "Настройки",
+          "pt-BR": "Configurações",
+          "es-419": "Ajustes",
+          "id": "Pengaturan",
+          "tr": "Ayarlar",
+          "ko": "설정",
+          "ja": "設定",
+          "de": "Einstellungen",
+          "fr": "Paramètres"
+        }
+      },
+      "settings.game": {
+        "category": "settings",
+        "copy": {
+          "en": "Game",
+          "ru": "Игра",
+          "pt-BR": "Jogo",
+          "es-419": "Juego",
+          "id": "Game",
+          "tr": "Oyun",
+          "ko": "게임",
+          "ja": "ゲーム",
+          "de": "Spiel",
+          "fr": "Jeu"
+        }
+      },
+      "settings.sound": {
+        "category": "settings",
+        "copy": {
+          "en": "Sound",
+          "ru": "Звук",
+          "pt-BR": "Som",
+          "es-419": "Sonido",
+          "id": "Suara",
+          "tr": "Ses",
+          "ko": "효과음",
+          "ja": "効果音",
+          "de": "Ton",
+          "fr": "Son"
+        }
+      },
+      "settings.music": {
+        "category": "settings",
+        "copy": {
+          "en": "Music",
+          "ru": "Музыка",
+          "pt-BR": "Música",
+          "es-419": "Música",
+          "id": "Musik",
+          "tr": "Müzik",
+          "ko": "음악",
+          "ja": "音楽",
+          "de": "Musik",
+          "fr": "Musique"
+        }
+      },
+      "settings.camel_voice": {
+        "category": "settings",
+        "copy": {
+          "en": "Camel Voice",
+          "ru": "Голос верблюда",
+          "pt-BR": "Voz do camelo",
+          "es-419": "Voz del camello",
+          "id": "Suara unta",
+          "tr": "Deve sesi",
+          "ko": "낙타 소리",
+          "ja": "ラクダの声",
+          "de": "Kamelstimme",
+          "fr": "Voix du chameau"
+        }
+      },
+      "settings.haptics": {
+        "category": "settings",
+        "copy": {
+          "en": "Haptics",
+          "ru": "Вибрация",
+          "pt-BR": "Vibração",
+          "es-419": "Vibración",
+          "id": "Getaran",
+          "tr": "Titreşim",
+          "ko": "진동",
+          "ja": "振動",
+          "de": "Vibration",
+          "fr": "Vibrations"
+        }
+      },
+      "settings.language": {
+        "category": "settings",
+        "copy": {
+          "en": "Language",
+          "ru": "Язык",
+          "pt-BR": "Idioma",
+          "es-419": "Idioma",
+          "id": "Bahasa",
+          "tr": "Dil",
+          "ko": "언어",
+          "ja": "言語",
+          "de": "Sprache",
+          "fr": "Langue"
+        }
+      },
+      "common.close": {
+        "category": "common",
+        "copy": {
+          "en": "Close",
+          "ru": "Закрыть",
+          "pt-BR": "Fechar",
+          "es-419": "Cerrar",
+          "id": "Tutup",
+          "tr": "Kapat",
+          "ko": "닫기",
+          "ja": "閉じる",
+          "de": "Schließen",
+          "fr": "Fermer"
+        }
+      },
+      "common.continue": {
+        "category": "common",
+        "copy": {
+          "en": "Continue",
+          "ru": "Продолжить",
+          "pt-BR": "Continuar",
+          "es-419": "Continuar",
+          "id": "Lanjut",
+          "tr": "Devam",
+          "ko": "계속",
+          "ja": "続ける",
+          "de": "Weiter",
+          "fr": "Continuer"
+        }
+      },
+      "common.retry": {
+        "category": "common",
+        "copy": {
+          "en": "Retry",
+          "ru": "Повторить",
+          "pt-BR": "Tentar de novo",
+          "es-419": "Reintentar",
+          "id": "Coba lagi",
+          "tr": "Tekrar dene",
+          "ko": "다시 시도",
+          "ja": "再試行",
+          "de": "Erneut versuchen",
+          "fr": "Réessayer"
+        }
+      },
+      "common.claim": {
+        "category": "common",
+        "copy": {
+          "en": "Claim",
+          "ru": "Забрать",
+          "pt-BR": "Resgatar",
+          "es-419": "Recoger",
+          "id": "Ambil",
+          "tr": "Al",
+          "ko": "받기",
+          "ja": "受け取る",
+          "de": "Abholen",
+          "fr": "Récupérer"
+        }
+      },
+      "common.cancel": {
+        "category": "common",
+        "copy": {
+          "en": "Cancel",
+          "ru": "Отмена",
+          "pt-BR": "Cancelar",
+          "es-419": "Cancelar",
+          "id": "Batal",
+          "tr": "İptal",
+          "ko": "취소",
+          "ja": "キャンセル",
+          "de": "Abbrechen",
+          "fr": "Annuler"
+        }
+      },
+      "common.loading": {
+        "category": "common",
+        "copy": {
+          "en": "Loading…",
+          "ru": "Загрузка…",
+          "pt-BR": "Carregando…",
+          "es-419": "Cargando…",
+          "id": "Memuat…",
+          "tr": "Yükleniyor…",
+          "ko": "불러오는 중…",
+          "ja": "読み込み中…",
+          "de": "Lädt …",
+          "fr": "Chargement…"
+        }
+      },
+      "common.error": {
+        "category": "common",
+        "copy": {
+          "en": "Something went wrong.",
+          "ru": "Что-то пошло не так.",
+          "pt-BR": "Algo deu errado.",
+          "es-419": "Algo salió mal.",
+          "id": "Terjadi kesalahan.",
+          "tr": "Bir sorun oluştu.",
+          "ko": "문제가 발생했어요.",
+          "ja": "問題が発生しました。",
+          "de": "Etwas ist schiefgelaufen.",
+          "fr": "Un problème est survenu."
+        }
+      },
+      "common.connection": {
+        "category": "common",
+        "copy": {
+          "en": "Connection unavailable.",
+          "ru": "Нет соединения.",
+          "pt-BR": "Sem conexão.",
+          "es-419": "Sin conexión.",
+          "id": "Tidak ada koneksi.",
+          "tr": "Bağlantı yok.",
+          "ko": "연결할 수 없어요.",
+          "ja": "接続できません。",
+          "de": "Keine Verbindung.",
+          "fr": "Connexion indisponible."
+        }
+      },
+      "daily.title": {
+        "category": "daily",
+        "copy": {
+          "en": "Daily Gifts",
+          "ru": "Подарки дня",
+          "pt-BR": "Presentes diários",
+          "es-419": "Regalos diarios",
+          "id": "Hadiah Harian",
+          "tr": "Günlük Hediyeler",
+          "ko": "출석 선물",
+          "ja": "デイリーギフト",
+          "de": "Tagesgeschenke",
+          "fr": "Cadeaux du jour"
+        }
+      },
+      "daily.day": {
+        "category": "daily",
+        "copy": {
+          "en": "DAY {day}",
+          "ru": "ДЕНЬ {day}",
+          "pt-BR": "DIA {day}",
+          "es-419": "DÍA {day}",
+          "id": "HARI {day}",
+          "tr": "{day}. GÜN",
+          "ko": "{day}일 차",
+          "ja": "{day}日目",
+          "de": "TAG {day}",
+          "fr": "JOUR {day}"
+        }
+      },
+      "bingo.title": {
+        "category": "bingo",
+        "copy": {
+          "en": "Bingo Rewards",
+          "ru": "Награды бинго",
+          "pt-BR": "Prêmios do bingo",
+          "es-419": "Premios del bingo",
+          "id": "Hadiah Bingo",
+          "tr": "Bingo Ödülleri",
+          "ko": "빙고 보상",
+          "ja": "ビンゴ報酬",
+          "de": "Bingo-Belohnungen",
+          "fr": "Récompenses du bingo"
+        }
+      },
+      "bingo.lines": {
+        "category": "bingo",
+        "copy": {
+          "en": "Lines {count}/8",
+          "ru": "Линии {count}/8",
+          "pt-BR": "Linhas {count}/8",
+          "es-419": "Líneas {count}/8",
+          "id": "Baris {count}/8",
+          "tr": "Çizgi {count}/8",
+          "ko": "완성 줄 {count}/8",
+          "ja": "ライン {count}/8",
+          "de": "Reihen {count}/8",
+          "fr": "Lignes {count}/8"
+        }
+      },
+      "drop.choose_color": {
+        "category": "drop",
+        "copy": {
+          "en": "Choose a color first!",
+          "ru": "Сначала выбери цвет!",
+          "pt-BR": "Escolha uma cor primeiro!",
+          "es-419": "¡Elige un color primero!",
+          "id": "Pilih warna dulu!",
+          "tr": "Önce bir renk seç!",
+          "ko": "먼저 색을 골라요!",
+          "ja": "先に色を選んでね！",
+          "de": "Wähle zuerst eine Farbe!",
+          "fr": "Choisis d’abord une couleur !"
+        }
+      },
+      "drop.round": {
+        "category": "drop",
+        "copy": {
+          "en": "ROUND {round} / {total}",
+          "ru": "РАУНД {round} / {total}",
+          "pt-BR": "RODADA {round} / {total}",
+          "es-419": "RONDA {round} / {total}",
+          "id": "RONDE {round} / {total}",
+          "tr": "TUR {round} / {total}",
+          "ko": "라운드 {round} / {total}",
+          "ja": "ラウンド {round} / {total}",
+          "de": "RUNDE {round} / {total}",
+          "fr": "MANCHE {round} / {total}"
+        }
+      },
+      "world.complete": {
+        "category": "world",
+        "copy": {
+          "en": "WORLD COMPLETE!",
+          "ru": "МИР ПРОЙДЕН!",
+          "pt-BR": "MUNDO CONCLUÍDO!",
+          "es-419": "¡MUNDO COMPLETADO!",
+          "id": "DUNIA SELESAI!",
+          "tr": "DÜNYA TAMAMLANDI!",
+          "ko": "월드 완료!",
+          "ja": "ワールドクリア！",
+          "de": "WELT GESCHAFFT!",
+          "fr": "MONDE TERMINÉ !"
+        }
+      },
+      "feature.friends": {
+        "category": "feature",
+        "copy": {
+          "en": "Friends",
+          "ru": "Друзья",
+          "pt-BR": "Amigos",
+          "es-419": "Amigos",
+          "id": "Teman",
+          "tr": "Arkadaşlar",
+          "ko": "친구",
+          "ja": "フレンド",
+          "de": "Freunde",
+          "fr": "Amis"
+        }
+      },
+      "feature.gifts": {
+        "category": "feature",
+        "copy": {
+          "en": "Gifts",
+          "ru": "Подарки",
+          "pt-BR": "Presentes",
+          "es-419": "Regalos",
+          "id": "Hadiah",
+          "tr": "Hediyeler",
+          "ko": "선물",
+          "ja": "ギフト",
+          "de": "Geschenke",
+          "fr": "Cadeaux"
+        }
+      },
+      "feature.activity": {
+        "category": "feature",
+        "copy": {
+          "en": "Activity",
+          "ru": "События",
+          "pt-BR": "Atividade",
+          "es-419": "Actividad",
+          "id": "Aktivitas",
+          "tr": "Etkinlik",
+          "ko": "활동",
+          "ja": "アクティビティ",
+          "de": "Aktivität",
+          "fr": "Activité"
+        }
+      },
+      "feature.referral": {
+        "category": "feature",
+        "copy": {
+          "en": "Invite Friends",
+          "ru": "Пригласить друзей",
+          "pt-BR": "Convidar amigos",
+          "es-419": "Invitar amigos",
+          "id": "Undang Teman",
+          "tr": "Arkadaş Davet Et",
+          "ko": "친구 초대",
+          "ja": "友だちを招待",
+          "de": "Freunde einladen",
+          "fr": "Inviter des amis"
+        }
+      },
+      "feature.ranking": {
+        "category": "feature",
+        "copy": {
+          "en": "Ranking",
+          "ru": "Рейтинг",
+          "pt-BR": "Ranking",
+          "es-419": "Clasificación",
+          "id": "Peringkat",
+          "tr": "Sıralama",
+          "ko": "랭킹",
+          "ja": "ランキング",
+          "de": "Rangliste",
+          "fr": "Classement"
+        }
+      },
+      "feature.raid": {
+        "category": "feature",
+        "copy": {
+          "en": "Raid",
+          "ru": "Налёт",
+          "pt-BR": "Saque",
+          "es-419": "Asalto",
+          "id": "Serbuan",
+          "tr": "Baskın",
+          "ko": "레이드",
+          "ja": "レイド",
+          "de": "Überfall",
+          "fr": "Raid"
+        }
+      },
+      "feature.jackpot": {
+        "category": "feature",
+        "copy": {
+          "en": "Jackpot",
+          "ru": "Джекпот",
+          "pt-BR": "Jackpot",
+          "es-419": "Premio mayor",
+          "id": "Jackpot",
+          "tr": "Büyük Ödül",
+          "ko": "잭팟",
+          "ja": "ジャックポット",
+          "de": "Jackpot",
+          "fr": "Jackpot"
+        }
+      },
+      "feature.collection": {
+        "category": "feature",
+        "copy": {
+          "en": "Collection",
+          "ru": "Коллекция",
+          "pt-BR": "Coleção",
+          "es-419": "Colección",
+          "id": "Koleksi",
+          "tr": "Koleksiyon",
+          "ko": "컬렉션",
+          "ja": "コレクション",
+          "de": "Sammlung",
+          "fr": "Collection"
+        }
+      },
+      "feature.shop": {
+        "category": "feature",
+        "copy": {
+          "en": "Shop",
+          "ru": "Магазин",
+          "pt-BR": "Loja",
+          "es-419": "Tienda",
+          "id": "Toko",
+          "tr": "Mağaza",
+          "ko": "상점",
+          "ja": "ショップ",
+          "de": "Shop",
+          "fr": "Boutique"
+        }
+      },
+      "feature.costumes": {
+        "category": "feature",
+        "copy": {
+          "en": "Costumes",
+          "ru": "Костюмы",
+          "pt-BR": "Trajes",
+          "es-419": "Disfraces",
+          "id": "Kostum",
+          "tr": "Kostümler",
+          "ko": "코스튬",
+          "ja": "コスチューム",
+          "de": "Kostüme",
+          "fr": "Costumes"
+        }
+      },
+      "item.energy": {
+        "category": "item",
+        "copy": {
+          "en": "Energy",
+          "ru": "Энергия",
+          "pt-BR": "Energia",
+          "es-419": "Energía",
+          "id": "Energi",
+          "tr": "Enerji",
+          "ko": "에너지",
+          "ja": "エナジー",
+          "de": "Energie",
+          "fr": "Énergie"
+        }
+      },
+      "item.diamonds": {
+        "category": "item",
+        "copy": {
+          "en": "Diamonds",
+          "ru": "Алмазы",
+          "pt-BR": "Diamantes",
+          "es-419": "Diamantes",
+          "id": "Berlian",
+          "tr": "Elmas",
+          "ko": "다이아",
+          "ja": "ダイヤ",
+          "de": "Diamanten",
+          "fr": "Diamants"
+        }
+      },
+      "item.shield": {
+        "category": "item",
+        "copy": {
+          "en": "Shield",
+          "ru": "Щит",
+          "pt-BR": "Escudo",
+          "es-419": "Escudo",
+          "id": "Perisai",
+          "tr": "Kalkan",
+          "ko": "방패",
+          "ja": "シールド",
+          "de": "Schild",
+          "fr": "Bouclier"
+        }
+      },
+      "item.clover": {
+        "category": "item",
+        "copy": {
+          "en": "Clover",
+          "ru": "Клевер",
+          "pt-BR": "Trevo",
+          "es-419": "Trébol",
+          "id": "Semanggi",
+          "tr": "Yonca",
+          "ko": "클로버",
+          "ja": "クローバー",
+          "de": "Klee",
+          "fr": "Trèfle"
+        }
+      },
+      "notification.energy_full.title": {
+        "category": "notification",
+        "copy": {
+          "en": "Your energy is full!",
+          "ru": "Энергия восстановлена!",
+          "pt-BR": "Sua energia está cheia!",
+          "es-419": "¡Tu energía está al máximo!",
+          "id": "Energimu penuh!",
+          "tr": "Enerjin doldu!",
+          "ko": "에너지가 가득 찼어요!",
+          "ja": "エナジーが満タン！",
+          "de": "Deine Energie ist voll!",
+          "fr": "Ton énergie est au max !"
+        }
+      },
+      "notification.energy_full.body": {
+        "category": "notification",
+        "copy": {
+          "en": "{capacity}/{capacity} Energy! Ready to play?",
+          "ru": "Энергия: {capacity}/{capacity}. Сыграем?",
+          "pt-BR": "Energia: {capacity}/{capacity}. Bora jogar?",
+          "es-419": "Energía: {capacity}/{capacity}. ¿Jugamos?",
+          "id": "Energi {capacity}/{capacity}! Siap main?",
+          "tr": "Enerji {capacity}/{capacity}! Oynamaya hazır mısın?",
+          "ko": "에너지 {capacity}/{capacity}! 지금 플레이할까요?",
+          "ja": "エナジー {capacity}/{capacity}！遊びに行こう！",
+          "de": "Energie: {capacity}/{capacity}. Bereit zum Spielen?",
+          "fr": "Énergie : {capacity}/{capacity}. On joue ?"
+        }
+      },
+      "notification.raid_stolen.title": {
+        "category": "notification",
+        "copy": {
+          "en": "Your coins were stolen!",
+          "ru": "У тебя украли монеты!",
+          "pt-BR": "Roubaram suas moedas!",
+          "es-419": "¡Te robaron monedas!",
+          "id": "Koinmu dicuri!",
+          "tr": "Paraların çalındı!",
+          "ko": "코인을 도둑맞았어요!",
+          "ja": "コインが盗まれた！",
+          "de": "Deine Münzen wurden gestohlen!",
+          "fr": "On t’a volé des pièces !"
+        }
+      },
+      "notification.raid_stolen.body": {
+        "category": "notification",
+        "copy": {
+          "en": "{actor} stole {amount} YP from you!",
+          "ru": "{actor} украл у тебя {amount} YP!",
+          "pt-BR": "{actor} roubou {amount} YP de você!",
+          "es-419": "¡{actor} te robó {amount} YP!",
+          "id": "{actor} mencuri {amount} YP darimu!",
+          "tr": "{actor}, senden {amount} YP çaldı!",
+          "ko": "{actor} 님이 {amount} YP를 훔쳐 갔어요!",
+          "ja": "{actor}に{amount} YPを盗まれた！",
+          "de": "{actor} hat dir {amount} YP gestohlen!",
+          "fr": "{actor} t’a volé {amount} YP !"
+        }
+      },
+      "notification.attack_hit.title": {
+        "category": "notification",
+        "copy": {
+          "en": "Your village was attacked!",
+          "ru": "Твоя деревня под атакой!",
+          "pt-BR": "Atacaram sua vila!",
+          "es-419": "¡Atacaron tu aldea!",
+          "id": "Desamu diserang!",
+          "tr": "Köyüne saldırdılar!",
+          "ko": "마을이 공격받았어요!",
+          "ja": "村が攻撃された！",
+          "de": "Dein Dorf wurde angegriffen!",
+          "fr": "Ton village a été attaqué !"
+        }
+      },
+      "notification.attack_hit.body": {
+        "category": "notification",
+        "copy": {
+          "en": "{actor} damaged your {building}!",
+          "ru": "{actor} повредил объект «{building}»!",
+          "pt-BR": "{actor} danificou seu prédio: {building}!",
+          "es-419": "¡{actor} dañó tu edificio: {building}!",
+          "id": "{actor} merusak {building} milikmu!",
+          "tr": "{actor}, {building} binana hasar verdi!",
+          "ko": "{actor} 님이 시설을 파괴했어요: {building}!",
+          "ja": "{actor}が施設「{building}」にダメージを与えた！",
+          "de": "{actor} hat dein Gebäude beschädigt: {building}!",
+          "fr": "{actor} a endommagé ton bâtiment : {building} !"
+        }
+      },
+      "notification.attack_hit.fallback": {
+        "category": "notification",
+        "copy": {
+          "en": "{actor} attacked your village!",
+          "ru": "{actor} атаковал твою деревню!",
+          "pt-BR": "{actor} atacou sua vila!",
+          "es-419": "¡{actor} atacó tu aldea!",
+          "id": "{actor} menyerang desamu!",
+          "tr": "{actor}, köyüne saldırdı!",
+          "ko": "{actor} 님이 마을을 공격했어요!",
+          "ja": "{actor}が村を攻撃した！",
+          "de": "{actor} hat dein Dorf angegriffen!",
+          "fr": "{actor} a attaqué ton village !"
+        }
+      },
+      "notification.attack_blocked.title": {
+        "category": "notification",
+        "copy": {
+          "en": "Your shield saved you!",
+          "ru": "Щит тебя спас!",
+          "pt-BR": "Seu escudo te salvou!",
+          "es-419": "¡Tu escudo te salvó!",
+          "id": "Perisaimu menyelamatkanmu!",
+          "tr": "Kalkanın seni kurtardı!",
+          "ko": "방패가 마을을 지켰어요!",
+          "ja": "シールドが守ってくれた！",
+          "de": "Dein Schild hat dich gerettet!",
+          "fr": "Ton bouclier t’a sauvé !"
+        }
+      },
+      "notification.attack_blocked.body": {
+        "category": "notification",
+        "copy": {
+          "en": "Your shield blocked {actor}'s attack!",
+          "ru": "Щит отразил атаку игрока {actor}!",
+          "pt-BR": "Seu escudo bloqueou o ataque de {actor}!",
+          "es-419": "¡Tu escudo bloqueó el ataque de {actor}!",
+          "id": "Perisaimu menahan serangan {actor}!",
+          "tr": "Kalkanın {actor} saldırısını engelledi!",
+          "ko": "방패가 {actor} 님의 공격을 막았어요!",
+          "ja": "シールドが{actor}の攻撃を防いだ！",
+          "de": "Dein Schild hat den Angriff von {actor} abgewehrt!",
+          "fr": "Ton bouclier a bloqué l’attaque de {actor} !"
+        }
+      },
+      "notification.rank_overtaken.title": {
+        "category": "notification",
+        "copy": {
+          "en": "You've been overtaken!",
+          "ru": "Тебя обогнали!",
+          "pt-BR": "Passaram você no ranking!",
+          "es-419": "¡Te adelantaron!",
+          "id": "Posisimu disalip!",
+          "tr": "Seni geçtiler!",
+          "ko": "순위에서 추월당했어요!",
+          "ja": "順位を抜かれた！",
+          "de": "Du wurdest überholt!",
+          "fr": "Tu as été dépassé !"
+        }
+      },
+      "notification.rank_overtaken.body": {
+        "category": "notification",
+        "copy": {
+          "en": "{actor} passed you! You're now #{rank}.",
+          "ru": "{actor} впереди! Теперь ты на месте №{rank}.",
+          "pt-BR": "{actor} passou você! Agora você está em {rank}º.",
+          "es-419": "¡{actor} te adelantó! Ahora vas en el puesto {rank}.",
+          "id": "{actor} menyalipmu! Sekarang kamu di posisi {rank}.",
+          "tr": "{actor} seni geçti! Şimdi {rank}. sıradasın.",
+          "ko": "{actor} 님이 추월했어요! 현재 {rank}위예요.",
+          "ja": "{actor}に抜かれた！現在{rank}位。",
+          "de": "{actor} hat dich überholt! Jetzt bist du auf Platz {rank}.",
+          "fr": "{actor} t’a dépassé ! Tu es à la place nº {rank}."
+        }
+      },
+      "notification.friend_repair.title": {
+        "category": "notification",
+        "copy": {
+          "en": "A friend helped repair your village!",
+          "ru": "Друг помог починить деревню!",
+          "pt-BR": "Um amigo ajudou a consertar sua vila!",
+          "es-419": "¡Un amigo ayudó a reparar tu aldea!",
+          "id": "Teman membantu memperbaiki desamu!",
+          "tr": "Bir arkadaşın köyünü onarmaya yardım etti!",
+          "ko": "친구가 마을을 수리해 줬어요!",
+          "ja": "フレンドが村の修理を手伝ってくれた！",
+          "de": "Ein Freund hat dein Dorf repariert!",
+          "fr": "Un ami a aidé à réparer ton village !"
+        }
+      },
+      "notification.friend_repair.body": {
+        "category": "notification",
+        "copy": {
+          "en": "{actor} helped repair your {building}!",
+          "ru": "{actor} помог починить «{building}»!",
+          "pt-BR": "{actor} ajudou a consertar seu prédio: {building}!",
+          "es-419": "¡{actor} ayudó a reparar tu edificio: {building}!",
+          "id": "{actor} membantu memperbaiki {building} milikmu!",
+          "tr": "{actor}, {building} binanı onarmaya yardım etti!",
+          "ko": "{actor} 님이 시설을 수리해 줬어요: {building}!",
+          "ja": "{actor}が施設「{building}」の修理を手伝ってくれた！",
+          "de": "{actor} hat dein Gebäude repariert: {building}!",
+          "fr": "{actor} a réparé ton bâtiment : {building} !"
+        }
+      },
+      "notification.costume_gift_received.title": {
+        "category": "notification",
+        "copy": {
+          "en": "You received a costume gift!",
+          "ru": "Тебе подарили костюм!",
+          "pt-BR": "Você ganhou um traje!",
+          "es-419": "¡Recibiste un disfraz!",
+          "id": "Kamu dapat hadiah kostum!",
+          "tr": "Kostüm hediyesi aldın!",
+          "ko": "코스튬 선물이 도착했어요!",
+          "ja": "コスチュームが届いた！",
+          "de": "Du hast ein Kostüm bekommen!",
+          "fr": "Tu as reçu un costume !"
+        }
+      },
+      "notification.costume_gift_received.body": {
+        "category": "notification",
+        "copy": {
+          "en": "{actor} sent you a costume gift!",
+          "ru": "{actor} отправил тебе костюм!",
+          "pt-BR": "{actor} te mandou um traje!",
+          "es-419": "¡{actor} te envió un disfraz!",
+          "id": "{actor} mengirimimu hadiah kostum!",
+          "tr": "{actor} sana kostüm gönderdi!",
+          "ko": "{actor} 님이 코스튬을 보냈어요!",
+          "ja": "{actor}からコスチュームが届いた！",
+          "de": "{actor} hat dir ein Kostüm geschenkt!",
+          "fr": "{actor} t’a offert un costume !"
+        }
+      },
+      "notification.operations.title": {
+        "category": "notification",
+        "copy": {
+          "en": "YallaDrop",
+          "ru": "YallaDrop",
+          "pt-BR": "YallaDrop",
+          "es-419": "YallaDrop",
+          "id": "YallaDrop",
+          "tr": "YallaDrop",
+          "ko": "YallaDrop",
+          "ja": "YallaDrop",
+          "de": "YallaDrop",
+          "fr": "YallaDrop"
+        }
+      },
+      "notification.operations.body": {
+        "category": "notification",
+        "copy": {
+          "en": "You have a new message.",
+          "ru": "У тебя новое сообщение.",
+          "pt-BR": "Você tem uma nova mensagem.",
+          "es-419": "Tienes un mensaje nuevo.",
+          "id": "Ada pesan baru untukmu.",
+          "tr": "Yeni bir mesajın var.",
+          "ko": "새 메시지가 있어요.",
+          "ja": "新しいメッセージが届いたよ。",
+          "de": "Du hast eine neue Nachricht.",
+          "fr": "Tu as un nouveau message."
+        }
+      },
+      "world.dunes.name": {
+        "category": "world",
+        "copy": {
+          "en": "Dunes",
+          "ru": "Дюны",
+          "pt-BR": "Dunas",
+          "es-419": "Dunas",
+          "id": "Bukit Pasir",
+          "tr": "Kum Tepeleri",
+          "ko": "모래 언덕",
+          "ja": "砂丘",
+          "de": "Dünen",
+          "fr": "Dunes"
+        }
+      },
+      "world.canyon.name": {
+        "category": "world",
+        "copy": {
+          "en": "Canyon",
+          "ru": "Каньон",
+          "pt-BR": "Cânion",
+          "es-419": "Cañón",
+          "id": "Ngarai",
+          "tr": "Kanyon",
+          "ko": "협곡",
+          "ja": "峡谷",
+          "de": "Canyon",
+          "fr": "Canyon"
+        }
+      },
+      "world.oasis.name": {
+        "category": "world",
+        "copy": {
+          "en": "Oasis",
+          "ru": "Оазис",
+          "pt-BR": "Oásis",
+          "es-419": "Oasis",
+          "id": "Oasis",
+          "tr": "Vaha",
+          "ko": "오아시스",
+          "ja": "オアシス",
+          "de": "Oase",
+          "fr": "Oasis"
+        }
+      },
+      "world.bazaar.name": {
+        "category": "world",
+        "copy": {
+          "en": "Bazaar",
+          "ru": "Базар",
+          "pt-BR": "Bazar",
+          "es-419": "Bazar",
+          "id": "Pasar",
+          "tr": "Çarşı",
+          "ko": "시장",
+          "ja": "バザール",
+          "de": "Basar",
+          "fr": "Bazar"
+        }
+      },
+      "world.palace.name": {
+        "category": "world",
+        "copy": {
+          "en": "Palace",
+          "ru": "Дворец",
+          "pt-BR": "Palácio",
+          "es-419": "Palacio",
+          "id": "Istana",
+          "tr": "Saray",
+          "ko": "궁전",
+          "ja": "宮殿",
+          "de": "Palast",
+          "fr": "Palais"
+        }
+      },
+      "world.nightcity.name": {
+        "category": "world",
+        "copy": {
+          "en": "Night City",
+          "ru": "Ночной город",
+          "pt-BR": "Cidade Noturna",
+          "es-419": "Ciudad Nocturna",
+          "id": "Kota Malam",
+          "tr": "Gece Şehri",
+          "ko": "밤의 도시",
+          "ja": "夜の街",
+          "de": "Nachtstadt",
+          "fr": "Ville nocturne"
+        }
+      },
+      "world.goldentemple.name": {
+        "category": "world",
+        "copy": {
+          "en": "Golden Temple",
+          "ru": "Золотой храм",
+          "pt-BR": "Templo Dourado",
+          "es-419": "Templo Dorado",
+          "id": "Kuil Emas",
+          "tr": "Altın Tapınak",
+          "ko": "황금 사원",
+          "ja": "黄金の神殿",
+          "de": "Goldener Tempel",
+          "fr": "Temple doré"
+        }
+      },
+      "world.world-008.name": {
+        "category": "world",
+        "copy": {
+          "en": "Whispering Sands",
+          "ru": "Шепчущие пески",
+          "pt-BR": "Areias Sussurrantes",
+          "es-419": "Arenas Susurrantes",
+          "id": "Pasir Berbisik",
+          "tr": "Fısıldayan Kumlar",
+          "ko": "속삭이는 모래",
+          "ja": "ささやく砂",
+          "de": "Flüsternder Sand",
+          "fr": "Sables murmurants"
+        }
+      },
+      "world.world-009.name": {
+        "category": "world",
+        "copy": {
+          "en": "Crimson Valley",
+          "ru": "Багровая долина",
+          "pt-BR": "Vale Carmesim",
+          "es-419": "Valle Carmesí",
+          "id": "Lembah Merah",
+          "tr": "Kızıl Vadi",
+          "ko": "진홍빛 계곡",
+          "ja": "深紅の谷",
+          "de": "Purpurtal",
+          "fr": "Vallée carmin"
+        }
+      },
+      "world.world-010.name": {
+        "category": "world",
+        "copy": {
+          "en": "Moonlit Dunes",
+          "ru": "Лунные дюны",
+          "pt-BR": "Dunas ao Luar",
+          "es-419": "Dunas a la Luz de la Luna",
+          "id": "Bukit Pasir Rembulan",
+          "tr": "Mehtaplı Kum Tepeleri",
+          "ko": "달빛 모래 언덕",
+          "ja": "月明かりの砂丘",
+          "de": "Monddünen",
+          "fr": "Dunes au clair de lune"
+        }
+      },
+      "world.world-011.name": {
+        "category": "world",
+        "copy": {
+          "en": "White Sands",
+          "ru": "Белые пески",
+          "pt-BR": "Areias Brancas",
+          "es-419": "Arenas Blancas",
+          "id": "Pasir Putih",
+          "tr": "Beyaz Kumlar",
+          "ko": "하얀 모래",
+          "ja": "白い砂",
+          "de": "Weiße Sande",
+          "fr": "Sables blancs"
+        }
+      },
+      "world.world-012.name": {
+        "category": "world",
+        "copy": {
+          "en": "Amber Cliffs",
+          "ru": "Янтарные скалы",
+          "pt-BR": "Falésias de Âmbar",
+          "es-419": "Acantilados de Ámbar",
+          "id": "Tebing Ambar",
+          "tr": "Kehribar Kayalıkları",
+          "ko": "호박빛 절벽",
+          "ja": "琥珀の崖",
+          "de": "Bernsteinklippen",
+          "fr": "Falaises d’ambre"
+        }
+      },
+      "world.world-013.name": {
+        "category": "world",
+        "copy": {
+          "en": "Hidden Springs",
+          "ru": "Тайные источники",
+          "pt-BR": "Fontes Secretas",
+          "es-419": "Manantiales Ocultos",
+          "id": "Mata Air Tersembunyi",
+          "tr": "Gizli Pınarlar",
+          "ko": "숨겨진 샘",
+          "ja": "秘められた泉",
+          "de": "Verborgene Quellen",
+          "fr": "Sources cachées"
+        }
+      },
+      "world.world-014.name": {
+        "category": "world",
+        "copy": {
+          "en": "Blackstone Desert",
+          "ru": "Чернокаменная пустыня",
+          "pt-BR": "Deserto de Pedra Negra",
+          "es-419": "Desierto de Piedra Negra",
+          "id": "Gurun Batu Hitam",
+          "tr": "Karataş Çölü",
+          "ko": "검은 바위 사막",
+          "ja": "黒岩の砂漠",
+          "de": "Schwarzsteinwüste",
+          "fr": "Désert de Roche-Noire"
+        }
+      },
+      "world.world-015.name": {
+        "category": "world",
+        "copy": {
+          "en": "Rose Dunes",
+          "ru": "Розовые дюны",
+          "pt-BR": "Dunas Rosadas",
+          "es-419": "Dunas Rosadas",
+          "id": "Bukit Pasir Merah Muda",
+          "tr": "Pembe Kum Tepeleri",
+          "ko": "장밋빛 모래 언덕",
+          "ja": "バラ色の砂丘",
+          "de": "Rosendünen",
+          "fr": "Dunes roses"
+        }
+      },
+      "building.building-1.name": {
+        "category": "building",
+        "copy": {
+          "en": "Shelter",
+          "ru": "Укрытие",
+          "pt-BR": "Abrigo",
+          "es-419": "Refugio",
+          "id": "Tempat Berlindung",
+          "tr": "Barınak",
+          "ko": "쉼터",
+          "ja": "シェルター",
+          "de": "Unterschlupf",
+          "fr": "Abri"
+        }
+      },
+      "building.building-2.name": {
+        "category": "building",
+        "copy": {
+          "en": "Ice Cream Shop",
+          "ru": "Лавка мороженого",
+          "pt-BR": "Sorveteria",
+          "es-419": "Heladería",
+          "id": "Kedai Es Krim",
+          "tr": "Dondurmacı",
+          "ko": "아이스크림 가게",
+          "ja": "アイス屋",
+          "de": "Eisdiele",
+          "fr": "Glacier"
+        }
+      },
+      "building.building-3.name": {
+        "category": "building",
+        "copy": {
+          "en": "Clothing Shop",
+          "ru": "Магазин одежды",
+          "pt-BR": "Loja de Roupas",
+          "es-419": "Tienda de Ropa",
+          "id": "Toko Pakaian",
+          "tr": "Giyim Dükkânı",
+          "ko": "옷 가게",
+          "ja": "服屋",
+          "de": "Kleiderladen",
+          "fr": "Boutique de vêtements"
+        }
+      },
+      "building.building-4.name": {
+        "category": "building",
+        "copy": {
+          "en": "Water / Well",
+          "ru": "Колодец",
+          "pt-BR": "Poço",
+          "es-419": "Pozo",
+          "id": "Sumur",
+          "tr": "Kuyu",
+          "ko": "우물",
+          "ja": "井戸",
+          "de": "Brunnen",
+          "fr": "Puits"
+        }
+      },
+      "building.building-5.name": {
+        "category": "building",
+        "copy": {
+          "en": "Treasury / Chest",
+          "ru": "Сокровищница",
+          "pt-BR": "Tesouraria",
+          "es-419": "Tesorería",
+          "id": "Perbendaharaan",
+          "tr": "Hazine",
+          "ko": "보물 창고",
+          "ja": "宝物庫",
+          "de": "Schatzkammer",
+          "fr": "Trésor"
+        }
+      },
+      "bingo.mission.play": {
+        "category": "bingo",
+        "copy": {
+          "en": "First Play",
+          "ru": "Первая игра",
+          "pt-BR": "Primeira Partida",
+          "es-419": "Primera Partida",
+          "id": "Main Pertama",
+          "tr": "İlk Oyun",
+          "ko": "첫 플레이",
+          "ja": "初プレイ",
+          "de": "Erstes Spiel",
+          "fr": "Première partie"
+        }
+      },
+      "bingo.mission.redmatch": {
+        "category": "bingo",
+        "copy": {
+          "en": "Match Red",
+          "ru": "Совпадение: красный",
+          "pt-BR": "Acerte o Vermelho",
+          "es-419": "Acierta al Rojo",
+          "id": "Cocokkan Merah",
+          "tr": "Kırmızıyı Eşleştir",
+          "ko": "빨강 맞히기",
+          "ja": "赤を当てる",
+          "de": "Rot treffen",
+          "fr": "Trouver le rouge"
+        }
+      },
+      "bingo.mission.bluematch": {
+        "category": "bingo",
+        "copy": {
+          "en": "Match Blue",
+          "ru": "Совпадение: синий",
+          "pt-BR": "Acerte o Azul",
+          "es-419": "Acierta al Azul",
+          "id": "Cocokkan Biru",
+          "tr": "Maviyi Eşleştir",
+          "ko": "파랑 맞히기",
+          "ja": "青を当てる",
+          "de": "Blau treffen",
+          "fr": "Trouver le bleu"
+        }
+      },
+      "bingo.mission.multiplier": {
+        "category": "bingo",
+        "copy": {
+          "en": "Multiplier",
+          "ru": "Множитель",
+          "pt-BR": "Multiplicador",
+          "es-419": "Multiplicador",
+          "id": "Pengali",
+          "tr": "Çarpan",
+          "ko": "배수",
+          "ja": "倍率",
+          "de": "Multiplikator",
+          "fr": "Multiplicateur"
+        }
+      },
+      "bingo.mission.attack": {
+        "category": "bingo",
+        "copy": {
+          "en": "Attack",
+          "ru": "Атака",
+          "pt-BR": "Ataque",
+          "es-419": "Ataque",
+          "id": "Serang",
+          "tr": "Saldır",
+          "ko": "공격",
+          "ja": "攻撃",
+          "de": "Angriff",
+          "fr": "Attaque"
+        }
+      },
+      "bingo.mission.upgrade": {
+        "category": "bingo",
+        "copy": {
+          "en": "Upgrade",
+          "ru": "Улучшение",
+          "pt-BR": "Melhoria",
+          "es-419": "Mejora",
+          "id": "Tingkatkan",
+          "tr": "Yükselt",
+          "ko": "업그레이드",
+          "ja": "アップグレード",
+          "de": "Verbessern",
+          "fr": "Améliorer"
+        }
+      },
+      "bingo.mission.journeychest": {
+        "category": "bingo",
+        "copy": {
+          "en": "Journey Chest",
+          "ru": "Сундук путешествия",
+          "pt-BR": "Baú da Jornada",
+          "es-419": "Cofre del Viaje",
+          "id": "Peti Perjalanan",
+          "tr": "Yolculuk Sandığı",
+          "ko": "여정 상자",
+          "ja": "旅の宝箱",
+          "de": "Reisetruhe",
+          "fr": "Coffre de voyage"
+        }
+      },
+      "bingo.mission.jackpot": {
+        "category": "bingo",
+        "copy": {
+          "en": "Jackpot",
+          "ru": "Джекпот",
+          "pt-BR": "Jackpot",
+          "es-419": "Premio mayor",
+          "id": "Jackpot",
+          "tr": "Büyük Ödül",
+          "ko": "잭팟",
+          "ja": "ジャックポット",
+          "de": "Jackpot",
+          "fr": "Jackpot"
+        }
+      },
+      "bingo.mission.raid": {
+        "category": "bingo",
+        "copy": {
+          "en": "Raid",
+          "ru": "Налёт",
+          "pt-BR": "Saque",
+          "es-419": "Asalto",
+          "id": "Serbuan",
+          "tr": "Baskın",
+          "ko": "레이드",
+          "ja": "レイド",
+          "de": "Überfall",
+          "fr": "Raid"
+        }
+      },
+      "tip.auto": {
+        "category": "tip",
+        "copy": {
+          "en": "Hold any color button for <b><color=#975900>0.5 seconds</color></b> to Auto Play!",
+          "ru": "Зажми кнопку цвета на <b><color=#975900>0,5 сек.</color></b> для автоигры!",
+          "pt-BR": "Segure uma cor por <b><color=#975900>0,5 s</color></b> para jogar no automático!",
+          "es-419": "Mantén pulsado un color <b><color=#975900>0,5 s</color></b> para jugar en automático.",
+          "id": "Tahan tombol warna <b><color=#975900>0,5 detik</color></b> untuk main otomatis!",
+          "tr": "Otomatik oyun için bir renge <b><color=#975900>0,5 sn</color></b> basılı tut!",
+          "ko": "색 버튼을 <b><color=#975900>0.5초</color></b> 누르면 자동 플레이!",
+          "ja": "色ボタンを<b><color=#975900>0.5秒</color></b>長押しでオートプレイ！",
+          "de": "Halte eine Farbe <b><color=#975900>0,5 Sek.</color></b> für Autospiel!",
+          "fr": "Maintiens une couleur <b><color=#975900>0,5 s</color></b> pour le jeu auto !"
+        }
+      },
+      "tip.invite": {
+        "category": "tip",
+        "copy": {
+          "en": "Share your <b><color=#975900>QR code</color></b> to invite friends!",
+          "ru": "Поделись <b><color=#975900>QR-кодом</color></b> и пригласи друзей!",
+          "pt-BR": "Compartilhe seu <b><color=#975900>código QR</color></b> para convidar amigos!",
+          "es-419": "¡Comparte tu <b><color=#975900>código QR</color></b> e invita a tus amigos!",
+          "id": "Bagikan <b><color=#975900>kode QR</color></b> untuk mengundang teman!",
+          "tr": "Arkadaşlarını davet etmek için <b><color=#975900>QR kodunu</color></b> paylaş!",
+          "ko": "<b><color=#975900>QR 코드</color></b>를 공유해 친구를 초대하세요!",
+          "ja": "<b><color=#975900>QRコード</color></b>をシェアして友だちを招待！",
+          "de": "Teile deinen <b><color=#975900>QR-Code</color></b> und lade Freunde ein!",
+          "fr": "Partage ton <b><color=#975900>code QR</color></b> pour inviter des amis !"
+        }
+      },
+      "tip.costume": {
+        "category": "tip",
+        "copy": {
+          "en": "Gift <b><color=#975900>duplicate costumes</color></b> to friends!",
+          "ru": "Дари друзьям <b><color=#975900>повторные костюмы</color></b>!",
+          "pt-BR": "Dê <b><color=#975900>trajes repetidos</color></b> aos amigos!",
+          "es-419": "¡Regala <b><color=#975900>disfraces repetidos</color></b> a tus amigos!",
+          "id": "Hadiahkan <b><color=#975900>kostum duplikat</color></b> ke teman!",
+          "tr": "<b><color=#975900>Fazla kostümleri</color></b> arkadaşlarına hediye et!",
+          "ko": "<b><color=#975900>중복 코스튬</color></b>을 친구에게 선물하세요!",
+          "ja": "<b><color=#975900>ダブった衣装</color></b>をフレンドに贈ろう！",
+          "de": "Schenke Freunden <b><color=#975900>doppelte Kostüme</color></b>!",
+          "fr": "Offre tes <b><color=#975900>costumes en double</color></b> à tes amis !"
+        }
+      },
+      "tip.clover": {
+        "category": "tip",
+        "copy": {
+          "en": "Use <b><color=#975900>clovers</color></b> to help your friends!",
+          "ru": "Помогай друзьям с помощью <b><color=#975900>клевера</color></b>!",
+          "pt-BR": "Use <b><color=#975900>trevos</color></b> para ajudar seus amigos!",
+          "es-419": "¡Usa <b><color=#975900>tréboles</color></b> para ayudar a tus amigos!",
+          "id": "Gunakan <b><color=#975900>semanggi</color></b> untuk membantu teman!",
+          "tr": "Arkadaşlarına yardım etmek için <b><color=#975900>yonca</color></b> kullan!",
+          "ko": "<b><color=#975900>클로버</color></b>로 친구를 도와주세요!",
+          "ja": "<b><color=#975900>クローバー</color></b>でフレンドを手伝おう！",
+          "de": "Hilf deinen Freunden mit <b><color=#975900>Klee</color></b>!",
+          "fr": "Utilise des <b><color=#975900>trèfles</color></b> pour aider tes amis !"
+        }
+      },
+      "costume.original_bg.name": {
+        "category": "costume",
+        "copy": {
+          "en": "Original bg",
+          "ru": "Исходный фон",
+          "pt-BR": "Fundo original",
+          "es-419": "Fondo original",
+          "id": "Latar asli",
+          "tr": "Orijinal arka plan",
+          "ko": "기본 배경",
+          "ja": "基本の背景",
+          "de": "Originalhintergrund",
+          "fr": "Fond d’origine"
+        }
+      },
+      "costume.original_board.name": {
+        "category": "costume",
+        "copy": {
+          "en": "Original board",
+          "ru": "Исходное поле",
+          "pt-BR": "Tabuleiro original",
+          "es-419": "Tablero original",
+          "id": "Papan asli",
+          "tr": "Orijinal tahta",
+          "ko": "기본 보드",
+          "ja": "基本のボード",
+          "de": "Originalbrett",
+          "fr": "Plateau d’origine"
+        }
+      },
+      "costume.camel_hat_star_cap.name": {
+        "category": "costume",
+        "copy": {
+          "en": "Hat Star Cap",
+          "ru": "Кепка со звездой",
+          "pt-BR": "Boné Estrela",
+          "es-419": "Gorra Estrella",
+          "id": "Topi Bintang",
+          "tr": "Yıldızlı Kep",
+          "ko": "별 모자",
+          "ja": "星のキャップ",
+          "de": "Sternkappe",
+          "fr": "Casquette étoilée"
+        }
+      },
+      "costume.camel_hat_turkey.name": {
+        "category": "costume",
+        "copy": {
+          "en": "Hat Turkey",
+          "ru": "Шапка-индейка",
+          "pt-BR": "Chapéu de Peru",
+          "es-419": "Sombrero de Pavo",
+          "id": "Topi Kalkun",
+          "tr": "Hindi Şapkası",
+          "ko": "칠면조 모자",
+          "ja": "七面鳥帽子",
+          "de": "Truthahnhut",
+          "fr": "Chapeau dinde"
+        }
+      },
+      "costume.camel_hat_viking.name": {
+        "category": "costume",
+        "copy": {
+          "en": "Hat Viking",
+          "ru": "Шлем викинга",
+          "pt-BR": "Elmo Viking",
+          "es-419": "Casco Vikingo",
+          "id": "Helm Viking",
+          "tr": "Viking Miğferi",
+          "ko": "바이킹 투구",
+          "ja": "バイキングの兜",
+          "de": "Wikingerhelm",
+          "fr": "Casque viking"
+        }
+      },
+      "costume.camel_hat_yellow_snow.name": {
+        "category": "costume",
+        "copy": {
+          "en": "Hat Yellow Snow",
+          "ru": "Жёлтая зимняя шапка",
+          "pt-BR": "Gorro Amarelo",
+          "es-419": "Gorro Amarillo",
+          "id": "Topi Salju Kuning",
+          "tr": "Sarı Bere",
+          "ko": "노란 털모자",
+          "ja": "黄色のニット帽",
+          "de": "Gelbe Wintermütze",
+          "fr": "Bonnet jaune"
+        }
+      },
+      "costume.camel_glasses_aqua.name": {
+        "category": "costume",
+        "copy": {
+          "en": "Glasses Aqua",
+          "ru": "Очки «Аква»",
+          "pt-BR": "Óculos Aqua",
+          "es-419": "Lentes Aqua",
+          "id": "Kacamata Aqua",
+          "tr": "Su Mavisi Gözlük",
+          "ko": "아쿠아 안경",
+          "ja": "アクアメガネ",
+          "de": "Aquabrille",
+          "fr": "Lunettes aqua"
+        }
+      },
+      "costume.camel_glasses_fire.name": {
+        "category": "costume",
+        "copy": {
+          "en": "Glasses Fire",
+          "ru": "Огненные очки",
+          "pt-BR": "Óculos de Fogo",
+          "es-419": "Lentes de Fuego",
+          "id": "Kacamata Api",
+          "tr": "Ateş Gözlüğü",
+          "ko": "불꽃 안경",
+          "ja": "炎のメガネ",
+          "de": "Feuerbrille",
+          "fr": "Lunettes de feu"
+        }
+      },
+      "costume.camel_glasses_gold.name": {
+        "category": "costume",
+        "copy": {
+          "en": "Glasses Gold",
+          "ru": "Золотые очки",
+          "pt-BR": "Óculos Dourados",
+          "es-419": "Lentes Dorados",
+          "id": "Kacamata Emas",
+          "tr": "Altın Gözlük",
+          "ko": "황금 안경",
+          "ja": "金のメガネ",
+          "de": "Goldbrille",
+          "fr": "Lunettes dorées"
+        }
+      },
+      "costume.camel_glasses_pineapple.name": {
+        "category": "costume",
+        "copy": {
+          "en": "Glasses Pineapple",
+          "ru": "Очки-ананасы",
+          "pt-BR": "Óculos de Abacaxi",
+          "es-419": "Lentes de Piña",
+          "id": "Kacamata Nanas",
+          "tr": "Ananas Gözlüğü",
+          "ko": "파인애플 안경",
+          "ja": "パイナップルメガネ",
+          "de": "Ananasbrille",
+          "fr": "Lunettes ananas"
+        }
+      },
+      "costume.camel_glasses_ray_ban.name": {
+        "category": "costume",
+        "copy": {
+          "en": "Glasses Ray Ban",
+          "ru": "Классические очки",
+          "pt-BR": "Óculos Clássicos",
+          "es-419": "Lentes Clásicos",
+          "id": "Kacamata Klasik",
+          "tr": "Klasik Gözlük",
+          "ko": "클래식 안경",
+          "ja": "クラシックメガネ",
+          "de": "Klassische Brille",
+          "fr": "Lunettes classiques"
+        }
+      },
+      "costume.camel_glasses_star.name": {
+        "category": "costume",
+        "copy": {
+          "en": "Glasses Star",
+          "ru": "Очки-звёзды",
+          "pt-BR": "Óculos Estrela",
+          "es-419": "Lentes Estrella",
+          "id": "Kacamata Bintang",
+          "tr": "Yıldızlı Gözlük",
+          "ko": "별 안경",
+          "ja": "星のメガネ",
+          "de": "Sternbrille",
+          "fr": "Lunettes étoilées"
+        }
+      },
+      "costume.camel_neck_bell.name": {
+        "category": "costume",
+        "copy": {
+          "en": "Neck Bell",
+          "ru": "Колокольчик",
+          "pt-BR": "Colar com Sino",
+          "es-419": "Collar con Campana",
+          "id": "Kalung Lonceng",
+          "tr": "Çanlı Kolye",
+          "ko": "방울 목걸이",
+          "ja": "鈴の首飾り",
+          "de": "Glöckchenkette",
+          "fr": "Collier à clochette"
+        }
+      },
+      "costume.camel_neck_egypt.name": {
+        "category": "costume",
+        "copy": {
+          "en": "Neck Egypt",
+          "ru": "Египетское ожерелье",
+          "pt-BR": "Colar Egípcio",
+          "es-419": "Collar Egipcio",
+          "id": "Kalung Mesir",
+          "tr": "Mısır Kolyesi",
+          "ko": "이집트 목걸이",
+          "ja": "エジプトの首飾り",
+          "de": "Ägyptische Kette",
+          "fr": "Collier égyptien"
+        }
+      },
+      "costume.camel_neck_star.name": {
+        "category": "costume",
+        "copy": {
+          "en": "Neck Star",
+          "ru": "Ожерелье со звездой",
+          "pt-BR": "Colar Estrela",
+          "es-419": "Collar Estrella",
+          "id": "Kalung Bintang",
+          "tr": "Yıldızlı Kolye",
+          "ko": "별 목걸이",
+          "ja": "星の首飾り",
+          "de": "Sternkette",
+          "fr": "Collier étoilé"
+        }
+      },
+      "costume.camel_back_blue_crown.name": {
+        "category": "costume",
+        "copy": {
+          "en": "Back Blue Crown",
+          "ru": "Синяя корона",
+          "pt-BR": "Coroa Azul",
+          "es-419": "Corona Azul",
+          "id": "Mahkota Biru",
+          "tr": "Mavi Taç",
+          "ko": "파란 왕관",
+          "ja": "青い王冠",
+          "de": "Blaue Krone",
+          "fr": "Couronne bleue"
+        }
+      },
+      "costume.camel_back_ivory_angel.name": {
+        "category": "costume",
+        "copy": {
+          "en": "Back Ivory Angel",
+          "ru": "Крылья ангела",
+          "pt-BR": "Asas de Marfim",
+          "es-419": "Alas de Marfil",
+          "id": "Sayap Gading",
+          "tr": "Fildişi Kanatlar",
+          "ko": "아이보리 천사 날개",
+          "ja": "象牙色の天使の翼",
+          "de": "Elfenbeinflügel",
+          "fr": "Ailes d’ivoire"
+        }
+      },
+      "costume.camel_back_purple_evil.name": {
+        "category": "costume",
+        "copy": {
+          "en": "Back Purple Evil",
+          "ru": "Лиловые крылья демона",
+          "pt-BR": "Asas Roxas",
+          "es-419": "Alas Moradas",
+          "id": "Sayap Ungu",
+          "tr": "Mor Şeytan Kanatları",
+          "ko": "보라 악마 날개",
+          "ja": "紫の悪魔の翼",
+          "de": "Violette Dämonenflügel",
+          "fr": "Ailes de démon violettes"
+        }
+      },
+      "costume.camel_shoes_blue_snow.name": {
+        "category": "costume",
+        "copy": {
+          "en": "Shoes Blue Snow",
+          "ru": "Синие зимние сапоги",
+          "pt-BR": "Botas Azuis de Neve",
+          "es-419": "Botas Azules de Nieve",
+          "id": "Sepatu Salju Biru",
+          "tr": "Mavi Kar Botları",
+          "ko": "파란 방한 부츠",
+          "ja": "青いスノーブーツ",
+          "de": "Blaue Schneestiefel",
+          "fr": "Bottes de neige bleues"
+        }
+      },
+      "costume.camel_shoes_red_snow.name": {
+        "category": "costume",
+        "copy": {
+          "en": "Shoes Red Snow",
+          "ru": "Красные зимние сапоги",
+          "pt-BR": "Botas Vermelhas de Neve",
+          "es-419": "Botas Rojas de Nieve",
+          "id": "Sepatu Salju Merah",
+          "tr": "Kırmızı Kar Botları",
+          "ko": "빨간 방한 부츠",
+          "ja": "赤いスノーブーツ",
+          "de": "Rote Schneestiefel",
+          "fr": "Bottes de neige rouges"
+        }
+      },
+      "costume.camel_tail_fire.name": {
+        "category": "costume",
+        "copy": {
+          "en": "Tail Fire",
+          "ru": "Огненный хвост",
+          "pt-BR": "Cauda de Fogo",
+          "es-419": "Cola de Fuego",
+          "id": "Ekor Api",
+          "tr": "Ateş Kuyruğu",
+          "ko": "불꽃 꼬리",
+          "ja": "炎のしっぽ",
+          "de": "Feuerschweif",
+          "fr": "Queue de feu"
+        }
+      },
+      "costume.camel_tail_purple_fire.name": {
+        "category": "costume",
+        "copy": {
+          "en": "Tail Purple Fire",
+          "ru": "Лиловый огненный хвост",
+          "pt-BR": "Cauda de Fogo Roxo",
+          "es-419": "Cola de Fuego Morado",
+          "id": "Ekor Api Ungu",
+          "tr": "Mor Ateş Kuyruğu",
+          "ko": "보라 불꽃 꼬리",
+          "ja": "紫炎のしっぽ",
+          "de": "Violetter Feuerschweif",
+          "fr": "Queue de feu violet"
+        }
+      },
+      "costume.camel_tail_universe.name": {
+        "category": "costume",
+        "copy": {
+          "en": "Tail Universe",
+          "ru": "Космический хвост",
+          "pt-BR": "Cauda Cósmica",
+          "es-419": "Cola Cósmica",
+          "id": "Ekor Kosmis",
+          "tr": "Kozmik Kuyruk",
+          "ko": "우주 꼬리",
+          "ja": "宇宙のしっぽ",
+          "de": "Kosmischer Schweif",
+          "fr": "Queue cosmique"
+        }
+      },
+      "costume.category.bg": {
+        "category": "costume",
+        "copy": {
+          "en": "Background",
+          "ru": "Фон",
+          "pt-BR": "Fundo",
+          "es-419": "Fondo",
+          "id": "Latar",
+          "tr": "Arka Plan",
+          "ko": "배경",
+          "ja": "背景",
+          "de": "Hintergrund",
+          "fr": "Fond"
+        }
+      },
+      "costume.category.board": {
+        "category": "costume",
+        "copy": {
+          "en": "Board",
+          "ru": "Поле",
+          "pt-BR": "Tabuleiro",
+          "es-419": "Tablero",
+          "id": "Papan",
+          "tr": "Tahta",
+          "ko": "보드",
+          "ja": "ボード",
+          "de": "Spielbrett",
+          "fr": "Plateau"
+        }
+      },
+      "costume.category.head": {
+        "category": "costume",
+        "copy": {
+          "en": "Head",
+          "ru": "Головные уборы",
+          "pt-BR": "Chapéus",
+          "es-419": "Sombreros",
+          "id": "Topi",
+          "tr": "Şapka",
+          "ko": "머리",
+          "ja": "頭",
+          "de": "Kopfbedeckung",
+          "fr": "Chapeaux"
+        }
+      },
+      "costume.category.glass": {
+        "category": "costume",
+        "copy": {
+          "en": "Glasses",
+          "ru": "Очки",
+          "pt-BR": "Óculos",
+          "es-419": "Lentes",
+          "id": "Kacamata",
+          "tr": "Gözlük",
+          "ko": "안경",
+          "ja": "メガネ",
+          "de": "Brillen",
+          "fr": "Lunettes"
+        }
+      },
+      "costume.category.neck": {
+        "category": "costume",
+        "copy": {
+          "en": "Neck",
+          "ru": "Ожерелья",
+          "pt-BR": "Colares",
+          "es-419": "Collares",
+          "id": "Kalung",
+          "tr": "Kolye",
+          "ko": "목",
+          "ja": "首",
+          "de": "Hals",
+          "fr": "Colliers"
+        }
+      },
+      "costume.category.body": {
+        "category": "costume",
+        "copy": {
+          "en": "Body",
+          "ru": "Тело",
+          "pt-BR": "Corpo",
+          "es-419": "Cuerpo",
+          "id": "Badan",
+          "tr": "Gövde",
+          "ko": "몸",
+          "ja": "体",
+          "de": "Körper",
+          "fr": "Corps"
+        }
+      },
+      "costume.category.feet": {
+        "category": "costume",
+        "copy": {
+          "en": "Feet",
+          "ru": "Обувь",
+          "pt-BR": "Calçados",
+          "es-419": "Calzado",
+          "id": "Sepatu",
+          "tr": "Ayakkabı",
+          "ko": "발",
+          "ja": "足",
+          "de": "Schuhe",
+          "fr": "Chaussures"
+        }
+      },
+      "costume.category.tail": {
+        "category": "costume",
+        "copy": {
+          "en": "Tail",
+          "ru": "Хвост",
+          "pt-BR": "Cauda",
+          "es-419": "Cola",
+          "id": "Ekor",
+          "tr": "Kuyruk",
+          "ko": "꼬리",
+          "ja": "しっぽ",
+          "de": "Schweif",
+          "fr": "Queue"
+        }
+      },
+      "common.ok": {
+        "category": "common",
+        "copy": {
+          "en": "OK",
+          "ru": "ОК",
+          "pt-BR": "OK",
+          "es-419": "Aceptar",
+          "id": "Oke",
+          "tr": "Tamam",
+          "ko": "확인",
+          "ja": "OK",
+          "de": "OK",
+          "fr": "OK"
+        }
+      },
+      "common.back": {
+        "category": "common",
+        "copy": {
+          "en": "Back",
+          "ru": "Назад",
+          "pt-BR": "Voltar",
+          "es-419": "Atrás",
+          "id": "Kembali",
+          "tr": "Geri",
+          "ko": "뒤로",
+          "ja": "戻る",
+          "de": "Zurück",
+          "fr": "Retour"
+        }
+      },
+      "common.next": {
+        "category": "common",
+        "copy": {
+          "en": "Next",
+          "ru": "Далее",
+          "pt-BR": "Avançar",
+          "es-419": "Siguiente",
+          "id": "Lanjut",
+          "tr": "İleri",
+          "ko": "다음",
+          "ja": "次へ",
+          "de": "Weiter",
+          "fr": "Suivant"
+        }
+      },
+      "common.done": {
+        "category": "common",
+        "copy": {
+          "en": "Done",
+          "ru": "Готово",
+          "pt-BR": "Pronto",
+          "es-419": "Listo",
+          "id": "Selesai",
+          "tr": "Bitti",
+          "ko": "완료",
+          "ja": "完了",
+          "de": "Fertig",
+          "fr": "Terminé"
+        }
+      },
+      "common.buy": {
+        "category": "common",
+        "copy": {
+          "en": "Buy",
+          "ru": "Купить",
+          "pt-BR": "Comprar",
+          "es-419": "Comprar",
+          "id": "Beli",
+          "tr": "Satın Al",
+          "ko": "구매",
+          "ja": "購入",
+          "de": "Kaufen",
+          "fr": "Acheter"
+        }
+      },
+      "common.free": {
+        "category": "common",
+        "copy": {
+          "en": "Free",
+          "ru": "Бесплатно",
+          "pt-BR": "Grátis",
+          "es-419": "Gratis",
+          "id": "Gratis",
+          "tr": "Ücretsiz",
+          "ko": "무료",
+          "ja": "無料",
+          "de": "Gratis",
+          "fr": "Gratuit"
+        }
+      },
+      "common.send": {
+        "category": "common",
+        "copy": {
+          "en": "Send",
+          "ru": "Отправить",
+          "pt-BR": "Enviar",
+          "es-419": "Enviar",
+          "id": "Kirim",
+          "tr": "Gönder",
+          "ko": "보내기",
+          "ja": "送る",
+          "de": "Senden",
+          "fr": "Envoyer"
+        }
+      },
+      "common.unlock": {
+        "category": "common",
+        "copy": {
+          "en": "Unlock",
+          "ru": "Открыть",
+          "pt-BR": "Desbloquear",
+          "es-419": "Desbloquear",
+          "id": "Buka",
+          "tr": "Kilidi Aç",
+          "ko": "잠금 해제",
+          "ja": "解放",
+          "de": "Freischalten",
+          "fr": "Débloquer"
+        }
+      },
+      "common.confirm": {
+        "category": "common",
+        "copy": {
+          "en": "Confirm",
+          "ru": "Подтвердить",
+          "pt-BR": "Confirmar",
+          "es-419": "Confirmar",
+          "id": "Konfirmasi",
+          "tr": "Onayla",
+          "ko": "확인",
+          "ja": "確認",
+          "de": "Bestätigen",
+          "fr": "Confirmer"
+        }
+      },
+      "common.on": {
+        "category": "common",
+        "copy": {
+          "en": "On",
+          "ru": "Вкл.",
+          "pt-BR": "Ligado",
+          "es-419": "Activado",
+          "id": "Aktif",
+          "tr": "Açık",
+          "ko": "켜기",
+          "ja": "オン",
+          "de": "An",
+          "fr": "Activé"
+        }
+      },
+      "common.off": {
+        "category": "common",
+        "copy": {
+          "en": "Off",
+          "ru": "Выкл.",
+          "pt-BR": "Desligado",
+          "es-419": "Desactivado",
+          "id": "Nonaktif",
+          "tr": "Kapalı",
+          "ko": "끄기",
+          "ja": "オフ",
+          "de": "Aus",
+          "fr": "Désactivé"
+        }
+      },
+      "common.player": {
+        "category": "common",
+        "copy": {
+          "en": "Player",
+          "ru": "Игрок",
+          "pt-BR": "Jogador",
+          "es-419": "Jugador",
+          "id": "Pemain",
+          "tr": "Oyuncu",
+          "ko": "플레이어",
+          "ja": "プレイヤー",
+          "de": "Spieler",
+          "fr": "Joueur"
+        }
+      },
+      "common.you": {
+        "category": "common",
+        "copy": {
+          "en": "You",
+          "ru": "Ты",
+          "pt-BR": "Você",
+          "es-419": "Tú",
+          "id": "Kamu",
+          "tr": "Sen",
+          "ko": "나",
+          "ja": "自分",
+          "de": "Du",
+          "fr": "Toi"
+        }
+      },
+      "common.no_connection": {
+        "category": "common",
+        "copy": {
+          "en": "Check your connection and try again.",
+          "ru": "Проверь соединение и попробуй ещё раз.",
+          "pt-BR": "Confira a conexão e tente de novo.",
+          "es-419": "Revisa tu conexión e inténtalo de nuevo.",
+          "id": "Periksa koneksimu lalu coba lagi.",
+          "tr": "Bağlantını kontrol et ve tekrar dene.",
+          "ko": "연결을 확인하고 다시 시도해 주세요.",
+          "ja": "接続を確認してもう一度お試しください。",
+          "de": "Prüfe deine Verbindung und versuche es erneut.",
+          "fr": "Vérifie ta connexion, puis réessaie."
+        }
+      },
+      "drop.continue_error": {
+        "category": "drop",
+        "copy": {
+          "en": "Could not continue. Please try again.",
+          "ru": "Не удалось продолжить. Попробуй ещё раз.",
+          "pt-BR": "Não deu para continuar. Tente de novo.",
+          "es-419": "No pudimos continuar. Inténtalo de nuevo.",
+          "id": "Tidak bisa lanjut. Coba lagi.",
+          "tr": "Devam edilemedi. Tekrar dene.",
+          "ko": "계속할 수 없어요. 다시 시도해 주세요.",
+          "ja": "続行できません。もう一度お試しください。",
+          "de": "Fortfahren fehlgeschlagen. Versuche es erneut.",
+          "fr": "Impossible de continuer. Réessaie."
+        }
+      },
+      "world.travel_error": {
+        "category": "world",
+        "copy": {
+          "en": "World saved. Travel could not finish.",
+          "ru": "Мир сохранён. Не удалось перейти.",
+          "pt-BR": "Mundo salvo. Não deu para viajar.",
+          "es-419": "Mundo guardado. No se pudo viajar.",
+          "id": "Dunia tersimpan. Perjalanan belum selesai.",
+          "tr": "Dünya kaydedildi. Yolculuk tamamlanamadı.",
+          "ko": "월드를 저장했지만 이동할 수 없어요.",
+          "ja": "ワールドを保存しましたが、移動できませんでした。",
+          "de": "Welt gespeichert. Reise fehlgeschlagen.",
+          "fr": "Monde enregistré. Voyage interrompu."
+        }
+      },
+      "world.retry_travel": {
+        "category": "world",
+        "copy": {
+          "en": "Retry Travel",
+          "ru": "Повторить переход",
+          "pt-BR": "Tentar Viajar",
+          "es-419": "Reintentar Viaje",
+          "id": "Coba Lagi",
+          "tr": "Yolculuğu Tekrar Dene",
+          "ko": "이동 다시 시도",
+          "ja": "移動を再試行",
+          "de": "Reise erneut versuchen",
+          "fr": "Réessayer le voyage"
+        }
+      },
+      "bingo.wheel": {
+        "category": "bingo",
+        "copy": {
+          "en": "Wheel",
+          "ru": "Колесо",
+          "pt-BR": "Roleta",
+          "es-419": "Ruleta",
+          "id": "Roda",
+          "tr": "Çark",
+          "ko": "룰렛",
+          "ja": "ルーレット",
+          "de": "Glücksrad",
+          "fr": "Roue"
+        }
+      },
+      "world.ready": {
+        "category": "world",
+        "copy": {
+          "en": "Ready to start",
+          "ru": "Можно начать",
+          "pt-BR": "Pronto para começar",
+          "es-419": "Listo para empezar",
+          "id": "Siap dimulai",
+          "tr": "Başlamaya hazır",
+          "ko": "시작 가능",
+          "ja": "スタートできます",
+          "de": "Startbereit",
+          "fr": "Prêt à commencer"
+        }
+      },
+      "world.locked": {
+        "category": "world",
+        "copy": {
+          "en": "Locked",
+          "ru": "Закрыто",
+          "pt-BR": "Bloqueado",
+          "es-419": "Bloqueado",
+          "id": "Terkunci",
+          "tr": "Kilitli",
+          "ko": "잠김",
+          "ja": "未解放",
+          "de": "Gesperrt",
+          "fr": "Verrouillé"
+        }
+      },
+      "costume.filter.all": {
+        "category": "costume",
+        "copy": {
+          "en": "All",
+          "ru": "Все",
+          "pt-BR": "Todos",
+          "es-419": "Todos",
+          "id": "Semua",
+          "tr": "Tümü",
+          "ko": "전체",
+          "ja": "すべて",
+          "de": "Alle",
+          "fr": "Tout"
+        }
+      },
+      "costume.filter.collected": {
+        "category": "costume",
+        "copy": {
+          "en": "Collected",
+          "ru": "Собрано",
+          "pt-BR": "Colecionados",
+          "es-419": "Obtenidos",
+          "id": "Terkumpul",
+          "tr": "Toplananlar",
+          "ko": "보유",
+          "ja": "入手済み",
+          "de": "Gesammelt",
+          "fr": "Obtenus"
+        }
+      },
+      "costume.filter.uncollected": {
+        "category": "costume",
+        "copy": {
+          "en": "Uncollected",
+          "ru": "Не собрано",
+          "pt-BR": "Faltantes",
+          "es-419": "Pendientes",
+          "id": "Belum Terkumpul",
+          "tr": "Eksikler",
+          "ko": "미보유",
+          "ja": "未入手",
+          "de": "Fehlend",
+          "fr": "Manquants"
+        }
+      },
+      "costume.preview": {
+        "category": "costume",
+        "copy": {
+          "en": "Preview",
+          "ru": "Примерка",
+          "pt-BR": "Prévia",
+          "es-419": "Vista previa",
+          "id": "Pratinjau",
+          "tr": "Ön İzleme",
+          "ko": "미리 보기",
+          "ja": "プレビュー",
+          "de": "Vorschau",
+          "fr": "Aperçu"
+        }
+      },
+      "friends.find": {
+        "category": "friends",
+        "copy": {
+          "en": "Find a Friend",
+          "ru": "Найти друга",
+          "pt-BR": "Encontrar amigo",
+          "es-419": "Buscar a un amigo",
+          "id": "Cari Teman",
+          "tr": "Arkadaş Bul",
+          "ko": "친구 찾기",
+          "ja": "フレンドを探す",
+          "de": "Freund finden",
+          "fr": "Trouver un ami"
+        }
+      },
+      "friends.costume_gift": {
+        "category": "friends",
+        "copy": {
+          "en": "Send Costume Gift",
+          "ru": "Подарить костюм",
+          "pt-BR": "Presentear com Traje",
+          "es-419": "Regalar un Disfraz",
+          "id": "Kirim Hadiah Kostum",
+          "tr": "Kostüm Hediye Et",
+          "ko": "코스튬 선물하기",
+          "ja": "コスチュームを贈る",
+          "de": "Kostüm verschenken",
+          "fr": "Offrir un costume"
+        }
+      },
+      "friends.loading": {
+        "category": "friends",
+        "copy": {
+          "en": "Loading friends…",
+          "ru": "Загрузка друзей…",
+          "pt-BR": "Carregando amigos…",
+          "es-419": "Cargando amigos…",
+          "id": "Memuat teman…",
+          "tr": "Arkadaşlar yükleniyor…",
+          "ko": "친구를 불러오는 중…",
+          "ja": "フレンド読み込み中…",
+          "de": "Freunde werden geladen …",
+          "fr": "Chargement des amis…"
+        }
+      },
+      "friends.list_error": {
+        "category": "friends",
+        "copy": {
+          "en": "Friend list unavailable",
+          "ru": "Список друзей недоступен",
+          "pt-BR": "Lista de amigos indisponível",
+          "es-419": "Lista de amigos no disponible",
+          "id": "Daftar teman tidak tersedia",
+          "tr": "Arkadaş listesi açılamadı",
+          "ko": "친구 목록을 불러올 수 없어요",
+          "ja": "フレンド一覧を表示できません",
+          "de": "Freundesliste nicht verfügbar",
+          "fr": "Liste d’amis indisponible"
+        }
+      },
+      "friends.sent": {
+        "category": "friends",
+        "copy": {
+          "en": "Gift sent!",
+          "ru": "Подарок отправлен!",
+          "pt-BR": "Presente enviado!",
+          "es-419": "¡Regalo enviado!",
+          "id": "Hadiah terkirim!",
+          "tr": "Hediye gönderildi!",
+          "ko": "선물을 보냈어요!",
+          "ja": "ギフトを送りました！",
+          "de": "Geschenk gesendet!",
+          "fr": "Cadeau envoyé !"
+        }
+      },
+      "friends.code_copied": {
+        "category": "friends",
+        "copy": {
+          "en": "Friend code copied",
+          "ru": "Код друга скопирован",
+          "pt-BR": "Código de amigo copiado",
+          "es-419": "Código de amigo copiado",
+          "id": "Kode teman disalin",
+          "tr": "Arkadaş kodu kopyalandı",
+          "ko": "친구 코드를 복사했어요",
+          "ja": "フレンドコードをコピーしました",
+          "de": "Freundescode kopiert",
+          "fr": "Code ami copié"
+        }
+      },
+      "friends.link_copied": {
+        "category": "friends",
+        "copy": {
+          "en": "Invite link copied",
+          "ru": "Ссылка приглашения скопирована",
+          "pt-BR": "Link de convite copiado",
+          "es-419": "Enlace de invitación copiado",
+          "id": "Tautan undangan disalin",
+          "tr": "Davet bağlantısı kopyalandı",
+          "ko": "초대 링크를 복사했어요",
+          "ja": "招待リンクをコピーしました",
+          "de": "Einladungslink kopiert",
+          "fr": "Lien d’invitation copié"
+        }
+      },
+      "friends.requests": {
+        "category": "friends",
+        "copy": {
+          "en": "Friend Requests ({count})",
+          "ru": "Запросы в друзья ({count})",
+          "pt-BR": "Pedidos de amizade ({count})",
+          "es-419": "Solicitudes de amistad ({count})",
+          "id": "Permintaan Teman ({count})",
+          "tr": "Arkadaşlık İstekleri ({count})",
+          "ko": "친구 요청 ({count})",
+          "ja": "フレンド申請（{count}）",
+          "de": "Freundschaftsanfragen ({count})",
+          "fr": "Demandes d’amis ({count})"
+        }
+      },
+      "activity.empty": {
+        "category": "activity",
+        "copy": {
+          "en": "No activity yet",
+          "ru": "Событий пока нет",
+          "pt-BR": "Sem atividade ainda",
+          "es-419": "Aún no hay actividad",
+          "id": "Belum ada aktivitas",
+          "tr": "Henüz etkinlik yok",
+          "ko": "아직 활동이 없어요",
+          "ja": "アクティビティはまだありません",
+          "de": "Noch keine Aktivität",
+          "fr": "Aucune activité pour l’instant"
+        }
+      },
+      "common.sending": {
+        "category": "common",
+        "copy": {
+          "en": "Sending…",
+          "ru": "Отправка…",
+          "pt-BR": "Enviando…",
+          "es-419": "Enviando…",
+          "id": "Mengirim…",
+          "tr": "Gönderiliyor…",
+          "ko": "보내는 중…",
+          "ja": "送信中…",
+          "de": "Wird gesendet …",
+          "fr": "Envoi…"
+        }
+      },
+      "common.wait": {
+        "category": "common",
+        "copy": {
+          "en": "Please wait",
+          "ru": "Подожди немного",
+          "pt-BR": "Aguarde",
+          "es-419": "Espera un momento",
+          "id": "Mohon tunggu",
+          "tr": "Lütfen bekle",
+          "ko": "잠시만 기다려 주세요",
+          "ja": "お待ちください",
+          "de": "Bitte warten",
+          "fr": "Patiente un instant"
+        }
+      },
+      "common.connecting": {
+        "category": "common",
+        "copy": {
+          "en": "Connecting…",
+          "ru": "Подключение…",
+          "pt-BR": "Conectando…",
+          "es-419": "Conectando…",
+          "id": "Menghubungkan…",
+          "tr": "Bağlanıyor…",
+          "ko": "연결 중…",
+          "ja": "接続中…",
+          "de": "Verbindung wird aufgebaut …",
+          "fr": "Connexion…"
+        }
+      },
+      "common.load_error": {
+        "category": "common",
+        "copy": {
+          "en": "Unable to load · Tap to retry",
+          "ru": "Не удалось загрузить · Нажми для повтора",
+          "pt-BR": "Não carregou · Toque para tentar de novo",
+          "es-419": "No se pudo cargar · Toca para reintentar",
+          "id": "Gagal memuat · Ketuk untuk coba lagi",
+          "tr": "Yüklenemedi · Tekrar denemek için dokun",
+          "ko": "불러올 수 없어요 · 탭해 다시 시도",
+          "ja": "読み込めません · タップして再試行",
+          "de": "Laden fehlgeschlagen · Tippe zum Wiederholen",
+          "fr": "Chargement impossible · Touche pour réessayer"
+        }
+      },
+      "common.try_again": {
+        "category": "common",
+        "copy": {
+          "en": "Could not confirm. Try again.",
+          "ru": "Не удалось подтвердить. Попробуй ещё раз.",
+          "pt-BR": "Não foi possível confirmar. Tente de novo.",
+          "es-419": "No se pudo confirmar. Inténtalo de nuevo.",
+          "id": "Tidak bisa mengonfirmasi. Coba lagi.",
+          "tr": "Onaylanamadı. Tekrar dene.",
+          "ko": "확인할 수 없어요. 다시 시도해 주세요.",
+          "ja": "確認できません。もう一度お試しください。",
+          "de": "Bestätigung fehlgeschlagen. Versuche es erneut.",
+          "fr": "Confirmation impossible. Réessaie."
+        }
+      },
+      "reward.saved": {
+        "category": "reward",
+        "copy": {
+          "en": "Reward saved.",
+          "ru": "Награда сохранена.",
+          "pt-BR": "Prêmio salvo.",
+          "es-419": "Premio guardado.",
+          "id": "Hadiah tersimpan.",
+          "tr": "Ödül kaydedildi.",
+          "ko": "보상을 저장했어요.",
+          "ja": "報酬を保存しました。",
+          "de": "Belohnung gespeichert.",
+          "fr": "Récompense enregistrée."
+        }
+      },
+      "reward.claimed": {
+        "category": "reward",
+        "copy": {
+          "en": "Reward claimed",
+          "ru": "Награда получена",
+          "pt-BR": "Prêmio resgatado",
+          "es-419": "Premio recibido",
+          "id": "Hadiah diambil",
+          "tr": "Ödül alındı",
+          "ko": "보상을 받았어요",
+          "ja": "報酬を受け取りました",
+          "de": "Belohnung abgeholt",
+          "fr": "Récompense récupérée"
+        }
+      },
+      "reward.claiming": {
+        "category": "reward",
+        "copy": {
+          "en": "Claiming reward…",
+          "ru": "Получение награды…",
+          "pt-BR": "Resgatando prêmio…",
+          "es-419": "Recogiendo premio…",
+          "id": "Mengambil hadiah…",
+          "tr": "Ödül alınıyor…",
+          "ko": "보상 받는 중…",
+          "ja": "報酬受け取り中…",
+          "de": "Belohnung wird abgeholt …",
+          "fr": "Récupération…"
+        }
+      },
+      "reward.unavailable": {
+        "category": "reward",
+        "copy": {
+          "en": "Reward unavailable. Try again.",
+          "ru": "Награда недоступна. Попробуй ещё раз.",
+          "pt-BR": "Prêmio indisponível. Tente de novo.",
+          "es-419": "Premio no disponible. Inténtalo de nuevo.",
+          "id": "Hadiah tidak tersedia. Coba lagi.",
+          "tr": "Ödül alınamadı. Tekrar dene.",
+          "ko": "보상을 받을 수 없어요. 다시 시도해 주세요.",
+          "ja": "報酬を受け取れません。再試行してください。",
+          "de": "Belohnung nicht verfügbar. Versuche es erneut.",
+          "fr": "Récompense indisponible. Réessaie."
+        }
+      },
+      "referral.loading": {
+        "category": "referral",
+        "copy": {
+          "en": "Loading invitation…",
+          "ru": "Загрузка приглашения…",
+          "pt-BR": "Carregando convite…",
+          "es-419": "Cargando invitación…",
+          "id": "Memuat undangan…",
+          "tr": "Davet yükleniyor…",
+          "ko": "초대 링크를 불러오는 중…",
+          "ja": "招待リンクを読み込み中…",
+          "de": "Einladung wird geladen …",
+          "fr": "Chargement de l’invitation…"
+        }
+      },
+      "referral.link_error": {
+        "category": "referral",
+        "copy": {
+          "en": "Invite link unavailable. Try again.",
+          "ru": "Ссылка недоступна. Попробуй ещё раз.",
+          "pt-BR": "Link indisponível. Tente de novo.",
+          "es-419": "Enlace no disponible. Inténtalo de nuevo.",
+          "id": "Tautan tidak tersedia. Coba lagi.",
+          "tr": "Davet bağlantısı açılamadı. Tekrar dene.",
+          "ko": "초대 링크를 가져올 수 없어요. 다시 시도해 주세요.",
+          "ja": "招待リンクを取得できません。再試行してください。",
+          "de": "Einladungslink nicht verfügbar. Versuche es erneut.",
+          "fr": "Lien indisponible. Réessaie."
+        }
+      },
+      "shop.purchase_error": {
+        "category": "shop",
+        "copy": {
+          "en": "Could not open purchase. Try again.",
+          "ru": "Не удалось открыть покупку. Попробуй ещё раз.",
+          "pt-BR": "Não deu para abrir a compra. Tente de novo.",
+          "es-419": "No se pudo abrir la compra. Inténtalo de nuevo.",
+          "id": "Pembelian tidak dapat dibuka. Coba lagi.",
+          "tr": "Satın alma açılamadı. Tekrar dene.",
+          "ko": "구매 창을 열 수 없어요. 다시 시도해 주세요.",
+          "ja": "購入画面を開けません。再試行してください。",
+          "de": "Kauf konnte nicht geöffnet werden. Versuche es erneut.",
+          "fr": "Impossible d’ouvrir l’achat. Réessaie."
+        }
+      },
+      "shelter.helping": {
+        "category": "shelter",
+        "copy": {
+          "en": "Helping…",
+          "ru": "Помогаем…",
+          "pt-BR": "Ajudando…",
+          "es-419": "Ayudando…",
+          "id": "Membantu…",
+          "tr": "Yardım ediliyor…",
+          "ko": "도와주는 중…",
+          "ja": "お手伝い中…",
+          "de": "Hilfe läuft …",
+          "fr": "Entraide…"
+        }
+      },
+      "raid.select_target": {
+        "category": "raid",
+        "copy": {
+          "en": "Select Target",
+          "ru": "Выбери цель",
+          "pt-BR": "Escolha um Alvo",
+          "es-419": "Elige un Objetivo",
+          "id": "Pilih Target",
+          "tr": "Hedef Seç",
+          "ko": "대상 선택",
+          "ja": "ターゲット選択",
+          "de": "Ziel wählen",
+          "fr": "Choisis une cible"
+        }
+      },
+      "ranking.global": {
+        "category": "ranking",
+        "copy": {
+          "en": "Global Ranking",
+          "ru": "Мировой рейтинг",
+          "pt-BR": "Ranking Global",
+          "es-419": "Clasificación Global",
+          "id": "Peringkat Global",
+          "tr": "Dünya Sıralaması",
+          "ko": "글로벌 랭킹",
+          "ja": "世界ランキング",
+          "de": "Weltrangliste",
+          "fr": "Classement mondial"
+        }
+      },
+      "ranking.friends": {
+        "category": "ranking",
+        "copy": {
+          "en": "Friends Ranking",
+          "ru": "Рейтинг друзей",
+          "pt-BR": "Ranking de Amigos",
+          "es-419": "Clasificación de Amigos",
+          "id": "Peringkat Teman",
+          "tr": "Arkadaş Sıralaması",
+          "ko": "친구 랭킹",
+          "ja": "フレンドランキング",
+          "de": "Freundesrangliste",
+          "fr": "Classement des amis"
+        }
+      },
+      "jackpot.spin": {
+        "category": "jackpot",
+        "copy": {
+          "en": "Spin",
+          "ru": "Крутить",
+          "pt-BR": "Girar",
+          "es-419": "Girar",
+          "id": "Putar",
+          "tr": "Çevir",
+          "ko": "돌리기",
+          "ja": "回す",
+          "de": "Drehen",
+          "fr": "Tourner"
+        }
+      },
+      "item.points": {
+        "category": "item",
+        "copy": {
+          "en": "Yalla Points",
+          "ru": "Очки Yalla",
+          "pt-BR": "Pontos Yalla",
+          "es-419": "Puntos Yalla",
+          "id": "Poin Yalla",
+          "tr": "Yalla Puanı",
+          "ko": "얄라 포인트",
+          "ja": "ヤラポイント",
+          "de": "Yalla-Punkte",
+          "fr": "Points Yalla"
+        }
+      },
+      "item.journey_chest": {
+        "category": "item",
+        "copy": {
+          "en": "Journey Chest",
+          "ru": "Сундук путешествия",
+          "pt-BR": "Baú da Jornada",
+          "es-419": "Cofre del Viaje",
+          "id": "Peti Perjalanan",
+          "tr": "Yolculuk Sandığı",
+          "ko": "여정 상자",
+          "ja": "旅の宝箱",
+          "de": "Reisetruhe",
+          "fr": "Coffre de voyage"
+        }
+      },
+      "item.bingo_box": {
+        "category": "item",
+        "copy": {
+          "en": "Bingo Box",
+          "ru": "Коробка бинго",
+          "pt-BR": "Caixa de Bingo",
+          "es-419": "Caja de Bingo",
+          "id": "Kotak Bingo",
+          "tr": "Bingo Kutusu",
+          "ko": "빙고 상자",
+          "ja": "ビンゴボックス",
+          "de": "Bingo-Box",
+          "fr": "Boîte bingo"
+        }
+      },
+      "item.random_costume": {
+        "category": "item",
+        "copy": {
+          "en": "Random Costume",
+          "ru": "Случайный костюм",
+          "pt-BR": "Traje Aleatório",
+          "es-419": "Disfraz al Azar",
+          "id": "Kostum Acak",
+          "tr": "Rastgele Kostüm",
+          "ko": "랜덤 코스튬",
+          "ja": "ランダム衣装",
+          "de": "Zufallskostüm",
+          "fr": "Costume aléatoire"
+        }
+      },
+      "error.no_internet.title": {
+        "category": "error",
+        "copy": {
+          "en": "NO INTERNET",
+          "ru": "НЕТ ИНТЕРНЕТА",
+          "pt-BR": "SEM INTERNET",
+          "es-419": "SIN INTERNET",
+          "id": "TIDAK ADA INTERNET",
+          "tr": "İNTERNET YOK",
+          "ko": "인터넷 연결 없음",
+          "ja": "インターネット未接続",
+          "de": "KEIN INTERNET",
+          "fr": "PAS D’INTERNET"
+        }
+      },
+      "error.no_internet.body": {
+        "category": "error",
+        "copy": {
+          "en": "Check your internet connection and try again.",
+          "ru": "Проверь интернет и попробуй ещё раз.",
+          "pt-BR": "Confira a conexão e tente de novo.",
+          "es-419": "Revisa tu conexión e inténtalo de nuevo.",
+          "id": "Periksa koneksi lalu coba lagi.",
+          "tr": "İnternet bağlantını kontrol et ve tekrar dene.",
+          "ko": "인터넷에 연결한 뒤 다시 시도해 주세요.",
+          "ja": "インターネット接続を確認して再試行してください。",
+          "de": "Prüfe deine Internetverbindung und versuche es erneut.",
+          "fr": "Vérifie ta connexion Internet, puis réessaie."
+        }
+      },
+      "error.connection_lost.title": {
+        "category": "error",
+        "copy": {
+          "en": "CONNECTION LOST",
+          "ru": "СВЯЗЬ ПОТЕРЯНА",
+          "pt-BR": "CONEXÃO PERDIDA",
+          "es-419": "CONEXIÓN PERDIDA",
+          "id": "KONEKSI TERPUTUS",
+          "tr": "BAĞLANTI KOPTU",
+          "ko": "연결 끊김",
+          "ja": "接続が切れました",
+          "de": "VERBINDUNG VERLOREN",
+          "fr": "CONNEXION PERDUE"
+        }
+      },
+      "error.connection_lost.body": {
+        "category": "error",
+        "copy": {
+          "en": "We couldn't reach Yalla Drop. Please try again.",
+          "ru": "Не удалось подключиться к Yalla Drop. Попробуй ещё раз.",
+          "pt-BR": "Não foi possível conectar ao Yalla Drop. Tente de novo.",
+          "es-419": "No pudimos conectar con Yalla Drop. Inténtalo de nuevo.",
+          "id": "Tidak dapat terhubung ke Yalla Drop. Coba lagi.",
+          "tr": "Yalla Drop’a bağlanılamadı. Tekrar dene.",
+          "ko": "Yalla Drop에 연결할 수 없어요. 다시 시도해 주세요.",
+          "ja": "Yalla Dropに接続できません。再試行してください。",
+          "de": "Yalla Drop ist nicht erreichbar. Versuche es erneut.",
+          "fr": "Impossible de joindre Yalla Drop. Réessaie."
+        }
+      },
+      "error.timeout.title": {
+        "category": "error",
+        "copy": {
+          "en": "CONNECTION TIMED OUT",
+          "ru": "ВРЕМЯ ОЖИДАНИЯ ИСТЕКЛО",
+          "pt-BR": "TEMPO DE CONEXÃO ESGOTADO",
+          "es-419": "TIEMPO DE CONEXIÓN AGOTADO",
+          "id": "WAKTU KONEKSI HABIS",
+          "tr": "BAĞLANTI ZAMAN AŞIMI",
+          "ko": "연결 시간 초과",
+          "ja": "接続がタイムアウトしました",
+          "de": "ZEITLIMIT ERREICHT",
+          "fr": "DÉLAI DE CONNEXION DÉPASSÉ"
+        }
+      },
+      "error.timeout.body": {
+        "category": "error",
+        "copy": {
+          "en": "The server took too long to respond.",
+          "ru": "Сервер слишком долго не отвечал.",
+          "pt-BR": "O servidor demorou a responder.",
+          "es-419": "El servidor tardó demasiado en responder.",
+          "id": "Server terlalu lama merespons.",
+          "tr": "Sunucu zamanında yanıt vermedi.",
+          "ko": "서버 응답이 지연되고 있어요.",
+          "ja": "サーバーの応答に時間がかかりすぎました。",
+          "de": "Der Server hat zu lange gebraucht.",
+          "fr": "Le serveur a mis trop de temps à répondre."
+        }
+      },
+      "error.server_unavailable.title": {
+        "category": "error",
+        "copy": {
+          "en": "SERVER UNAVAILABLE",
+          "ru": "СЕРВЕР НЕДОСТУПЕН",
+          "pt-BR": "SERVIDOR INDISPONÍVEL",
+          "es-419": "SERVIDOR NO DISPONIBLE",
+          "id": "SERVER TIDAK TERSEDIA",
+          "tr": "SUNUCU KULLANILAMIYOR",
+          "ko": "서버 연결 불가",
+          "ja": "サーバーに接続できません",
+          "de": "SERVER NICHT ERREICHBAR",
+          "fr": "SERVEUR INDISPONIBLE"
+        }
+      },
+      "error.server_unavailable.body": {
+        "category": "error",
+        "copy": {
+          "en": "Yalla Drop is temporarily unavailable. Try again shortly.",
+          "ru": "Yalla Drop временно недоступна. Попробуй чуть позже.",
+          "pt-BR": "Yalla Drop está indisponível no momento. Tente de novo em instantes.",
+          "es-419": "Yalla Drop no está disponible por el momento. Inténtalo en breve.",
+          "id": "Yalla Drop sedang tidak tersedia. Coba lagi sebentar.",
+          "tr": "Yalla Drop şu anda kullanılamıyor. Birazdan tekrar dene.",
+          "ko": "지금은 Yalla Drop을 이용할 수 없어요. 잠시 후 다시 시도해 주세요.",
+          "ja": "現在Yalla Dropを利用できません。少し待ってから再試行してください。",
+          "de": "Yalla Drop ist vorübergehend nicht verfügbar. Versuche es gleich noch einmal.",
+          "fr": "Yalla Drop est temporairement indisponible. Réessaie dans un instant."
+        }
+      },
+      "error.maintenance.title": {
+        "category": "error",
+        "copy": {
+          "en": "MAINTENANCE",
+          "ru": "ТЕХРАБОТЫ",
+          "pt-BR": "MANUTENÇÃO",
+          "es-419": "MANTENIMIENTO",
+          "id": "PEMELIHARAAN",
+          "tr": "BAKIM",
+          "ko": "점검 중",
+          "ja": "メンテナンス中",
+          "de": "WARTUNG",
+          "fr": "MAINTENANCE"
+        }
+      },
+      "error.maintenance.body": {
+        "category": "error",
+        "copy": {
+          "en": "Yalla Drop is undergoing maintenance. Try again later.",
+          "ru": "В Yalla Drop идут техработы. Загляни позже.",
+          "pt-BR": "Yalla Drop está em manutenção. Volte mais tarde.",
+          "es-419": "Yalla Drop está en mantenimiento. Inténtalo más tarde.",
+          "id": "Yalla Drop sedang dalam pemeliharaan. Coba lagi nanti.",
+          "tr": "Yalla Drop bakımda. Daha sonra tekrar dene.",
+          "ko": "Yalla Drop을 점검하고 있어요. 잠시 후에 다시 와 주세요.",
+          "ja": "Yalla Dropはメンテナンス中です。後でまたお試しください。",
+          "de": "Yalla Drop wird gewartet. Versuche es später erneut.",
+          "fr": "Yalla Drop est en maintenance. Réessaie plus tard."
+        }
+      },
+      "error.update_required.title": {
+        "category": "error",
+        "copy": {
+          "en": "UPDATE REQUIRED",
+          "ru": "НУЖНО ОБНОВЛЕНИЕ",
+          "pt-BR": "ATUALIZAÇÃO NECESSÁRIA",
+          "es-419": "ACTUALIZACIÓN NECESARIA",
+          "id": "PERLU PEMBARUAN",
+          "tr": "GÜNCELLEME GEREKİYOR",
+          "ko": "업데이트 필요",
+          "ja": "アップデートが必要です",
+          "de": "UPDATE ERFORDERLICH",
+          "fr": "MISE À JOUR REQUISE"
+        }
+      },
+      "error.update_required.body": {
+        "category": "error",
+        "copy": {
+          "en": "Download the latest version from your app store to continue.",
+          "ru": "Обнови игру в магазине приложений, чтобы продолжить.",
+          "pt-BR": "Baixe a versão mais recente na loja de apps para continuar.",
+          "es-419": "Descarga la última versión en tu tienda de apps para continuar.",
+          "id": "Unduh versi terbaru di toko aplikasi untuk lanjut.",
+          "tr": "Devam etmek için mağazadan son sürümü indir.",
+          "ko": "계속하려면 앱 스토어에서 최신 버전을 받아 주세요.",
+          "ja": "続けるにはストアで最新版を入手してください。",
+          "de": "Lade im App-Store die neueste Version, um weiterzuspielen.",
+          "fr": "Télécharge la dernière version dans ta boutique d’apps pour continuer."
+        }
+      },
+      "error.auth_expired.title": {
+        "category": "error",
+        "copy": {
+          "en": "SESSION EXPIRED",
+          "ru": "СЕССИЯ ИСТЕКЛА",
+          "pt-BR": "SESSÃO EXPIRADA",
+          "es-419": "SESIÓN VENCIDA",
+          "id": "SESI BERAKHIR",
+          "tr": "OTURUM SONA ERDİ",
+          "ko": "세션 만료",
+          "ja": "セッションの有効期限切れ",
+          "de": "SITZUNG ABGELAUFEN",
+          "fr": "SESSION EXPIRÉE"
+        }
+      },
+      "error.auth_expired.body": {
+        "category": "error",
+        "copy": {
+          "en": "Reconnect to continue with your player account.",
+          "ru": "Подключись снова, чтобы продолжить с твоим аккаунтом.",
+          "pt-BR": "Reconecte-se para continuar com sua conta.",
+          "es-419": "Vuelve a conectarte para continuar con tu cuenta.",
+          "id": "Hubungkan kembali untuk melanjutkan dengan akunmu.",
+          "tr": "Hesabınla devam etmek için yeniden bağlan.",
+          "ko": "다시 연결하면 기존 계정으로 계속할 수 있어요.",
+          "ja": "再接続してプレイヤーアカウントで続けてください。",
+          "de": "Verbinde dich erneut, um mit deinem Konto weiterzuspielen.",
+          "fr": "Reconnecte-toi pour continuer avec ton compte."
+        }
+      },
+      "error.data_load_failed.title": {
+        "category": "error",
+        "copy": {
+          "en": "COULDN'T LOAD DATA",
+          "ru": "ДАННЫЕ НЕ ЗАГРУЗИЛИСЬ",
+          "pt-BR": "NÃO FOI POSSÍVEL CARREGAR OS DADOS",
+          "es-419": "NO SE PUDIERON CARGAR LOS DATOS",
+          "id": "DATA GAGAL DIMUAT",
+          "tr": "VERİLER YÜKLENEMEDİ",
+          "ko": "데이터 불러오기 실패",
+          "ja": "データを読み込めません",
+          "de": "DATEN NICHT GELADEN",
+          "fr": "DONNÉES NON CHARGÉES"
+        }
+      },
+      "error.data_load_failed.body": {
+        "category": "error",
+        "copy": {
+          "en": "Try loading your data again.",
+          "ru": "Попробуй загрузить данные ещё раз.",
+          "pt-BR": "Tente carregar os dados novamente.",
+          "es-419": "Vuelve a cargar tus datos.",
+          "id": "Coba muat datamu lagi.",
+          "tr": "Verilerini tekrar yüklemeyi dene.",
+          "ko": "데이터를 다시 불러와 주세요.",
+          "ja": "データをもう一度読み込んでください。",
+          "de": "Versuche erneut, deine Daten zu laden.",
+          "fr": "Essaie de recharger tes données."
+        }
+      },
+      "error.save_failed.title": {
+        "category": "error",
+        "copy": {
+          "en": "COULDN'T CONFIRM SAVE",
+          "ru": "СОХРАНЕНИЕ НЕ ПОДТВЕРЖДЕНО",
+          "pt-BR": "SALVAMENTO NÃO CONFIRMADO",
+          "es-419": "GUARDADO SIN CONFIRMAR",
+          "id": "SIMPAN BELUM TERKONFIRMASI",
+          "tr": "KAYIT ONAYLANAMADI",
+          "ko": "저장 확인 실패",
+          "ja": "保存を確認できません",
+          "de": "SPEICHERN NICHT BESTÄTIGT",
+          "fr": "SAUVEGARDE NON CONFIRMÉE"
+        }
+      },
+      "error.save_failed.body": {
+        "category": "error",
+        "copy": {
+          "en": "Reconnect to check your latest saved progress.",
+          "ru": "Подключись снова, чтобы проверить сохранённый прогресс.",
+          "pt-BR": "Reconecte-se para conferir seu progresso salvo.",
+          "es-419": "Vuelve a conectarte para revisar tu progreso guardado.",
+          "id": "Hubungkan kembali untuk memeriksa progres tersimpan.",
+          "tr": "Son kaydını kontrol etmek için yeniden bağlan.",
+          "ko": "다시 연결해 최근 저장 상태를 확인해 주세요.",
+          "ja": "再接続して最新の保存内容を確認してください。",
+          "de": "Verbinde dich erneut, um deinen Spielstand zu prüfen.",
+          "fr": "Reconnecte-toi pour vérifier ta progression sauvegardée."
+        }
+      },
+      "error.settlement_pending.title": {
+        "category": "error",
+        "copy": {
+          "en": "RESULT PENDING",
+          "ru": "ОЖИДАНИЕ РЕЗУЛЬТАТА",
+          "pt-BR": "RESULTADO PENDENTE",
+          "es-419": "RESULTADO PENDIENTE",
+          "id": "MENUNGGU HASIL",
+          "tr": "SONUÇ BEKLENİYOR",
+          "ko": "결과 확인 중",
+          "ja": "結果を確認中",
+          "de": "ERGEBNIS AUSSTEHEND",
+          "fr": "RÉSULTAT EN ATTENTE"
+        }
+      },
+      "error.settlement_pending.body": {
+        "category": "error",
+        "copy": {
+          "en": "Reconnect to check the result of your last drop.",
+          "ru": "Подключись снова, чтобы проверить результат последнего броска.",
+          "pt-BR": "Reconecte-se para ver o resultado da última rodada.",
+          "es-419": "Vuelve a conectarte para ver el resultado de tu última ronda.",
+          "id": "Hubungkan kembali untuk melihat hasil ronde terakhir.",
+          "tr": "Son turun sonucunu görmek için yeniden bağlan.",
+          "ko": "다시 연결해 마지막 드롭 결과를 확인해 주세요.",
+          "ja": "再接続して前回のドロップ結果を確認してください。",
+          "de": "Verbinde dich erneut, um das Ergebnis der letzten Runde zu sehen.",
+          "fr": "Reconnecte-toi pour voir le résultat de ta dernière partie."
+        }
+      },
+      "error.rate_limited.title": {
+        "category": "error",
+        "copy": {
+          "en": "PLEASE WAIT",
+          "ru": "ПОДОЖДИ НЕМНОГО",
+          "pt-BR": "AGUARDE",
+          "es-419": "ESPERA UN MOMENTO",
+          "id": "MOHON TUNGGU",
+          "tr": "LÜTFEN BEKLE",
+          "ko": "잠시만 기다려 주세요",
+          "ja": "お待ちください",
+          "de": "BITTE WARTEN",
+          "fr": "PATIENCE"
+        }
+      },
+      "error.rate_limited.body": {
+        "category": "error",
+        "copy": {
+          "en": "Too many requests. Wait a moment before trying again.",
+          "ru": "Слишком много запросов. Подожди немного и попробуй ещё раз.",
+          "pt-BR": "Muitas solicitações. Aguarde um pouco e tente de novo.",
+          "es-419": "Demasiadas solicitudes. Espera un momento e inténtalo de nuevo.",
+          "id": "Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi.",
+          "tr": "Çok fazla istek. Biraz bekleyip tekrar dene.",
+          "ko": "요청이 너무 많아요. 잠시 후 다시 시도해 주세요.",
+          "ja": "リクエストが多すぎます。少し待ってから再試行してください。",
+          "de": "Zu viele Anfragen. Warte kurz und versuche es erneut.",
+          "fr": "Trop de demandes. Patiente un instant, puis réessaie."
+        }
+      },
+      "error.request_failed.title": {
+        "category": "error",
+        "copy": {
+          "en": "REQUEST FAILED",
+          "ru": "ОШИБКА ЗАПРОСА",
+          "pt-BR": "SOLICITAÇÃO FALHOU",
+          "es-419": "ERROR EN LA SOLICITUD",
+          "id": "PERMINTAAN GAGAL",
+          "tr": "İSTEK BAŞARISIZ",
+          "ko": "요청 실패",
+          "ja": "リクエストに失敗しました",
+          "de": "ANFRAGE FEHLGESCHLAGEN",
+          "fr": "ÉCHEC DE LA DEMANDE"
+        }
+      },
+      "error.request_failed.body": {
+        "category": "error",
+        "copy": {
+          "en": "We couldn't complete this request.",
+          "ru": "Не удалось выполнить запрос.",
+          "pt-BR": "Não foi possível concluir sua solicitação.",
+          "es-419": "No se pudo completar esta solicitud.",
+          "id": "Permintaan ini tidak dapat diselesaikan.",
+          "tr": "İşlem tamamlanamadı.",
+          "ko": "요청을 완료할 수 없어요.",
+          "ja": "リクエストを完了できませんでした。",
+          "de": "Die Anfrage konnte nicht abgeschlossen werden.",
+          "fr": "Impossible de terminer cette demande."
+        }
+      },
+      "error.unknown.title": {
+        "category": "error",
+        "copy": {
+          "en": "SOMETHING WENT WRONG",
+          "ru": "ЧТО-ТО ПОШЛО НЕ ТАК",
+          "pt-BR": "ALGO DEU ERRADO",
+          "es-419": "ALGO SALIÓ MAL",
+          "id": "TERJADI KESALAHAN",
+          "tr": "BİR SORUN OLUŞTU",
+          "ko": "문제가 발생했어요",
+          "ja": "問題が発生しました",
+          "de": "ETWAS IST SCHIEFGELAUFEN",
+          "fr": "UN PROBLÈME EST SURVENU"
+        }
+      },
+      "error.unknown.body": {
+        "category": "error",
+        "copy": {
+          "en": "Please try again later.",
+          "ru": "Попробуй ещё раз позже.",
+          "pt-BR": "Tente de novo mais tarde.",
+          "es-419": "Inténtalo más tarde.",
+          "id": "Coba lagi nanti.",
+          "tr": "Daha sonra tekrar dene.",
+          "ko": "나중에 다시 시도해 주세요.",
+          "ja": "後でもう一度お試しください。",
+          "de": "Versuche es später erneut.",
+          "fr": "Réessaie plus tard."
+        }
+      },
+      "drop.blue": {
+        "category": "drop",
+        "copy": {
+          "en": "Blue",
+          "ru": "Синий",
+          "pt-BR": "Azul",
+          "es-419": "Azul",
+          "id": "Biru",
+          "tr": "Mavi",
+          "ko": "파랑",
+          "ja": "青",
+          "de": "Blau",
+          "fr": "Bleu"
+        }
+      },
+      "drop.red": {
+        "category": "drop",
+        "copy": {
+          "en": "Red",
+          "ru": "Красный",
+          "pt-BR": "Vermelho",
+          "es-419": "Rojo",
+          "id": "Merah",
+          "tr": "Kırmızı",
+          "ko": "빨강",
+          "ja": "赤",
+          "de": "Rot",
+          "fr": "Rouge"
+        }
+      },
+      "drop.gold": {
+        "category": "drop",
+        "copy": {
+          "en": "Gold",
+          "ru": "Золотой",
+          "pt-BR": "Dourado",
+          "es-419": "Dorado",
+          "id": "Emas",
+          "tr": "Altın",
+          "ko": "골드",
+          "ja": "金",
+          "de": "Gold",
+          "fr": "Or"
+        }
+      },
+      "drop.stop": {
+        "category": "drop",
+        "copy": {
+          "en": "Stop",
+          "ru": "Стоп",
+          "pt-BR": "Parar",
+          "es-419": "Detener",
+          "id": "Berhenti",
+          "tr": "Durdur",
+          "ko": "정지",
+          "ja": "停止",
+          "de": "Stopp",
+          "fr": "Arrêter"
+        }
+      },
+      "drop.hold": {
+        "category": "drop",
+        "copy": {
+          "en": "Hold",
+          "ru": "Удерживай",
+          "pt-BR": "Segure",
+          "es-419": "Mantén",
+          "id": "Tahan",
+          "tr": "Basılı Tut",
+          "ko": "길게 누르기",
+          "ja": "長押し",
+          "de": "Halten",
+          "fr": "Maintenir"
+        }
+      },
+      "drop.history": {
+        "category": "drop",
+        "copy": {
+          "en": "History",
+          "ru": "История",
+          "pt-BR": "Histórico",
+          "es-419": "Historial",
+          "id": "Riwayat",
+          "tr": "Geçmiş",
+          "ko": "기록",
+          "ja": "履歴",
+          "de": "Verlauf",
+          "fr": "Historique"
+        }
+      },
+      "drop.you_win": {
+        "category": "drop",
+        "copy": {
+          "en": "You Win",
+          "ru": "Ты победил!",
+          "pt-BR": "Você ganhou!",
+          "es-419": "¡Ganaste!",
+          "id": "Kamu menang!",
+          "tr": "Kazandın!",
+          "ko": "승리!",
+          "ja": "勝利！",
+          "de": "Gewonnen!",
+          "fr": "Victoire !"
+        }
+      },
+      "drop.win": {
+        "category": "drop",
+        "copy": {
+          "en": "Win",
+          "ru": "Победа",
+          "pt-BR": "Vitória",
+          "es-419": "Victoria",
+          "id": "Menang",
+          "tr": "Zafer",
+          "ko": "승리",
+          "ja": "勝利",
+          "de": "Sieg",
+          "fr": "Victoire"
+        }
+      },
+      "drop.round_label": {
+        "category": "drop",
+        "copy": {
+          "en": "Round",
+          "ru": "Раунд",
+          "pt-BR": "Rodada",
+          "es-419": "Ronda",
+          "id": "Ronde",
+          "tr": "Tur",
+          "ko": "라운드",
+          "ja": "ラウンド",
+          "de": "Runde",
+          "fr": "Manche"
+        }
+      },
+      "drop.color": {
+        "category": "drop",
+        "copy": {
+          "en": "Color",
+          "ru": "Цвет",
+          "pt-BR": "Cor",
+          "es-419": "Color",
+          "id": "Warna",
+          "tr": "Renk",
+          "ko": "색상",
+          "ja": "色",
+          "de": "Farbe",
+          "fr": "Couleur"
+        }
+      },
+      "drop.minimum": {
+        "category": "drop",
+        "copy": {
+          "en": "Min",
+          "ru": "Мин.",
+          "pt-BR": "Mín.",
+          "es-419": "Mín.",
+          "id": "Min.",
+          "tr": "Min.",
+          "ko": "최소",
+          "ja": "最小",
+          "de": "Min.",
+          "fr": "Min."
+        }
+      },
+      "common.no_items": {
+        "category": "common",
+        "copy": {
+          "en": "No items",
+          "ru": "Нет предметов",
+          "pt-BR": "Sem itens",
+          "es-419": "Sin objetos",
+          "id": "Tidak ada item",
+          "tr": "Eşya yok",
+          "ko": "아이템이 없어요",
+          "ja": "アイテムなし",
+          "de": "Keine Gegenstände",
+          "fr": "Aucun objet"
+        }
+      },
+      "common.reward": {
+        "category": "common",
+        "copy": {
+          "en": "Reward",
+          "ru": "Награда",
+          "pt-BR": "Prêmio",
+          "es-419": "Premio",
+          "id": "Hadiah",
+          "tr": "Ödül",
+          "ko": "보상",
+          "ja": "報酬",
+          "de": "Belohnung",
+          "fr": "Récompense"
+        }
+      },
+      "common.complete": {
+        "category": "common",
+        "copy": {
+          "en": "Complete",
+          "ru": "Готово",
+          "pt-BR": "Concluído",
+          "es-419": "Completado",
+          "id": "Selesai",
+          "tr": "Tamamlandı",
+          "ko": "완료",
+          "ja": "完了",
+          "de": "Abgeschlossen",
+          "fr": "Terminé"
+        }
+      },
+      "common.coming_soon": {
+        "category": "common",
+        "copy": {
+          "en": "Coming Soon",
+          "ru": "Скоро",
+          "pt-BR": "Em breve",
+          "es-419": "Próximamente",
+          "id": "Segera Hadir",
+          "tr": "Çok Yakında",
+          "ko": "준비 중",
+          "ja": "近日公開",
+          "de": "Demnächst",
+          "fr": "Bientôt"
+        }
+      },
+      "world.map": {
+        "category": "world",
+        "copy": {
+          "en": "Map",
+          "ru": "Карта",
+          "pt-BR": "Mapa",
+          "es-419": "Mapa",
+          "id": "Peta",
+          "tr": "Harita",
+          "ko": "지도",
+          "ja": "マップ",
+          "de": "Karte",
+          "fr": "Carte"
+        }
+      },
+      "world.distance": {
+        "category": "world",
+        "copy": {
+          "en": "Distance Traveled",
+          "ru": "Пройдено",
+          "pt-BR": "Distância Percorrida",
+          "es-419": "Distancia Recorrida",
+          "id": "Jarak Tempuh",
+          "tr": "Kat Edilen Mesafe",
+          "ko": "이동 거리",
+          "ja": "移動距離",
+          "de": "Zurückgelegte Strecke",
+          "fr": "Distance parcourue"
+        }
+      },
+      "world.my_village": {
+        "category": "world",
+        "copy": {
+          "en": "My Village",
+          "ru": "Моя деревня",
+          "pt-BR": "Minha Vila",
+          "es-419": "Mi Aldea",
+          "id": "Desaku",
+          "tr": "Köyüm",
+          "ko": "내 마을",
+          "ja": "マイビレッジ",
+          "de": "Mein Dorf",
+          "fr": "Mon village"
+        }
+      },
+      "world.stars": {
+        "category": "world",
+        "copy": {
+          "en": "Stars Earned",
+          "ru": "Получено звёзд",
+          "pt-BR": "Estrelas Ganhas",
+          "es-419": "Estrellas Ganadas",
+          "id": "Bintang Diperoleh",
+          "tr": "Kazanılan Yıldızlar",
+          "ko": "획득한 별",
+          "ja": "獲得した星",
+          "de": "Verdiente Sterne",
+          "fr": "Étoiles gagnées"
+        }
+      },
+      "world.back_to_shelter": {
+        "category": "world",
+        "copy": {
+          "en": "Back to Shelter",
+          "ru": "Вернуться в укрытие",
+          "pt-BR": "Voltar ao Abrigo",
+          "es-419": "Volver al Refugio",
+          "id": "Kembali ke Tempat Berlindung",
+          "tr": "Barınağa Dön",
+          "ko": "쉼터로 돌아가기",
+          "ja": "シェルターに戻る",
+          "de": "Zurück zum Unterschlupf",
+          "fr": "Retour à l’abri"
+        }
+      },
+      "world.new_world": {
+        "category": "world",
+        "copy": {
+          "en": "A New World",
+          "ru": "Новый мир",
+          "pt-BR": "Um Novo Mundo",
+          "es-419": "Un Nuevo Mundo",
+          "id": "Dunia Baru",
+          "tr": "Yeni Bir Dünya",
+          "ko": "새로운 월드",
+          "ja": "新しいワールド",
+          "de": "Eine neue Welt",
+          "fr": "Un nouveau monde"
+        }
+      },
+      "world.progress_error": {
+        "category": "world",
+        "copy": {
+          "en": "Progress unavailable. Please reopen MAP.",
+          "ru": "Прогресс недоступен. Открой карту снова.",
+          "pt-BR": "Progresso indisponível. Abra o mapa de novo.",
+          "es-419": "Progreso no disponible. Vuelve a abrir el mapa.",
+          "id": "Progres tidak tersedia. Buka peta lagi.",
+          "tr": "İlerleme gösterilemiyor. Haritayı tekrar aç.",
+          "ko": "진행도를 불러올 수 없어요. 지도를 다시 열어 주세요.",
+          "ja": "進捗を取得できません。マップを開き直してください。",
+          "de": "Fortschritt nicht verfügbar. Öffne die Karte erneut.",
+          "fr": "Progression indisponible. Rouvre la carte."
+        }
+      },
+      "raid.change_target": {
+        "category": "raid",
+        "copy": {
+          "en": "Change Target",
+          "ru": "Сменить цель",
+          "pt-BR": "Trocar Alvo",
+          "es-419": "Cambiar Objetivo",
+          "id": "Ganti Target",
+          "tr": "Hedef Değiştir",
+          "ko": "대상 변경",
+          "ja": "ターゲット変更",
+          "de": "Ziel wechseln",
+          "fr": "Changer de cible"
+        }
+      },
+      "raid.current_target": {
+        "category": "raid",
+        "copy": {
+          "en": "Current Target",
+          "ru": "Текущая цель",
+          "pt-BR": "Alvo Atual",
+          "es-419": "Objetivo Actual",
+          "id": "Target Saat Ini",
+          "tr": "Mevcut Hedef",
+          "ko": "현재 대상",
+          "ja": "現在のターゲット",
+          "de": "Aktuelles Ziel",
+          "fr": "Cible actuelle"
+        }
+      },
+      "raid.friends_targets": {
+        "category": "raid",
+        "copy": {
+          "en": "Friends targets will appear here.",
+          "ru": "Друзья-цели появятся здесь.",
+          "pt-BR": "Os amigos disponíveis aparecem aqui.",
+          "es-419": "Aquí aparecen tus amigos como objetivos.",
+          "id": "Target teman akan muncul di sini.",
+          "tr": "Arkadaş hedefleri burada görünecek.",
+          "ko": "공격할 수 있는 친구가 여기에 표시돼요.",
+          "ja": "選べるフレンドがここに表示されます。",
+          "de": "Hier erscheinen Freunde als Ziele.",
+          "fr": "Tes amis apparaîtront ici comme cibles."
+        }
+      },
+      "raid.loot": {
+        "category": "raid",
+        "copy": {
+          "en": "Loot!",
+          "ru": "Добыча!",
+          "pt-BR": "Saque!",
+          "es-419": "¡Botín!",
+          "id": "Jarahan!",
+          "tr": "Ganimet!",
+          "ko": "전리품!",
+          "ja": "戦利品！",
+          "de": "Beute!",
+          "fr": "Butin !"
+        }
+      },
+      "raid.revenge": {
+        "category": "raid",
+        "copy": {
+          "en": "Revenge",
+          "ru": "Месть",
+          "pt-BR": "Vingança",
+          "es-419": "Venganza",
+          "id": "Balas Dendam",
+          "tr": "İntikam",
+          "ko": "복수",
+          "ja": "リベンジ",
+          "de": "Rache",
+          "fr": "Revanche"
+        }
+      },
+      "ranking.rank": {
+        "category": "ranking",
+        "copy": {
+          "en": "Rank",
+          "ru": "Место",
+          "pt-BR": "Posição",
+          "es-419": "Puesto",
+          "id": "Peringkat",
+          "tr": "Sıra",
+          "ko": "순위",
+          "ja": "順位",
+          "de": "Rang",
+          "fr": "Rang"
+        }
+      },
+      "ranking.your_rank": {
+        "category": "ranking",
+        "copy": {
+          "en": "Your Rank",
+          "ru": "Твоё место",
+          "pt-BR": "Sua Posição",
+          "es-419": "Tu Puesto",
+          "id": "Peringkatmu",
+          "tr": "Sıralaman",
+          "ko": "내 순위",
+          "ja": "自分の順位",
+          "de": "Dein Rang",
+          "fr": "Ton rang"
+        }
+      },
+      "ranking.weekly_distance": {
+        "category": "ranking",
+        "copy": {
+          "en": "Weekly Distance",
+          "ru": "Дистанция за неделю",
+          "pt-BR": "Distância Semanal",
+          "es-419": "Distancia Semanal",
+          "id": "Jarak Mingguan",
+          "tr": "Haftalık Mesafe",
+          "ko": "주간 이동 거리",
+          "ja": "週間の移動距離",
+          "de": "Wochenstrecke",
+          "fr": "Distance hebdomadaire"
+        }
+      },
+      "collection.complete": {
+        "category": "collection",
+        "copy": {
+          "en": "Collection Complete!",
+          "ru": "Коллекция собрана!",
+          "pt-BR": "Coleção Completa!",
+          "es-419": "¡Colección Completa!",
+          "id": "Koleksi Lengkap!",
+          "tr": "Koleksiyon Tamamlandı!",
+          "ko": "컬렉션 완성!",
+          "ja": "コレクション完成！",
+          "de": "Sammlung komplett!",
+          "fr": "Collection complète !"
+        }
+      },
+      "collection.bronze": {
+        "category": "collection",
+        "copy": {
+          "en": "Bronze Collection",
+          "ru": "Бронзовая коллекция",
+          "pt-BR": "Coleção Bronze",
+          "es-419": "Colección de Bronce",
+          "id": "Koleksi Perunggu",
+          "tr": "Bronz Koleksiyon",
+          "ko": "브론즈 컬렉션",
+          "ja": "ブロンズコレクション",
+          "de": "Bronzesammlung",
+          "fr": "Collection bronze"
+        }
+      },
+      "collection.levels": {
+        "category": "collection",
+        "copy": {
+          "en": "Complete levels to earn rewards!",
+          "ru": "Проходи уровни и получай награды!",
+          "pt-BR": "Conclua níveis para ganhar prêmios!",
+          "es-419": "¡Completa niveles y gana premios!",
+          "id": "Selesaikan level untuk mendapat hadiah!",
+          "tr": "Ödül kazanmak için seviyeleri tamamla!",
+          "ko": "레벨을 완료하고 보상을 받으세요!",
+          "ja": "レベルをクリアして報酬をゲット！",
+          "de": "Schließe Level ab und sammle Belohnungen!",
+          "fr": "Termine des niveaux pour gagner des récompenses !"
+        }
+      },
+      "settings.master_volume": {
+        "category": "settings",
+        "copy": {
+          "en": "Master Volume",
+          "ru": "Общая громкость",
+          "pt-BR": "Volume Geral",
+          "es-419": "Volumen General",
+          "id": "Volume Utama",
+          "tr": "Ana Ses Seviyesi",
+          "ko": "전체 음량",
+          "ja": "全体音量",
+          "de": "Gesamtlautstärke",
+          "fr": "Volume général"
+        }
+      },
+      "settings.sfx_volume": {
+        "category": "settings",
+        "copy": {
+          "en": "SFX Volume",
+          "ru": "Громкость эффектов",
+          "pt-BR": "Volume dos Efeitos",
+          "es-419": "Volumen de Efectos",
+          "id": "Volume Efek",
+          "tr": "Efekt Seviyesi",
+          "ko": "효과음 음량",
+          "ja": "効果音の音量",
+          "de": "Effektlautstärke",
+          "fr": "Volume des effets"
+        }
+      },
+      "settings.music_volume": {
+        "category": "settings",
+        "copy": {
+          "en": "Music Volume",
+          "ru": "Громкость музыки",
+          "pt-BR": "Volume da Música",
+          "es-419": "Volumen de Música",
+          "id": "Volume Musik",
+          "tr": "Müzik Seviyesi",
+          "ko": "음악 음량",
+          "ja": "音楽の音量",
+          "de": "Musiklautstärke",
+          "fr": "Volume de la musique"
+        }
+      },
+      "common.get": {
+        "category": "common",
+        "copy": {
+          "en": "Get",
+          "ru": "Забрать",
+          "pt-BR": "Pegar",
+          "es-419": "Obtener",
+          "id": "Ambil",
+          "tr": "Al",
+          "ko": "받기",
+          "ja": "入手",
+          "de": "Holen",
+          "fr": "Obtenir"
+        }
+      },
+      "item.diamond": {
+        "category": "item",
+        "copy": {
+          "en": "Diamond",
+          "ru": "Алмаз",
+          "pt-BR": "Diamante",
+          "es-419": "Diamante",
+          "id": "Berlian",
+          "tr": "Elmas",
+          "ko": "다이아",
+          "ja": "ダイヤ",
+          "de": "Diamant",
+          "fr": "Diamant"
+        }
+      },
+      "feature.costume": {
+        "category": "feature",
+        "copy": {
+          "en": "Costume",
+          "ru": "Костюм",
+          "pt-BR": "Traje",
+          "es-419": "Disfraz",
+          "id": "Kostum",
+          "tr": "Kostüm",
+          "ko": "코스튬",
+          "ja": "コスチューム",
+          "de": "Kostüm",
+          "fr": "Costume"
+        }
+      },
+      "feature.caravan": {
+        "category": "feature",
+        "copy": {
+          "en": "Caravan",
+          "ru": "Караван",
+          "pt-BR": "Caravana",
+          "es-419": "Caravana",
+          "id": "Kafilah",
+          "tr": "Kervan",
+          "ko": "캐러밴",
+          "ja": "キャラバン",
+          "de": "Karawane",
+          "fr": "Caravane"
+        }
+      },
+      "shop.unavailable": {
+        "category": "shop",
+        "copy": {
+          "en": "Unavailable",
+          "ru": "Недоступно",
+          "pt-BR": "Indisponível",
+          "es-419": "No disponible",
+          "id": "Tidak tersedia",
+          "tr": "Kullanılamıyor",
+          "ko": "이용 불가",
+          "ja": "利用不可",
+          "de": "Nicht verfügbar",
+          "fr": "Indisponible"
+        }
+      },
+      "shop.extra": {
+        "category": "shop",
+        "copy": {
+          "en": "+{percent}% EXTRA",
+          "ru": "+{percent}% БОНУС",
+          "pt-BR": "+{percent}% EXTRA",
+          "es-419": "+{percent}% EXTRA",
+          "id": "EKSTRA +{percent}%",
+          "tr": "+%{percent} EKSTRA",
+          "ko": "+{percent}% 추가",
+          "ja": "+{percent}% おまけ",
+          "de": "+{percent}% EXTRA",
+          "fr": "+{percent} % EN PLUS"
+        }
+      },
+      "shop.energy": {
+        "category": "shop",
+        "copy": {
+          "en": "Energy Packs",
+          "ru": "Наборы энергии",
+          "pt-BR": "Pacotes de Energia",
+          "es-419": "Paquetes de Energía",
+          "id": "Paket Energi",
+          "tr": "Enerji Paketleri",
+          "ko": "에너지 팩",
+          "ja": "エナジーパック",
+          "de": "Energiepakete",
+          "fr": "Packs d’énergie"
+        }
+      },
+      "shop.points": {
+        "category": "shop",
+        "copy": {
+          "en": "Yalla Point Packs",
+          "ru": "Наборы очков Yalla",
+          "pt-BR": "Pacotes de Pontos Yalla",
+          "es-419": "Paquetes de Puntos Yalla",
+          "id": "Paket Poin Yalla",
+          "tr": "Yalla Puanı Paketleri",
+          "ko": "얄라 포인트 팩",
+          "ja": "ヤラポイントパック",
+          "de": "Yalla-Punktepakete",
+          "fr": "Packs de Points Yalla"
+        }
+      },
+      "raid.stage": {
+        "category": "raid",
+        "copy": {
+          "en": "{building} · Stage {level}",
+          "ru": "{building} · Уровень {level}",
+          "pt-BR": "{building} · Nível {level}",
+          "es-419": "{building} · Nivel {level}",
+          "id": "{building} · Level {level}",
+          "tr": "{building} · Aşama {level}",
+          "ko": "{building} · {level}단계",
+          "ja": "{building}・段階{level}",
+          "de": "{building} · Stufe {level}",
+          "fr": "{building} · Niveau {level}"
+        }
+      },
+      "raid.stage_max": {
+        "category": "raid",
+        "copy": {
+          "en": "{building} · Stage {level} · MAX",
+          "ru": "{building} · Уровень {level} · МАКС.",
+          "pt-BR": "{building} · Nível {level} · MÁX.",
+          "es-419": "{building} · Nivel {level} · MÁX.",
+          "id": "{building} · Level {level} · MAKS.",
+          "tr": "{building} · Aşama {level} · MAKS.",
+          "ko": "{building} · {level}단계 · 최대",
+          "ja": "{building}・段階{level}・最大",
+          "de": "{building} · Stufe {level} · MAX.",
+          "fr": "{building} · Niveau {level} · MAX."
+        }
+      },
+      "raid.finding": {
+        "category": "raid",
+        "copy": {
+          "en": "Finding a new attack target…",
+          "ru": "Поиск новой цели…",
+          "pt-BR": "Buscando um novo alvo…",
+          "es-419": "Buscando otro objetivo…",
+          "id": "Mencari target baru…",
+          "tr": "Yeni hedef aranıyor…",
+          "ko": "새 공격 대상을 찾는 중…",
+          "ja": "新しい攻撃対象を検索中…",
+          "de": "Neues Angriffsziel wird gesucht …",
+          "fr": "Recherche d’une nouvelle cible…"
+        }
+      },
+      "raid.target_error": {
+        "category": "raid",
+        "copy": {
+          "en": "Could not find a target. Try again.",
+          "ru": "Цель не найдена. Попробуй ещё раз.",
+          "pt-BR": "Nenhum alvo encontrado. Tente de novo.",
+          "es-419": "No encontramos un objetivo. Inténtalo de nuevo.",
+          "id": "Target tidak ditemukan. Coba lagi.",
+          "tr": "Hedef bulunamadı. Tekrar dene.",
+          "ko": "대상을 찾을 수 없어요. 다시 시도해 주세요.",
+          "ja": "対象が見つかりません。再試行してください。",
+          "de": "Kein Ziel gefunden. Versuche es erneut.",
+          "fr": "Aucune cible trouvée. Réessaie."
+        }
+      },
+      "raid.attacking": {
+        "category": "raid",
+        "copy": {
+          "en": "Attacking…",
+          "ru": "Атака…",
+          "pt-BR": "Atacando…",
+          "es-419": "Atacando…",
+          "id": "Menyerang…",
+          "tr": "Saldırılıyor…",
+          "ko": "공격 중…",
+          "ja": "攻撃中…",
+          "de": "Angriff läuft …",
+          "fr": "Attaque…"
+        }
+      },
+      "raid.random_target": {
+        "category": "raid",
+        "copy": {
+          "en": "Random Target",
+          "ru": "Случайная цель",
+          "pt-BR": "Alvo Aleatório",
+          "es-419": "Objetivo al Azar",
+          "id": "Target Acak",
+          "tr": "Rastgele Hedef",
+          "ko": "무작위 대상",
+          "ja": "ランダムターゲット",
+          "de": "Zufallsziel",
+          "fr": "Cible aléatoire"
+        }
+      },
+      "item.costume_point": {
+        "category": "item",
+        "copy": {
+          "en": "Costume Point",
+          "ru": "Очки костюмов",
+          "pt-BR": "Pontos de Traje",
+          "es-419": "Puntos de Disfraz",
+          "id": "Poin Kostum",
+          "tr": "Kostüm Puanı",
+          "ko": "코스튬 포인트",
+          "ja": "コスチュームポイント",
+          "de": "Kostümpunkte",
+          "fr": "Points de costume"
+        }
+      },
+      "feature.bingo": {
+        "category": "feature",
+        "copy": {
+          "en": "Bingo",
+          "ru": "Бинго",
+          "pt-BR": "Bingo",
+          "es-419": "Bingo",
+          "id": "Bingo",
+          "tr": "Bingo",
+          "ko": "빙고",
+          "ja": "ビンゴ",
+          "de": "Bingo",
+          "fr": "Bingo"
+        }
+      },
+      "feature.journey": {
+        "category": "feature",
+        "copy": {
+          "en": "Journey",
+          "ru": "Путешествие",
+          "pt-BR": "Jornada",
+          "es-419": "Viaje",
+          "id": "Perjalanan",
+          "tr": "Yolculuk",
+          "ko": "여정",
+          "ja": "旅",
+          "de": "Reise",
+          "fr": "Voyage"
+        }
+      },
+      "common.share": {
+        "category": "common",
+        "copy": {
+          "en": "Share",
+          "ru": "Поделиться",
+          "pt-BR": "Compartilhar",
+          "es-419": "Compartir",
+          "id": "Bagikan",
+          "tr": "Paylaş",
+          "ko": "공유",
+          "ja": "シェア",
+          "de": "Teilen",
+          "fr": "Partager"
+        }
+      },
+      "common.paste": {
+        "category": "common",
+        "copy": {
+          "en": "Paste",
+          "ru": "Вставить",
+          "pt-BR": "Colar",
+          "es-419": "Pegar",
+          "id": "Tempel",
+          "tr": "Yapıştır",
+          "ko": "붙여넣기",
+          "ja": "貼り付け",
+          "de": "Einfügen",
+          "fr": "Coller"
+        }
+      },
+      "common.copy": {
+        "category": "common",
+        "copy": {
+          "en": "Copy",
+          "ru": "Копировать",
+          "pt-BR": "Copiar",
+          "es-419": "Copiar",
+          "id": "Salin",
+          "tr": "Kopyala",
+          "ko": "복사",
+          "ja": "コピー",
+          "de": "Kopieren",
+          "fr": "Copier"
+        }
+      },
+      "common.help": {
+        "category": "common",
+        "copy": {
+          "en": "Help",
+          "ru": "Помочь",
+          "pt-BR": "Ajudar",
+          "es-419": "Ayudar",
+          "id": "Bantu",
+          "tr": "Yardım Et",
+          "ko": "도움",
+          "ja": "手伝う",
+          "de": "Helfen",
+          "fr": "Aider"
+        }
+      },
+      "common.accept": {
+        "category": "common",
+        "copy": {
+          "en": "Accept",
+          "ru": "Принять",
+          "pt-BR": "Aceitar",
+          "es-419": "Aceptar",
+          "id": "Terima",
+          "tr": "Kabul Et",
+          "ko": "수락",
+          "ja": "承認",
+          "de": "Annehmen",
+          "fr": "Accepter"
+        }
+      },
+      "common.decline": {
+        "category": "common",
+        "copy": {
+          "en": "Decline",
+          "ru": "Отклонить",
+          "pt-BR": "Recusar",
+          "es-419": "Rechazar",
+          "id": "Tolak",
+          "tr": "Reddet",
+          "ko": "거절",
+          "ja": "拒否",
+          "de": "Ablehnen",
+          "fr": "Refuser"
+        }
+      },
+      "common.equip": {
+        "category": "common",
+        "copy": {
+          "en": "Equip",
+          "ru": "Надеть",
+          "pt-BR": "Equipar",
+          "es-419": "Equipar",
+          "id": "Pakai",
+          "tr": "Kuşan",
+          "ko": "장착",
+          "ja": "装備",
+          "de": "Anlegen",
+          "fr": "Équiper"
+        }
+      },
+      "common.equipped": {
+        "category": "common",
+        "copy": {
+          "en": "Equipped",
+          "ru": "Надето",
+          "pt-BR": "Equipado",
+          "es-419": "Equipado",
+          "id": "Terpasang",
+          "tr": "Kuşanıldı",
+          "ko": "장착 중",
+          "ja": "装備中",
+          "de": "Angelegt",
+          "fr": "Équipé"
+        }
+      },
+      "common.remove": {
+        "category": "common",
+        "copy": {
+          "en": "Remove",
+          "ru": "Убрать",
+          "pt-BR": "Remover",
+          "es-419": "Quitar",
+          "id": "Lepas",
+          "tr": "Kaldır",
+          "ko": "제거",
+          "ja": "外す",
+          "de": "Entfernen",
+          "fr": "Retirer"
+        }
+      },
+      "friend.send_this": {
+        "category": "friend",
+        "copy": {
+          "en": "Send this gift?",
+          "ru": "Отправить подарок?",
+          "pt-BR": "Enviar este presente?",
+          "es-419": "¿Enviar este regalo?",
+          "id": "Kirim hadiah ini?",
+          "tr": "Bu hediyeyi gönder?",
+          "ko": "이 선물을 보낼까요?",
+          "ja": "このギフトを送りますか？",
+          "de": "Geschenk senden?",
+          "fr": "Envoyer ce cadeau ?"
+        }
+      },
+      "friend.gift_final": {
+        "category": "friend",
+        "copy": {
+          "en": "This gift cannot be returned.",
+          "ru": "Подарок нельзя вернуть.",
+          "pt-BR": "Este presente não pode ser devolvido.",
+          "es-419": "Este regalo no se puede devolver.",
+          "id": "Hadiah ini tidak dapat dikembalikan.",
+          "tr": "Bu hediye iade edilemez.",
+          "ko": "보낸 선물은 돌려받을 수 없어요.",
+          "ja": "送ったギフトは取り消せません。",
+          "de": "Dieses Geschenk kann nicht zurückgegeben werden.",
+          "fr": "Ce cadeau ne peut pas être retourné."
+        }
+      },
+      "friend.costume_gifts": {
+        "category": "friend",
+        "copy": {
+          "en": "Costume Gifts",
+          "ru": "Подарки-костюмы",
+          "pt-BR": "Presentes de Trajes",
+          "es-419": "Regalos de Disfraces",
+          "id": "Hadiah Kostum",
+          "tr": "Kostüm Hediyeleri",
+          "ko": "코스튬 선물",
+          "ja": "コスチュームギフト",
+          "de": "Kostümgeschenke",
+          "fr": "Cadeaux costumes"
+        }
+      }
+    }
+  }
+}

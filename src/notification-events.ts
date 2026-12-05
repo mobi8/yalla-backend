@@ -1,11 +1,15 @@
+import { localeSchema, type Locale, type LocalizationConfig } from './localization-config.js';
 import { z } from 'zod';
 import { costumeIds } from './costume-catalog.js';
 import { privateActivity } from './journey-read-keys.js';
 
 const base = z.object({eventId:z.string().min(1).max(256),recipientPlayerId:z.uuid(),
   actorPlayerId:z.string().min(1).max(160),actorDisplayName:z.string().min(1).max(100),occurredAt:z.iso.datetime(),test:z.literal(true).optional()});
+export const operationsTranslations = z.partialRecord(localeSchema, z.strictObject({
+  title: z.string().trim().min(1).max(120), body: z.string().trim().min(1).max(500),
+}));
 export const notificationEvent = z.discriminatedUnion('eventType', [
-  base.extend({eventType:z.literal('OPERATIONS'),payload:z.object({title:z.string().trim().min(1).max(120),body:z.string().trim().min(1).max(500),test:z.boolean()})}),
+  base.extend({eventType:z.literal('OPERATIONS'),payload:z.object({title:z.string().trim().min(1).max(120),body:z.string().trim().min(1).max(500),test:z.boolean(),translations:operationsTranslations.optional()})}),
   base.extend({eventType:z.literal('RAID_STOLEN'),payload:z.object({stolenYP:z.number().int().positive()})}),
   base.extend({eventType:z.literal('ATTACK_HIT'),payload:z.object({buildingId:z.string().min(1),worldId:z.string().optional(),buildingName:z.string().optional()})}),
   base.extend({eventType:z.literal('ATTACK_BLOCKED'),payload:z.object({shieldConsumed:z.literal(true)})}),
@@ -82,15 +86,33 @@ export function receiptNotification(player: string, sk: string, item: Record<str
   return checked.success ? checked.data : undefined;
 }
 
-export function notificationMessage(event: NotificationEvent, policy: ReturnType<typeof readNotificationPolicy>) {
+export function notificationMessage(event: NotificationEvent, policy: ReturnType<typeof readNotificationPolicy>,
+  localization?: { config: LocalizationConfig; locale: Locale }) {
+  const locale = localization?.locale ?? 'en';
+  const localized = locale !== 'en' && localization?.config.languages[locale].enabled;
+  const entries = localization?.config.entries;
+  const copy = (key: string) => localized ? entries?.[key]?.copy[locale] : undefined;
+  const prefix = 'notification.' + event.eventType.toLowerCase();
   const rule = policy.events[event.eventType];
-  if (event.eventType === 'OPERATIONS') return {
-    title: event.payload.test ? '[TEST] ' + event.payload.title : event.payload.title, body: event.payload.body,
-  };
+  if (event.eventType === 'OPERATIONS') {
+    const translation = localized ? event.payload.translations?.[locale] : undefined;
+    return { title: (event.payload.test ? '[TEST] ' : '') + (translation?.title ?? event.payload.title),
+      body: translation?.body ?? event.payload.body };
+  }
   const p = event.payload;
   const values: Record<string,string> = {actor:event.actorDisplayName,amount:'stolenYP' in p ? String(p.stolenYP) : '',
     rank:'rank' in p ? String(p.rank) : '',building:'buildingName' in p ? p.buildingName ?? '' : ''};
   const body = event.eventType === 'ATTACK_HIT' && !values.building ? rule.fallback ?? rule.body : rule.body;
   const render = (copy:string) => copy.replace(/\{(\w+)\}/g, (_,key:string) => values[key] ?? '');
+  const fallback = event.eventType === 'ATTACK_HIT' && !values.building;
+  const localizedTitle = copy(prefix + '.title');
+  const localizedBody = copy(prefix + (fallback ? '.fallback' : '.body'));
+  if (localizedTitle && localizedBody) {
+    if ('buildingId' in p) {
+      const building = copy('building.' + p.buildingId + '.name');
+      if (building) values.building = building;
+    }
+    return { title: (event.test ? '[TEST] ' : '') + render(localizedTitle), body: render(localizedBody) };
+  }
   return {title:(event.test ? '[TEST] ' : '') + render(rule.title),body:render(body)};
 }

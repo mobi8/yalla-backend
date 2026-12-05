@@ -1,7 +1,7 @@
 import { randomUUID, createHash } from 'node:crypto';
 import { GetCommand, PutCommand, QueryCommand, UpdateCommand, type DynamoDBDocumentClient } from '@aws-sdk/lib-dynamodb';
 import { z } from 'zod';
-import { allowsNotification, notificationEvent, notificationPolicy, readNotificationPolicy, remoteActions, type NotificationEvent } from './notification-events.js';
+import { allowsNotification, notificationEvent, notificationPolicy, operationsTranslations, readNotificationPolicy, remoteActions, type NotificationEvent } from './notification-events.js';
 
 const policyKey = { PK: 'SYSTEM#PUSH_CONFIG', SK: 'POLICY' };
 const pushRule = z.strictObject({
@@ -18,6 +18,7 @@ const manual = z.strictObject({
   action: z.literal('sendPush'), playerId: z.uuid(), requestId: z.uuid(), test: z.boolean(),
   eventType: z.enum(remoteActions).default('OPERATIONS'),
   title: pushRule.shape.title.optional(), body: pushRule.shape.body.optional(),
+  translations: operationsTranslations.optional(),
   sendAt: z.iso.datetime().optional(),
 });
 export const historyPK = (playerId: string) => 'PLAYER#' + playerId;
@@ -86,7 +87,7 @@ export async function administerPush(input: unknown, client: DynamoDBDocumentCli
   if (operation.sendAt && (operation.test || when < now + 60000 || when > now + 30 * 86400000))
     throw new Error('PUSH_SCHEDULE_TIME_INVALID');
   const rule = policy.events.OPERATIONS;
-  if (operation.eventType !== 'OPERATIONS' && (!operation.test || operation.title || operation.body))
+  if (operation.eventType !== 'OPERATIONS' && (!operation.test || operation.title || operation.body || operation.translations))
     throw new Error('PUSH_ACTION_TEST_INVALID');
   const samples = {
     ATTACK_HIT: { buildingId: 'test', buildingName: 'Shelter' },
@@ -95,7 +96,7 @@ export async function administerPush(input: unknown, client: DynamoDBDocumentCli
     FRIEND_REPAIR: { buildingId: 'test', buildingName: 'Shelter' },
     COSTUME_GIFT_RECEIVED: { itemId: 'camel_hat_star_cap' },
     RANK_OVERTAKEN: { rank: 2, scope: 'FRIENDS', periodStartsAt: new Date(when).toISOString() },
-    OPERATIONS: { title: operation.title ?? rule.title, body: operation.body ?? rule.body, test: operation.test },
+    OPERATIONS: { title: operation.title ?? rule.title, body: operation.body ?? rule.body, test: operation.test, translations: operation.translations },
   };
   let event = notificationEvent.parse({
     eventId: operation.requestId, occurredAt: new Date(when).toISOString(), recipientPlayerId: operation.playerId,
