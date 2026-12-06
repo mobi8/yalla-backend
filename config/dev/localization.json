@@ -4562,34 +4562,34 @@
         "category": "camel",
         "copy": {
           "en": "Yalla!",
-          "ru": "Yalla!",
-          "pt-BR": "Yalla!",
-          "es-419": "Yalla!",
-          "id": "Yalla!",
-          "tr": "Yalla!",
-          "ko": "Yalla!",
-          "ja": "Yalla!",
-          "de": "Yalla!",
-          "fr": "Yalla!",
-          "zh-Hans": "Yalla!",
-          "zh-Hant": "Yalla!"
+          "ru": "Давай!",
+          "pt-BR": "Bora!",
+          "es-419": "¡Vamos!",
+          "id": "Ayo!",
+          "tr": "Haydi!",
+          "ko": "가자!",
+          "ja": "行こう！",
+          "de": "Los geht’s!",
+          "fr": "Allez !",
+          "zh-Hans": "走吧！",
+          "zh-Hant": "走吧！"
         }
       },
       "camel.habibi": {
         "category": "camel",
         "copy": {
           "en": "Habibi!",
-          "ru": "Habibi!",
-          "pt-BR": "Habibi!",
-          "es-419": "Habibi!",
-          "id": "Habibi!",
-          "tr": "Habibi!",
-          "ko": "Habibi!",
-          "ja": "Habibi!",
-          "de": "Habibi!",
-          "fr": "Habibi!",
-          "zh-Hans": "Habibi!",
-          "zh-Hant": "Habibi!"
+          "ru": "Друг!",
+          "pt-BR": "Amigo!",
+          "es-419": "¡Amigo!",
+          "id": "Sobat!",
+          "tr": "Dostum!",
+          "ko": "친구야!",
+          "ja": "相棒！",
+          "de": "Kumpel!",
+          "fr": "Mon ami !",
+          "zh-Hans": "老友！",
+          "zh-Hant": "老友！"
         }
       },
       "camel.greeting": {
