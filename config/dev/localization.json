@@ -76,7 +76,7 @@
       },
       "ar": {
         "enabled": false,
-        "font": "lilita-one",
+        "font": "noto-sans-arabic-black",
         "fallbacks": [
           "liberation-sans"
         ]
@@ -118,7 +118,8 @@
           "de": "Einstellungen",
           "fr": "Paramètres",
           "zh-Hans": "设置",
-          "zh-Hant": "設置"
+          "zh-Hant": "設置",
+          "ar": "الإعدادات"
         }
       },
       "settings.game": {
@@ -135,7 +136,8 @@
           "de": "Spiel",
           "fr": "Jeu",
           "zh-Hans": "游戏",
-          "zh-Hant": "游戲"
+          "zh-Hant": "游戲",
+          "ar": "اللعبة"
         }
       },
       "settings.sound": {
@@ -152,7 +154,8 @@
           "de": "Ton",
           "fr": "Son",
           "zh-Hans": "音效",
-          "zh-Hant": "音效"
+          "zh-Hant": "音效",
+          "ar": "المؤثرات الصوتية"
         }
       },
       "settings.music": {
@@ -169,7 +172,8 @@
           "de": "Musik",
           "fr": "Musique",
           "zh-Hans": "音乐",
-          "zh-Hant": "音樂"
+          "zh-Hant": "音樂",
+          "ar": "الموسيقى"
         }
       },
       "settings.camel_voice": {
@@ -186,7 +190,8 @@
           "de": "Kamelstimme",
           "fr": "Voix du chameau",
           "zh-Hans": "骆驼语音",
-          "zh-Hant": "駱駝語音"
+          "zh-Hant": "駱駝語音",
+          "ar": "صوت الجمل"
         }
       },
       "settings.haptics": {
@@ -203,7 +208,8 @@
           "de": "Vibration",
           "fr": "Vibrations",
           "zh-Hans": "振动",
-          "zh-Hant": "振動"
+          "zh-Hant": "振動",
+          "ar": "الاهتزاز"
         }
       },
       "settings.language": {
@@ -220,7 +226,8 @@
           "de": "Sprache",
           "fr": "Langue",
           "zh-Hans": "语言",
-          "zh-Hant": "語言"
+          "zh-Hant": "語言",
+          "ar": "اللغة"
         }
       },
       "common.close": {
@@ -237,7 +244,8 @@
           "de": "Schließen",
           "fr": "Fermer",
           "zh-Hans": "关闭",
-          "zh-Hant": "關閉"
+          "zh-Hant": "關閉",
+          "ar": "إغلاق"
         }
       },
       "common.continue": {
@@ -254,7 +262,8 @@
           "de": "Weiter",
           "fr": "Continuer",
           "zh-Hans": "继续",
-          "zh-Hant": "繼續"
+          "zh-Hant": "繼續",
+          "ar": "متابعة"
         }
       },
       "common.retry": {
@@ -271,7 +280,8 @@
           "de": "Erneut versuchen",
           "fr": "Réessayer",
           "zh-Hans": "重试",
-          "zh-Hant": "重試"
+          "zh-Hant": "重試",
+          "ar": "إعادة المحاولة"
         }
       },
       "common.claim": {
@@ -288,7 +298,8 @@
           "de": "Abholen",
           "fr": "Récupérer",
           "zh-Hans": "领取",
-          "zh-Hant": "領取"
+          "zh-Hant": "領取",
+          "ar": "استلام"
         }
       },
       "common.cancel": {
@@ -305,7 +316,8 @@
           "de": "Abbrechen",
           "fr": "Annuler",
           "zh-Hans": "取消",
-          "zh-Hant": "取消"
+          "zh-Hant": "取消",
+          "ar": "إلغاء"
         }
       },
       "common.loading": {
@@ -322,7 +334,8 @@
           "de": "Lädt …",
           "fr": "Chargement…",
           "zh-Hans": "加载中…",
-          "zh-Hant": "載入中…"
+          "zh-Hant": "載入中…",
+          "ar": "جارٍ التحميل…"
         }
       },
       "common.error": {
@@ -339,7 +352,8 @@
           "de": "Etwas ist schiefgelaufen.",
           "fr": "Un problème est survenu.",
           "zh-Hans": "出了点问题。",
-          "zh-Hant": "出了點問題。"
+          "zh-Hant": "出了點問題。",
+          "ar": "حدث خطأ."
         }
       },
       "common.connection": {
@@ -356,7 +370,8 @@
           "de": "Keine Verbindung.",
           "fr": "Connexion indisponible.",
           "zh-Hans": "无法连接。",
-          "zh-Hant": "無法連線。"
+          "zh-Hant": "無法連線。",
+          "ar": "الاتصال غير متاح."
         }
       },
       "daily.title": {
@@ -373,7 +388,8 @@
           "de": "Tagesgeschenke",
           "fr": "Cadeaux du jour",
           "zh-Hans": "每日礼物",
-          "zh-Hant": "每日禮物"
+          "zh-Hant": "每日禮物",
+          "ar": "هدايا يومية"
         }
       },
       "daily.day": {
@@ -390,7 +406,8 @@
           "de": "TAG {day}",
           "fr": "JOUR {day}",
           "zh-Hans": "第 {day} 天",
-          "zh-Hant": "第 {day} 天"
+          "zh-Hant": "第 {day} 天",
+          "ar": "اليوم {day}"
         }
       },
       "bingo.title": {
@@ -407,7 +424,8 @@
           "de": "Bingo-Belohnungen",
           "fr": "Récompenses du bingo",
           "zh-Hans": "宾果奖励",
-          "zh-Hant": "賓果獎勵"
+          "zh-Hant": "賓果獎勵",
+          "ar": "مكافآت بينغو"
         }
       },
       "bingo.lines": {
@@ -424,7 +442,8 @@
           "de": "Reihen {count}/8",
           "fr": "Lignes {count}/8",
           "zh-Hans": "连线 {count}/8",
-          "zh-Hant": "連線 {count}/8"
+          "zh-Hant": "連線 {count}/8",
+          "ar": "الخطوط {count}/8"
         }
       },
       "drop.choose_color": {
@@ -441,7 +460,8 @@
           "de": "Wähle zuerst eine Farbe!",
           "fr": "Choisis d’abord une couleur !",
           "zh-Hans": "先选一个颜色！",
-          "zh-Hant": "先選一個顏色！"
+          "zh-Hant": "先選一個顏色！",
+          "ar": "اختر لونًا أولًا!"
         }
       },
       "drop.round": {
@@ -458,7 +478,8 @@
           "de": "RUNDE {round} / {total}",
           "fr": "MANCHE {round} / {total}",
           "zh-Hans": "第 {round}/{total} 轮",
-          "zh-Hant": "第 {round}/{total} 輪"
+          "zh-Hant": "第 {round}/{total} 輪",
+          "ar": "الجولة {round} / {total}"
         }
       },
       "world.complete": {
@@ -475,7 +496,8 @@
           "de": "WELT GESCHAFFT!",
           "fr": "MONDE TERMINÉ !",
           "zh-Hans": "世界已完成！",
-          "zh-Hant": "世界已完成！"
+          "zh-Hant": "世界已完成！",
+          "ar": "أكملت العالم!"
         }
       },
       "feature.friends": {
@@ -492,7 +514,8 @@
           "de": "Freunde",
           "fr": "Amis",
           "zh-Hans": "好友",
-          "zh-Hant": "好友"
+          "zh-Hant": "好友",
+          "ar": "الأصدقاء"
         }
       },
       "feature.gifts": {
@@ -509,7 +532,8 @@
           "de": "Geschenke",
           "fr": "Cadeaux",
           "zh-Hans": "礼物",
-          "zh-Hant": "禮物"
+          "zh-Hant": "禮物",
+          "ar": "الهدايا"
         }
       },
       "feature.activity": {
@@ -526,7 +550,8 @@
           "de": "Aktivität",
           "fr": "Activité",
           "zh-Hans": "动态",
-          "zh-Hant": "動態"
+          "zh-Hant": "動態",
+          "ar": "النشاط"
         }
       },
       "feature.referral": {
@@ -543,7 +568,8 @@
           "de": "Einladen",
           "fr": "Inviter",
           "zh-Hans": "邀请",
-          "zh-Hant": "邀請"
+          "zh-Hant": "邀請",
+          "ar": "دعوة"
         }
       },
       "feature.ranking": {
@@ -560,7 +586,8 @@
           "de": "Rangliste",
           "fr": "Classement",
           "zh-Hans": "排行榜",
-          "zh-Hant": "排行榜"
+          "zh-Hant": "排行榜",
+          "ar": "الترتيب"
         }
       },
       "feature.raid": {
@@ -577,7 +604,8 @@
           "de": "Überfall",
           "fr": "Raid",
           "zh-Hans": "突袭",
-          "zh-Hant": "突襲"
+          "zh-Hant": "突襲",
+          "ar": "غارة"
         }
       },
       "feature.jackpot": {
@@ -594,7 +622,8 @@
           "de": "Jackpot",
           "fr": "Jackpot",
           "zh-Hans": "大奖",
-          "zh-Hant": "大獎"
+          "zh-Hant": "大獎",
+          "ar": "الجائزة الكبرى"
         }
       },
       "feature.collection": {
@@ -611,7 +640,8 @@
           "de": "Sammlung",
           "fr": "Collection",
           "zh-Hans": "收藏",
-          "zh-Hant": "收藏"
+          "zh-Hant": "收藏",
+          "ar": "المجموعة"
         }
       },
       "feature.shop": {
@@ -628,7 +658,8 @@
           "de": "Shop",
           "fr": "Boutique",
           "zh-Hans": "商店",
-          "zh-Hant": "商店"
+          "zh-Hant": "商店",
+          "ar": "المتجر"
         }
       },
       "feature.costumes": {
@@ -645,7 +676,8 @@
           "de": "Kostüme",
           "fr": "Costumes",
           "zh-Hans": "装扮",
-          "zh-Hant": "裝扮"
+          "zh-Hant": "裝扮",
+          "ar": "الأزياء"
         }
       },
       "item.energy": {
@@ -662,7 +694,8 @@
           "de": "Energie",
           "fr": "Énergie",
           "zh-Hans": "体力",
-          "zh-Hant": "體力"
+          "zh-Hant": "體力",
+          "ar": "الطاقة"
         }
       },
       "item.diamonds": {
@@ -679,7 +712,8 @@
           "de": "Diamanten",
           "fr": "Diamants",
           "zh-Hans": "钻石",
-          "zh-Hant": "鑽石"
+          "zh-Hant": "鑽石",
+          "ar": "الألماس"
         }
       },
       "item.shield": {
@@ -696,7 +730,8 @@
           "de": "Schild",
           "fr": "Bouclier",
           "zh-Hans": "护盾",
-          "zh-Hant": "護盾"
+          "zh-Hant": "護盾",
+          "ar": "درع"
         }
       },
       "item.clover": {
@@ -713,7 +748,8 @@
           "de": "Klee",
           "fr": "Trèfle",
           "zh-Hans": "四叶草",
-          "zh-Hant": "四葉草"
+          "zh-Hant": "四葉草",
+          "ar": "برسيم"
         }
       },
       "notification.energy_full.title": {
@@ -730,7 +766,8 @@
           "de": "Deine Energie ist voll!",
           "fr": "Ton énergie est au max !",
           "zh-Hans": "体力已满！",
-          "zh-Hant": "體力已滿！"
+          "zh-Hant": "體力已滿！",
+          "ar": "طاقتك ممتلئة!"
         }
       },
       "notification.energy_full.body": {
@@ -747,7 +784,8 @@
           "de": "Energie: {capacity}/{capacity}. Bereit zum Spielen?",
           "fr": "Énergie : {capacity}/{capacity}. On joue ?",
           "zh-Hans": "体力 {capacity}/{capacity}！准备好玩了吗？",
-          "zh-Hant": "體力 {capacity}/{capacity}！準備好玩了嗎？"
+          "zh-Hant": "體力 {capacity}/{capacity}！準備好玩了嗎？",
+          "ar": "الطاقة {capacity}/{capacity}! هل أنت مستعد للعب؟"
         }
       },
       "notification.raid_stolen.title": {
@@ -764,7 +802,8 @@
           "de": "Deine Münzen wurden gestohlen!",
           "fr": "On t’a volé des pièces !",
           "zh-Hans": "你的金币被抢走了！",
-          "zh-Hant": "你的金幣被搶走了！"
+          "zh-Hant": "你的金幣被搶走了！",
+          "ar": "سُرقت عملاتك!"
         }
       },
       "notification.raid_stolen.body": {
@@ -781,7 +820,8 @@
           "de": "{actor} hat dir {amount} YP gestohlen!",
           "fr": "{actor} t’a volé {amount} YP !",
           "zh-Hans": "{actor} 抢走了你 {amount} 点 YP！",
-          "zh-Hant": "{actor} 搶走了你 {amount} 點 YP！"
+          "zh-Hant": "{actor} 搶走了你 {amount} 點 YP！",
+          "ar": "سرق {actor} منك {amount} YP!"
         }
       },
       "notification.attack_hit.title": {
@@ -798,7 +838,8 @@
           "de": "Dein Dorf wurde angegriffen!",
           "fr": "Ton village a été attaqué !",
           "zh-Hans": "你的村庄被袭击了！",
-          "zh-Hant": "你的村莊被襲擊了！"
+          "zh-Hant": "你的村莊被襲擊了！",
+          "ar": "تعرضت قريتك لهجوم!"
         }
       },
       "notification.attack_hit.body": {
@@ -815,7 +856,8 @@
           "de": "{actor} hat dein Gebäude beschädigt: {building}!",
           "fr": "{actor} a endommagé ton bâtiment : {building} !",
           "zh-Hans": "{actor} 损坏了你的{building}！",
-          "zh-Hant": "{actor} 損壞了你的{building}！"
+          "zh-Hant": "{actor} 損壞了你的{building}！",
+          "ar": "ألحق {actor} أضرارًا بمنشأتك: {building}!"
         }
       },
       "notification.attack_hit.fallback": {
@@ -832,7 +874,8 @@
           "de": "{actor} hat dein Dorf angegriffen!",
           "fr": "{actor} a attaqué ton village !",
           "zh-Hans": "{actor} 袭击了你的村庄！",
-          "zh-Hant": "{actor} 襲擊了你的村莊！"
+          "zh-Hant": "{actor} 襲擊了你的村莊！",
+          "ar": "هاجم {actor} قريتك!"
         }
       },
       "notification.attack_blocked.title": {
@@ -849,7 +892,8 @@
           "de": "Dein Schild hat dich gerettet!",
           "fr": "Ton bouclier t’a sauvé !",
           "zh-Hans": "护盾保护了你！",
-          "zh-Hant": "護盾保護了你！"
+          "zh-Hant": "護盾保護了你！",
+          "ar": "حماك درعك!"
         }
       },
       "notification.attack_blocked.body": {
@@ -866,7 +910,8 @@
           "de": "Dein Schild hat den Angriff von {actor} abgewehrt!",
           "fr": "Ton bouclier a bloqué l’attaque de {actor} !",
           "zh-Hans": "护盾挡住了 {actor} 的攻击！",
-          "zh-Hant": "護盾擋住了 {actor} 的攻擊！"
+          "zh-Hant": "護盾擋住了 {actor} 的攻擊！",
+          "ar": "صد درعك هجوم {actor}!"
         }
       },
       "notification.rank_overtaken.title": {
@@ -883,7 +928,8 @@
           "de": "Du wurdest überholt!",
           "fr": "Tu as été dépassé !",
           "zh-Hans": "你被超越了！",
-          "zh-Hant": "你被超越了！"
+          "zh-Hant": "你被超越了！",
+          "ar": "تغيّر ترتيبك!"
         }
       },
       "notification.rank_overtaken.body": {
@@ -900,7 +946,8 @@
           "de": "{actor} hat dich überholt! Jetzt bist du auf Platz {rank}.",
           "fr": "{actor} t’a dépassé ! Tu es à la place nº {rank}.",
           "zh-Hans": "{actor} 超过了你！你现在排第 {rank} 名。",
-          "zh-Hant": "{actor} 超過了你！你現在排第 {rank} 名。"
+          "zh-Hant": "{actor} 超過了你！你現在排第 {rank} 名。",
+          "ar": "تجاوزك {actor}! ترتيبك الآن {rank}."
         }
       },
       "notification.friend_repair.title": {
@@ -917,7 +964,8 @@
           "de": "Ein Freund hat dein Dorf repariert!",
           "fr": "Un ami a aidé à réparer ton village !",
           "zh-Hans": "好友帮你修好了村庄！",
-          "zh-Hant": "好友幫你修好了村莊！"
+          "zh-Hant": "好友幫你修好了村莊！",
+          "ar": "ساعدك صديق في إصلاح قريتك!"
         }
       },
       "notification.friend_repair.body": {
@@ -934,7 +982,8 @@
           "de": "{actor} hat dein Gebäude repariert: {building}!",
           "fr": "{actor} a réparé ton bâtiment : {building} !",
           "zh-Hans": "{actor} 帮你修好了{building}！",
-          "zh-Hant": "{actor} 幫你修好了{building}！"
+          "zh-Hant": "{actor} 幫你修好了{building}！",
+          "ar": "ساعدك {actor} في إصلاح منشأتك: {building}!"
         }
       },
       "notification.costume_gift_received.title": {
@@ -951,7 +1000,8 @@
           "de": "Du hast ein Kostüm bekommen!",
           "fr": "Tu as reçu un costume !",
           "zh-Hans": "你收到了装扮礼物！",
-          "zh-Hant": "你收到了裝扮禮物！"
+          "zh-Hant": "你收到了裝扮禮物！",
+          "ar": "وصلتك هدية زي!"
         }
       },
       "notification.costume_gift_received.body": {
@@ -968,7 +1018,8 @@
           "de": "{actor} hat dir ein Kostüm geschenkt!",
           "fr": "{actor} t’a offert un costume !",
           "zh-Hans": "{actor} 送了你一件装扮！",
-          "zh-Hant": "{actor} 送了你一件裝扮！"
+          "zh-Hant": "{actor} 送了你一件裝扮！",
+          "ar": "أرسل لك {actor} زيًا هدية!"
         }
       },
       "notification.operations.title": {
@@ -985,7 +1036,8 @@
           "de": "YallaDrop",
           "fr": "YallaDrop",
           "zh-Hans": "YallaDrop",
-          "zh-Hant": "YallaDrop"
+          "zh-Hant": "YallaDrop",
+          "ar": "YallaDrop"
         }
       },
       "notification.operations.body": {
@@ -1002,7 +1054,8 @@
           "de": "Du hast eine neue Nachricht.",
           "fr": "Tu as un nouveau message.",
           "zh-Hans": "你有一条新消息。",
-          "zh-Hant": "你有一條新訊息。"
+          "zh-Hant": "你有一條新訊息。",
+          "ar": "لديك رسالة جديدة."
         }
       },
       "world.dunes.name": {
@@ -1019,7 +1072,8 @@
           "de": "Dünen",
           "fr": "Dunes",
           "zh-Hans": "沙丘",
-          "zh-Hant": "沙丘"
+          "zh-Hant": "沙丘",
+          "ar": "الكثبان"
         }
       },
       "world.canyon.name": {
@@ -1036,7 +1090,8 @@
           "de": "Canyon",
           "fr": "Canyon",
           "zh-Hans": "峡谷",
-          "zh-Hant": "峽谷"
+          "zh-Hant": "峽谷",
+          "ar": "الوادي"
         }
       },
       "world.oasis.name": {
@@ -1053,7 +1108,8 @@
           "de": "Oase",
           "fr": "Oasis",
           "zh-Hans": "绿洲",
-          "zh-Hant": "綠洲"
+          "zh-Hant": "綠洲",
+          "ar": "الواحة"
         }
       },
       "world.bazaar.name": {
@@ -1070,7 +1126,8 @@
           "de": "Basar",
           "fr": "Bazar",
           "zh-Hans": "集市",
-          "zh-Hant": "集市"
+          "zh-Hant": "集市",
+          "ar": "السوق"
         }
       },
       "world.palace.name": {
@@ -1087,7 +1144,8 @@
           "de": "Palast",
           "fr": "Palais",
           "zh-Hans": "宫殿",
-          "zh-Hant": "宮殿"
+          "zh-Hant": "宮殿",
+          "ar": "القصر"
         }
       },
       "world.nightcity.name": {
@@ -1104,7 +1162,8 @@
           "de": "Nachtstadt",
           "fr": "Ville nocturne",
           "zh-Hans": "夜城",
-          "zh-Hant": "夜城"
+          "zh-Hant": "夜城",
+          "ar": "مدينة الليل"
         }
       },
       "world.goldentemple.name": {
@@ -1121,7 +1180,8 @@
           "de": "Goldener Tempel",
           "fr": "Temple doré",
           "zh-Hans": "金色神殿",
-          "zh-Hant": "金色神殿"
+          "zh-Hant": "金色神殿",
+          "ar": "المعبد الذهبي"
         }
       },
       "world.world-008.name": {
@@ -1138,7 +1198,8 @@
           "de": "Flüsternder Sand",
           "fr": "Sables murmurants",
           "zh-Hans": "风语沙海",
-          "zh-Hant": "風語沙海"
+          "zh-Hant": "風語沙海",
+          "ar": "الرمال الهامسة"
         }
       },
       "world.world-009.name": {
@@ -1155,7 +1216,8 @@
           "de": "Purpurtal",
           "fr": "Vallée carmin",
           "zh-Hans": "绯红谷",
-          "zh-Hant": "緋紅谷"
+          "zh-Hant": "緋紅谷",
+          "ar": "الوادي القرمزي"
         }
       },
       "world.world-010.name": {
@@ -1172,7 +1234,8 @@
           "de": "Monddünen",
           "fr": "Dunes au clair de lune",
           "zh-Hans": "月影沙丘",
-          "zh-Hant": "月影沙丘"
+          "zh-Hant": "月影沙丘",
+          "ar": "كثبان ضوء القمر"
         }
       },
       "world.world-011.name": {
@@ -1189,7 +1252,8 @@
           "de": "Weiße Sande",
           "fr": "Sables blancs",
           "zh-Hans": "白沙原",
-          "zh-Hant": "白沙原"
+          "zh-Hant": "白沙原",
+          "ar": "الرمال البيضاء"
         }
       },
       "world.world-012.name": {
@@ -1206,7 +1270,8 @@
           "de": "Bernsteinklippen",
           "fr": "Falaises d’ambre",
           "zh-Hans": "琥珀崖",
-          "zh-Hant": "琥珀崖"
+          "zh-Hant": "琥珀崖",
+          "ar": "جروف الكهرمان"
         }
       },
       "world.world-013.name": {
@@ -1223,7 +1288,8 @@
           "de": "Verborgene Quellen",
           "fr": "Sources cachées",
           "zh-Hans": "隐泉",
-          "zh-Hant": "隱泉"
+          "zh-Hant": "隱泉",
+          "ar": "الينابيع الخفية"
         }
       },
       "world.world-014.name": {
@@ -1240,7 +1306,8 @@
           "de": "Schwarzsteinwüste",
           "fr": "Désert de Roche-Noire",
           "zh-Hans": "黑石沙漠",
-          "zh-Hant": "黑石沙漠"
+          "zh-Hant": "黑石沙漠",
+          "ar": "صحراء الحجر الأسود"
         }
       },
       "world.world-015.name": {
@@ -1257,7 +1324,8 @@
           "de": "Rosendünen",
           "fr": "Dunes roses",
           "zh-Hans": "玫瑰沙丘",
-          "zh-Hant": "玫瑰沙丘"
+          "zh-Hant": "玫瑰沙丘",
+          "ar": "الكثبان الوردية"
         }
       },
       "building.building-1.name": {
@@ -1274,7 +1342,8 @@
           "de": "Unterschlupf",
           "fr": "Abri",
           "zh-Hans": "庇护所",
-          "zh-Hant": "庇護所"
+          "zh-Hant": "庇護所",
+          "ar": "المأوى"
         }
       },
       "building.building-2.name": {
@@ -1291,7 +1360,8 @@
           "de": "Eisdiele",
           "fr": "Glacier",
           "zh-Hans": "冰淇淋店",
-          "zh-Hant": "冰淇淋店"
+          "zh-Hant": "冰淇淋店",
+          "ar": "متجر المثلجات"
         }
       },
       "building.building-3.name": {
@@ -1308,7 +1378,8 @@
           "de": "Kleiderladen",
           "fr": "Boutique de vêtements",
           "zh-Hans": "服装店",
-          "zh-Hant": "服裝店"
+          "zh-Hant": "服裝店",
+          "ar": "متجر الملابس"
         }
       },
       "building.building-4.name": {
@@ -1325,7 +1396,8 @@
           "de": "Brunnen",
           "fr": "Puits",
           "zh-Hans": "水井",
-          "zh-Hant": "水井"
+          "zh-Hant": "水井",
+          "ar": "البئر"
         }
       },
       "building.building-5.name": {
@@ -1342,7 +1414,8 @@
           "de": "Schatzkammer",
           "fr": "Trésor",
           "zh-Hans": "宝库",
-          "zh-Hant": "寶庫"
+          "zh-Hant": "寶庫",
+          "ar": "الخزنة"
         }
       },
       "bingo.mission.play": {
@@ -1359,7 +1432,8 @@
           "de": "Erstes Spiel",
           "fr": "Première partie",
           "zh-Hans": "首次游玩",
-          "zh-Hant": "首次游玩"
+          "zh-Hant": "首次游玩",
+          "ar": "اللعب لأول مرة"
         }
       },
       "bingo.mission.redmatch": {
@@ -1376,7 +1450,8 @@
           "de": "Rot treffen",
           "fr": "Trouver le rouge",
           "zh-Hans": "匹配红色",
-          "zh-Hant": "匹配紅色"
+          "zh-Hant": "匹配紅色",
+          "ar": "مطابقة الأحمر"
         }
       },
       "bingo.mission.bluematch": {
@@ -1393,7 +1468,8 @@
           "de": "Blau treffen",
           "fr": "Trouver le bleu",
           "zh-Hans": "匹配蓝色",
-          "zh-Hant": "匹配藍色"
+          "zh-Hant": "匹配藍色",
+          "ar": "مطابقة الأزرق"
         }
       },
       "bingo.mission.multiplier": {
@@ -1410,7 +1486,8 @@
           "de": "Multiplikator",
           "fr": "Multiplicateur",
           "zh-Hans": "倍率",
-          "zh-Hant": "倍率"
+          "zh-Hant": "倍率",
+          "ar": "المضاعف"
         }
       },
       "bingo.mission.attack": {
@@ -1427,7 +1504,8 @@
           "de": "Angriff",
           "fr": "Attaque",
           "zh-Hans": "攻击",
-          "zh-Hant": "攻擊"
+          "zh-Hant": "攻擊",
+          "ar": "هجوم"
         }
       },
       "bingo.mission.upgrade": {
@@ -1444,7 +1522,8 @@
           "de": "Verbessern",
           "fr": "Améliorer",
           "zh-Hans": "升级",
-          "zh-Hant": "升級"
+          "zh-Hant": "升級",
+          "ar": "ترقية"
         }
       },
       "bingo.mission.journeychest": {
@@ -1461,7 +1540,8 @@
           "de": "Reisetruhe",
           "fr": "Coffre de voyage",
           "zh-Hans": "旅途宝箱",
-          "zh-Hant": "旅途寶箱"
+          "zh-Hant": "旅途寶箱",
+          "ar": "صندوق الرحلة"
         }
       },
       "bingo.mission.jackpot": {
@@ -1478,7 +1558,8 @@
           "de": "Jackpot",
           "fr": "Jackpot",
           "zh-Hans": "大奖",
-          "zh-Hant": "大獎"
+          "zh-Hant": "大獎",
+          "ar": "الجائزة الكبرى"
         }
       },
       "bingo.mission.raid": {
@@ -1495,7 +1576,8 @@
           "de": "Überfall",
           "fr": "Raid",
           "zh-Hans": "突袭",
-          "zh-Hant": "突襲"
+          "zh-Hant": "突襲",
+          "ar": "غارة"
         }
       },
       "tip.auto": {
@@ -1512,7 +1594,8 @@
           "de": "Halte eine Farbe <b><color=#975900>0,5 Sek.</color></b> für Autospiel!",
           "fr": "Maintiens une couleur <b><color=#975900>0,5 s</color></b> pour le jeu auto !",
           "zh-Hans": "长按任意颜色按钮<b><color=#975900>0.5 秒</color></b>即可自动游玩！",
-          "zh-Hant": "長按任意顏色按鈕<b><color=#975900>0.5 秒</color></b>即可自動游玩！"
+          "zh-Hant": "長按任意顏色按鈕<b><color=#975900>0.5 秒</color></b>即可自動游玩！",
+          "ar": "اضغط مطولًا على أي زر لون لمدة <b><color=#975900>0.5 ثانية</color></b> للعب التلقائي!"
         }
       },
       "tip.invite": {
@@ -1529,7 +1612,8 @@
           "de": "Teile deinen <b><color=#975900>QR-Code</color></b> und lade Freunde ein!",
           "fr": "Partage ton <b><color=#975900>code QR</color></b> pour inviter des amis !",
           "zh-Hans": "分享你的<b><color=#975900>二维码</color></b>邀请好友！",
-          "zh-Hant": "分享你的<b><color=#975900>QR 碼</color></b>邀請好友！"
+          "zh-Hant": "分享你的<b><color=#975900>QR 碼</color></b>邀請好友！",
+          "ar": "شارك <b><color=#975900>رمز QR</color></b> لدعوة أصدقائك!"
         }
       },
       "tip.costume": {
@@ -1546,7 +1630,8 @@
           "de": "Schenke Freunden <b><color=#975900>doppelte Kostüme</color></b>!",
           "fr": "Offre tes <b><color=#975900>costumes en double</color></b> à tes amis !",
           "zh-Hans": "把<b><color=#975900>重复装扮</color></b>送给好友吧！",
-          "zh-Hant": "把<b><color=#975900>重復裝扮</color></b>送給好友吧！"
+          "zh-Hant": "把<b><color=#975900>重復裝扮</color></b>送給好友吧！",
+          "ar": "أهدِ <b><color=#975900>الأزياء المكررة</color></b> لأصدقائك!"
         }
       },
       "tip.clover": {
@@ -1563,7 +1648,8 @@
           "de": "Hilf deinen Freunden mit <b><color=#975900>Klee</color></b>!",
           "fr": "Utilise des <b><color=#975900>trèfles</color></b> pour aider tes amis !",
           "zh-Hans": "用<b><color=#975900>四叶草</color></b>帮助好友吧！",
-          "zh-Hant": "用<b><color=#975900>四葉草</color></b>幫助好友吧！"
+          "zh-Hant": "用<b><color=#975900>四葉草</color></b>幫助好友吧！",
+          "ar": "استخدم <b><color=#975900>البرسيم</color></b> لمساعدة أصدقائك!"
         }
       },
       "costume.original_bg.name": {
@@ -1580,7 +1666,8 @@
           "de": "Originalhintergrund",
           "fr": "Fond d’origine",
           "zh-Hans": "默认背景",
-          "zh-Hant": "預設背景"
+          "zh-Hant": "預設背景",
+          "ar": "الخلفية الأصلية"
         }
       },
       "costume.original_board.name": {
@@ -1597,7 +1684,8 @@
           "de": "Originalbrett",
           "fr": "Plateau d’origine",
           "zh-Hans": "默认棋盘",
-          "zh-Hant": "預設棋盤"
+          "zh-Hant": "預設棋盤",
+          "ar": "اللوحة الأصلية"
         }
       },
       "costume.camel_hat_star_cap.name": {
@@ -1614,7 +1702,8 @@
           "de": "Sternkappe",
           "fr": "Casquette étoilée",
           "zh-Hans": "星星帽",
-          "zh-Hant": "星星帽"
+          "zh-Hant": "星星帽",
+          "ar": "قبعة النجمة"
         }
       },
       "costume.camel_hat_turkey.name": {
@@ -1631,7 +1720,8 @@
           "de": "Truthahnhut",
           "fr": "Chapeau dinde",
           "zh-Hans": "火鸡帽",
-          "zh-Hant": "火雞帽"
+          "zh-Hant": "火雞帽",
+          "ar": "قبعة الديك الرومي"
         }
       },
       "costume.camel_hat_viking.name": {
@@ -1648,7 +1738,8 @@
           "de": "Wikingerhelm",
           "fr": "Casque viking",
           "zh-Hans": "维京头盔",
-          "zh-Hant": "維京頭盔"
+          "zh-Hant": "維京頭盔",
+          "ar": "خوذة الفايكنغ"
         }
       },
       "costume.camel_hat_yellow_snow.name": {
@@ -1665,7 +1756,8 @@
           "de": "Gelbe Wintermütze",
           "fr": "Bonnet jaune",
           "zh-Hans": "金黄雪帽",
-          "zh-Hant": "金黃雪帽"
+          "zh-Hant": "金黃雪帽",
+          "ar": "قبعة الثلج الصفراء"
         }
       },
       "costume.camel_glasses_aqua.name": {
@@ -1682,7 +1774,8 @@
           "de": "Aquabrille",
           "fr": "Lunettes aqua",
           "zh-Hans": "水蓝眼镜",
-          "zh-Hant": "水藍眼鏡"
+          "zh-Hant": "水藍眼鏡",
+          "ar": "نظارة مائية"
         }
       },
       "costume.camel_glasses_fire.name": {
@@ -1699,7 +1792,8 @@
           "de": "Feuerbrille",
           "fr": "Lunettes de feu",
           "zh-Hans": "火焰眼镜",
-          "zh-Hant": "火焰眼鏡"
+          "zh-Hant": "火焰眼鏡",
+          "ar": "نظارة اللهب"
         }
       },
       "costume.camel_glasses_gold.name": {
@@ -1716,7 +1810,8 @@
           "de": "Goldbrille",
           "fr": "Lunettes dorées",
           "zh-Hans": "金色眼镜",
-          "zh-Hant": "金色眼鏡"
+          "zh-Hant": "金色眼鏡",
+          "ar": "نظارة ذهبية"
         }
       },
       "costume.camel_glasses_pineapple.name": {
@@ -1733,7 +1828,8 @@
           "de": "Ananasbrille",
           "fr": "Lunettes ananas",
           "zh-Hans": "菠萝眼镜",
-          "zh-Hant": "鳳梨眼鏡"
+          "zh-Hant": "鳳梨眼鏡",
+          "ar": "نظارة الأناناس"
         }
       },
       "costume.camel_glasses_ray_ban.name": {
@@ -1750,7 +1846,8 @@
           "de": "Klassische Brille",
           "fr": "Lunettes classiques",
           "zh-Hans": "Ray-Ban 眼镜",
-          "zh-Hant": "Ray-Ban 眼鏡"
+          "zh-Hant": "Ray-Ban 眼鏡",
+          "ar": "نظارة Ray-Ban"
         }
       },
       "costume.camel_glasses_star.name": {
@@ -1767,7 +1864,8 @@
           "de": "Sternbrille",
           "fr": "Lunettes étoilées",
           "zh-Hans": "星星眼镜",
-          "zh-Hant": "星星眼鏡"
+          "zh-Hant": "星星眼鏡",
+          "ar": "نظارة النجوم"
         }
       },
       "costume.camel_neck_bell.name": {
@@ -1784,7 +1882,8 @@
           "de": "Glöckchenkette",
           "fr": "Collier à clochette",
           "zh-Hans": "铃铛项饰",
-          "zh-Hant": "鈴鐺項飾"
+          "zh-Hant": "鈴鐺項飾",
+          "ar": "قلادة الجرس"
         }
       },
       "costume.camel_neck_egypt.name": {
@@ -1801,7 +1900,8 @@
           "de": "Ägyptische Kette",
           "fr": "Collier égyptien",
           "zh-Hans": "埃及项饰",
-          "zh-Hant": "埃及項飾"
+          "zh-Hant": "埃及項飾",
+          "ar": "قلادة مصرية"
         }
       },
       "costume.camel_neck_star.name": {
@@ -1818,7 +1918,8 @@
           "de": "Sternkette",
           "fr": "Collier étoilé",
           "zh-Hans": "星星项饰",
-          "zh-Hant": "星星項飾"
+          "zh-Hant": "星星項飾",
+          "ar": "قلادة النجمة"
         }
       },
       "costume.camel_back_blue_crown.name": {
@@ -1835,7 +1936,8 @@
           "de": "Blaue Krone",
           "fr": "Couronne bleue",
           "zh-Hans": "蓝冠背饰",
-          "zh-Hant": "藍冠背飾"
+          "zh-Hant": "藍冠背飾",
+          "ar": "زينة التاج الأزرق"
         }
       },
       "costume.camel_back_ivory_angel.name": {
@@ -1852,7 +1954,8 @@
           "de": "Elfenbeinflügel",
           "fr": "Ailes d’ivoire",
           "zh-Hans": "象牙白天使翅膀",
-          "zh-Hant": "象牙白天使翅膀"
+          "zh-Hant": "象牙白天使翅膀",
+          "ar": "أجنحة عاجية"
         }
       },
       "costume.camel_back_purple_evil.name": {
@@ -1869,7 +1972,8 @@
           "de": "Violette Dämonenflügel",
           "fr": "Ailes de démon violettes",
           "zh-Hans": "紫色恶魔翅膀",
-          "zh-Hant": "紫色惡魔翅膀"
+          "zh-Hant": "紫色惡魔翅膀",
+          "ar": "أجنحة أرجوانية"
         }
       },
       "costume.camel_shoes_blue_snow.name": {
@@ -1886,7 +1990,8 @@
           "de": "Blaue Schneestiefel",
           "fr": "Bottes de neige bleues",
           "zh-Hans": "蓝色雪靴",
-          "zh-Hant": "藍色雪靴"
+          "zh-Hant": "藍色雪靴",
+          "ar": "حذاء ثلجي أزرق"
         }
       },
       "costume.camel_shoes_red_snow.name": {
@@ -1903,7 +2008,8 @@
           "de": "Rote Schneestiefel",
           "fr": "Bottes de neige rouges",
           "zh-Hans": "红色雪靴",
-          "zh-Hant": "紅色雪靴"
+          "zh-Hant": "紅色雪靴",
+          "ar": "حذاء ثلجي أحمر"
         }
       },
       "costume.camel_tail_fire.name": {
@@ -1920,7 +2026,8 @@
           "de": "Feuerschweif",
           "fr": "Queue de feu",
           "zh-Hans": "火焰尾饰",
-          "zh-Hant": "火焰尾飾"
+          "zh-Hant": "火焰尾飾",
+          "ar": "ذيل اللهب"
         }
       },
       "costume.camel_tail_purple_fire.name": {
@@ -1937,7 +2044,8 @@
           "de": "Violetter Feuerschweif",
           "fr": "Queue de feu violet",
           "zh-Hans": "紫焰尾饰",
-          "zh-Hant": "紫焰尾飾"
+          "zh-Hant": "紫焰尾飾",
+          "ar": "ذيل اللهب الأرجواني"
         }
       },
       "costume.camel_tail_universe.name": {
@@ -1954,7 +2062,8 @@
           "de": "Kosmischer Schweif",
           "fr": "Queue cosmique",
           "zh-Hans": "星河尾饰",
-          "zh-Hant": "星河尾飾"
+          "zh-Hant": "星河尾飾",
+          "ar": "ذيل المجرة"
         }
       },
       "costume.category.bg": {
@@ -1971,7 +2080,8 @@
           "de": "Hintergrund",
           "fr": "Fond",
           "zh-Hans": "背景",
-          "zh-Hant": "背景"
+          "zh-Hant": "背景",
+          "ar": "الخلفية"
         }
       },
       "costume.category.board": {
@@ -1988,7 +2098,8 @@
           "de": "Spielbrett",
           "fr": "Plateau",
           "zh-Hans": "棋盘",
-          "zh-Hant": "棋盤"
+          "zh-Hant": "棋盤",
+          "ar": "اللوحة"
         }
       },
       "costume.category.head": {
@@ -2005,7 +2116,8 @@
           "de": "Kopfbedeckung",
           "fr": "Chapeaux",
           "zh-Hans": "头部",
-          "zh-Hant": "頭部"
+          "zh-Hant": "頭部",
+          "ar": "الرأس"
         }
       },
       "costume.category.glass": {
@@ -2022,7 +2134,8 @@
           "de": "Brillen",
           "fr": "Lunettes",
           "zh-Hans": "眼镜",
-          "zh-Hant": "眼鏡"
+          "zh-Hant": "眼鏡",
+          "ar": "النظارات"
         }
       },
       "costume.category.neck": {
@@ -2039,7 +2152,8 @@
           "de": "Hals",
           "fr": "Colliers",
           "zh-Hans": "颈部",
-          "zh-Hant": "頸部"
+          "zh-Hant": "頸部",
+          "ar": "العنق"
         }
       },
       "costume.category.body": {
@@ -2056,7 +2170,8 @@
           "de": "Körper",
           "fr": "Corps",
           "zh-Hans": "身体",
-          "zh-Hant": "身體"
+          "zh-Hant": "身體",
+          "ar": "الجسم"
         }
       },
       "costume.category.feet": {
@@ -2073,7 +2188,8 @@
           "de": "Schuhe",
           "fr": "Chaussures",
           "zh-Hans": "脚部",
-          "zh-Hant": "腳部"
+          "zh-Hant": "腳部",
+          "ar": "القدم"
         }
       },
       "costume.category.tail": {
@@ -2090,7 +2206,8 @@
           "de": "Schweif",
           "fr": "Queue",
           "zh-Hans": "尾部",
-          "zh-Hant": "尾部"
+          "zh-Hant": "尾部",
+          "ar": "الذيل"
         }
       },
       "common.ok": {
@@ -2107,7 +2224,8 @@
           "de": "OK",
           "fr": "OK",
           "zh-Hans": "确定",
-          "zh-Hant": "確定"
+          "zh-Hant": "確定",
+          "ar": "حسنًا"
         }
       },
       "common.back": {
@@ -2124,7 +2242,8 @@
           "de": "Zurück",
           "fr": "Retour",
           "zh-Hans": "返回",
-          "zh-Hant": "返回"
+          "zh-Hant": "返回",
+          "ar": "رجوع"
         }
       },
       "common.next": {
@@ -2141,7 +2260,8 @@
           "de": "Weiter",
           "fr": "Suivant",
           "zh-Hans": "下一步",
-          "zh-Hant": "下一步"
+          "zh-Hant": "下一步",
+          "ar": "التالي"
         }
       },
       "common.done": {
@@ -2158,7 +2278,8 @@
           "de": "Fertig",
           "fr": "Terminé",
           "zh-Hans": "完成",
-          "zh-Hant": "完成"
+          "zh-Hant": "完成",
+          "ar": "تم"
         }
       },
       "common.buy": {
@@ -2175,7 +2296,8 @@
           "de": "Kaufen",
           "fr": "Acheter",
           "zh-Hans": "购买",
-          "zh-Hant": "購買"
+          "zh-Hant": "購買",
+          "ar": "شراء"
         }
       },
       "common.free": {
@@ -2192,7 +2314,8 @@
           "de": "Gratis",
           "fr": "Gratuit",
           "zh-Hans": "免费",
-          "zh-Hant": "免費"
+          "zh-Hant": "免費",
+          "ar": "مجاني"
         }
       },
       "common.send": {
@@ -2209,7 +2332,8 @@
           "de": "Senden",
           "fr": "Envoyer",
           "zh-Hans": "发送",
-          "zh-Hant": "發送"
+          "zh-Hant": "發送",
+          "ar": "إرسال"
         }
       },
       "common.unlock": {
@@ -2226,7 +2350,8 @@
           "de": "Freischalten",
           "fr": "Débloquer",
           "zh-Hans": "解锁",
-          "zh-Hant": "解鎖"
+          "zh-Hant": "解鎖",
+          "ar": "فتح"
         }
       },
       "common.confirm": {
@@ -2243,7 +2368,8 @@
           "de": "Bestätigen",
           "fr": "Confirmer",
           "zh-Hans": "确认",
-          "zh-Hant": "確認"
+          "zh-Hant": "確認",
+          "ar": "تأكيد"
         }
       },
       "common.on": {
@@ -2260,7 +2386,8 @@
           "de": "An",
           "fr": "Activé",
           "zh-Hans": "开",
-          "zh-Hant": "開"
+          "zh-Hant": "開",
+          "ar": "تشغيل"
         }
       },
       "common.off": {
@@ -2277,7 +2404,8 @@
           "de": "Aus",
           "fr": "Désactivé",
           "zh-Hans": "关",
-          "zh-Hant": "關"
+          "zh-Hant": "關",
+          "ar": "إيقاف"
         }
       },
       "common.player": {
@@ -2294,7 +2422,8 @@
           "de": "Spieler",
           "fr": "Joueur",
           "zh-Hans": "玩家",
-          "zh-Hant": "玩家"
+          "zh-Hant": "玩家",
+          "ar": "لاعب"
         }
       },
       "common.you": {
@@ -2311,7 +2440,8 @@
           "de": "Du",
           "fr": "Toi",
           "zh-Hans": "你",
-          "zh-Hant": "你"
+          "zh-Hant": "你",
+          "ar": "أنت"
         }
       },
       "common.no_connection": {
@@ -2328,7 +2458,8 @@
           "de": "Prüfe deine Verbindung und versuche es erneut.",
           "fr": "Vérifie ta connexion, puis réessaie.",
           "zh-Hans": "请检查网络连接后重试。",
-          "zh-Hant": "請檢查網路連線後重試。"
+          "zh-Hant": "請檢查網路連線後重試。",
+          "ar": "تحقق من اتصالك وحاول مجددًا."
         }
       },
       "drop.continue_error": {
@@ -2345,7 +2476,8 @@
           "de": "Fortfahren fehlgeschlagen. Versuche es erneut.",
           "fr": "Impossible de continuer. Réessaie.",
           "zh-Hans": "无法继续，请重试。",
-          "zh-Hant": "無法繼續，請重試。"
+          "zh-Hant": "無法繼續，請重試。",
+          "ar": "تعذرت المتابعة. حاول مجددًا."
         }
       },
       "world.travel_error": {
@@ -2362,7 +2494,8 @@
           "de": "Welt gespeichert. Reise fehlgeschlagen.",
           "fr": "Monde enregistré. Voyage interrompu.",
           "zh-Hans": "世界进度已保存，但未能完成前往下一世界的操作。",
-          "zh-Hant": "世界進度已保存，但未能完成前往下一世界的操作。"
+          "zh-Hant": "世界進度已保存，但未能完成前往下一世界的操作。",
+          "ar": "حُفظ العالم، لكن تعذر إكمال الانتقال."
         }
       },
       "world.retry_travel": {
@@ -2379,7 +2512,8 @@
           "de": "Reise erneut versuchen",
           "fr": "Réessayer le voyage",
           "zh-Hans": "重新出发",
-          "zh-Hant": "重新出發"
+          "zh-Hant": "重新出發",
+          "ar": "أعد محاولة الانتقال"
         }
       },
       "bingo.wheel": {
@@ -2396,7 +2530,8 @@
           "de": "Glücksrad",
           "fr": "Roue",
           "zh-Hans": "转盘",
-          "zh-Hant": "轉盤"
+          "zh-Hant": "轉盤",
+          "ar": "العجلة"
         }
       },
       "world.ready": {
@@ -2413,7 +2548,8 @@
           "de": "Startbereit",
           "fr": "Prêt à commencer",
           "zh-Hans": "可以开始",
-          "zh-Hant": "可以開始"
+          "zh-Hant": "可以開始",
+          "ar": "جاهز للبدء"
         }
       },
       "world.locked": {
@@ -2430,7 +2566,8 @@
           "de": "Gesperrt",
           "fr": "Verrouillé",
           "zh-Hans": "未解锁",
-          "zh-Hant": "未解鎖"
+          "zh-Hant": "未解鎖",
+          "ar": "مقفل"
         }
       },
       "costume.filter.all": {
@@ -2447,7 +2584,8 @@
           "de": "Alle",
           "fr": "Tout",
           "zh-Hans": "全部",
-          "zh-Hant": "全部"
+          "zh-Hant": "全部",
+          "ar": "الكل"
         }
       },
       "costume.filter.collected": {
@@ -2464,7 +2602,8 @@
           "de": "Gesammelt",
           "fr": "Obtenus",
           "zh-Hans": "已收集",
-          "zh-Hant": "已收集"
+          "zh-Hant": "已收集",
+          "ar": "تم جمعها"
         }
       },
       "costume.filter.uncollected": {
@@ -2481,7 +2620,8 @@
           "de": "Fehlend",
           "fr": "Manquants",
           "zh-Hans": "未收集",
-          "zh-Hant": "未收集"
+          "zh-Hant": "未收集",
+          "ar": "لم تُجمع بعد"
         }
       },
       "costume.preview": {
@@ -2498,7 +2638,8 @@
           "de": "Vorschau",
           "fr": "Aperçu",
           "zh-Hans": "预览",
-          "zh-Hant": "預覽"
+          "zh-Hant": "預覽",
+          "ar": "معاينة"
         }
       },
       "friends.find": {
@@ -2515,7 +2656,8 @@
           "de": "Freund finden",
           "fr": "Trouver un ami",
           "zh-Hans": "查找好友",
-          "zh-Hant": "查找好友"
+          "zh-Hant": "查找好友",
+          "ar": "ابحث عن صديق"
         }
       },
       "friends.costume_gift": {
@@ -2532,7 +2674,8 @@
           "de": "Kostüm verschenken",
           "fr": "Offrir un costume",
           "zh-Hans": "赠送装扮",
-          "zh-Hant": "贈送裝扮"
+          "zh-Hant": "贈送裝扮",
+          "ar": "أهدِ زيًا"
         }
       },
       "friends.loading": {
@@ -2549,7 +2692,8 @@
           "de": "Freunde werden geladen …",
           "fr": "Chargement des amis…",
           "zh-Hans": "正在加载好友…",
-          "zh-Hant": "正在載入好友…"
+          "zh-Hant": "正在載入好友…",
+          "ar": "جارٍ تحميل الأصدقاء…"
         }
       },
       "friends.list_error": {
@@ -2566,7 +2710,8 @@
           "de": "Freundesliste nicht verfügbar",
           "fr": "Liste d’amis indisponible",
           "zh-Hans": "好友列表暂不可用",
-          "zh-Hant": "好友列表暫時無法使用"
+          "zh-Hant": "好友列表暫時無法使用",
+          "ar": "قائمة الأصدقاء غير متاحة"
         }
       },
       "friends.sent": {
@@ -2583,7 +2728,8 @@
           "de": "Geschenk gesendet!",
           "fr": "Cadeau envoyé !",
           "zh-Hans": "礼物已送出！",
-          "zh-Hant": "禮物已送出！"
+          "zh-Hant": "禮物已送出！",
+          "ar": "أُرسلت الهدية!"
         }
       },
       "friends.code_copied": {
@@ -2600,7 +2746,8 @@
           "de": "Freundescode kopiert",
           "fr": "Code ami copié",
           "zh-Hans": "已复制好友代码",
-          "zh-Hant": "已複製好友代碼"
+          "zh-Hant": "已複製好友代碼",
+          "ar": "نُسخ رمز الصديق"
         }
       },
       "friends.link_copied": {
@@ -2617,7 +2764,8 @@
           "de": "Einladungslink kopiert",
           "fr": "Lien d’invitation copié",
           "zh-Hans": "已复制邀请链接",
-          "zh-Hant": "已複製邀請連結"
+          "zh-Hant": "已複製邀請連結",
+          "ar": "نُسخ رابط الدعوة"
         }
       },
       "friends.requests": {
@@ -2634,7 +2782,8 @@
           "de": "Freundschaftsanfragen ({count})",
           "fr": "Demandes d’amis ({count})",
           "zh-Hans": "好友申请（{count}）",
-          "zh-Hant": "好友申請（{count}）"
+          "zh-Hant": "好友申請（{count}）",
+          "ar": "طلبات الصداقة ({count})"
         }
       },
       "activity.empty": {
@@ -2651,7 +2800,8 @@
           "de": "Noch keine Aktivität",
           "fr": "Aucune activité pour l’instant",
           "zh-Hans": "暂无动态",
-          "zh-Hant": "暫無動態"
+          "zh-Hant": "暫無動態",
+          "ar": "لا نشاط بعد"
         }
       },
       "common.sending": {
@@ -2668,7 +2818,8 @@
           "de": "Wird gesendet …",
           "fr": "Envoi…",
           "zh-Hans": "发送中…",
-          "zh-Hant": "發送中…"
+          "zh-Hant": "發送中…",
+          "ar": "جارٍ الإرسال…"
         }
       },
       "common.wait": {
@@ -2685,7 +2836,8 @@
           "de": "Bitte warten",
           "fr": "Patiente un instant",
           "zh-Hans": "请稍候",
-          "zh-Hant": "請稍候"
+          "zh-Hant": "請稍候",
+          "ar": "انتظر قليلًا"
         }
       },
       "common.connecting": {
@@ -2702,7 +2854,8 @@
           "de": "Verbindung wird aufgebaut …",
           "fr": "Connexion…",
           "zh-Hans": "连接中…",
-          "zh-Hant": "連線中…"
+          "zh-Hant": "連線中…",
+          "ar": "جارٍ الاتصال…"
         }
       },
       "common.load_error": {
@@ -2719,7 +2872,8 @@
           "de": "Laden fehlgeschlagen · Tippe zum Wiederholen",
           "fr": "Chargement impossible · Touche pour réessayer",
           "zh-Hans": "加载失败 · 点击重试",
-          "zh-Hant": "載入失敗 · 點擊重試"
+          "zh-Hant": "載入失敗 · 點擊重試",
+          "ar": "تعذر التحميل · اضغط للمحاولة"
         }
       },
       "common.try_again": {
@@ -2736,7 +2890,8 @@
           "de": "Bestätigung fehlgeschlagen. Versuche es erneut.",
           "fr": "Confirmation impossible. Réessaie.",
           "zh-Hans": "无法确认，请重试。",
-          "zh-Hant": "無法確認，請重試。"
+          "zh-Hant": "無法確認，請重試。",
+          "ar": "تعذر التأكيد. حاول مجددًا."
         }
       },
       "reward.saved": {
@@ -2753,7 +2908,8 @@
           "de": "Belohnung gespeichert.",
           "fr": "Récompense enregistrée.",
           "zh-Hans": "奖励已保存。",
-          "zh-Hant": "獎勵已保存。"
+          "zh-Hant": "獎勵已保存。",
+          "ar": "حُفظت المكافأة."
         }
       },
       "reward.claimed": {
@@ -2770,7 +2926,8 @@
           "de": "Belohnung abgeholt",
           "fr": "Récompense récupérée",
           "zh-Hans": "奖励已领取",
-          "zh-Hant": "獎勵已領取"
+          "zh-Hant": "獎勵已領取",
+          "ar": "استلمت المكافأة"
         }
       },
       "reward.claiming": {
@@ -2787,7 +2944,8 @@
           "de": "Belohnung wird abgeholt …",
           "fr": "Récupération…",
           "zh-Hans": "正在领取奖励…",
-          "zh-Hant": "正在領取獎勵…"
+          "zh-Hant": "正在領取獎勵…",
+          "ar": "جارٍ استلام المكافأة…"
         }
       },
       "reward.unavailable": {
@@ -2804,7 +2962,8 @@
           "de": "Belohnung nicht verfügbar. Versuche es erneut.",
           "fr": "Récompense indisponible. Réessaie.",
           "zh-Hans": "奖励暂不可用，请重试。",
-          "zh-Hant": "獎勵暫時無法使用，請重試。"
+          "zh-Hant": "獎勵暫時無法使用，請重試。",
+          "ar": "المكافأة غير متاحة. حاول مجددًا."
         }
       },
       "referral.loading": {
@@ -2821,7 +2980,8 @@
           "de": "Einladung wird geladen …",
           "fr": "Chargement de l’invitation…",
           "zh-Hans": "正在加载邀请…",
-          "zh-Hant": "正在載入邀請…"
+          "zh-Hant": "正在載入邀請…",
+          "ar": "جارٍ تحميل الدعوة…"
         }
       },
       "referral.link_error": {
@@ -2838,7 +2998,8 @@
           "de": "Einladungslink nicht verfügbar. Versuche es erneut.",
           "fr": "Lien indisponible. Réessaie.",
           "zh-Hans": "无法获取邀请链接，请重试。",
-          "zh-Hant": "無法取得邀請連結，請重試。"
+          "zh-Hant": "無法取得邀請連結，請重試。",
+          "ar": "رابط الدعوة غير متاح. حاول مجددًا."
         }
       },
       "shop.purchase_error": {
@@ -2855,7 +3016,8 @@
           "de": "Kauf konnte nicht geöffnet werden. Versuche es erneut.",
           "fr": "Impossible d’ouvrir l’achat. Réessaie.",
           "zh-Hans": "无法开启购买流程，请重试。",
-          "zh-Hant": "無法開啓購買流程，請重試。"
+          "zh-Hant": "無法開啓購買流程，請重試。",
+          "ar": "تعذر بدء الشراء. حاول مجددًا."
         }
       },
       "shelter.helping": {
@@ -2872,7 +3034,8 @@
           "de": "Hilfe läuft …",
           "fr": "Entraide…",
           "zh-Hans": "正在帮忙…",
-          "zh-Hant": "正在幫忙…"
+          "zh-Hant": "正在幫忙…",
+          "ar": "جارٍ المساعدة…"
         }
       },
       "raid.select_target": {
@@ -2889,7 +3052,8 @@
           "de": "Ziel wählen",
           "fr": "Choisis une cible",
           "zh-Hans": "选择目标",
-          "zh-Hant": "選擇目標"
+          "zh-Hant": "選擇目標",
+          "ar": "اختر هدفًا"
         }
       },
       "ranking.global": {
@@ -2906,7 +3070,8 @@
           "de": "Weltrangliste",
           "fr": "Classement mondial",
           "zh-Hans": "全球排行榜",
-          "zh-Hant": "全球排行榜"
+          "zh-Hant": "全球排行榜",
+          "ar": "الترتيب العالمي"
         }
       },
       "ranking.friends": {
@@ -2923,7 +3088,8 @@
           "de": "Freundesrangliste",
           "fr": "Classement des amis",
           "zh-Hans": "好友排行榜",
-          "zh-Hant": "好友排行榜"
+          "zh-Hant": "好友排行榜",
+          "ar": "ترتيب الأصدقاء"
         }
       },
       "jackpot.spin": {
@@ -2940,7 +3106,8 @@
           "de": "Drehen",
           "fr": "Tourner",
           "zh-Hans": "转动",
-          "zh-Hant": "轉動"
+          "zh-Hant": "轉動",
+          "ar": "أدر العجلة"
         }
       },
       "item.points": {
@@ -2957,7 +3124,8 @@
           "de": "Yalla-Punkte",
           "fr": "Points Yalla",
           "zh-Hans": "Yalla 点数",
-          "zh-Hant": "Yalla 點數"
+          "zh-Hant": "Yalla 點數",
+          "ar": "نقاط Yalla"
         }
       },
       "item.journey_chest": {
@@ -2974,7 +3142,8 @@
           "de": "Reisetruhe",
           "fr": "Coffre de voyage",
           "zh-Hans": "旅途宝箱",
-          "zh-Hant": "旅途寶箱"
+          "zh-Hant": "旅途寶箱",
+          "ar": "صندوق الرحلة"
         }
       },
       "item.bingo_box": {
@@ -2991,7 +3160,8 @@
           "de": "Bingo-Box",
           "fr": "Boîte bingo",
           "zh-Hans": "宾果宝箱",
-          "zh-Hant": "賓果寶箱"
+          "zh-Hant": "賓果寶箱",
+          "ar": "صندوق بينغو"
         }
       },
       "item.random_costume": {
@@ -3008,7 +3178,8 @@
           "de": "Zufallskostüm",
           "fr": "Costume aléatoire",
           "zh-Hans": "随机装扮",
-          "zh-Hant": "隨機裝扮"
+          "zh-Hant": "隨機裝扮",
+          "ar": "زي عشوائي"
         }
       },
       "error.no_internet.title": {
@@ -3025,7 +3196,8 @@
           "de": "KEIN INTERNET",
           "fr": "PAS D’INTERNET",
           "zh-Hans": "无网络连接",
-          "zh-Hant": "無網路連線"
+          "zh-Hant": "無網路連線",
+          "ar": "لا يوجد اتصال بالإنترنت"
         }
       },
       "error.no_internet.body": {
@@ -3042,7 +3214,8 @@
           "de": "Prüfe deine Internetverbindung und versuche es erneut.",
           "fr": "Vérifie ta connexion Internet, puis réessaie.",
           "zh-Hans": "请检查网络连接后重试。",
-          "zh-Hant": "請檢查網路連線後重試。"
+          "zh-Hant": "請檢查網路連線後重試。",
+          "ar": "تحقق من اتصالك بالإنترنت وحاول مجددًا."
         }
       },
       "error.connection_lost.title": {
@@ -3059,7 +3232,8 @@
           "de": "VERBINDUNG VERLOREN",
           "fr": "CONNEXION PERDUE",
           "zh-Hans": "连接中断",
-          "zh-Hant": "連線中斷"
+          "zh-Hant": "連線中斷",
+          "ar": "انقطع الاتصال"
         }
       },
       "error.connection_lost.body": {
@@ -3076,7 +3250,8 @@
           "de": "Yalla Drop ist nicht erreichbar. Versuche es erneut.",
           "fr": "Impossible de joindre Yalla Drop. Réessaie.",
           "zh-Hans": "无法连接 Yalla Drop，请重试。",
-          "zh-Hant": "無法連線 Yalla Drop，請重試。"
+          "zh-Hant": "無法連線 Yalla Drop，請重試。",
+          "ar": "تعذر الاتصال بـ Yalla Drop. حاول مجددًا."
         }
       },
       "error.timeout.title": {
@@ -3093,7 +3268,8 @@
           "de": "ZEITLIMIT ERREICHT",
           "fr": "DÉLAI DE CONNEXION DÉPASSÉ",
           "zh-Hans": "连接超时",
-          "zh-Hant": "連線逾時"
+          "zh-Hant": "連線逾時",
+          "ar": "انتهت مهلة الاتصال"
         }
       },
       "error.timeout.body": {
@@ -3110,7 +3286,8 @@
           "de": "Der Server hat zu lange gebraucht.",
           "fr": "Le serveur a mis trop de temps à répondre.",
           "zh-Hans": "服务器响应时间过长。",
-          "zh-Hant": "伺服器響應時間過長。"
+          "zh-Hant": "伺服器響應時間過長。",
+          "ar": "تأخر الخادم في الرد."
         }
       },
       "error.server_unavailable.title": {
@@ -3127,7 +3304,8 @@
           "de": "SERVER NICHT ERREICHBAR",
           "fr": "SERVEUR INDISPONIBLE",
           "zh-Hans": "服务器不可用",
-          "zh-Hant": "伺服器無法使用"
+          "zh-Hant": "伺服器無法使用",
+          "ar": "الخادم غير متاح"
         }
       },
       "error.server_unavailable.body": {
@@ -3144,7 +3322,8 @@
           "de": "Yalla Drop ist vorübergehend nicht verfügbar. Versuche es gleich noch einmal.",
           "fr": "Yalla Drop est temporairement indisponible. Réessaie dans un instant.",
           "zh-Hans": "Yalla Drop 暂不可用，请稍后重试。",
-          "zh-Hant": "Yalla Drop 暫時無法使用，請稍後重試。"
+          "zh-Hant": "Yalla Drop 暫時無法使用，請稍後重試。",
+          "ar": "Yalla Drop غير متاحة مؤقتًا. حاول بعد قليل."
         }
       },
       "error.maintenance.title": {
@@ -3161,7 +3340,8 @@
           "de": "WARTUNG",
           "fr": "MAINTENANCE",
           "zh-Hans": "维护中",
-          "zh-Hant": "維護中"
+          "zh-Hant": "維護中",
+          "ar": "صيانة"
         }
       },
       "error.maintenance.body": {
@@ -3178,7 +3358,8 @@
           "de": "Yalla Drop wird gewartet. Versuche es später erneut.",
           "fr": "Yalla Drop est en maintenance. Réessaie plus tard.",
           "zh-Hans": "Yalla Drop 正在维护，请稍后重试。",
-          "zh-Hant": "Yalla Drop 正在維護，請稍後重試。"
+          "zh-Hant": "Yalla Drop 正在維護，請稍後重試。",
+          "ar": "تخضع Yalla Drop للصيانة. حاول لاحقًا."
         }
       },
       "error.update_required.title": {
@@ -3195,7 +3376,8 @@
           "de": "UPDATE ERFORDERLICH",
           "fr": "MISE À JOUR REQUISE",
           "zh-Hans": "需要更新",
-          "zh-Hant": "需要更新"
+          "zh-Hant": "需要更新",
+          "ar": "التحديث مطلوب"
         }
       },
       "error.update_required.body": {
@@ -3212,7 +3394,8 @@
           "de": "Lade im App-Store die neueste Version, um weiterzuspielen.",
           "fr": "Télécharge la dernière version dans ta boutique d’apps pour continuer.",
           "zh-Hans": "请前往应用商店下载最新版本后继续。",
-          "zh-Hant": "請前往應用程式商店下載最新版本後繼續。"
+          "zh-Hant": "請前往應用程式商店下載最新版本後繼續。",
+          "ar": "نزّل أحدث إصدار من متجر التطبيقات للمتابعة."
         }
       },
       "error.auth_expired.title": {
@@ -3229,7 +3412,8 @@
           "de": "SITZUNG ABGELAUFEN",
           "fr": "SESSION EXPIRÉE",
           "zh-Hans": "登录已过期",
-          "zh-Hant": "登錄已過期"
+          "zh-Hant": "登錄已過期",
+          "ar": "انتهت الجلسة"
         }
       },
       "error.auth_expired.body": {
@@ -3246,7 +3430,8 @@
           "de": "Verbinde dich erneut, um mit deinem Konto weiterzuspielen.",
           "fr": "Reconnecte-toi pour continuer avec ton compte.",
           "zh-Hans": "请重新连接以继续使用你的玩家账号。",
-          "zh-Hant": "請重新連線以繼續使用你的玩家帳號。"
+          "zh-Hant": "請重新連線以繼續使用你的玩家帳號。",
+          "ar": "أعد الاتصال للمتابعة بحسابك."
         }
       },
       "error.data_load_failed.title": {
@@ -3263,7 +3448,8 @@
           "de": "DATEN NICHT GELADEN",
           "fr": "DONNÉES NON CHARGÉES",
           "zh-Hans": "无法加载数据",
-          "zh-Hant": "無法載入資料"
+          "zh-Hant": "無法載入資料",
+          "ar": "تعذر تحميل البيانات"
         }
       },
       "error.data_load_failed.body": {
@@ -3280,7 +3466,8 @@
           "de": "Versuche erneut, deine Daten zu laden.",
           "fr": "Essaie de recharger tes données.",
           "zh-Hans": "请重新加载你的数据。",
-          "zh-Hant": "請重新載入你的資料。"
+          "zh-Hant": "請重新載入你的資料。",
+          "ar": "أعد محاولة تحميل بياناتك."
         }
       },
       "error.save_failed.title": {
@@ -3297,7 +3484,8 @@
           "de": "SPEICHERN NICHT BESTÄTIGT",
           "fr": "SAUVEGARDE NON CONFIRMÉE",
           "zh-Hans": "无法确认保存",
-          "zh-Hant": "無法確認保存"
+          "zh-Hant": "無法確認保存",
+          "ar": "تعذر تأكيد الحفظ"
         }
       },
       "error.save_failed.body": {
@@ -3314,7 +3502,8 @@
           "de": "Verbinde dich erneut, um deinen Spielstand zu prüfen.",
           "fr": "Reconnecte-toi pour vérifier ta progression sauvegardée.",
           "zh-Hans": "请重新连接，查看最近保存的进度。",
-          "zh-Hant": "請重新連線，查看最近保存的進度。"
+          "zh-Hant": "請重新連線，查看最近保存的進度。",
+          "ar": "أعد الاتصال للتحقق من آخر تقدم محفوظ."
         }
       },
       "error.settlement_pending.title": {
@@ -3331,7 +3520,8 @@
           "de": "ERGEBNIS AUSSTEHEND",
           "fr": "RÉSULTAT EN ATTENTE",
           "zh-Hans": "结果待确认",
-          "zh-Hant": "結果待確認"
+          "zh-Hant": "結果待確認",
+          "ar": "النتيجة قيد الانتظار"
         }
       },
       "error.settlement_pending.body": {
@@ -3348,7 +3538,8 @@
           "de": "Verbinde dich erneut, um das Ergebnis der letzten Runde zu sehen.",
           "fr": "Reconnecte-toi pour voir le résultat de ta dernière partie.",
           "zh-Hans": "请重新连接，查看上一次投球结果。",
-          "zh-Hant": "請重新連線，查看上一次投球結果。"
+          "zh-Hant": "請重新連線，查看上一次投球結果。",
+          "ar": "أعد الاتصال للتحقق من نتيجة آخر إسقاط."
         }
       },
       "error.rate_limited.title": {
@@ -3365,7 +3556,8 @@
           "de": "BITTE WARTEN",
           "fr": "PATIENCE",
           "zh-Hans": "请稍候",
-          "zh-Hant": "請稍候"
+          "zh-Hant": "請稍候",
+          "ar": "انتظر قليلًا"
         }
       },
       "error.rate_limited.body": {
@@ -3382,7 +3574,8 @@
           "de": "Zu viele Anfragen. Warte kurz und versuche es erneut.",
           "fr": "Trop de demandes. Patiente un instant, puis réessaie.",
           "zh-Hans": "操作过于频繁，请稍后重试。",
-          "zh-Hant": "操作過於頻繁，請稍後重試。"
+          "zh-Hant": "操作過於頻繁，請稍後重試。",
+          "ar": "طلبات كثيرة. انتظر قليلًا ثم حاول مجددًا."
         }
       },
       "error.request_failed.title": {
@@ -3399,7 +3592,8 @@
           "de": "ANFRAGE FEHLGESCHLAGEN",
           "fr": "ÉCHEC DE LA DEMANDE",
           "zh-Hans": "请求失败",
-          "zh-Hant": "請求失敗"
+          "zh-Hant": "請求失敗",
+          "ar": "فشل الطلب"
         }
       },
       "error.request_failed.body": {
@@ -3416,7 +3610,8 @@
           "de": "Die Anfrage konnte nicht abgeschlossen werden.",
           "fr": "Impossible de terminer cette demande.",
           "zh-Hans": "无法完成这次请求。",
-          "zh-Hant": "無法完成這次請求。"
+          "zh-Hant": "無法完成這次請求。",
+          "ar": "تعذر إكمال الطلب."
         }
       },
       "error.unknown.title": {
@@ -3433,7 +3628,8 @@
           "de": "ETWAS IST SCHIEFGELAUFEN",
           "fr": "UN PROBLÈME EST SURVENU",
           "zh-Hans": "出了点问题",
-          "zh-Hant": "出了點問題"
+          "zh-Hant": "出了點問題",
+          "ar": "حدث خطأ"
         }
       },
       "error.unknown.body": {
@@ -3450,7 +3646,8 @@
           "de": "Versuche es später erneut.",
           "fr": "Réessaie plus tard.",
           "zh-Hans": "请稍后重试。",
-          "zh-Hant": "請稍後重試。"
+          "zh-Hant": "請稍後重試。",
+          "ar": "حاول مجددًا لاحقًا."
         }
       },
       "drop.blue": {
@@ -3467,7 +3664,8 @@
           "de": "Blau",
           "fr": "Bleu",
           "zh-Hans": "蓝色",
-          "zh-Hant": "藍色"
+          "zh-Hant": "藍色",
+          "ar": "أزرق"
         }
       },
       "drop.red": {
@@ -3484,7 +3682,8 @@
           "de": "Rot",
           "fr": "Rouge",
           "zh-Hans": "红色",
-          "zh-Hant": "紅色"
+          "zh-Hant": "紅色",
+          "ar": "أحمر"
         }
       },
       "drop.gold": {
@@ -3501,7 +3700,8 @@
           "de": "Gold",
           "fr": "Or",
           "zh-Hans": "金色",
-          "zh-Hant": "金色"
+          "zh-Hant": "金色",
+          "ar": "ذهبي"
         }
       },
       "drop.stop": {
@@ -3518,7 +3718,8 @@
           "de": "Stopp",
           "fr": "Arrêter",
           "zh-Hans": "停止",
-          "zh-Hant": "停止"
+          "zh-Hant": "停止",
+          "ar": "إيقاف"
         }
       },
       "drop.hold": {
@@ -3535,7 +3736,8 @@
           "de": "Halten",
           "fr": "Maintenir",
           "zh-Hans": "长按",
-          "zh-Hant": "長按"
+          "zh-Hant": "長按",
+          "ar": "اضغط مطولًا"
         }
       },
       "drop.history": {
@@ -3552,7 +3754,8 @@
           "de": "Verlauf",
           "fr": "Historique",
           "zh-Hans": "记录",
-          "zh-Hant": "記錄"
+          "zh-Hant": "記錄",
+          "ar": "السجل"
         }
       },
       "drop.you_win": {
@@ -3569,7 +3772,8 @@
           "de": "Gewonnen!",
           "fr": "Victoire !",
           "zh-Hans": "你赢了",
-          "zh-Hant": "你贏了"
+          "zh-Hant": "你贏了",
+          "ar": "فزت!"
         }
       },
       "drop.win": {
@@ -3586,7 +3790,8 @@
           "de": "Sieg",
           "fr": "Victoire",
           "zh-Hans": "获胜",
-          "zh-Hant": "獲勝"
+          "zh-Hant": "獲勝",
+          "ar": "فوز"
         }
       },
       "drop.round_label": {
@@ -3603,7 +3808,8 @@
           "de": "Runde",
           "fr": "Manche",
           "zh-Hans": "轮次",
-          "zh-Hant": "輪次"
+          "zh-Hant": "輪次",
+          "ar": "الجولة"
         }
       },
       "drop.color": {
@@ -3620,7 +3826,8 @@
           "de": "Farbe",
           "fr": "Couleur",
           "zh-Hans": "颜色",
-          "zh-Hant": "顏色"
+          "zh-Hant": "顏色",
+          "ar": "اللون"
         }
       },
       "drop.minimum": {
@@ -3637,7 +3844,8 @@
           "de": "Min.",
           "fr": "Min.",
           "zh-Hans": "最低",
-          "zh-Hant": "最低"
+          "zh-Hant": "最低",
+          "ar": "الأدنى"
         }
       },
       "common.no_items": {
@@ -3654,7 +3862,8 @@
           "de": "Keine Gegenstände",
           "fr": "Aucun objet",
           "zh-Hans": "暂无物品",
-          "zh-Hant": "暫無物品"
+          "zh-Hant": "暫無物品",
+          "ar": "لا عناصر"
         }
       },
       "common.reward": {
@@ -3671,7 +3880,8 @@
           "de": "Belohnung",
           "fr": "Récompense",
           "zh-Hans": "奖励",
-          "zh-Hant": "獎勵"
+          "zh-Hant": "獎勵",
+          "ar": "مكافأة"
         }
       },
       "common.complete": {
@@ -3688,7 +3898,8 @@
           "de": "Abgeschlossen",
           "fr": "Terminé",
           "zh-Hans": "完成",
-          "zh-Hant": "完成"
+          "zh-Hant": "完成",
+          "ar": "إكمال"
         }
       },
       "common.coming_soon": {
@@ -3705,7 +3916,8 @@
           "de": "Demnächst",
           "fr": "Bientôt",
           "zh-Hans": "即将推出",
-          "zh-Hant": "即將推出"
+          "zh-Hant": "即將推出",
+          "ar": "قريبًا"
         }
       },
       "world.map": {
@@ -3722,7 +3934,8 @@
           "de": "Karte",
           "fr": "Carte",
           "zh-Hans": "地图",
-          "zh-Hant": "地圖"
+          "zh-Hant": "地圖",
+          "ar": "الخريطة"
         }
       },
       "world.distance": {
@@ -3739,7 +3952,8 @@
           "de": "Zurückgelegte Strecke",
           "fr": "Distance parcourue",
           "zh-Hans": "累计里程",
-          "zh-Hant": "累計里程"
+          "zh-Hant": "累計里程",
+          "ar": "المسافة المقطوعة"
         }
       },
       "world.my_village": {
@@ -3756,7 +3970,8 @@
           "de": "Mein Dorf",
           "fr": "Mon village",
           "zh-Hans": "我的村庄",
-          "zh-Hant": "我的村莊"
+          "zh-Hant": "我的村莊",
+          "ar": "قريتي"
         }
       },
       "world.stars": {
@@ -3773,7 +3988,8 @@
           "de": "Verdiente Sterne",
           "fr": "Étoiles gagnées",
           "zh-Hans": "已获星星",
-          "zh-Hant": "已獲星星"
+          "zh-Hant": "已獲星星",
+          "ar": "النجوم المكتسبة"
         }
       },
       "world.back_to_shelter": {
@@ -3790,7 +4006,8 @@
           "de": "Zurück zum Unterschlupf",
           "fr": "Retour à l’abri",
           "zh-Hans": "返回庇护所",
-          "zh-Hant": "返回庇護所"
+          "zh-Hant": "返回庇護所",
+          "ar": "العودة إلى المأوى"
         }
       },
       "world.new_world": {
@@ -3807,7 +4024,8 @@
           "de": "Eine neue Welt",
           "fr": "Un nouveau monde",
           "zh-Hans": "新世界",
-          "zh-Hant": "新世界"
+          "zh-Hant": "新世界",
+          "ar": "عالم جديد"
         }
       },
       "world.progress_error": {
@@ -3824,7 +4042,8 @@
           "de": "Fortschritt nicht verfügbar. Öffne die Karte erneut.",
           "fr": "Progression indisponible. Rouvre la carte.",
           "zh-Hans": "无法读取进度，请重新打开地图。",
-          "zh-Hant": "無法讀取進度，請重新打開地圖。"
+          "zh-Hant": "無法讀取進度，請重新打開地圖。",
+          "ar": "التقدم غير متاح. أعد فتح الخريطة."
         }
       },
       "raid.change_target": {
@@ -3841,7 +4060,8 @@
           "de": "Ziel wechseln",
           "fr": "Changer de cible",
           "zh-Hans": "更换目标",
-          "zh-Hant": "更換目標"
+          "zh-Hant": "更換目標",
+          "ar": "غيّر الهدف"
         }
       },
       "raid.current_target": {
@@ -3858,7 +4078,8 @@
           "de": "Aktuelles Ziel",
           "fr": "Cible actuelle",
           "zh-Hans": "当前目标",
-          "zh-Hant": "當前目標"
+          "zh-Hant": "當前目標",
+          "ar": "الهدف الحالي"
         }
       },
       "raid.friends_targets": {
@@ -3875,7 +4096,8 @@
           "de": "Hier erscheinen Freunde als Ziele.",
           "fr": "Tes amis apparaîtront ici comme cibles.",
           "zh-Hans": "好友目标将在这里显示。",
-          "zh-Hant": "好友目標將在這裡顯示。"
+          "zh-Hant": "好友目標將在這裡顯示。",
+          "ar": "ستظهر أهداف الأصدقاء هنا."
         }
       },
       "raid.loot": {
@@ -3892,7 +4114,8 @@
           "de": "Beute!",
           "fr": "Butin !",
           "zh-Hans": "抢战利品！",
-          "zh-Hant": "搶戰利品！"
+          "zh-Hant": "搶戰利品！",
+          "ar": "غنائم!"
         }
       },
       "raid.revenge": {
@@ -3909,7 +4132,8 @@
           "de": "Rache",
           "fr": "Revanche",
           "zh-Hans": "复仇",
-          "zh-Hant": "復仇"
+          "zh-Hant": "復仇",
+          "ar": "انتقام"
         }
       },
       "ranking.rank": {
@@ -3926,7 +4150,8 @@
           "de": "Rang",
           "fr": "Rang",
           "zh-Hans": "名次",
-          "zh-Hant": "名次"
+          "zh-Hant": "名次",
+          "ar": "المرتبة"
         }
       },
       "ranking.your_rank": {
@@ -3943,7 +4168,8 @@
           "de": "Dein Rang",
           "fr": "Ton rang",
           "zh-Hans": "你的名次",
-          "zh-Hant": "你的名次"
+          "zh-Hant": "你的名次",
+          "ar": "مرتبتك"
         }
       },
       "ranking.weekly_distance": {
@@ -3960,7 +4186,8 @@
           "de": "Wochenstrecke",
           "fr": "Distance hebdomadaire",
           "zh-Hans": "本周里程",
-          "zh-Hant": "本周里程"
+          "zh-Hant": "本周里程",
+          "ar": "المسافة الأسبوعية"
         }
       },
       "collection.complete": {
@@ -3977,7 +4204,8 @@
           "de": "Sammlung komplett!",
           "fr": "Collection complète !",
           "zh-Hans": "收藏完成！",
-          "zh-Hant": "收藏完成！"
+          "zh-Hant": "收藏完成！",
+          "ar": "أكملت المجموعة!"
         }
       },
       "collection.bronze": {
@@ -3994,7 +4222,8 @@
           "de": "Bronzesammlung",
           "fr": "Collection bronze",
           "zh-Hans": "青铜收藏",
-          "zh-Hant": "青銅收藏"
+          "zh-Hant": "青銅收藏",
+          "ar": "المجموعة البرونزية"
         }
       },
       "collection.levels": {
@@ -4011,7 +4240,8 @@
           "de": "Schließe Level ab und sammle Belohnungen!",
           "fr": "Termine des niveaux pour gagner des récompenses !",
           "zh-Hans": "完成关卡即可获得奖励！",
-          "zh-Hant": "完成關卡即可獲得獎勵！"
+          "zh-Hant": "完成關卡即可獲得獎勵！",
+          "ar": "أكمل المستويات لتحصل على مكافآت!"
         }
       },
       "settings.master_volume": {
@@ -4028,7 +4258,8 @@
           "de": "Gesamtlautstärke",
           "fr": "Volume général",
           "zh-Hans": "总音量",
-          "zh-Hant": "總音量"
+          "zh-Hant": "總音量",
+          "ar": "مستوى الصوت العام"
         }
       },
       "settings.sfx_volume": {
@@ -4045,7 +4276,8 @@
           "de": "Effektlautstärke",
           "fr": "Volume des effets",
           "zh-Hans": "音效音量",
-          "zh-Hant": "音效音量"
+          "zh-Hant": "音效音量",
+          "ar": "صوت المؤثرات"
         }
       },
       "settings.music_volume": {
@@ -4062,7 +4294,8 @@
           "de": "Musiklautstärke",
           "fr": "Volume de la musique",
           "zh-Hans": "音乐音量",
-          "zh-Hant": "音樂音量"
+          "zh-Hant": "音樂音量",
+          "ar": "صوت الموسيقى"
         }
       },
       "common.get": {
@@ -4079,7 +4312,8 @@
           "de": "Holen",
           "fr": "Obtenir",
           "zh-Hans": "领取",
-          "zh-Hant": "領取"
+          "zh-Hant": "領取",
+          "ar": "خذ"
         }
       },
       "item.diamond": {
@@ -4096,7 +4330,8 @@
           "de": "Diamant",
           "fr": "Diamant",
           "zh-Hans": "钻石",
-          "zh-Hant": "鑽石"
+          "zh-Hant": "鑽石",
+          "ar": "ألماس"
         }
       },
       "feature.costume": {
@@ -4113,7 +4348,8 @@
           "de": "Kostüm",
           "fr": "Costume",
           "zh-Hans": "装扮",
-          "zh-Hant": "裝扮"
+          "zh-Hant": "裝扮",
+          "ar": "زي"
         }
       },
       "feature.caravan": {
@@ -4130,7 +4366,8 @@
           "de": "Karawane",
           "fr": "Caravane",
           "zh-Hans": "商队",
-          "zh-Hant": "商隊"
+          "zh-Hant": "商隊",
+          "ar": "القافلة"
         }
       },
       "shop.unavailable": {
@@ -4147,7 +4384,8 @@
           "de": "Nicht verfügbar",
           "fr": "Indisponible",
           "zh-Hans": "暂不可用",
-          "zh-Hant": "暫時無法使用"
+          "zh-Hant": "暫時無法使用",
+          "ar": "غير متاح"
         }
       },
       "shop.extra": {
@@ -4164,7 +4402,8 @@
           "de": "+{percent}% EXTRA",
           "fr": "+{percent} % EN PLUS",
           "zh-Hans": "额外 +{percent}%",
-          "zh-Hant": "額外 +{percent}%"
+          "zh-Hant": "額外 +{percent}%",
+          "ar": "+{percent}% إضافية"
         }
       },
       "shop.energy": {
@@ -4181,7 +4420,8 @@
           "de": "Energiepakete",
           "fr": "Packs d’énergie",
           "zh-Hans": "体力包",
-          "zh-Hant": "體力包"
+          "zh-Hant": "體力包",
+          "ar": "حزم الطاقة"
         }
       },
       "shop.points": {
@@ -4198,7 +4438,8 @@
           "de": "Yalla-Punktepakete",
           "fr": "Packs de Points Yalla",
           "zh-Hans": "Yalla 点数包",
-          "zh-Hant": "Yalla 點數包"
+          "zh-Hant": "Yalla 點數包",
+          "ar": "حزم نقاط Yalla"
         }
       },
       "raid.stage": {
@@ -4215,7 +4456,8 @@
           "de": "{building} · Stufe {level}",
           "fr": "{building} · Niveau {level}",
           "zh-Hans": "{building} · 第 {level} 阶",
-          "zh-Hant": "{building} · 第 {level} 階"
+          "zh-Hant": "{building} · 第 {level} 階",
+          "ar": "{building} · المرحلة {level}"
         }
       },
       "raid.stage_max": {
@@ -4232,7 +4474,8 @@
           "de": "{building} · Stufe {level} · MAX.",
           "fr": "{building} · Niveau {level} · MAX.",
           "zh-Hans": "{building} · 第 {level} 阶 · 满级",
-          "zh-Hant": "{building} · 第 {level} 階 · 滿級"
+          "zh-Hant": "{building} · 第 {level} 階 · 滿級",
+          "ar": "{building} · المرحلة {level} · الحد الأقصى"
         }
       },
       "raid.finding": {
@@ -4249,7 +4492,8 @@
           "de": "Neues Angriffsziel wird gesucht …",
           "fr": "Recherche d’une nouvelle cible…",
           "zh-Hans": "正在寻找新的攻击目标…",
-          "zh-Hant": "正在尋找新的攻擊目標…"
+          "zh-Hant": "正在尋找新的攻擊目標…",
+          "ar": "جارٍ البحث عن هدف جديد…"
         }
       },
       "raid.target_error": {
@@ -4266,7 +4510,8 @@
           "de": "Kein Ziel gefunden. Versuche es erneut.",
           "fr": "Aucune cible trouvée. Réessaie.",
           "zh-Hans": "找不到目标，请重试。",
-          "zh-Hant": "找不到目標，請重試。"
+          "zh-Hant": "找不到目標，請重試。",
+          "ar": "لم نجد هدفًا. حاول مجددًا."
         }
       },
       "raid.attacking": {
@@ -4283,7 +4528,8 @@
           "de": "Angriff läuft …",
           "fr": "Attaque…",
           "zh-Hans": "攻击中…",
-          "zh-Hant": "攻擊中…"
+          "zh-Hant": "攻擊中…",
+          "ar": "جارٍ الهجوم…"
         }
       },
       "raid.random_target": {
@@ -4300,7 +4546,8 @@
           "de": "Zufallsziel",
           "fr": "Cible aléatoire",
           "zh-Hans": "随机目标",
-          "zh-Hant": "隨機目標"
+          "zh-Hant": "隨機目標",
+          "ar": "هدف عشوائي"
         }
       },
       "item.costume_point": {
@@ -4317,7 +4564,8 @@
           "de": "Kostümpunkte",
           "fr": "Points de costume",
           "zh-Hans": "装扮点数",
-          "zh-Hant": "裝扮點數"
+          "zh-Hant": "裝扮點數",
+          "ar": "نقطة زي"
         }
       },
       "feature.bingo": {
@@ -4334,7 +4582,8 @@
           "de": "Bingo",
           "fr": "Bingo",
           "zh-Hans": "宾果",
-          "zh-Hant": "賓果"
+          "zh-Hant": "賓果",
+          "ar": "بينغو"
         }
       },
       "feature.journey": {
@@ -4351,7 +4600,8 @@
           "de": "Reise",
           "fr": "Voyage",
           "zh-Hans": "旅途",
-          "zh-Hant": "旅途"
+          "zh-Hant": "旅途",
+          "ar": "الرحلة"
         }
       },
       "common.share": {
@@ -4368,7 +4618,8 @@
           "de": "Teilen",
           "fr": "Partager",
           "zh-Hans": "分享",
-          "zh-Hant": "分享"
+          "zh-Hant": "分享",
+          "ar": "مشاركة"
         }
       },
       "common.paste": {
@@ -4385,7 +4636,8 @@
           "de": "Einfügen",
           "fr": "Coller",
           "zh-Hans": "粘贴",
-          "zh-Hant": "貼上"
+          "zh-Hant": "貼上",
+          "ar": "لصق"
         }
       },
       "common.copy": {
@@ -4402,7 +4654,8 @@
           "de": "Kopieren",
           "fr": "Copier",
           "zh-Hans": "复制",
-          "zh-Hant": "複製"
+          "zh-Hant": "複製",
+          "ar": "نسخ"
         }
       },
       "common.help": {
@@ -4419,7 +4672,8 @@
           "de": "Helfen",
           "fr": "Aider",
           "zh-Hans": "帮忙",
-          "zh-Hant": "幫忙"
+          "zh-Hant": "幫忙",
+          "ar": "مساعدة"
         }
       },
       "common.accept": {
@@ -4436,7 +4690,8 @@
           "de": "Annehmen",
           "fr": "Accepter",
           "zh-Hans": "接受",
-          "zh-Hant": "接受"
+          "zh-Hant": "接受",
+          "ar": "قبول"
         }
       },
       "common.decline": {
@@ -4453,7 +4708,8 @@
           "de": "Ablehnen",
           "fr": "Refuser",
           "zh-Hans": "拒绝",
-          "zh-Hant": "拒絕"
+          "zh-Hant": "拒絕",
+          "ar": "رفض"
         }
       },
       "common.equip": {
@@ -4470,7 +4726,8 @@
           "de": "Anlegen",
           "fr": "Équiper",
           "zh-Hans": "穿戴",
-          "zh-Hant": "穿戴"
+          "zh-Hant": "穿戴",
+          "ar": "ارتداء"
         }
       },
       "common.equipped": {
@@ -4487,7 +4744,8 @@
           "de": "Angelegt",
           "fr": "Équipé",
           "zh-Hans": "已穿戴",
-          "zh-Hant": "已穿戴"
+          "zh-Hant": "已穿戴",
+          "ar": "مُرتدى"
         }
       },
       "common.remove": {
@@ -4504,7 +4762,8 @@
           "de": "Entfernen",
           "fr": "Retirer",
           "zh-Hans": "移除",
-          "zh-Hant": "移除"
+          "zh-Hant": "移除",
+          "ar": "إزالة"
         }
       },
       "friend.send_this": {
@@ -4521,7 +4780,8 @@
           "de": "Geschenk senden?",
           "fr": "Envoyer ce cadeau ?",
           "zh-Hans": "要送出这份礼物吗？",
-          "zh-Hant": "要送出這份禮物嗎？"
+          "zh-Hant": "要送出這份禮物嗎？",
+          "ar": "هل ترسل هذه الهدية؟"
         }
       },
       "friend.gift_final": {
@@ -4538,7 +4798,8 @@
           "de": "Dieses Geschenk kann nicht zurückgegeben werden.",
           "fr": "Ce cadeau ne peut pas être retourné.",
           "zh-Hans": "礼物送出后无法退回。",
-          "zh-Hant": "禮物送出後無法退回。"
+          "zh-Hant": "禮物送出後無法退回。",
+          "ar": "لا يمكن استرجاع هذه الهدية."
         }
       },
       "friend.costume_gifts": {
@@ -4555,7 +4816,8 @@
           "de": "Kostümgeschenke",
           "fr": "Cadeaux costumes",
           "zh-Hans": "装扮礼物",
-          "zh-Hant": "裝扮禮物"
+          "zh-Hant": "裝扮禮物",
+          "ar": "هدايا الأزياء"
         }
       },
       "camel.yalla": {
@@ -4572,7 +4834,8 @@
           "de": "Los geht’s!",
           "fr": "Allez !",
           "zh-Hans": "走吧！",
-          "zh-Hant": "走吧！"
+          "zh-Hant": "走吧！",
+          "ar": "يلا!"
         }
       },
       "camel.habibi": {
@@ -4589,7 +4852,8 @@
           "de": "Kumpel!",
           "fr": "Mon ami !",
           "zh-Hans": "老友！",
-          "zh-Hant": "老友！"
+          "zh-Hant": "老友！",
+          "ar": "حبيبي!"
         }
       },
       "camel.greeting": {
@@ -4606,7 +4870,8 @@
           "de": "{yalla}\n<color=#A31308>{habibi}</color>",
           "fr": "{yalla}\n<color=#A31308>{habibi}</color>",
           "zh-Hans": "{yalla}\n<color=#A31308>{habibi}</color>",
-          "zh-Hant": "{yalla}\n<color=#A31308>{habibi}</color>"
+          "zh-Hant": "{yalla}\n<color=#A31308>{habibi}</color>",
+          "ar": "{yalla}\n<color=#A31308>{habibi}</color>"
         }
       },
       "camel.pick_color": {
@@ -4623,7 +4888,8 @@
           "de": "Wähle\n<color=#A31308>eine Farbe!</color>",
           "fr": "Choisis\n<color=#A31308>une couleur !</color>",
           "zh-Hans": "选个\n<color=#A31308>颜色吧！</color>",
-          "zh-Hant": "選個\n<color=#A31308>顏色吧！</color>"
+          "zh-Hant": "選個\n<color=#A31308>顏色吧！</color>",
+          "ar": "اختر\n<color=#A31308>لونًا!</color>"
         }
       },
       "camel.oops": {
@@ -4640,7 +4906,8 @@
           "de": "<color=#82150D>Ups!</color>",
           "fr": "<color=#82150D>Oups !</color>",
           "zh-Hans": "<color=#82150D>哎呀！</color>",
-          "zh-Hant": "<color=#82150D>哎呀！</color>"
+          "zh-Hant": "<color=#82150D>哎呀！</color>",
+          "ar": "<color=#82150D>أوه!</color>"
         }
       },
       "camel.yay": {
@@ -4657,7 +4924,8 @@
           "de": "<size=138%><b><color=#FFD46A>JUHU!</color></b></size>",
           "fr": "<size=138%><b><color=#FFD46A>OUAIS !</color></b></size>",
           "zh-Hans": "<size=138%><b><color=#FFD46A>太棒了！</color></b></size>",
-          "zh-Hant": "<size=138%><b><color=#FFD46A>太棒了！</color></b></size>"
+          "zh-Hant": "<size=138%><b><color=#FFD46A>太棒了！</color></b></size>",
+          "ar": "<size=138%><b><color=#FFD46A>رائع!</color></b></size>"
         }
       },
       "reward.save_error": {
@@ -4674,7 +4942,8 @@
           "de": "Belohnung konnte nicht gespeichert werden. Versuche es erneut.",
           "fr": "Impossible d’enregistrer la récompense. Réessaie.",
           "zh-Hans": "无法保存奖励，请重试。",
-          "zh-Hant": "無法保存獎勵，請重試。"
+          "zh-Hant": "無法保存獎勵，請重試。",
+          "ar": "تعذر حفظ المكافأة. أعد المحاولة."
         }
       },
       "common.confirming": {
@@ -4691,7 +4960,8 @@
           "de": "Wird bestätigt …",
           "fr": "Confirmation…",
           "zh-Hans": "确认中…",
-          "zh-Hant": "確認中…"
+          "zh-Hant": "確認中…",
+          "ar": "جارٍ التأكيد…"
         }
       },
       "common.confirm_error": {
@@ -4708,7 +4978,8 @@
           "de": "Bestätigung fehlgeschlagen",
           "fr": "Confirmation impossible",
           "zh-Hans": "无法确认",
-          "zh-Hant": "無法確認"
+          "zh-Hant": "無法確認",
+          "ar": "تعذر التأكيد"
         }
       },
       "common.tap_retry": {
@@ -4725,7 +4996,8 @@
           "de": "Tippe auf {action}, um es erneut zu versuchen",
           "fr": "Touche {action} pour réessayer",
           "zh-Hans": "点击{action}重试",
-          "zh-Hant": "點擊{action}重試"
+          "zh-Hant": "點擊{action}重試",
+          "ar": "اضغط على {action} لإعادة المحاولة"
         }
       },
       "common.close_error": {
@@ -4742,7 +5014,8 @@
           "de": "Schließen fehlgeschlagen. Versuche es erneut.",
           "fr": "Impossible de fermer. Réessaie.",
           "zh-Hans": "无法关闭，请重试。",
-          "zh-Hant": "無法關閉，請重試。"
+          "zh-Hant": "無法關閉，請重試。",
+          "ar": "تعذر الإغلاق. أعد المحاولة."
         }
       },
       "common.processing": {
@@ -4759,7 +5032,8 @@
           "de": "Wird verarbeitet …",
           "fr": "Traitement…",
           "zh-Hans": "处理中…",
-          "zh-Hant": "處理中…"
+          "zh-Hant": "處理中…",
+          "ar": "جارٍ المعالجة…"
         }
       },
       "energy.pack_limit": {
@@ -4776,7 +5050,8 @@
           "de": "Ein weiteres Energiepaket passt nicht mehr.",
           "fr": "Pas assez de place pour un autre pack d’énergie.",
           "zh-Hans": "当前体力无法再加入一包体力。",
-          "zh-Hant": "當前體力無法再加入一包體力。"
+          "zh-Hant": "當前體力無法再加入一包體力。",
+          "ar": "لا تتسع طاقتك لحزمة أخرى."
         }
       },
       "energy.not_enough": {
@@ -4793,7 +5068,8 @@
           "de": "Nicht genug Energie.",
           "fr": "Tu manques d’énergie.",
           "zh-Hans": "体力不足。",
-          "zh-Hant": "體力不足。"
+          "zh-Hant": "體力不足。",
+          "ar": "الطاقة غير كافية."
         }
       },
       "energy.refill": {
@@ -4810,7 +5086,8 @@
           "de": "Energie auffüllen",
           "fr": "Recharger l’énergie",
           "zh-Hans": "补充体力",
-          "zh-Hant": "補充體力"
+          "zh-Hant": "補充體力",
+          "ar": "اشحن الطاقة"
         }
       },
       "energy.diamond_cost": {
@@ -4827,7 +5104,8 @@
           "de": "Diamanten: {amount}",
           "fr": "Diamants : {amount}",
           "zh-Hans": "{amount} 颗钻石",
-          "zh-Hant": "{amount} 顆鑽石"
+          "zh-Hant": "{amount} 顆鑽石",
+          "ar": "{amount} ألماس"
         }
       },
       "shop.not_enough_diamonds": {
@@ -4844,7 +5122,8 @@
           "de": "Nicht genug Diamanten.",
           "fr": "Tu manques de diamants.",
           "zh-Hans": "钻石不足。",
-          "zh-Hant": "鑽石不足。"
+          "zh-Hant": "鑽石不足。",
+          "ar": "الألماس غير كافٍ."
         }
       },
       "shop.loading_products": {
@@ -4861,7 +5140,8 @@
           "de": "Angebote werden geladen …",
           "fr": "Chargement des offres…",
           "zh-Hans": "正在加载商品…",
-          "zh-Hant": "正在載入商品…"
+          "zh-Hant": "正在載入商品…",
+          "ar": "جارٍ تحميل المنتجات…"
         }
       },
       "shop.load_error": {
@@ -4878,7 +5158,8 @@
           "de": "Angebote konnten nicht geladen werden. Öffne den Shop erneut.",
           "fr": "Impossible de charger les offres. Rouvre la boutique.",
           "zh-Hans": "无法加载商品，请重新打开商店。",
-          "zh-Hant": "無法載入商品，請重新打開商店。"
+          "zh-Hant": "無法載入商品，請重新打開商店。",
+          "ar": "تعذر تحميل المنتجات. أعد فتح المتجر."
         }
       },
       "shop.waiting_purchase": {
@@ -4895,7 +5176,8 @@
           "de": "Kaufergebnis wird abgewartet …",
           "fr": "En attente du résultat de l’achat…",
           "zh-Hans": "等待购买结果…",
-          "zh-Hant": "等待購買結果…"
+          "zh-Hant": "等待購買結果…",
+          "ar": "بانتظار نتيجة الشراء…"
         }
       },
       "shop.purchase_failed": {
@@ -4912,7 +5194,8 @@
           "de": "Kauf fehlgeschlagen. Versuche es erneut.",
           "fr": "L’achat a échoué. Réessaie.",
           "zh-Hans": "购买失败，请重试。",
-          "zh-Hant": "購買失敗，請重試。"
+          "zh-Hant": "購買失敗，請重試。",
+          "ar": "فشل الشراء. حاول مجددًا."
         }
       },
       "friends.gifts_unavailable": {
@@ -4929,7 +5212,8 @@
           "de": "Geschenke sind nicht verfügbar. Versuche es erneut.",
           "fr": "Cadeaux indisponibles. Réessaie.",
           "zh-Hans": "礼物暂不可用，请重试。",
-          "zh-Hant": "禮物暫時無法使用，請重試。"
+          "zh-Hant": "禮物暫時無法使用，請重試。",
+          "ar": "الهدايا غير متاحة. حاول مجددًا."
         }
       },
       "friends.open_gifts_error": {
@@ -4946,7 +5230,8 @@
           "de": "Geschenke konnten nicht geöffnet werden. Versuche es erneut.",
           "fr": "Impossible d’ouvrir les cadeaux. Réessaie.",
           "zh-Hans": "无法打开礼物，请重试。",
-          "zh-Hant": "無法打開禮物，請重試。"
+          "zh-Hant": "無法打開禮物，請重試。",
+          "ar": "تعذر فتح الهدايا. حاول مجددًا."
         }
       },
       "friends.invalid_clipboard": {
@@ -4963,7 +5248,8 @@
           "de": "In der Zwischenablage ist kein Freundescode.",
           "fr": "Le presse-papiers ne contient aucun code ami.",
           "zh-Hans": "剪贴板中没有好友代码。",
-          "zh-Hant": "剪貼簿中沒有好友代碼。"
+          "zh-Hant": "剪貼簿中沒有好友代碼。",
+          "ar": "لا يوجد رمز صديق في الحافظة."
         }
       },
       "friends.enter_code": {
@@ -4980,7 +5266,8 @@
           "de": "Gib einen Code wie {example} ein.",
           "fr": "Saisis un code comme {example}.",
           "zh-Hans": "输入类似 {example} 的代码。",
-          "zh-Hant": "輸入類似 {example} 的代碼。"
+          "zh-Hant": "輸入類似 {example} 的代碼。",
+          "ar": "أدخل رمزًا مثل {example}."
         }
       },
       "friends.empty": {
@@ -4997,7 +5284,8 @@
           "de": "Noch keine Freunde",
           "fr": "Aucun ami pour l’instant",
           "zh-Hans": "暂无好友",
-          "zh-Hant": "暫無好友"
+          "zh-Hant": "暫無好友",
+          "ar": "لا أصدقاء بعد"
         }
       },
       "friends.invite_loading": {
@@ -5014,7 +5302,8 @@
           "de": "Einladung wird geladen …",
           "fr": "Chargement de l’invitation…",
           "zh-Hans": "正在加载邀请…",
-          "zh-Hant": "正在載入邀請…"
+          "zh-Hant": "正在載入邀請…",
+          "ar": "جارٍ تحميل الدعوة…"
         }
       },
       "friends.qr_error": {
@@ -5031,7 +5320,8 @@
           "de": "QR-Code nicht verfügbar",
           "fr": "Code QR indisponible",
           "zh-Hans": "二维码不可用",
-          "zh-Hant": "QR 碼無法使用"
+          "zh-Hant": "QR 碼無法使用",
+          "ar": "رمز QR غير متاح"
         }
       },
       "costume.update_error": {
@@ -5048,7 +5338,8 @@
           "de": "Kostüm konnte nicht geändert werden. Versuche es erneut.",
           "fr": "Impossible de changer de costume. Réessaie.",
           "zh-Hans": "无法更新装扮，请重试。",
-          "zh-Hant": "無法更新裝扮，請重試。"
+          "zh-Hant": "無法更新裝扮，請重試。",
+          "ar": "تعذر تحديث الزي. حاول مجددًا."
         }
       },
       "jackpot.spin_error": {
@@ -5065,7 +5356,8 @@
           "de": "Dreh konnte nicht gespeichert werden. Versuche es erneut.",
           "fr": "Impossible d’enregistrer le tour. Réessaie.",
           "zh-Hans": "无法保存转盘结果，请重试。",
-          "zh-Hant": "無法保存轉盤結果，請重試。"
+          "zh-Hant": "無法保存轉盤結果，請重試。",
+          "ar": "تعذر حفظ نتيجة العجلة. حاول مجددًا."
         }
       },
       "jackpot.saved_retry": {
@@ -5082,7 +5374,8 @@
           "de": "Belohnung gespeichert. Tippe auf Drehen, um es erneut zu versuchen.",
           "fr": "Récompense enregistrée. Touche Tourner pour réessayer.",
           "zh-Hans": "奖励已保存。点击转动重试。",
-          "zh-Hant": "獎勵已保存。點擊轉動重試。"
+          "zh-Hant": "獎勵已保存。點擊轉動重試。",
+          "ar": "حُفظت المكافأة. اضغط على العجلة لإعادة المحاولة."
         }
       },
       "shelter.repair_result_error": {
@@ -5099,7 +5392,8 @@
           "de": "Reparaturergebnis nicht verfügbar. Tippe zum Wiederholen.",
           "fr": "Résultat de la réparation indisponible. Touche pour réessayer.",
           "zh-Hans": "无法读取修理结果，点击重试。",
-          "zh-Hant": "無法讀取修繕結果，點擊重試。"
+          "zh-Hant": "無法讀取修繕結果，點擊重試。",
+          "ar": "تعذر قراءة نتيجة الإصلاح. اضغط للمحاولة."
         }
       },
       "shelter.help_result_error": {
@@ -5116,7 +5410,8 @@
           "de": "Ergebnis nicht verfügbar. Tippe auf Helfen, um es erneut zu versuchen.",
           "fr": "Résultat indisponible. Touche Aider pour réessayer.",
           "zh-Hans": "无法显示结果，点击帮忙重试。",
-          "zh-Hant": "無法顯示結果，點擊幫忙重試。"
+          "zh-Hant": "無法顯示結果，點擊幫忙重試。",
+          "ar": "تعذر عرض النتيجة. اضغط على مساعدة للمحاولة."
         }
       },
       "world.distance_left": {
@@ -5133,7 +5428,8 @@
           "de": "Noch {distance} m",
           "fr": "Encore {distance} m",
           "zh-Hans": "还剩 {distance} 米",
-          "zh-Hant": "還剩 {distance} 公尺"
+          "zh-Hant": "還剩 {distance} 公尺",
+          "ar": "متبقي {distance} m"
         }
       },
       "world.distance_value": {
@@ -5150,7 +5446,8 @@
           "de": "Strecke: {distance}",
           "fr": "Distance : {distance}",
           "zh-Hans": "距离：{distance}",
-          "zh-Hant": "距離：{distance}"
+          "zh-Hant": "距離：{distance}",
+          "ar": "المسافة: {distance}"
         }
       },
       "world.unavailable": {
@@ -5167,7 +5464,8 @@
           "de": "Welt nicht verfügbar",
           "fr": "Monde indisponible",
           "zh-Hans": "世界暂不可用",
-          "zh-Hant": "世界暫時無法使用"
+          "zh-Hant": "世界暫時無法使用",
+          "ar": "العالم غير متاح"
         }
       },
       "drop.entry_error": {
@@ -5184,7 +5482,8 @@
           "de": "Eintritt nicht gespeichert. Die Runde wurde nicht gestartet.",
           "fr": "Entrée non enregistrée. La partie n’a pas commencé.",
           "zh-Hans": "无法保存入场记录，本局尚未开始。",
-          "zh-Hant": "無法保存入場記錄，本局尚未開始。"
+          "zh-Hant": "無法保存入場記錄，本局尚未開始。",
+          "ar": "تعذر حفظ الدخول. لم تبدأ الجلسة."
         }
       },
       "drop.unavailable": {
@@ -5201,7 +5500,8 @@
           "de": "Spiel nicht verfügbar.",
           "fr": "Jeu indisponible.",
           "zh-Hans": "游戏暂不可用。",
-          "zh-Hant": "游戲暫時無法使用。"
+          "zh-Hant": "游戲暫時無法使用。",
+          "ar": "اللعبة غير متاحة."
         }
       },
       "friends.request_sent": {
@@ -5218,7 +5518,8 @@
           "de": "Freundschaftsanfrage gesendet",
           "fr": "Demande d’ami envoyée",
           "zh-Hans": "好友申请已发送",
-          "zh-Hant": "好友申請已發送"
+          "zh-Hant": "好友申請已發送",
+          "ar": "أُرسل طلب الصداقة"
         }
       },
       "friends.already": {
@@ -5235,7 +5536,8 @@
           "de": "Ihr seid bereits befreundet",
           "fr": "Vous êtes déjà amis",
           "zh-Hans": "已是好友",
-          "zh-Hant": "已是好友"
+          "zh-Hant": "已是好友",
+          "ar": "أنتما صديقان بالفعل"
         }
       },
       "friends.request_closed": {
@@ -5252,7 +5554,8 @@
           "de": "Anfrage ist nicht mehr offen",
           "fr": "La demande n’est plus en attente",
           "zh-Hans": "好友申请已处理",
-          "zh-Hant": "好友申請已處理"
+          "zh-Hant": "好友申請已處理",
+          "ar": "الطلب لم يعد معلقًا"
         }
       },
       "friends.request_pending": {
@@ -5269,7 +5572,8 @@
           "de": "Anfrage offen",
           "fr": "Demande en attente",
           "zh-Hans": "申请待处理",
-          "zh-Hant": "申請待處理"
+          "zh-Hant": "申請待處理",
+          "ar": "الطلب قيد الانتظار"
         }
       },
       "friends.request_duplicate": {
@@ -5286,7 +5590,8 @@
           "de": "Anfrage ist bereits offen",
           "fr": "Une demande est déjà en attente",
           "zh-Hans": "已有待处理的申请",
-          "zh-Hant": "已有待處理的申請"
+          "zh-Hant": "已有待處理的申請",
+          "ar": "الطلب قيد الانتظار بالفعل"
         }
       },
       "friends.your_code": {
@@ -5303,7 +5608,8 @@
           "de": "Dein Freundescode",
           "fr": "Ton code ami",
           "zh-Hans": "你的好友代码",
-          "zh-Hant": "你的好友代碼"
+          "zh-Hant": "你的好友代碼",
+          "ar": "رمز الصداقة الخاص بك"
         }
       },
       "friends.found": {
@@ -5320,7 +5626,8 @@
           "de": "Freundescode gefunden",
           "fr": "Code ami trouvé",
           "zh-Hans": "已找到好友代码",
-          "zh-Hant": "已找到好友代碼"
+          "zh-Hant": "已找到好友代碼",
+          "ar": "عثرنا على رمز الصديق"
         }
       },
       "friends.not_found": {
@@ -5337,7 +5644,8 @@
           "de": "Freundescode nicht gefunden",
           "fr": "Code ami introuvable",
           "zh-Hans": "找不到好友代码",
-          "zh-Hant": "找不到好友代碼"
+          "zh-Hant": "找不到好友代碼",
+          "ar": "لم نجد رمز الصديق"
         }
       },
       "friends.check_code": {
@@ -5354,7 +5662,8 @@
           "de": "Prüfe den Freundescode",
           "fr": "Vérifie le code ami",
           "zh-Hans": "请检查好友代码",
-          "zh-Hant": "請檢查好友代碼"
+          "zh-Hant": "請檢查好友代碼",
+          "ar": "تحقق من رمز الصديق"
         }
       },
       "friends.player_not_found": {
@@ -5371,7 +5680,8 @@
           "de": "Spieler nicht gefunden.",
           "fr": "Joueur introuvable.",
           "zh-Hans": "找不到玩家。",
-          "zh-Hant": "找不到玩家。"
+          "zh-Hant": "找不到玩家。",
+          "ar": "لم نجد اللاعب."
         }
       },
       "friends.gift_duplicate": {
@@ -5388,7 +5698,8 @@
           "de": "Zum Verschenken brauchst du ein Duplikat.",
           "fr": "Il te faut un objet en double pour l’offrir.",
           "zh-Hans": "需要有重复的装扮才能赠送。",
-          "zh-Hant": "需要有重復的裝扮才能贈送。"
+          "zh-Hant": "需要有重復的裝扮才能贈送。",
+          "ar": "تحتاج إلى نسخة مكررة لإرسال الهدية."
         }
       },
       "friends.gift_self": {
@@ -5405,7 +5716,8 @@
           "de": "Du kannst dir selbst kein Geschenk senden.",
           "fr": "Tu ne peux pas t’envoyer un cadeau.",
           "zh-Hans": "不能给自己送礼物。",
-          "zh-Hant": "不能給自己送禮物。"
+          "zh-Hant": "不能給自己送禮物。",
+          "ar": "لا يمكنك إرسال هدية لنفسك."
         }
       },
       "friends.gift_retry_original": {
@@ -5422,7 +5734,8 @@
           "de": "Versuche zuerst, das ursprüngliche Geschenk erneut zu senden.",
           "fr": "Réessaie d’envoyer le premier cadeau.",
           "zh-Hans": "请先重试原来的赠礼操作。",
-          "zh-Hant": "請先重試原來的贈禮操作。"
+          "zh-Hant": "請先重試原來的贈禮操作。",
+          "ar": "أعد محاولة إرسال الهدية الأصلية أولًا."
         }
       },
       "friends.gift_confirm_error": {
@@ -5439,7 +5752,8 @@
           "de": "Geschenk konnte nicht bestätigt werden. Versuche es erneut.",
           "fr": "Impossible de confirmer le cadeau. Réessaie.",
           "zh-Hans": "无法确认赠礼，请重试。",
-          "zh-Hant": "無法確認贈禮，請重試。"
+          "zh-Hant": "無法確認贈禮，請重試。",
+          "ar": "تعذر تأكيد الهدية. حاول مجددًا."
         }
       },
       "friends.gift_limit": {
@@ -5456,7 +5770,8 @@
           "de": "Tägliches Geschenklimit erreicht.",
           "fr": "Limite quotidienne de cadeaux atteinte.",
           "zh-Hans": "今日赠礼次数已用完。",
-          "zh-Hant": "今日贈禮次數已用完。"
+          "zh-Hant": "今日贈禮次數已用完。",
+          "ar": "بلغت الحد اليومي للهدايا."
         }
       },
       "friends.gifts_loading": {
@@ -5473,7 +5788,8 @@
           "de": "Geschenke werden geladen …",
           "fr": "Chargement des cadeaux…",
           "zh-Hans": "正在加载礼物…",
-          "zh-Hant": "正在載入禮物…"
+          "zh-Hant": "正在載入禮物…",
+          "ar": "جارٍ تحميل الهدايا…"
         }
       },
       "friends.gifts_history_empty": {
@@ -5490,7 +5806,8 @@
           "de": "Noch kein Geschenkverlauf!",
           "fr": "Aucun historique de cadeaux !",
           "zh-Hans": "暂无赠礼记录！",
-          "zh-Hant": "暫無贈禮記錄！"
+          "zh-Hant": "暫無贈禮記錄！",
+          "ar": "لا سجل للهدايا بعد!"
         }
       },
       "friends.gifts_history_error": {
@@ -5507,7 +5824,8 @@
           "de": "Geschenkverlauf nicht vollständig geladen. Tippe auf Verlauf, um es erneut zu versuchen.",
           "fr": "Impossible de charger tout l’historique. Touche Historique pour réessayer.",
           "zh-Hans": "无法加载完整的赠礼记录，点击记录重试。",
-          "zh-Hant": "無法載入完整的贈禮記錄，點擊記錄重試。"
+          "zh-Hant": "無法載入完整的贈禮記錄，點擊記錄重試。",
+          "ar": "تعذر تحميل السجل كاملًا. اضغط على السجل للمحاولة."
         }
       },
       "friends.gifts_no_duplicates": {
@@ -5524,7 +5842,8 @@
           "de": "Noch keine doppelten Kostüme!",
           "fr": "Aucun costume en double !",
           "zh-Hans": "暂无多余装扮！",
-          "zh-Hant": "暫無多餘裝扮！"
+          "zh-Hant": "暫無多餘裝扮！",
+          "ar": "لا أزياء إضافية بعد!"
         }
       },
       "friends.thanks_expired": {
@@ -5541,7 +5860,8 @@
           "de": "Die Frist zum Bedanken ist abgelaufen.",
           "fr": "Le délai pour remercier a expiré.",
           "zh-Hans": "这份礼物的感谢期限已过。",
-          "zh-Hant": "這份禮物的感謝期限已過。"
+          "zh-Hant": "這份禮物的感謝期限已過。",
+          "ar": "انتهت مهلة شكر المرسل."
         }
       },
       "friends.thanks_error": {
@@ -5558,7 +5878,8 @@
           "de": "Dank für das Geschenk konnte nicht gesendet werden.",
           "fr": "Impossible d’envoyer un remerciement pour ce cadeau.",
           "zh-Hans": "无法发送感谢。",
-          "zh-Hant": "無法發送感謝。"
+          "zh-Hant": "無法發送感謝。",
+          "ar": "تعذر إرسال الشكر."
         }
       },
       "referral.refresh_error": {
@@ -5575,7 +5896,8 @@
           "de": "Belohnungen konnten nicht aktualisiert werden. Neuer Versuch …",
           "fr": "Impossible d’actualiser les récompenses. Nouvelle tentative…",
           "zh-Hans": "无法刷新奖励，正在重试…",
-          "zh-Hant": "無法刷新獎勵，正在重試…"
+          "zh-Hant": "無法刷新獎勵，正在重試…",
+          "ar": "تعذر تحديث المكافآت. جارٍ إعادة المحاولة…"
         }
       },
       "bingo.load_error": {
@@ -5592,7 +5914,8 @@
           "de": "Bingo konnte nicht geladen werden. Tippe zum Wiederholen.",
           "fr": "Impossible de charger le bingo. Touche pour réessayer.",
           "zh-Hans": "无法加载宾果，点击重试。",
-          "zh-Hant": "無法載入賓果，點擊重試。"
+          "zh-Hant": "無法載入賓果，點擊重試。",
+          "ar": "تعذر تحميل بينغو. اضغط للمحاولة."
         }
       },
       "shelter.repair": {
@@ -5609,7 +5932,8 @@
           "de": "Reparieren",
           "fr": "Réparer",
           "zh-Hans": "修理",
-          "zh-Hant": "修繕"
+          "zh-Hant": "修繕",
+          "ar": "إصلاح"
         }
       },
       "shelter.repaired": {
@@ -5626,7 +5950,8 @@
           "de": "Repariert",
           "fr": "Réparés",
           "zh-Hans": "已修好",
-          "zh-Hant": "已修好"
+          "zh-Hant": "已修好",
+          "ar": "تم الإصلاح"
         }
       },
       "shelter.saved": {
@@ -5643,7 +5968,8 @@
           "de": "Gespart",
           "fr": "Économisé",
           "zh-Hans": "已节省",
-          "zh-Hant": "已節省"
+          "zh-Hant": "已節省",
+          "ar": "وفّرت"
         }
       },
       "energy.countdown": {
@@ -5660,7 +5986,8 @@
           "de": "+{amount} Energie in {time}",
           "fr": "+{amount} d’énergie dans {time}",
           "zh-Hans": "{time} 后 +{amount} 体力",
-          "zh-Hant": "{time} 後 +{amount} 體力"
+          "zh-Hant": "{time} 後 +{amount} 體力",
+          "ar": "+{amount} طاقة بعد {time}"
         }
       },
       "friends.send_count": {
@@ -5677,7 +6004,8 @@
           "de": "Senden ({count})",
           "fr": "Envoyer ({count})",
           "zh-Hans": "赠送（{count}）",
-          "zh-Hant": "贈送（{count}）"
+          "zh-Hant": "贈送（{count}）",
+          "ar": "إرسال ({count})"
         }
       },
       "bingo.time_left": {
@@ -5694,7 +6022,8 @@
           "de": "Noch {time}",
           "fr": "Encore {time}",
           "zh-Hans": "剩余 {time}",
-          "zh-Hant": "剩餘 {time}"
+          "zh-Hant": "剩餘 {time}",
+          "ar": "تبقّى {time}"
         }
       },
       "drop.wallet_points": {
@@ -5711,7 +6040,8 @@
           "de": "YALLA-PUNKTE {amount}",
           "fr": "POINTS YALLA {amount}",
           "zh-Hans": "Yalla 点数 {amount}",
-          "zh-Hant": "Yalla 點數 {amount}"
+          "zh-Hant": "Yalla 點數 {amount}",
+          "ar": "نقاط Yalla: {amount}"
         }
       },
       "shop.empty": {
@@ -5728,7 +6058,8 @@
           "de": "Keine Produkte verfügbar.",
           "fr": "Aucun produit disponible.",
           "zh-Hans": "暂无商品。",
-          "zh-Hant": "暫無商品。"
+          "zh-Hant": "暫無商品。",
+          "ar": "لا منتجات متاحة."
         }
       },
       "shop.prices_unavailable": {
@@ -5745,7 +6076,8 @@
           "de": "Preise nicht verfügbar.",
           "fr": "Prix indisponibles.",
           "zh-Hans": "价格暂不可用。",
-          "zh-Hant": "價格暫時無法使用。"
+          "zh-Hant": "價格暫時無法使用。",
+          "ar": "الأسعار غير متاحة."
         }
       },
       "shop.cancelled": {
@@ -5762,7 +6094,8 @@
           "de": "Kauf abgebrochen.",
           "fr": "Achat annulé.",
           "zh-Hans": "已取消购买。",
-          "zh-Hant": "已取消購買。"
+          "zh-Hant": "已取消購買。",
+          "ar": "أُلغي الشراء."
         }
       },
       "shop.success": {
@@ -5779,7 +6112,8 @@
           "de": "Kauf erfolgreich.",
           "fr": "Achat réussi.",
           "zh-Hans": "购买成功。",
-          "zh-Hant": "購買成功。"
+          "zh-Hant": "購買成功。",
+          "ar": "تم الشراء بنجاح."
         }
       },
       "shop.refunded": {
@@ -5796,7 +6130,8 @@
           "de": "Kauf erstattet.",
           "fr": "Achat remboursé.",
           "zh-Hans": "已退款。",
-          "zh-Hant": "已退款。"
+          "zh-Hant": "已退款。",
+          "ar": "استُرد مبلغ الشراء."
         }
       },
       "shelter.help_energy": {
@@ -5813,7 +6148,8 @@
           "de": "Hilf einem Freund und verdiene Energie!",
           "fr": "Aide un ami et gagne de l’énergie !",
           "zh-Hans": "帮助好友，赚取体力！",
-          "zh-Hant": "幫助好友，賺取體力！"
+          "zh-Hant": "幫助好友，賺取體力！",
+          "ar": "ساعد صديقًا واكسب طاقة!"
         }
       },
       "shelter.no_clover": {
@@ -5830,7 +6166,8 @@
           "de": "Kein Klee verfügbar.",
           "fr": "Aucun trèfle disponible.",
           "zh-Hans": "没有可用的四叶草。",
-          "zh-Hant": "沒有可用的四葉草。"
+          "zh-Hant": "沒有可用的四葉草。",
+          "ar": "لا برسيم متاح."
         }
       },
       "shelter.no_repairs": {
@@ -5847,7 +6184,8 @@
           "de": "Nichts zu reparieren.",
           "fr": "Rien à réparer.",
           "zh-Hans": "暂无可修理的设施。",
-          "zh-Hant": "暫無可修繕的設施。"
+          "zh-Hant": "暫無可修繕的設施。",
+          "ar": "لا إصلاحات متاحة."
         }
       },
       "shelter.help_confirm_error": {
@@ -5864,7 +6202,8 @@
           "de": "Hilfe konnte nicht bestätigt werden. Tippe zum Wiederholen.",
           "fr": "Impossible de confirmer l’aide. Touche pour réessayer.",
           "zh-Hans": "无法确认帮助结果，点击重试。",
-          "zh-Hant": "無法確認幫助結果，點擊重試。"
+          "zh-Hant": "無法確認幫助結果，點擊重試。",
+          "ar": "تعذر تأكيد المساعدة. اضغط للمحاولة."
         }
       },
       "reward.ready": {
@@ -5881,7 +6220,8 @@
           "de": "Belohnung verfügbar",
           "fr": "Récompense disponible",
           "zh-Hans": "奖励可领取",
-          "zh-Hant": "獎勵可領取"
+          "zh-Hant": "獎勵可領取",
+          "ar": "المكافأة جاهزة"
         }
       },
       "ranking.empty": {
@@ -5898,7 +6238,8 @@
           "de": "Noch keine Rangliste",
           "fr": "Aucun classement pour l’instant",
           "zh-Hans": "暂无排名",
-          "zh-Hant": "暫無排名"
+          "zh-Hant": "暫無排名",
+          "ar": "لا ترتيب بعد"
         }
       },
       "ranking.total": {
@@ -5915,7 +6256,8 @@
           "de": "Gesamtrangliste",
           "fr": "Classement général",
           "zh-Hans": "总排行榜",
-          "zh-Hant": "總排行榜"
+          "zh-Hant": "總排行榜",
+          "ar": "الترتيب الإجمالي"
         }
       },
       "bingo.line_count": {
@@ -5932,7 +6274,8 @@
           "de": "Reihen: {count}",
           "fr": "Lignes : {count}",
           "zh-Hans": "连线：{count}",
-          "zh-Hant": "連線：{count}"
+          "zh-Hant": "連線：{count}",
+          "ar": "الخطوط: {count}"
         }
       },
       "referral.friend_count": {
@@ -5949,7 +6292,8 @@
           "de": "Freunde: {count}",
           "fr": "Amis : {count}",
           "zh-Hans": "好友：{count}",
-          "zh-Hant": "好友：{count}"
+          "zh-Hant": "好友：{count}",
+          "ar": "الأصدقاء: {count}"
         }
       },
       "common.play": {
@@ -5966,7 +6310,8 @@
           "de": "Spielen",
           "fr": "Jouer",
           "zh-Hans": "开始",
-          "zh-Hant": "開始"
+          "zh-Hant": "開始",
+          "ar": "العب"
         }
       },
       "referral.bingo_one": {
@@ -5983,7 +6328,8 @@
           "de": "3. Eine Bingo-Reihe abschließen",
           "fr": "3. Complète une ligne de bingo",
           "zh-Hans": "3. 完成一条宾果连线",
-          "zh-Hant": "3. 完成一條賓果連線"
+          "zh-Hant": "3. 完成一條賓果連線",
+          "ar": "3. أكمل خط بينغو"
         }
       },
       "referral.bingo_many": {
@@ -6000,7 +6346,8 @@
           "de": "3. {count} Bingo-Reihen abschließen",
           "fr": "3. Complète {count} lignes de bingo",
           "zh-Hans": "3. 完成 {count} 条宾果连线",
-          "zh-Hant": "3. 完成 {count} 條賓果連線"
+          "zh-Hant": "3. 完成 {count} 條賓果連線",
+          "ar": "3. أكمل {count} من خطوط بينغو"
         }
       },
       "referral.bingo_default": {
@@ -6017,7 +6364,8 @@
           "de": "3. Bingo-Reihen abschließen",
           "fr": "3. Complète des lignes de bingo",
           "zh-Hans": "3. 完成宾果连线",
-          "zh-Hant": "3. 完成賓果連線"
+          "zh-Hant": "3. 完成賓果連線",
+          "ar": "3. أكمل خطوط بينغو"
         }
       },
       "referral.bingo_rule_one": {
@@ -6034,7 +6382,8 @@
           "de": "Eingeladene Freunde müssen nach ihrer Freundschaftsanfrage die erste Bingo-Reihe abschließen. Die Vorgabe wird beim Senden der Anfrage festgelegt.",
           "fr": "Tes amis invités doivent compléter leur première ligne de bingo après avoir envoyé leur demande d’ami. L’objectif est fixé lors de l’envoi.",
           "zh-Hans": "受邀好友需要在发送好友申请后完成首条宾果连线。连线要求以发送申请时为准。",
-          "zh-Hant": "受邀好友需要在發送好友申請後完成首條賓果連線。連線要求以發送申請時為準。"
+          "zh-Hant": "受邀好友需要在發送好友申請後完成首條賓果連線。連線要求以發送申請時為準。",
+          "ar": "على أصدقائك المدعوين إكمال أول خط بينغو بعد إرسال طلب الصداقة. يُعتمد شرط الخطوط عند إرسال الطلب."
         }
       },
       "referral.bingo_rule_many": {
@@ -6051,7 +6400,8 @@
           "de": "Eingeladene Freunde müssen nach ihrer Freundschaftsanfrage {count} Bingo-Reihen abschließen. Die Vorgabe wird beim Senden der Anfrage festgelegt.",
           "fr": "Tes amis invités doivent compléter {count} lignes de bingo après avoir envoyé leur demande d’ami. L’objectif est fixé lors de l’envoi.",
           "zh-Hans": "受邀好友需要在发送好友申请后完成 {count} 条宾果连线。连线要求以发送申请时为准。",
-          "zh-Hant": "受邀好友需要在發送好友申請後完成 {count} 條賓果連線。連線要求以發送申請時為準。"
+          "zh-Hant": "受邀好友需要在發送好友申請後完成 {count} 條賓果連線。連線要求以發送申請時為準。",
+          "ar": "على أصدقائك المدعوين إكمال {count} من خطوط بينغو بعد إرسال طلب الصداقة. يُعتمد شرط الخطوط عند إرسال الطلب."
         }
       },
       "referral.bingo_unavailable": {
@@ -6068,7 +6418,8 @@
           "de": "Die Bingo-Vorgabe ist gerade nicht verfügbar.",
           "fr": "L’objectif de bingo est indisponible pour l’instant.",
           "zh-Hans": "暂时无法查看宾果连线要求。",
-          "zh-Hant": "暫時無法查看賓果連線要求。"
+          "zh-Hant": "暫時無法查看賓果連線要求。",
+          "ar": "شرط خطوط بينغو غير متاح حاليًا."
         }
       },
       "raid.select_facility": {
@@ -6085,7 +6436,8 @@
           "de": "Wähle ein Gebäude zum Angreifen",
           "fr": "Choisis un bâtiment à attaquer",
           "zh-Hans": "选择一个设施进行攻击",
-          "zh-Hant": "選擇一個設施進行攻擊"
+          "zh-Hant": "選擇一個設施進行攻擊",
+          "ar": "اختر منشأة للهجوم عليها"
         }
       },
       "raid.no_facilities": {
@@ -6102,7 +6454,8 @@
           "de": "Keine Gebäude verfügbar. Wechsle das Ziel.",
           "fr": "Aucun bâtiment disponible. Change de cible.",
           "zh-Hans": "没有可攻击的设施，请更换目标。",
-          "zh-Hant": "沒有可攻擊的設施，請更換目標。"
+          "zh-Hant": "沒有可攻擊的設施，請更換目標。",
+          "ar": "لا منشآت متاحة. غيّر الهدف."
         }
       },
       "raid.retry_bag": {
@@ -6119,7 +6472,8 @@
           "de": "Versuche es mit demselben Beutel erneut",
           "fr": "Réessaie avec le même sac",
           "zh-Hans": "重试同一个袋子",
-          "zh-Hant": "重試同一個袋子"
+          "zh-Hant": "重試同一個袋子",
+          "ar": "أعد محاولة فتح الكيس نفسه"
         }
       },
       "raid.target_gone": {
@@ -6136,7 +6490,8 @@
           "de": "Ziel nicht mehr verfügbar",
           "fr": "Cible désormais indisponible",
           "zh-Hans": "目标已不可用",
-          "zh-Hant": "目標已無法使用"
+          "zh-Hant": "目標已無法使用",
+          "ar": "الهدف لم يعد متاحًا"
         }
       },
       "raid.attack_save_error": {
@@ -6153,7 +6508,8 @@
           "de": "Angriff konnte nicht gespeichert werden. Versuche es erneut.",
           "fr": "Impossible d’enregistrer l’attaque. Réessaie.",
           "zh-Hans": "无法保存攻击结果，请重试。",
-          "zh-Hant": "無法保存攻擊結果，請重試。"
+          "zh-Hant": "無法保存攻擊結果，請重試。",
+          "ar": "تعذر حفظ الهجوم. حاول مجددًا."
         }
       },
       "raid.no_more_friends": {
@@ -6170,7 +6526,8 @@
           "de": "Noch keine weiteren Freunde.",
           "fr": "Pas encore d’autres amis.",
           "zh-Hans": "暂无其他好友。",
-          "zh-Hant": "暫無其他好友。"
+          "zh-Hant": "暫無其他好友。",
+          "ar": "لا أصدقاء آخرون بعد."
         }
       },
       "raid.no_more_targets": {
@@ -6187,7 +6544,8 @@
           "de": "Noch keine weiteren Ziele.",
           "fr": "Pas encore d’autres cibles.",
           "zh-Hans": "暂无其他目标。",
-          "zh-Hant": "暫無其他目標。"
+          "zh-Hant": "暫無其他目標。",
+          "ar": "لا أهداف أخرى بعد."
         }
       },
       "raid.targets_load_error": {
@@ -6204,7 +6562,8 @@
           "de": "Ziele konnten nicht geladen werden. Wähle einen Tab zum Wiederholen.",
           "fr": "Impossible de charger les cibles. Sélectionne un onglet pour réessayer.",
           "zh-Hans": "无法加载目标，选择一个标签页重试。",
-          "zh-Hant": "無法載入目標，選擇一個分頁重試。"
+          "zh-Hant": "無法載入目標，選擇一個分頁重試。",
+          "ar": "تعذر تحميل الأهداف. اختر تبويبًا للمحاولة."
         }
       },
       "raid.attack_cooldown": {
@@ -6221,7 +6580,8 @@
           "de": "Dieses Ziel hat eine Abklingzeit. Wähle ein anderes.",
           "fr": "Cette cible est en récupération. Choisis-en une autre.",
           "zh-Hans": "该目标正在冷却，请选择其他目标。",
-          "zh-Hant": "該目標正在冷卻，請選擇其他目標。"
+          "zh-Hant": "該目標正在冷卻，請選擇其他目標。",
+          "ar": "الهجوم على هذا الهدف مؤجل. اختر هدفًا آخر."
         }
       },
       "raid.no_buildings": {
@@ -6238,7 +6598,8 @@
           "de": "Keine Gebäude zum Angreifen. Wähle ein anderes Ziel.",
           "fr": "Aucun bâtiment à attaquer. Choisis une autre cible.",
           "zh-Hans": "没有可攻击的建筑，请选择其他目标。",
-          "zh-Hant": "沒有可攻擊的建築，請選擇其他目標。"
+          "zh-Hant": "沒有可攻擊的建築，請選擇其他目標。",
+          "ar": "لا مباني للهجوم. اختر هدفًا آخر."
         }
       },
       "raid.recent_raid": {
@@ -6255,7 +6616,8 @@
           "de": "Dieses Ziel wurde kürzlich überfallen.",
           "fr": "Cette cible a récemment subi un raid.",
           "zh-Hans": "该目标最近已被突袭。",
-          "zh-Hant": "該目標最近已被突襲。"
+          "zh-Hant": "該目標最近已被突襲。",
+          "ar": "تعرض هذا الهدف لغارة مؤخرًا."
         }
       },
       "raid.unavailable": {
@@ -6272,7 +6634,8 @@
           "de": "Dieses Ziel kann nicht überfallen werden.",
           "fr": "Cette cible ne peut pas subir de raid.",
           "zh-Hans": "该目标无法突袭。",
-          "zh-Hant": "該目標無法突襲。"
+          "zh-Hant": "該目標無法突襲。",
+          "ar": "هذا الهدف غير متاح للغارة."
         }
       },
       "raid.change_error": {
@@ -6289,7 +6652,8 @@
           "de": "Ziel konnte nicht gewechselt werden. Versuche es erneut.",
           "fr": "Impossible de changer de cible. Réessaie.",
           "zh-Hans": "无法更换目标，请重试。",
-          "zh-Hant": "無法更換目標，請重試。"
+          "zh-Hant": "無法更換目標，請重試。",
+          "ar": "تعذر تغيير الهدف. حاول مجددًا."
         }
       },
       "energy.select_amount": {
@@ -6306,7 +6670,8 @@
           "de": "Wähle Energie mit + ({amount} pro Diamant).",
           "fr": "Choisis l’énergie avec + ({amount} par diamant).",
           "zh-Hans": "点击 + 选择体力数量（每颗钻石兑换 {amount} 点）。",
-          "zh-Hant": "點擊 + 選擇體力數量（每顆鑽石兌換 {amount} 點）。"
+          "zh-Hant": "點擊 + 選擇體力數量（每顆鑽石兌換 {amount} 點）。",
+          "ar": "اختر الطاقة بزر + ({amount} لكل ألماسة)."
         }
       },
       "drop.opening": {
@@ -6323,7 +6688,8 @@
           "de": "Yalla Drop wird geöffnet …",
           "fr": "Ouverture de Yalla Drop…",
           "zh-Hans": "正在打开 Yalla Drop…",
-          "zh-Hant": "正在打開 Yalla Drop…"
+          "zh-Hant": "正在打開 Yalla Drop…",
+          "ar": "جارٍ فتح Yalla Drop…"
         }
       },
       "drop.resuming": {
@@ -6340,7 +6706,8 @@
           "de": "Sitzung wird fortgesetzt …",
           "fr": "Reprise de la partie…",
           "zh-Hans": "正在恢复本局…",
-          "zh-Hant": "正在恢復本局…"
+          "zh-Hant": "正在恢復本局…",
+          "ar": "جارٍ استئناف الجلسة…"
         }
       },
       "drop.starting": {
@@ -6357,7 +6724,8 @@
           "de": "Sitzung wird gestartet …",
           "fr": "Démarrage de la partie…",
           "zh-Hans": "正在开始新一局…",
-          "zh-Hant": "正在開始新一局…"
+          "zh-Hant": "正在開始新一局…",
+          "ar": "جارٍ بدء الجلسة…"
         }
       },
       "raid.shields": {
@@ -6374,7 +6742,8 @@
           "de": "Schilde: {count}",
           "fr": "Boucliers : {count}",
           "zh-Hans": "护盾：{count}",
-          "zh-Hant": "護盾：{count}"
+          "zh-Hant": "護盾：{count}",
+          "ar": "الدروع: {count}"
         }
       },
       "raid.attack_progress": {
@@ -6391,7 +6760,8 @@
           "de": "Angriff {current}/{total}",
           "fr": "Attaque {current}/{total}",
           "zh-Hans": "攻击 {current}/{total}",
-          "zh-Hant": "攻擊 {current}/{total}"
+          "zh-Hant": "攻擊 {current}/{total}",
+          "ar": "الهجوم {current}/{total}"
         }
       },
       "raid.attack_loot": {
@@ -6408,7 +6778,8 @@
           "de": "Angriffsbeute",
           "fr": "Butin d’attaque",
           "zh-Hans": "攻击战利品",
-          "zh-Hant": "攻擊戰利品"
+          "zh-Hant": "攻擊戰利品",
+          "ar": "غنائم الهجوم"
         }
       },
       "raid.attack_loot_multiplier": {
@@ -6425,7 +6796,8 @@
           "de": "Angriffsbeute ×{multiplier}",
           "fr": "Butin d’attaque ×{multiplier}",
           "zh-Hans": "攻击战利品 ×{multiplier}",
-          "zh-Hant": "攻擊戰利品 ×{multiplier}"
+          "zh-Hant": "攻擊戰利品 ×{multiplier}",
+          "ar": "غنائم الهجوم ×{multiplier}"
         }
       },
       "energy.unit_price": {
@@ -6442,7 +6814,8 @@
           "de": "1 Diamant = {amount} Energie",
           "fr": "1 diamant = {amount} d’énergie",
           "zh-Hans": "1 颗钻石 = {amount} 点体力",
-          "zh-Hant": "1 顆鑽石 = {amount} 點體力"
+          "zh-Hant": "1 顆鑽石 = {amount} 點體力",
+          "ar": "1 ألماسة = {amount} طاقة"
         }
       },
       "energy.reward_amount": {
@@ -6459,7 +6832,8 @@
           "de": "+{amount} Energie",
           "fr": "+{amount} d’énergie",
           "zh-Hans": "+{amount} 体力",
-          "zh-Hant": "+{amount} 體力"
+          "zh-Hant": "+{amount} 體力",
+          "ar": "+{amount} طاقة"
         }
       },
       "energy.unavailable": {
@@ -6476,7 +6850,8 @@
           "de": "Energie nicht verfügbar",
           "fr": "Énergie indisponible",
           "zh-Hans": "体力暂不可用",
-          "zh-Hant": "體力暫時無法使用"
+          "zh-Hant": "體力暫時無法使用",
+          "ar": "الطاقة غير متاحة"
         }
       },
       "energy.save_error": {
@@ -6493,7 +6868,8 @@
           "de": "Kauf konnte nicht gespeichert werden.",
           "fr": "Impossible d’enregistrer l’achat.",
           "zh-Hans": "无法保存购买结果。",
-          "zh-Hant": "無法保存購買結果。"
+          "zh-Hant": "無法保存購買結果。",
+          "ar": "تعذر حفظ عملية الشراء."
         }
       },
       "referral.guide": {
@@ -6510,7 +6886,8 @@
           "de": "So funktioniert’s",
           "fr": "Comment ça marche",
           "zh-Hans": "玩法说明",
-          "zh-Hant": "玩法說明"
+          "zh-Hant": "玩法說明",
+          "ar": "طريقة اللعب"
         }
       },
       "referral.guide_invite": {
@@ -6527,7 +6904,8 @@
           "de": "1. Freunde einladen",
           "fr": "1. Invite tes amis",
           "zh-Hans": "1. 邀请好友",
-          "zh-Hant": "1. 邀請好友"
+          "zh-Hant": "1. 邀請好友",
+          "ar": "1. ادعُ الأصدقاء"
         }
       },
       "referral.guide_invite_body": {
@@ -6544,7 +6922,8 @@
           "de": "Teile deinen Einladungslink mit Freunden.",
           "fr": "Partage ton lien d’invitation avec tes amis.",
           "zh-Hans": "与好友分享你的专属邀请链接。",
-          "zh-Hant": "與好友分享你的專屬邀請連結。"
+          "zh-Hant": "與好友分享你的專屬邀請連結。",
+          "ar": "شارك رابط دعوتك مع أصدقائك."
         }
       },
       "referral.guide_new": {
@@ -6561,7 +6940,8 @@
           "de": "2. Nur neue Spieler",
           "fr": "2. Nouveaux joueurs uniquement",
           "zh-Hans": "2. 仅限新玩家",
-          "zh-Hant": "2. 僅限新玩家"
+          "zh-Hant": "2. 僅限新玩家",
+          "ar": "2. للاعبين الجدد فقط"
         }
       },
       "referral.guide_new_body": {
@@ -6578,7 +6958,8 @@
           "de": "Deine Freunde müssen neu bei Yalla Journey sein und über deinen Link beitreten. Nach der Kontoerstellung haben sie 24 Stunden für die Freundschaftsanfrage.",
           "fr": "Tes amis doivent découvrir Yalla Journey via ton lien. Après avoir créé leur compte, ils ont 24 heures pour envoyer leur demande d’ami.",
           "zh-Hans": "好友必须是 Yalla Journey 的新玩家并通过你的邀请链接加入。他们须在创建账号后 24 小时内发送好友申请。",
-          "zh-Hant": "好友必須是 Yalla Journey 的新玩家並通過你的邀請連結加入。他們須在創建帳號後 24 小時內發送好友申請。"
+          "zh-Hant": "好友必須是 Yalla Journey 的新玩家並通過你的邀請連結加入。他們須在創建帳號後 24 小時內發送好友申請。",
+          "ar": "يجب أن يكون أصدقاؤك جددًا في Yalla Journey وأن ينضموا عبر رابطك. لديهم 24 ساعة بعد إنشاء الحساب لإرسال طلب الصداقة."
         }
       },
       "referral.guide_rewards": {
@@ -6595,7 +6976,8 @@
           "de": "4. Belohnungen verdienen",
           "fr": "4. Gagne des récompenses",
           "zh-Hans": "4. 领取奖励",
-          "zh-Hant": "4. 領取獎勵"
+          "zh-Hant": "4. 領取獎勵",
+          "ar": "4. اكسب المكافآت"
         }
       },
       "referral.guide_rewards_body": {
@@ -6612,7 +6994,8 @@
           "de": "Erreiche Einladungsziele und hol deine Belohnungen ab!",
           "fr": "Atteins les objectifs d’invitation et récupère tes récompenses !",
           "zh-Hans": "达到邀请目标，即可领取奖励！",
-          "zh-Hant": "達到邀請目標，即可領取獎勵！"
+          "zh-Hant": "達到邀請目標，即可領取獎勵！",
+          "ar": "حقّق أهداف الدعوة واستلم مكافآتك!"
         }
       },
       "referral.guide_unique": {
@@ -6629,7 +7012,8 @@
           "de": "Jeder eingeladene Freund zählt einmal.",
           "fr": "Chaque ami invité ne compte qu’une fois.",
           "zh-Hans": "每位受邀好友仅计一次。",
-          "zh-Hant": "每位受邀好友僅計一次。"
+          "zh-Hant": "每位受邀好友僅計一次。",
+          "ar": "يُحسب كل صديق مدعو مرة واحدة فقط."
         }
       },
       "common.got_it": {
@@ -6646,7 +7030,8 @@
           "de": "Verstanden",
           "fr": "Compris",
           "zh-Hans": "知道了",
-          "zh-Hant": "知道了"
+          "zh-Hant": "知道了",
+          "ar": "فهمت"
         }
       },
       "friends.scan_invite": {
@@ -6663,7 +7048,8 @@
           "de": "Scanne den Code, um Freunde einzuladen!",
           "fr": "Scanne pour inviter des amis !",
           "zh-Hans": "扫码邀请好友！",
-          "zh-Hant": "掃碼邀請好友！"
+          "zh-Hant": "掃碼邀請好友！",
+          "ar": "امسح الرمز لدعوة الأصدقاء!"
         }
       },
       "daily.status_unavailable": {
@@ -6680,7 +7066,8 @@
           "de": "Status der Tagesgeschenke nicht verfügbar.",
           "fr": "Statut des cadeaux du jour indisponible.",
           "zh-Hans": "无法查看每日礼物状态。",
-          "zh-Hant": "無法查看每日禮物狀態。"
+          "zh-Hant": "無法查看每日禮物狀態。",
+          "ar": "حالة الهدايا اليومية غير متاحة."
         }
       },
       "drop.session_complete": {
@@ -6697,7 +7084,8 @@
           "de": "Sitzung abgeschlossen",
           "fr": "Partie terminée",
           "zh-Hans": "本局已完成",
-          "zh-Hant": "本局已完成"
+          "zh-Hant": "本局已完成",
+          "ar": "اكتملت الجلسة"
         }
       },
       "drop.session_ended": {
@@ -6714,7 +7102,8 @@
           "de": "Sitzung beendet",
           "fr": "Partie finie",
           "zh-Hans": "本局已结束",
-          "zh-Hant": "本局已結束"
+          "zh-Hant": "本局已結束",
+          "ar": "انتهت الجلسة"
         }
       },
       "collection.rewards": {
@@ -6731,7 +7120,8 @@
           "de": "Sammlungsbelohnungen",
           "fr": "Récompenses de collection",
           "zh-Hans": "收藏奖励",
-          "zh-Hant": "收藏獎勵"
+          "zh-Hant": "收藏獎勵",
+          "ar": "مكافآت المجموعة"
         }
       },
       "world.reward": {
@@ -6748,7 +7138,8 @@
           "de": "Weltbelohnung",
           "fr": "Récompense du monde",
           "zh-Hans": "世界奖励",
-          "zh-Hant": "世界獎勵"
+          "zh-Hant": "世界獎勵",
+          "ar": "مكافأة العالم"
         }
       },
       "world.new_unlocked": {
@@ -6765,7 +7156,8 @@
           "de": "Neue Welt freigeschaltet!",
           "fr": "Nouveau monde débloqué !",
           "zh-Hans": "新世界已解锁！",
-          "zh-Hant": "新世界已解鎖！"
+          "zh-Hant": "新世界已解鎖！",
+          "ar": "فُتح عالم جديد!"
         }
       },
       "world.next": {
@@ -6782,7 +7174,8 @@
           "de": "Nächste Welt",
           "fr": "Monde suivant",
           "zh-Hans": "下一个世界",
-          "zh-Hant": "下一個世界"
+          "zh-Hant": "下一個世界",
+          "ar": "العالم التالي"
         }
       },
       "world.all_complete": {
@@ -6799,7 +7192,8 @@
           "de": "Alle Welten geschafft!",
           "fr": "Tous les mondes sont terminés !",
           "zh-Hans": "所有世界均已完成！",
-          "zh-Hant": "所有世界均已完成！"
+          "zh-Hant": "所有世界均已完成！",
+          "ar": "أكملت كل العوالم!"
         }
       },
       "world.journey_complete": {
@@ -6816,7 +7210,8 @@
           "de": "Reise abgeschlossen",
           "fr": "Voyage terminé",
           "zh-Hans": "旅途已完成",
-          "zh-Hant": "旅途已完成"
+          "zh-Hant": "旅途已完成",
+          "ar": "اكتملت الرحلة"
         }
       },
       "shelter.help_complete": {
@@ -6833,7 +7228,8 @@
           "de": "Hilfe abgeschlossen!",
           "fr": "Entraide terminée !",
           "zh-Hans": "帮助完成！",
-          "zh-Hant": "幫助完成！"
+          "zh-Hant": "幫助完成！",
+          "ar": "تمت المساعدة!"
         }
       },
       "shelter.repair_percent": {
@@ -6850,7 +7246,8 @@
           "de": "{percent}% Reparatur",
           "fr": "{percent} % de réparation",
           "zh-Hans": "修理 {percent}%",
-          "zh-Hant": "修繕 {percent}%"
+          "zh-Hant": "修繕 {percent}%",
+          "ar": "إصلاح {percent}%"
         }
       },
       "raid.miss": {
@@ -6867,7 +7264,8 @@
           "de": "Daneben",
           "fr": "Raté",
           "zh-Hans": "未命中",
-          "zh-Hant": "未命中"
+          "zh-Hant": "未命中",
+          "ar": "لم تُصب"
         }
       },
       "raid.find_another": {
@@ -6884,7 +7282,8 @@
           "de": "Anderes Ziel finden",
           "fr": "Trouver une autre cible",
           "zh-Hans": "寻找其他目标",
-          "zh-Hant": "尋找其他目標"
+          "zh-Hant": "尋找其他目標",
+          "ar": "ابحث عن هدف آخر"
         }
       },
       "common.tip": {
@@ -6901,7 +7300,8 @@
           "de": "Tipp",
           "fr": "Astuce",
           "zh-Hans": "提示",
-          "zh-Hant": "提示"
+          "zh-Hant": "提示",
+          "ar": "نصيحة"
         }
       },
       "costume.not_enough_points": {
@@ -6918,7 +7318,8 @@
           "de": "Nicht genug Kostümpunkte.",
           "fr": "Tu manques de points de costume.",
           "zh-Hans": "装扮点数不足。",
-          "zh-Hant": "裝扮點數不足。"
+          "zh-Hant": "裝扮點數不足。",
+          "ar": "نقاط الأزياء غير كافية."
         }
       },
       "raid.cooldown": {
@@ -6935,7 +7336,8 @@
           "de": "Abklingzeit",
           "fr": "Récupération",
           "zh-Hans": "冷却中",
-          "zh-Hant": "冷卻中"
+          "zh-Hant": "冷卻中",
+          "ar": "مهلة الانتظار"
         }
       },
       "raid.cooldown_minutes": {
@@ -6952,7 +7354,8 @@
           "de": "Abklingzeit · noch {count} Min.",
           "fr": "Récupération · encore {count} min",
           "zh-Hans": "冷却中 · 还剩 {count} 分钟",
-          "zh-Hant": "冷卻中 · 還剩 {count} 分鐘"
+          "zh-Hant": "冷卻中 · 還剩 {count} 分鐘",
+          "ar": "مهلة الانتظار · تبقّى {count} د"
         }
       },
       "raid.no_attackable": {
@@ -6969,7 +7372,8 @@
           "de": "Keine Gebäude zum Angreifen",
           "fr": "Aucun bâtiment à attaquer",
           "zh-Hans": "暂无可攻击的建筑",
-          "zh-Hant": "暫無可攻擊的建築"
+          "zh-Hant": "暫無可攻擊的建築",
+          "ar": "لا مباني للهجوم"
         }
       },
       "raid.attack_unavailable": {
@@ -6986,7 +7390,8 @@
           "de": "Angriff nicht verfügbar",
           "fr": "Attaque indisponible",
           "zh-Hans": "暂时无法攻击",
-          "zh-Hant": "暫時無法攻擊"
+          "zh-Hant": "暫時無法攻擊",
+          "ar": "الهجوم غير متاح"
         }
       },
       "raid.open_error": {
@@ -7003,7 +7408,8 @@
           "de": "Überfall konnte nicht geöffnet werden. Versuche es erneut.",
           "fr": "Impossible d’ouvrir le raid. Réessaie.",
           "zh-Hans": "无法开启突袭，请重试。",
-          "zh-Hant": "無法開啓突襲，請重試。"
+          "zh-Hant": "無法開啓突襲，請重試。",
+          "ar": "تعذر فتح الغارة. حاول مجددًا."
         }
       },
       "jackpot.open_error": {
@@ -7020,7 +7426,8 @@
           "de": "Rad konnte nicht geöffnet werden. Versuche es erneut.",
           "fr": "Impossible d’ouvrir la roue. Réessaie.",
           "zh-Hans": "无法打开转盘，请重试。",
-          "zh-Hant": "無法打開轉盤，請重試。"
+          "zh-Hant": "無法打開轉盤，請重試。",
+          "ar": "تعذر فتح العجلة. أعد المحاولة."
         }
       },
       "collection.bonus_open_error": {
@@ -7037,7 +7444,8 @@
           "de": "Bonus konnte nicht geöffnet werden. Versuche es erneut, um fortzufahren.",
           "fr": "Impossible d’ouvrir le bonus. Réessaie pour continuer.",
           "zh-Hans": "无法开启奖励环节，请重试后继续。",
-          "zh-Hant": "無法開啓獎勵環節，請重試後繼續。"
+          "zh-Hant": "無法開啓獎勵環節，請重試後繼續。",
+          "ar": "تعذر فتح المكافأة الإضافية. أعد المحاولة للمتابعة."
         }
       },
       "world.next_distance": {
@@ -7054,7 +7462,8 @@
           "de": "Weiter\n{distance} m",
           "fr": "Suivant\n{distance} m",
           "zh-Hans": "下一个目标\n{distance} 米",
-          "zh-Hant": "下一個目標\n{distance} 公尺"
+          "zh-Hant": "下一個目標\n{distance} 公尺",
+          "ar": "التالي\n{distance} م"
         }
       },
       "common.thanks": {
@@ -7071,7 +7480,8 @@
           "de": "Danke",
           "fr": "Merci",
           "zh-Hans": "感谢",
-          "zh-Hant": "感謝"
+          "zh-Hant": "感謝",
+          "ar": "شكرًا"
         }
       },
       "common.thanked": {
@@ -7088,7 +7498,8 @@
           "de": "Bedankt",
           "fr": "Remercié",
           "zh-Hans": "已感谢",
-          "zh-Hant": "已感謝"
+          "zh-Hant": "已感謝",
+          "ar": "أُرسل الشكر"
         }
       },
       "time.now": {
@@ -7105,7 +7516,8 @@
           "de": "Gerade eben",
           "fr": "À l’instant",
           "zh-Hans": "刚刚",
-          "zh-Hant": "剛剛"
+          "zh-Hant": "剛剛",
+          "ar": "الآن"
         }
       },
       "time.minutes": {
@@ -7122,7 +7534,8 @@
           "de": "Vor {count} Min.",
           "fr": "Il y a {count} min",
           "zh-Hans": "{count} 分钟前",
-          "zh-Hant": "{count} 分鐘前"
+          "zh-Hant": "{count} 分鐘前",
+          "ar": "قبل {count} د"
         }
       },
       "time.hours": {
@@ -7139,7 +7552,8 @@
           "de": "Vor {count} Std.",
           "fr": "Il y a {count} h",
           "zh-Hans": "{count} 小时前",
-          "zh-Hant": "{count} 小時前"
+          "zh-Hant": "{count} 小時前",
+          "ar": "قبل {count} س"
         }
       },
       "time.days": {
@@ -7156,7 +7570,8 @@
           "de": "Vor {count} T.",
           "fr": "Il y a {count} j",
           "zh-Hans": "{count} 天前",
-          "zh-Hant": "{count} 天前"
+          "zh-Hant": "{count} 天前",
+          "ar": "قبل {count} يوم"
         }
       },
       "activity.gift": {
@@ -7173,7 +7588,8 @@
           "de": "Hat dir ein Geschenk geschickt!",
           "fr": "T’a envoyé un cadeau !",
           "zh-Hans": "送了你一份礼物！",
-          "zh-Hant": "送了你一份禮物！"
+          "zh-Hant": "送了你一份禮物！",
+          "ar": "أرسل لك هدية!"
         }
       },
       "activity.gift_item": {
@@ -7190,7 +7606,8 @@
           "de": "Hat dir <b><color=#16822B>{item}</color></b> geschenkt!",
           "fr": "T’a offert <b><color=#16822B>{item}</color></b> !",
           "zh-Hans": "送了你一份礼物！<b><color=#16822B>{item}</color></b>",
-          "zh-Hant": "送了你一份禮物！<b><color=#16822B>{item}</color></b>"
+          "zh-Hant": "送了你一份禮物！<b><color=#16822B>{item}</color></b>",
+          "ar": "أرسل لك هدية! <b><color=#16822B>{item}</color></b>"
         }
       },
       "activity.help": {
@@ -7207,7 +7624,8 @@
           "de": "<b><color=#16822B>{percent}%</color></b> Rabatt auf deine Reparatur.",
           "fr": "<b><color=#16822B>{percent} %</color></b> de réduction sur ta réparation.",
           "zh-Hans": "你的修理费用减免了 <b><color=#16822B>{percent}%</color></b>。",
-          "zh-Hant": "你的修繕費用減免了 <b><color=#16822B>{percent}%</color></b>。"
+          "zh-Hant": "你的修繕費用減免了 <b><color=#16822B>{percent}%</color></b>。",
+          "ar": "خصم <b><color=#16822B>{percent}%</color></b> على إصلاحك."
         }
       },
       "activity.gift_thanks": {
@@ -7224,7 +7642,8 @@
           "de": "Hat dir für das Kostüm <b><color=#16822B>gedankt</color></b>!",
           "fr": "T’a <b><color=#16822B>remercié</color></b> pour le costume !",
           "zh-Hans": "<b><color=#16822B>感谢你</color></b>赠送的装扮！",
-          "zh-Hant": "<b><color=#16822B>感謝你</color></b>贈送的裝扮！"
+          "zh-Hant": "<b><color=#16822B>感謝你</color></b>贈送的裝扮！",
+          "ar": "<b><color=#16822B>شكرك</color></b> على هدية الزي!"
         }
       },
       "activity.help_thanks": {
@@ -7241,7 +7660,8 @@
           "de": "Hat dir für deine Hilfe <b><color=#16822B>gedankt</color></b>!",
           "fr": "T’a <b><color=#16822B>remercié</color></b> pour ton aide !",
           "zh-Hans": "<b><color=#16822B>感谢你</color></b>提供帮助！",
-          "zh-Hant": "<b><color=#16822B>感謝你</color></b>提供幫助！"
+          "zh-Hant": "<b><color=#16822B>感謝你</color></b>提供幫助！",
+          "ar": "<b><color=#16822B>شكرك</color></b> على المساعدة!"
         }
       },
       "activity.raid_in": {
@@ -7258,7 +7678,8 @@
           "de": "Hat dir <b><color=#CB3020>{loot}</color></b> gestohlen.",
           "fr": "T’a volé <b><color=#CB3020>{loot}</color></b>.",
           "zh-Hans": "抢走了你的<b><color=#CB3020>{loot}</color></b>。",
-          "zh-Hant": "搶走了你的<b><color=#CB3020>{loot}</color></b>。"
+          "zh-Hant": "搶走了你的<b><color=#CB3020>{loot}</color></b>。",
+          "ar": "سرق منك <b><color=#CB3020>{loot}</color></b>."
         }
       },
       "activity.raid_out": {
@@ -7275,7 +7696,8 @@
           "de": "Du hast <b><color=#16822B>{loot}</color></b> gestohlen.",
           "fr": "Tu as volé <b><color=#16822B>{loot}</color></b>.",
           "zh-Hans": "你抢到了<b><color=#16822B>{loot}</color></b>。",
-          "zh-Hant": "你搶到了<b><color=#16822B>{loot}</color></b>。"
+          "zh-Hant": "你搶到了<b><color=#16822B>{loot}</color></b>。",
+          "ar": "سرقت <b><color=#16822B>{loot}</color></b>."
         }
       },
       "activity.shield_in": {
@@ -7292,7 +7714,8 @@
           "de": "Dein Schild hat den Angriff <b><color=#16822B>abgewehrt</color></b>.",
           "fr": "Ton bouclier a <b><color=#16822B>bloqué</color></b> l’attaque.",
           "zh-Hans": "你的护盾<b><color=#16822B>挡住了</color></b>攻击。",
-          "zh-Hant": "你的護盾<b><color=#16822B>擋住了</color></b>攻擊。"
+          "zh-Hant": "你的護盾<b><color=#16822B>擋住了</color></b>攻擊。",
+          "ar": "<b><color=#16822B>صدّ</color></b> درعك الهجوم."
         }
       },
       "activity.shield_out": {
@@ -7309,7 +7732,8 @@
           "de": "Der gegnerische Schild hat deinen Angriff <b><color=#CB3020>abgewehrt</color></b>.",
           "fr": "Son bouclier a <b><color=#CB3020>bloqué</color></b> ton attaque.",
           "zh-Hans": "对方的护盾<b><color=#CB3020>挡住了</color></b>你的攻击。",
-          "zh-Hant": "對方的護盾<b><color=#CB3020>擋住了</color></b>你的攻擊。"
+          "zh-Hant": "對方的護盾<b><color=#CB3020>擋住了</color></b>你的攻擊。",
+          "ar": "<b><color=#CB3020>صدّ</color></b> درعه هجومك."
         }
       },
       "activity.hit_in": {
@@ -7326,7 +7750,8 @@
           "de": "Hat dein Gebäude <b><color=#CB3020>beschädigt</color></b>.<b><color=#CB3020>{levels}</color></b>",
           "fr": "A <b><color=#CB3020>endommagé</color></b> ton bâtiment.<b><color=#CB3020>{levels}</color></b>",
           "zh-Hans": "你的建筑<b><color=#CB3020>受损了</color></b>。<b><color=#CB3020>{levels}</color></b>",
-          "zh-Hant": "你的建築<b><color=#CB3020>受損了</color></b>。<b><color=#CB3020>{levels}</color></b>"
+          "zh-Hant": "你的建築<b><color=#CB3020>受損了</color></b>。<b><color=#CB3020>{levels}</color></b>",
+          "ar": "<b><color=#CB3020>أضرّ</color></b> بمبناك.<b><color=#CB3020>{levels}</color></b>"
         }
       },
       "activity.hit_out": {
@@ -7343,7 +7768,8 @@
           "de": "Du hast ihr Gebäude <b><color=#16822B>beschädigt</color></b>.<b><color=#16822B>{levels}</color></b>",
           "fr": "Tu as <b><color=#16822B>endommagé</color></b> son bâtiment.<b><color=#16822B>{levels}</color></b>",
           "zh-Hans": "你<b><color=#16822B>损坏了</color></b>对方的建筑。<b><color=#16822B>{levels}</color></b>",
-          "zh-Hant": "你<b><color=#16822B>損壞了</color></b>對方的建築。<b><color=#16822B>{levels}</color></b>"
+          "zh-Hant": "你<b><color=#16822B>損壞了</color></b>對方的建築。<b><color=#16822B>{levels}</color></b>",
+          "ar": "<b><color=#16822B>أضررت</color></b> بمبناه.<b><color=#16822B>{levels}</color></b>"
         }
       },
       "clover.next": {
@@ -7360,7 +7786,8 @@
           "de": "{current}/{total} · +1 in {time}",
           "fr": "{current}/{total} · +1 dans {time}",
           "zh-Hans": "{current}/{total} · {time} 后 +1",
-          "zh-Hant": "{current}/{total} · {time} 後 +1"
+          "zh-Hant": "{current}/{total} · {time} 後 +1",
+          "ar": "{current}/{total} · +1 بعد {time}"
         }
       },
       "clover.refreshing": {
@@ -7377,7 +7804,8 @@
           "de": "Klee wird aktualisiert …",
           "fr": "Actualisation des trèfles…",
           "zh-Hans": "正在刷新四叶草…",
-          "zh-Hant": "正在刷新四葉草…"
+          "zh-Hant": "正在刷新四葉草…",
+          "ar": "جارٍ تحديث البرسيم…"
         }
       },
       "clover.unavailable": {
@@ -7394,7 +7822,8 @@
           "de": "Kleebestand nicht verfügbar",
           "fr": "Solde de trèfles indisponible",
           "zh-Hans": "无法查看四叶草数量",
-          "zh-Hant": "無法查看四葉草數量"
+          "zh-Hant": "無法查看四葉草數量",
+          "ar": "رصيد البرسيم غير متاح"
         }
       },
       "clover.full": {
@@ -7411,7 +7840,8 @@
           "de": "{count}/{count} · MAX.",
           "fr": "{count}/{count} · MAX.",
           "zh-Hans": "{count}/{count} · 已满",
-          "zh-Hant": "{count}/{count} · 已滿"
+          "zh-Hant": "{count}/{count} · 已滿",
+          "ar": "{count}/{count} · ممتلئ"
         }
       },
       "item.shield_reward": {
@@ -7428,7 +7858,8 @@
           "de": "Schild +{amount}",
           "fr": "Bouclier +{amount}",
           "zh-Hans": "护盾 +{amount}",
-          "zh-Hant": "護盾 +{amount}"
+          "zh-Hant": "護盾 +{amount}",
+          "ar": "درع +{amount}"
         }
       },
       "ranking.distance_period": {
@@ -7445,7 +7876,8 @@
           "de": "Strecke über {days} Tage · UTC",
           "fr": "Distance sur {days} jours · UTC",
           "zh-Hans": "{days} 日里程 · UTC",
-          "zh-Hant": "{days} 日里程 · UTC"
+          "zh-Hant": "{days} 日里程 · UTC",
+          "ar": "مسافة {days} يوم · UTC"
         }
       },
       "ranking.distance_daily": {
@@ -7462,7 +7894,8 @@
           "de": "Tagesstrecke · UTC",
           "fr": "Distance quotidienne · UTC",
           "zh-Hans": "每日里程 · UTC",
-          "zh-Hant": "每日里程 · UTC"
+          "zh-Hant": "每日里程 · UTC",
+          "ar": "المسافة اليومية · UTC"
         }
       },
       "ranking.distance_weekly": {
@@ -7479,7 +7912,8 @@
           "de": "Wochenstrecke · UTC",
           "fr": "Distance hebdomadaire · UTC",
           "zh-Hans": "每周里程 · UTC",
-          "zh-Hant": "每周里程 · UTC"
+          "zh-Hant": "每周里程 · UTC",
+          "ar": "المسافة الأسبوعية · UTC"
         }
       },
       "costume.none_uncollected": {
@@ -7496,7 +7930,8 @@
           "de": "Alle Gegenstände gesammelt",
           "fr": "Tous les objets sont obtenus",
           "zh-Hans": "没有未收集的物品",
-          "zh-Hant": "沒有未收集的物品"
+          "zh-Hant": "沒有未收集的物品",
+          "ar": "لا عناصر متبقية للجمع"
         }
       },
       "costume.try_it_on": {
@@ -7513,7 +7948,8 @@
           "de": "Anprobieren!",
           "fr": "Essaie-le !",
           "zh-Hans": "试穿一下！",
-          "zh-Hant": "試穿一下！"
+          "zh-Hant": "試穿一下！",
+          "ar": "جرّبه!"
         }
       },
       "referral.menu": {
@@ -7530,7 +7966,8 @@
           "de": "Einladen",
           "fr": "Inviter",
           "zh-Hans": "邀请",
-          "zh-Hant": "邀請"
+          "zh-Hant": "邀請",
+          "ar": "دعوة"
         }
       },
       "referral.intro": {
@@ -7547,7 +7984,8 @@
           "de": "Lade Freunde ein <color=#A46729>und verdiene Belohnungen!</color>",
           "fr": "Invite des amis <color=#A46729>et gagne des récompenses !</color>",
           "zh-Hans": "邀请好友<color=#A46729>赢取奖励！</color>",
-          "zh-Hant": "邀請好友<color=#A46729>贏取獎勵！</color>"
+          "zh-Hant": "邀請好友<color=#A46729>贏取獎勵！</color>",
+          "ar": "ادعُ أصدقاءك <color=#A46729>واكسب مكافآت!</color>"
         }
       },
       "referral.tier_one": {
@@ -7564,7 +8002,8 @@
           "de": "{count} Freund",
           "fr": "{count} ami",
           "zh-Hans": "{count} 位好友",
-          "zh-Hant": "{count} 位好友"
+          "zh-Hant": "{count} 位好友",
+          "ar": "{count} صديق"
         }
       },
       "referral.tier_many": {
@@ -7581,7 +8020,8 @@
           "de": "{count} Freunde",
           "fr": "{count} amis",
           "zh-Hans": "{count} 位好友",
-          "zh-Hant": "{count} 位好友"
+          "zh-Hant": "{count} 位好友",
+          "ar": "{count} من الأصدقاء"
         }
       },
       "referral.reward_amount": {
@@ -7598,7 +8038,8 @@
           "de": "{amount} <size=79%>{item}</size>",
           "fr": "{amount} <size=79%>{item}</size>",
           "zh-Hans": "{amount} <size=79%>{item}</size>",
-          "zh-Hant": "{amount} <size=79%>{item}</size>"
+          "zh-Hant": "{amount} <size=79%>{item}</size>",
+          "ar": "{amount} <size=79%>{item}</size>"
         }
       },
       "referral.claimed": {
@@ -7615,7 +8056,8 @@
           "de": "Abgeholt",
           "fr": "Récupéré",
           "zh-Hans": "已领取",
-          "zh-Hant": "已領取"
+          "zh-Hant": "已領取",
+          "ar": "تم الاستلام"
         }
       },
       "referral.share_link": {
@@ -7632,7 +8074,8 @@
           "de": "Link teilen",
           "fr": "Partager le lien",
           "zh-Hans": "分享链接",
-          "zh-Hant": "分享連結"
+          "zh-Hant": "分享連結",
+          "ar": "مشاركة الرابط"
         }
       },
       "item.coin": {
@@ -7649,7 +8092,8 @@
           "de": "Münzen",
           "fr": "Pièces",
           "zh-Hans": "金币",
-          "zh-Hant": "金幣"
+          "zh-Hant": "金幣",
+          "ar": "عملة"
         }
       },
       "item.costume_box_bronze": {
@@ -7666,7 +8110,8 @@
           "de": "Bronze-Kostümkiste",
           "fr": "Coffre de costume bronze",
           "zh-Hans": "青铜装扮宝箱",
-          "zh-Hant": "青銅裝扮寶箱"
+          "zh-Hant": "青銅裝扮寶箱",
+          "ar": "صندوق أزياء برونزي"
         }
       },
       "item.costume_box_silver": {
@@ -7683,7 +8128,8 @@
           "de": "Silber-Kostümkiste",
           "fr": "Coffre de costume argent",
           "zh-Hans": "白银装扮宝箱",
-          "zh-Hant": "白銀裝扮寶箱"
+          "zh-Hant": "白銀裝扮寶箱",
+          "ar": "صندوق أزياء فضي"
         }
       },
       "item.costume_box_gold": {
@@ -7700,7 +8146,8 @@
           "de": "Gold-Kostümkiste",
           "fr": "Coffre de costume or",
           "zh-Hans": "黄金装扮宝箱",
-          "zh-Hant": "黃金裝扮寶箱"
+          "zh-Hant": "黃金裝扮寶箱",
+          "ar": "صندوق أزياء ذهبي"
         }
       },
       "collection.yalla_card": {
@@ -7717,7 +8164,8 @@
           "de": "Yalla-Karte",
           "fr": "Carte Yalla",
           "zh-Hans": "Yalla 卡",
-          "zh-Hant": "Yalla 卡"
+          "zh-Hant": "Yalla 卡",
+          "ar": "بطاقة Yalla"
         }
       },
       "collection.yalla_card_reward": {
@@ -7734,7 +8182,8 @@
           "de": "1 Set = 1 Überfall oder 1 Angriff",
           "fr": "1 set = 1 raid ou 1 attaque",
           "zh-Hans": "1 套 = 1 次突袭或攻击",
-          "zh-Hant": "1 套 = 1 次突襲或攻擊"
+          "zh-Hant": "1 套 = 1 次突襲或攻擊",
+          "ar": "مجموعة واحدة = غارة واحدة أو هجوم واحد"
         }
       },
       "collection.yalla_card_limit": {
@@ -7751,7 +8200,8 @@
           "de": "Bis zu {count} Sets",
           "fr": "Jusqu’à {count} sets",
           "zh-Hans": "最多 {count} 套",
-          "zh-Hant": "最多 {count} 套"
+          "zh-Hant": "最多 {count} 套",
+          "ar": "حتى {count} مجموعات"
         }
       },
       "friends.gifts_daily": {
@@ -7768,7 +8218,8 @@
           "de": "Geschenke heute: {remaining} von {limit} · Reset um {time} UTC",
           "fr": "Cadeaux aujourd’hui : {remaining} sur {limit} · Réinitialisation à {time} UTC",
           "zh-Hans": "今日剩余赠礼次数：{remaining}/{limit} · {time} UTC 重置",
-          "zh-Hant": "今日剩餘贈禮次數：{remaining}/{limit} · {time} UTC 重設"
+          "zh-Hant": "今日剩餘贈禮次數：{remaining}/{limit} · {time} UTC 重設",
+          "ar": "الهدايا المتبقية اليوم: {remaining} من {limit} · تتجدد عند {time} UTC"
         }
       },
       "friends.gifts_daily_unknown": {
@@ -7785,7 +8236,8 @@
           "de": "Geschenke heute: —",
           "fr": "Cadeaux aujourd’hui : —",
           "zh-Hans": "今日剩余赠礼次数：—",
-          "zh-Hant": "今日剩餘贈禮次數：—"
+          "zh-Hant": "今日剩餘贈禮次數：—",
+          "ar": "الهدايا المتبقية اليوم: —"
         }
       },
       "friends.gift_received": {
@@ -7802,7 +8254,8 @@
           "de": "Erhalten",
           "fr": "Reçu",
           "zh-Hans": "收到",
-          "zh-Hant": "收到"
+          "zh-Hant": "收到",
+          "ar": "تم الاستلام"
         }
       },
       "daily.header_top": {
@@ -7819,7 +8272,8 @@
           "de": "Tages",
           "fr": "Cadeaux",
           "zh-Hans": "每日",
-          "zh-Hant": "每日"
+          "zh-Hant": "每日",
+          "ar": "هدايا"
         }
       },
       "daily.header_bottom": {
@@ -7836,7 +8290,8 @@
           "de": "Geschenke",
           "fr": "du jour",
           "zh-Hans": "礼物",
-          "zh-Hant": "禮物"
+          "zh-Hant": "禮物",
+          "ar": "يومية"
         }
       },
       "bingo.header_top": {
@@ -7853,7 +8308,8 @@
           "de": "Bingo",
           "fr": "Bingo",
           "zh-Hans": "宾果",
-          "zh-Hant": "賓果"
+          "zh-Hant": "賓果",
+          "ar": "مهمة"
         }
       },
       "bingo.header_bottom": {
@@ -7870,7 +8326,8 @@
           "de": "Missionen",
           "fr": "Missions",
           "zh-Hans": "任务",
-          "zh-Hant": "任務"
+          "zh-Hant": "任務",
+          "ar": "بينغو"
         }
       },
       "shelter.luck_header": {
@@ -7887,7 +8344,8 @@
           "de": "Glück",
           "fr": "Chance",
           "zh-Hans": "幸运",
-          "zh-Hant": "幸運"
+          "zh-Hant": "幸運",
+          "ar": "الحظ"
         }
       },
       "referral.header": {
@@ -7904,7 +8362,8 @@
           "de": "Freunde einladen!",
           "fr": "Invite tes amis !",
           "zh-Hans": "邀请好友！",
-          "zh-Hant": "邀請好友！"
+          "zh-Hant": "邀請好友！",
+          "ar": "ادعُ أصدقاءك!"
         }
       },
       "shelter.friends_helped": {
@@ -7921,7 +8380,8 @@
           "de": "Freundeshilfe",
           "fr": "Aide des amis",
           "zh-Hans": "好友相助",
-          "zh-Hant": "好友相助"
+          "zh-Hant": "好友相助",
+          "ar": "مساعدة الأصدقاء"
         }
       },
       "world.world-016.name": {
@@ -7938,7 +8398,8 @@
           "de": "Fata-Morgana-Ebene",
           "fr": "Plaines des mirages",
           "zh-Hans": "蜃影平原",
-          "zh-Hant": "蜃影平原"
+          "zh-Hant": "蜃影平原",
+          "ar": "سهول السراب"
         }
       },
       "world.world-017.name": {
@@ -7955,7 +8416,8 @@
           "de": "Windschlucht",
           "fr": "Canyon des vents",
           "zh-Hans": "风蚀峡谷",
-          "zh-Hant": "風蝕峽谷"
+          "zh-Hant": "風蝕峽谷",
+          "ar": "وادي الرياح"
         }
       },
       "world.world-018.name": {
@@ -7972,7 +8434,8 @@
           "de": "Kupferhügel",
           "fr": "Collines de cuivre",
           "zh-Hans": "赤铜丘陵",
-          "zh-Hant": "赤銅丘陵"
+          "zh-Hant": "赤銅丘陵",
+          "ar": "تلال النحاس"
         }
       },
       "world.world-019.name": {
@@ -7989,7 +8452,8 @@
           "de": "Sonnenstein-Rücken",
           "fr": "Crête de Pierre-Soleil",
           "zh-Hans": "日曜石岭",
-          "zh-Hant": "日曜石嶺"
+          "zh-Hant": "日曜石嶺",
+          "ar": "حافة حجر الشمس"
         }
       },
       "world.world-020.name": {
@@ -8006,7 +8470,170 @@
           "de": "Palmental",
           "fr": "Vallée des Palmiers",
           "zh-Hans": "棕榈谷",
-          "zh-Hant": "棕櫚谷"
+          "zh-Hant": "棕櫚谷",
+          "ar": "وادي النخيل"
+        }
+      },
+      "friends.help_empty": {
+        "category": "friends",
+        "copy": {
+          "en": "No friends need help right now.",
+          "ru": "Сейчас никому не нужна помощь.",
+          "pt-BR": "Nenhum amigo precisa de ajuda agora.",
+          "es-419": "Ningún amigo necesita ayuda ahora.",
+          "id": "Belum ada teman yang butuh bantuan.",
+          "tr": "Şu anda yardıma ihtiyacı olan arkadaş yok.",
+          "ko": "지금은 도움이 필요한 친구가 없어요.",
+          "ja": "今は助けが必要なフレンドはいません。",
+          "de": "Gerade braucht kein Freund Hilfe.",
+          "fr": "Aucun ami n’a besoin d’aide pour le moment.",
+          "zh-Hans": "暂时没有好友需要帮助。",
+          "zh-Hant": "暫時沒有好友需要幫助。",
+          "ar": "لا يحتاج أي صديق إلى مساعدة الآن."
+        }
+      },
+      "friends.help_building": {
+        "category": "friends",
+        "copy": {
+          "en": "1 Building Needs Help",
+          "ru": "Нужно починить 1 здание",
+          "pt-BR": "1 construção precisa de reparos",
+          "es-419": "Hay que reparar 1 edificio",
+          "id": "1 bangunan perlu diperbaiki",
+          "tr": "1 bina onarım bekliyor",
+          "ko": "건물 1개 수리 필요",
+          "ja": "修理が必要な建物：1棟",
+          "de": "1 Gebäude muss repariert werden",
+          "fr": "1 bâtiment à réparer",
+          "zh-Hans": "1 座建筑待修理",
+          "zh-Hant": "1 座建築待修理",
+          "ar": "مبنى واحد يحتاج إلى إصلاح"
+        }
+      },
+      "friends.help_buildings": {
+        "category": "friends",
+        "copy": {
+          "en": "{count} Buildings Need Help",
+          "ru": "Зданий к ремонту: {count}",
+          "pt-BR": "{count} construções precisam de reparos",
+          "es-419": "Hay que reparar {count} edificios",
+          "id": "{count} bangunan perlu diperbaiki",
+          "tr": "{count} bina onarım bekliyor",
+          "ko": "건물 {count}개 수리 필요",
+          "ja": "修理が必要な建物：{count}棟",
+          "de": "{count} Gebäude müssen repariert werden",
+          "fr": "{count} bâtiments à réparer",
+          "zh-Hans": "{count} 座建筑待修理",
+          "zh-Hant": "{count} 座建築待修理",
+          "ar": "مبانٍ تحتاج إلى إصلاح: {count}"
+        }
+      },
+      "referral.banner_title": {
+        "category": "referral",
+        "copy": {
+          "en": "More Friends, More Rewards!",
+          "ru": "Больше друзей — больше наград!",
+          "pt-BR": "Mais amigos, mais recompensas!",
+          "es-419": "¡Más amigos, más recompensas!",
+          "id": "Lebih banyak teman, lebih banyak hadiah!",
+          "tr": "Daha çok arkadaş, daha çok ödül!",
+          "ko": "친구가 많을수록 보상도 더 많이!",
+          "ja": "フレンドが増えると報酬もアップ！",
+          "de": "Mehr Freunde, mehr Belohnungen!",
+          "fr": "Plus d’amis, plus de récompenses !",
+          "zh-Hans": "好友越多，奖励越多！",
+          "zh-Hant": "好友越多，獎勵越多！",
+          "ar": "أصدقاء أكثر، مكافآت أكثر!"
+        }
+      },
+      "referral.banner_details": {
+        "category": "referral",
+        "copy": {
+          "en": "Invite friends and earn rewards together.",
+          "ru": "Приглашайте друзей и получайте награды вместе.",
+          "pt-BR": "Convide amigos e ganhe recompensas com eles.",
+          "es-419": "Invita a tus amigos y ganen recompensas juntos.",
+          "id": "Ajak teman dan raih hadiah bersama.",
+          "tr": "Arkadaşlarını davet et, birlikte ödül kazanın.",
+          "ko": "친구를 초대하고 함께 보상을 받으세요.",
+          "ja": "フレンドを招待して、一緒に報酬をもらおう。",
+          "de": "Lade Freunde ein und sammelt gemeinsam Belohnungen.",
+          "fr": "Invite des amis pour gagner des récompenses ensemble.",
+          "zh-Hans": "邀请好友，一起赚取奖励。",
+          "zh-Hant": "邀請好友，一起賺取獎勵。",
+          "ar": "ادعُ أصدقاءك واربحوا المكافآت معًا."
+        }
+      },
+      "referral.banner_cta": {
+        "category": "referral",
+        "copy": {
+          "en": "Invite & Earn",
+          "ru": "Пригласи и получи награды",
+          "pt-BR": "Convide e ganhe",
+          "es-419": "Invita y gana",
+          "id": "Ajak dan raih hadiah",
+          "tr": "Davet et ve kazan",
+          "ko": "초대하고 보상 받기",
+          "ja": "招待して報酬をゲット",
+          "de": "Einladen und verdienen",
+          "fr": "Inviter et gagner",
+          "zh-Hans": "邀请领奖",
+          "zh-Hant": "邀請領獎",
+          "ar": "ادعُ واربح"
+        }
+      },
+      "costume.purchase_unlock": {
+        "category": "costume",
+        "copy": {
+          "en": "Unlock this item for",
+          "ru": "Открыть предмет за",
+          "pt-BR": "Desbloqueie por",
+          "es-419": "Desbloquea por",
+          "id": "Buka item seharga",
+          "tr": "Şu fiyata aç",
+          "ko": "이 아이템 잠금 해제",
+          "ja": "アイテムの解放に必要",
+          "de": "Gegenstand freischalten für",
+          "fr": "Débloquer cet objet pour",
+          "zh-Hans": "解锁此物品所需",
+          "zh-Hant": "解鎖此物品所需",
+          "ar": "افتح هذا العنصر مقابل"
+        }
+      },
+      "costume.purchase_another": {
+        "category": "costume",
+        "copy": {
+          "en": "Buy another for",
+          "ru": "Купить ещё за",
+          "pt-BR": "Compre outro por",
+          "es-419": "Compra otro por",
+          "id": "Beli lagi seharga",
+          "tr": "Bu fiyata bir tane daha al",
+          "ko": "이 아이템 추가 구매",
+          "ja": "追加購入に必要",
+          "de": "Ein weiteres kaufen für",
+          "fr": "En acheter un autre pour",
+          "zh-Hans": "再买一个所需",
+          "zh-Hant": "再買一個所需",
+          "ar": "اشترِ نسخة أخرى مقابل"
+        }
+      },
+      "costume.purchase_gift_hint": {
+        "category": "costume",
+        "copy": {
+          "en": "Extra items can be sent as gifts.",
+          "ru": "Лишние предметы можно подарить.",
+          "pt-BR": "Você pode presentear itens repetidos.",
+          "es-419": "Puedes regalar los artículos repetidos.",
+          "id": "Item duplikat bisa dikirim sebagai hadiah.",
+          "tr": "Fazladan eşyaları hediye edebilirsin.",
+          "ko": "중복 아이템은 선물할 수 있어요.",
+          "ja": "重複したアイテムはプレゼントできます。",
+          "de": "Doppelte Gegenstände kannst du verschenken.",
+          "fr": "Tu peux offrir les objets en double.",
+          "zh-Hans": "重复物品可以赠送给好友。",
+          "zh-Hant": "重複物品可以贈送給好友。",
+          "ar": "يمكنك إهداء العناصر المكررة."
         }
       }
     }

@@ -15,7 +15,7 @@ describe('localization catalog', () => {
       const pack = localizationPack(config, locale);
       if (locale === 'ar' || locale === 'hi') {
         expect(config.languages[locale].enabled).toBe(false);
-        expect(pack.strings).toEqual({});
+        expect(Object.keys(pack.strings)).toHaveLength(locale === 'ar' ? Object.keys(config.entries).length : 0);
       } else {
         expect(config.languages[locale].enabled).toBe(true);
         expect(Object.keys(pack.strings)).toHaveLength(Object.keys(config.entries).length);
@@ -36,6 +36,16 @@ describe('localization catalog', () => {
     expect(data.languages.ar).toEqual(config.languages.ar);
     expect(data.languages.hi).toEqual(config.languages.hi);
     expect(localizationPack(data, 'en')).toEqual(localizationPack(config, 'en'));
+  });
+
+  it('accepts logical Arabic with ASCII digits and rejects pre-shaped copy', () => {
+    expect(config.languages.ar).toEqual({ enabled: false, font: 'noto-sans-arabic-black', fallbacks: ['liberation-sans'] });
+    expect(config.entries['camel.greeting']!.copy.ar).toBe('{yalla}\n<color=#A31308>{habibi}</color>');
+    for (const copy of ['اليوم ١', '\ufe8e', 'ابدأ\u202e الأمر']) {
+      const document = JSON.parse(seed);
+      document.data.entries['common.play'].copy.ar = copy;
+      expect(() => parseConfig('localization', JSON.stringify(document), 'dev')).toThrow(/logical Arabic/);
+    }
   });
 
   it('updates only the version of the pack being edited', () => {
