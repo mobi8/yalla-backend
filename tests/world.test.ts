@@ -44,10 +44,10 @@ async function fixture(world=1,allReady=false,legacy=false,roll=()=>0){
  const cmd=async(id=items.get('PROGRESS').worldId)=>({requestId:randomUUID(),worldId:id,configRevision:(await service.state(principal)).catalog.revision});
  return{service,items,configs,live,db,cmd};
 }
-describe('World 100 catalog and compatibility',()=>{
+describe('World catalog and compatibility',()=>{
  it('keeps 7 names/order, 5 buildings x 5 levels, authored art and unconfirmed worlds locked',async()=>{
   const f=await fixture(),s=await f.service.state(principal);
-  expect(s.catalog.worlds).toHaveLength(100);expect(s.catalog.worlds.slice(0,7).map(w=>w.id)).toEqual(['dunes','canyon','oasis','bazaar','palace','nightcity','goldentemple']);
+  expect(s.catalog.worlds).toHaveLength(300);expect(s.catalog.worlds.slice(0,7).map(w=>w.id)).toEqual(['dunes','canyon','oasis','bazaar','palace','nightcity','goldentemple']);
   expect(s.currentWorld.buildings).toHaveLength(5);expect(s.currentWorld.buildings.every(b=>b.levels.length===5)).toBe(true);
   expect(s.catalog.worlds.filter(w=>w.playable)).toHaveLength(15);expect(s.worldState.levels).toEqual([1,1,1,1,1]);
   expect(s.catalog.worlds[30]!.thumbnailAssetKey).toBe(s.catalog.worlds[30]!.fallbackAssetKey);
@@ -393,11 +393,11 @@ describe('World economy and one-way progress',()=>{
   const entries=f.live.get('world').data.worlds;
   entries[7].backgroundAssetKey=null;
   expect((await f.service.state(principal)).catalog.worlds[7]).toMatchObject({playable:false,blockedReason:'WORLD_CONTENT_NOT_READY'});
-  entries[99].nextWorldId='world-101';
-  entries.push({...entries[99],id:'world-101',order:101,rewardKey:'world-101',unlockAfterWorldId:'world-100',nextWorldId:null});
-  f.live.get('world-rewards').data.worlds.push({worldId:'world-101'});
-  expect(worldConfigSchema.parse(f.live.get('world').data).worlds).toHaveLength(101);
-  expect(worldRewardsSchema.parse(f.live.get('world-rewards').data).worlds).toHaveLength(101);
+  entries[299].nextWorldId='world-301';
+  entries.push({...entries[299],id:'world-301',order:301,rewardKey:'world-301',unlockAfterWorldId:'world-300',nextWorldId:null});
+  f.live.get('world-rewards').data.worlds.push({worldId:'world-301'});
+  expect(worldConfigSchema.parse(f.live.get('world').data).worlds).toHaveLength(301);
+  expect(worldRewardsSchema.parse(f.live.get('world-rewards').data).worlds).toHaveLength(301);
   expect((await loadWorldCatalog(f.configs)).worlds[100]).toMatchObject({id:'world-101',playable:false});
   expect(progressSchema.parse({...f.items.get('PROGRESS'),worldId:'world-101',highestUnlockedWorld:100}).worldId).toBe('world-101');
  });
@@ -406,10 +406,37 @@ describe('World economy and one-way progress',()=>{
   await f.service.execute(principal,'complete',await f.cmd());const moved=await f.service.execute(principal,'select',await f.cmd(worlds[n]!));
   expect(moved.save.progress.worldId).toBe(worlds[n]);expect(moved.save.progress.facilityLevels).toEqual([1,1,1,1,1]);
  });
- it('completes world 100 and retains terminal state with no next world',async()=>{
-  const f=await fixture(100,true);f.items.get('PROGRESS').facilityLevels=[5,5,5,5,5];
+ it('completes world 300 and retains terminal state with no next world',async()=>{
+  const f=await fixture(300,true);f.items.get('PROGRESS').facilityLevels=[5,5,5,5,5];
   const result=await f.service.execute(principal,'complete',await f.cmd());expect(result.result.nextWorldId).toBeNull();
-  expect(result.save.progress).toMatchObject({worldId:'world-100',worldRunComplete:true,highestUnlockedWorld:99});
+  expect(result.save.progress).toMatchObject({worldId:'world-300',worldRunComplete:true,highestUnlockedWorld:299});
   expect((await f.service.state(principal)).worldState.levels).toEqual([5,5,5,5,5]);
  });
+ it.each([100,300])('opens an appended successor after terminal World %i without replaying its reward',async(n)=>{
+  const f=await fixture(n,true);
+  const {worlds:entries}=f.live.get('world').data;
+  const rewards=f.live.get('world-rewards').data.worlds;
+  const [source,next]=[entries[n-1],entries[n]??{...entries[n-1],id:'world-301',order:301,rewardKey:'world-301',unlockAfterWorldId:'world-300',nextWorldId:null}];
+  entries.splice(n);
+  rewards.splice(n);
+  source.nextWorldId=null;
+  f.items.get('PROGRESS').facilityLevels=[5,5,5,5,5];
+  const complete=await f.service.execute(principal,'complete',await f.cmd());
+  expect(complete.result.nextWorldId).toBeNull();
+  await expect(f.service.execute(principal,'select',await f.cmd(next.id))).rejects.toMatchObject({code:'WORLD_CONTENT_NOT_READY'});
+  source.nextWorldId=next.id;
+  entries.push({...next,nextWorldId:null,enabled:false});
+  rewards.push({worldId:next.id});
+  await expect(f.service.execute(principal,'select',await f.cmd(next.id))).rejects.toMatchObject({code:'WORLD_DISABLED'});
+  expect((await f.service.state(principal)).unlockedWorldIds).not.toContain(next.id);
+  entries[n].enabled=true;
+  rewards[n].boxId='bronze';
+  expect((await f.service.state(principal)).unlockedWorldIds).toContain(next.id);
+  expect((await f.service.execute(principal,'complete',await f.cmd())).save.wallet).toEqual(complete.save.wallet);
+  const moved=await f.service.execute(principal,'select',await f.cmd(next.id));
+  expect(moved.save.progress).toMatchObject({worldId:next.id,highestUnlockedWorld:n,worldCompletionCounts:{[source.id]:1}});
+  expect(moved.save.wallet.yallaPoint).toBe(complete.save.wallet.yallaPoint);
+  expect(f.items.get('WORLD#UNLOCKS').worldIds).toContain(next.id);
+ });
+
 });

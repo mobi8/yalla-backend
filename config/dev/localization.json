@@ -6989,6 +6989,51 @@
           "de": "Freundeshilfe",
           "fr": "Aide des amis"
         }
+      },
+      "world.world-016.name": {
+        "category": "world",
+        "copy": {
+          "en": "Mirage Plains",
+          "ru": "Равнины миражей",
+          "pt-BR": "Planícies da Miragem",
+          "es-419": "Llanuras del Espejismo",
+          "id": "Dataran Fatamorgana",
+          "tr": "Serap Ovaları",
+          "ko": "신기루 평원",
+          "ja": "蜃気楼の平原",
+          "de": "Fata-Morgana-Ebene",
+          "fr": "Plaines des mirages"
+        }
+      },
+      "world.world-017.name": {
+        "category": "world",
+        "copy": {
+          "en": "Windcarved Canyon",
+          "ru": "Каньон ветров",
+          "pt-BR": "Cânion dos Ventos",
+          "es-419": "Cañón de los Vientos",
+          "id": "Ngarai Angin",
+          "tr": "Rüzgâr Kanyonu",
+          "ko": "바람 협곡",
+          "ja": "風刻の峡谷",
+          "de": "Windschlucht",
+          "fr": "Canyon des vents"
+        }
+      },
+      "world.world-018.name": {
+        "category": "world",
+        "copy": {
+          "en": "Copper Hills",
+          "ru": "Медные холмы",
+          "pt-BR": "Colinas de Cobre",
+          "es-419": "Colinas de Cobre",
+          "id": "Bukit Tembaga",
+          "tr": "Bakır Tepeleri",
+          "ko": "구리 언덕",
+          "ja": "銅の丘",
+          "de": "Kupferhügel",
+          "fr": "Collines de cuivre"
+        }
       }
     }
   }

@@ -46,6 +46,12 @@ export class WorldService {
   const stored=await this.db.get(player,'WORLD#UNLOCKS');
   return {stored,value:stored??{...meta(p.updatedAt,0),worldIds:Array.from({length:Math.min(catalogLength,p.highestUnlockedWorld+1)},(_,index)=>worldIdAt(index))}};
  }
+ private successor(catalog:WorldCatalog,p:Save['progress']){
+  const nextId=catalog.worlds[worldIndex(p.worldId)]?.nextWorldId;
+  if(!nextId||!p.worldRunComplete||(p.worldCompletionCounts[p.worldId]??0)<1)return undefined;
+  const next=catalog.worlds[worldIndex(nextId)];
+  return next?.id===nextId&&next.unlockAfterWorldId===p.worldId&&!p.worldCompletionCounts[nextId]?next:undefined;
+ }
  async state(principal:Principal){
   const player=await this.owner(principal),catalog=await this.catalog();
   for(let i=0;i<5;i++){
@@ -53,6 +59,9 @@ export class WorldService {
    const current=await this.current(player,p),unlocks=await this.unlocks(player,p,catalog.worlds.length);
    const after=(await this.players.read(player))!.progress;if(after.version!==p.version)continue;
    const definition=catalog.worlds.find(w=>w.id===p.worldId)!;
+   const successor=this.successor(catalog,p);
+   const unlockedWorldIds=successor?.playable&&!unlocks.value.worldIds.includes(successor.id)
+    ? [...unlocks.value.worldIds,successor.id] : unlocks.value.worldIds;
    const damage=currentVillageDamage(p);
    const repairs=definition.buildings.flatMap(building=>{
     const attackId=damage[building.id];
@@ -60,7 +69,7 @@ export class WorldService {
    });
    const box = definition.boxId && catalog.boxes?.[definition.boxId];
    const costumeBoxPreview = box ? {energy: box.energy, costumePoint: box.costumePoint, yallaPoint: box.yallaPoint} : undefined;
-   return {...drop,worldState:{...current.value,levels:current.value.levels,worldRunId:p.worldRunId,village:p.village,repairs},unlockedWorldIds:unlocks.value.worldIds,
+   return {...drop,worldState:{...current.value,levels:current.value.levels,worldRunId:p.worldRunId,village:p.village,repairs},unlockedWorldIds,
     currentWorld:{...definition,...(costumeBoxPreview ? {costumeBoxPreview} : {})},catalog:{releaseId:catalog.releaseId,revision:catalog.revision,versions:catalog.versions,hashes:catalog.hashes,worlds:catalog.worlds.map(({buildings,...w})=>w)}};
   }
   throw new ApiError(409,'STATE_CHANGED_RETRY_SAME_REQUEST');
@@ -122,9 +131,7 @@ export class WorldService {
   }else{
    if(!p.worldRunComplete)throw new ApiError(409,'COMPLETE_CURRENT_WORLD_FIRST');
    this.checkUndamaged(p);
-   const source=catalog.worlds.find(w=>w.id===p.worldId)!;
-   const unlocks=await this.unlocks(player,p,catalog.worlds.length);
-   if(source.nextWorldId!==input.worldId||!unlocks.value.worldIds.includes(input.worldId)||(w.unlockAfterWorldId&&(p.worldCompletionCounts[w.unlockAfterWorldId]??0)<1)||p.worldCompletionCounts[input.worldId])throw new ApiError(409,'WORLD_SELECTION_FORBIDDEN');
+   if(this.successor(catalog,p)?.id!==input.worldId)throw new ApiError(409,'WORLD_SELECTION_FORBIDDEN');
   }
   const intent={...meta(this.now()),requestHash,type,input,cost,...(costumeReward?{costumeReward}:{}),definition:w,fromWorldId:p.worldId,fromWorldRunId:p.worldRunId,fromVillage:p.village,
    configVersions:catalog.versions,configHashes:catalog.hashes,catalogRevision:catalog.revision,catalogLength:catalog.worlds.length};
@@ -214,7 +221,15 @@ export class WorldService {
     extras.push({sk:`WORLD#${p.worldId}`,value:{...current.value,...meta(now,(current.stored?.version??0)+1),levels:[...p.facilityLevels],status:'COMPLETE',rewardClaimed:true,...prize,completionRewards,completedAt:now,configVersions:intent.configVersions,configHashes:intent.configHashes},expectedVersion:current.stored?.version},
      {sk:'WORLD#UNLOCKS',value:{...meta(now,(unlock.stored?.version??0)+1),worldIds:unlocked},expectedVersion:unlock.stored?.version});
    }else{
-    if(!p.worldRunComplete||!unlock.value.worldIds.includes(input.worldId)||(p.worldCompletionCounts[input.worldId]??0)>0)throw new ApiError(409,'WORLD_SELECTION_FORBIDDEN');
+    const catalog=await this.catalog();
+    const successor=this.successor(catalog,p);
+    if(successor?.id!==input.worldId)throw new ApiError(409,'WORLD_SELECTION_FORBIDDEN');
+    this.playable(successor);
+    if(!unlock.value.worldIds.includes(input.worldId)){
+     extras.push({sk:'WORLD#UNLOCKS',value:{...meta(now,(unlock.stored?.version??0)+1),
+      worldIds:[...unlock.value.worldIds,input.worldId]},expectedVersion:unlock.stored?.version});
+    }
+    p.highestUnlockedWorld=Math.max(p.highestUnlockedWorld,worldIndex(input.worldId));
     this.checkUndamaged(p);
     const existing=await this.db.get(player,`WORLD#${input.worldId}`);if(existing?.status==='COMPLETE')throw new ApiError(409,'WORLD_SELECTION_FORBIDDEN');
     p.worldId=input.worldId;p.village=1;p.facilityLevels=[1,1,1,1,1];p.worldRunId=`world:${input.worldId}:${input.requestId}`;p.worldRunComplete=false;

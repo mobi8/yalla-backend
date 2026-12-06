@@ -7,6 +7,8 @@ import re
 from urllib.parse import quote
 from urllib.request import urlopen
 
+from publish_myshelter_content import BUNDLE_HOST, bundle_prefix_for
+
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT.parent / "YallaJourney/Assets/YallaDrop/Resources/MyShelterRemoteWorlds.json"
 DEV_CONTENT = re.compile(
@@ -49,10 +51,15 @@ def verify_world_opening(worlds, registrations, release_targets, digest_for_url)
         require(identity not in locations, "Duplicate Player catalog in supported releases")
         locations.add(identity)
 
-        def check(name, expected):
+        bundle_prefix = bundle_prefix_for(proof, target["baseUrl"].removeprefix(BUNDLE_HOST))
+        bundle_url = BUNDLE_HOST + bundle_prefix + "/"
+        if target.get("bundleBaseUrl") is not None:
+            require(target["bundleBaseUrl"] + "/" == bundle_url, "Bundle URL differs from the registered Player proof")
+
+        def check(name, expected, base=prefix):
             require(re.fullmatch(r"[A-Za-z0-9._-]+", name or "") and
                     re.fullmatch(r"[a-f0-9]{64}", expected or ""), "Invalid release checksum descriptor")
-            require(digest_for_url(prefix + quote(name)) == expected, f"Published content differs: {name}")
+            require(digest_for_url(base + quote(name)) == expected, f"Published content differs: {name}")
 
         catalog, marker = proof.get("catalog"), proof.get("marker")
         require(catalog in (f"catalog_{version}.bin", f"catalog_{version}.json") and marker == f"catalog_{version}.hash",
@@ -71,7 +78,7 @@ def verify_world_opening(worlds, registrations, release_targets, digest_for_url)
             for bundle in bundles - checked:
                 require(re.fullmatch(r"myshelterremote[A-Za-z0-9_-]+_[a-f0-9]{32}\.bundle", bundle),
                         "Unexpected bundle in release proof")
-                check(bundle, proof["bundles"].get(bundle))
+                check(bundle, proof["bundles"].get(bundle), bundle_url)
                 checked.add(bundle)
         require(digest_for_url(marker_url) == proof["markerSha256"], "Catalog changed during the opening check")
 

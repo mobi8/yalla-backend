@@ -15,59 +15,131 @@ CONFIG_BUCKET = "yalla-result-pools-533266967583"
 REGION = "ap-south-1"
 
 
+SHARED_BUNDLE_PREFIX = "myshelter/dev/ios-pilot-v1/iOS"
+BUNDLE_HOST = f"https://{BUCKET}.s3.{REGION}.amazonaws.com/"
+BUNDLE_NAME = re.compile(r"myshelterremote[A-Za-z0-9_-]+_[a-f0-9]{32}\.bundle")
+
+
+def bundle_prefix_for(proof, catalog_prefix):
+    url = (proof or {}).get("bundleBaseUrl")
+    if not url:
+        return catalog_prefix  # Existing Player proofs used a single URL.
+    if url not in {BUNDLE_HOST + SHARED_BUNDLE_PREFIX, BUNDLE_HOST + catalog_prefix}:
+        raise ValueError("Unapproved DEV bundle base URL")
+    return url.removeprefix(BUNDLE_HOST)
+
+
+def validate_catalog_bundle_prefix(catalog, bundle_prefix):
+    # The binary serializer stores this common URL suffix as a separate string.
+    # C# additionally validates each resolved bundle URL and binds that proof to catalog SHA-256.
+    prefix_tail = bundle_prefix.removeprefix("myshelter/dev/").encode()
+    if prefix_tail not in catalog:
+        raise ValueError("Catalog does not reference its declared DEV bundle path")
+    locations = set(re.findall(rb"(?:ios-pilot-v1|ios-dev-[a-f0-9]{32})/iOS", catalog))
+    if locations and locations != {prefix_tail}:
+        raise ValueError("Catalog mixes DEV bundle paths")
+
+
+def checked_artifacts(directory, manifest):
+    files = {}
+    for line in manifest.read_text().splitlines():
+        match = re.fullmatch(r"([0-9a-f]{64})  ([A-Za-z0-9._/-]+)", line)
+        if not match:
+            raise ValueError("Invalid Addressables checksum entry")
+        digest, name = match.groups()
+        path = Path(name)
+        if path.is_absolute() or any(part in ("", ".", "..") for part in name.split("/")) or name in files:
+            raise ValueError("Invalid or duplicate Addressables artifact path")
+        checksum = hashlib.sha256()
+        with (directory / path).open("rb") as stream:
+            for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                checksum.update(chunk)
+        if checksum.hexdigest() != digest:
+            raise ValueError(f"Addressables artifact changed after the build: {name}")
+        files[name] = directory / path
+    if not files:
+        raise ValueError("Empty Addressables checksum manifest")
+    return files
+
+
+def remote_ios_release(archive, version, *, full):
+    remote = archive / "Remote"
+    files = checked_artifacts(remote, archive / "Remote.SHA256SUMS")
+    if set(files) != {str(path.relative_to(remote)) for path in remote.rglob("*") if path.is_file()}:
+        raise ValueError("Remote output inventory differs from the verified iOS build")
+    marker = files.get(f"catalog_{version}.hash")
+    catalogs = [path for name in (f"catalog_{version}.bin", f"catalog_{version}.json") if (path := files.get(name))]
+    if not marker or len(catalogs) != 1 or not re.fullmatch(r"[0-9a-f]{32}", marker.read_text().strip(), re.I):
+        raise ValueError("Expected one verified catalog and hash pair")
+    catalog = catalogs[0]
+    bundles = [path for path in files.values() if path not in (catalog, marker)]
+    if any(path.parent != remote or not re.fullmatch(r"[-_.A-Za-z0-9]*[0-9a-f]{32}\.bundle", path.name, re.I)
+           for path in bundles):
+        raise ValueError("Expected content-hashed remote bundles")
+    if full:
+        base_url = f"https://{BUCKET}.s3.{REGION}.amazonaws.com/myshelter/dev/{version}/iOS"
+        if (not bundles or catalog.suffix != ".bin" or
+                (archive / "catalog.bin").read_bytes() != catalog.read_bytes() or
+                (archive / "catalog.hash").read_text().strip() != marker.read_text().strip() or
+                base_url + "/" + marker.name not in (archive / "settings.json").read_text()):
+            raise ValueError("The local Player and DEV catalog do not match")
+    return sorted(bundles), catalog, marker
+
+
+def publish_ios_archive(archive, store, version, expected, proof, proof_path, selected_world=None):
+    bundles, catalog, marker = remote_ios_release(archive, version, full=expected is None)
+    with tempfile.TemporaryDirectory(prefix="ios-content-") as directory:
+        temp = Path(directory)
+        if expected is not None:
+            current = temp / "active.hash"
+            if store.read_optional(marker.name, current) and current.read_bytes() == marker.read_bytes():
+                expected = marker.read_text().strip()
+        store.publish(bundles, catalog, marker, expected, temp, proof, proof_path,
+                      immutable_catalog=expected is None, selected_world=selected_world)
+
+
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("build_dir", type=Path)
+    parser = argparse.ArgumentParser(description="Read-only DEV Addressables status")
+    parser.add_argument("build_dir", type=Path, help=argparse.SUPPRESS)
     parser.add_argument("--bucket", required=True)
     parser.add_argument("--prefix", required=True)
+    parser.add_argument("--bundle-prefix")
     parser.add_argument("--profile", required=True)
     parser.add_argument("--region", default=REGION)
-    mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--publish", action="store_true")
+    mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--status", action="store_true")
-    parser.add_argument("--catalog-version")
-    parser.add_argument("--expected-hash", help="Require this live catalog hash before an update")
-    parser.add_argument("--catalog-evidence", type=Path)
+    mode.add_argument("--publish-archive", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--release-proof", type=Path)
+    parser.add_argument("--catalog-version", required=True)
     parser.add_argument("--world", action="append", default=[])
     args = parser.parse_args()
-    if bool(args.catalog_evidence) != bool(args.release_proof) or (args.catalog_evidence and not args.publish):
-        parser.error("Catalog evidence and release proof must be supplied together for publishing")
     prefix = args.prefix.strip("/")
-    if not re.fullmatch(r"myshelter/dev/[A-Za-z0-9._-]+/[A-Za-z0-9_-]+", prefix):
-        parser.error("Expected myshelter/dev/<client-line>/<platform>")
-    if args.bucket == CONFIG_BUCKET or ((args.publish or args.status) and
-            (args.bucket, args.profile, args.region) != (BUCKET, "yalla-dev", REGION)):
-        parser.error("Online operations require the approved dev content bucket, profile and region")
-    if args.catalog_version and not re.fullmatch(r"[A-Za-z0-9._-]+", args.catalog_version):
+    if (args.bucket, args.profile, args.region) != (BUCKET, "yalla-dev", REGION) or not re.fullmatch(
+            r"myshelter/dev/[A-Za-z0-9._-]+/iOS", prefix):
+        parser.error("Status is limited to the DEV iOS content bucket")
+    if not re.fullmatch(r"[A-Za-z0-9._-]+", args.catalog_version):
         parser.error("Invalid catalog version")
     store = ContentStore(args.bucket, prefix, args.profile, args.region)
-    if args.status:
-        if not args.catalog_version:
-            parser.error("--status requires --catalog-version")
-        with tempfile.TemporaryDirectory(prefix="myshelter-status-") as temp:
-            state = store.status(args.catalog_version, args.world, Path(temp))
-        print(json.dumps(state), flush=True)
+    bundle_prefix = args.bundle_prefix or prefix
+    if bundle_prefix not in (prefix, SHARED_BUNDLE_PREFIX):
+        parser.error("Unapproved DEV bundle path")
+    if args.publish_archive:
+        if not args.release_proof:
+            parser.error("--publish-archive requires --release-proof")
+        plan = json.loads((args.build_dir / "update.json").read_text())
+        if (plan["prefix"] != prefix or plan["version"] != args.catalog_version or
+                not re.fullmatch(r"[0-9a-f]{32}", plan["expectedHash"], re.I)):
+            parser.error("Staged content update does not match the approved DEV target")
+        proof = json.loads((args.build_dir / "world-addresses.json").read_text())
+        if bundle_prefix_for(proof, prefix) != bundle_prefix:
+            parser.error("Staged content update references a different bundle path")
+        publish_ios_archive(args.build_dir, store, args.catalog_version, plan["expectedHash"], proof, args.release_proof,
+                            plan.get("selectedWorld"))
         return
-
-    hashes = sorted(args.build_dir.glob("*.hash"))
-    if len(hashes) != 1:
-        parser.error("Expected one catalog hash in the platform output")
-    marker = hashes[0]
-    catalogs = [p for p in (marker.with_suffix(".json"), marker.with_suffix(".bin")) if p.is_file()]
-    if len(catalogs) != 1 or (args.catalog_version and marker.stem != f"catalog_{args.catalog_version}"):
-        parser.error("Build output does not match one catalog and its requested version")
-    bundles = sorted(args.build_dir.glob("*.bundle"))
-    if not bundles and not args.expected_hash:
-        parser.error("A first upload requires at least one bundle")
-    if any(not re.search(r"[0-9a-f]{32}\.bundle$", path.name, re.I) for path in bundles):
-        parser.error("Bundle file names must end in their content hash")
-    for path in [*bundles, catalogs[0], marker]:
-        print(f"{path.name} -> s3://{args.bucket}/{prefix}/{path.name}", flush=True)
-    if args.publish:
-        with tempfile.TemporaryDirectory(prefix="myshelter-content-") as temp:
-            proof = json.loads(args.catalog_evidence.read_text()) if args.catalog_evidence else None
-            store.publish(bundles, catalogs[0], marker, args.expected_hash, Path(temp), proof, args.release_proof)
+    if args.release_proof:
+        parser.error("--release-proof requires --publish-archive")
+    with tempfile.TemporaryDirectory(prefix="myshelter-status-") as temp:
+        print(json.dumps(store.status(args.catalog_version, args.world, Path(temp), bundle_prefix)), flush=True)
 
 
 class ContentStore:
@@ -110,7 +182,7 @@ class ContentStore:
         for attempt in range(3):
             try:
                 with urlopen(url, timeout=30) as response:
-                    if response.status != 200 or response.read() != path.read_bytes():
+                    if response.status != 200 or response.geturl() != url or response.read() != path.read_bytes():
                         raise RuntimeError(f"HTTPS readback differs: {url}")
                 return
             except OSError:
@@ -132,7 +204,8 @@ class ContentStore:
                               })
                 for world in worlds}
 
-    def status(self, version, worlds, temp):
+    def status(self, version, worlds, temp, bundle_prefix=None):
+        bundle_store = ContentStore(self.bucket, bundle_prefix or self.prefix, self.profile, self.region)
         with concurrent.futures.ThreadPoolExecutor(max_workers=2) as executor:
             config = executor.submit(self.world_config, temp)
             stem = f"catalog_{version}"
@@ -149,14 +222,16 @@ class ContentStore:
                     self.read(catalog.name, catalog)
                 self.verify_https(marker)
                 self.verify_https(catalog)
-                matched = self.catalog_bundles(catalog.read_bytes(), worlds)
+                data = catalog.read_bytes()
+                validate_catalog_bundle_prefix(data, bundle_store.prefix)
+                matched = self.catalog_bundles(data, worlds)
                 # A catalog loaded during another release is not a usable status snapshot.
                 self.read(marker.name, temp / "marker-check")
                 if (temp / "marker-check").read_bytes() != marker.read_bytes():
                     raise RuntimeError("Catalog changed during refresh; try again.")
             for world in worlds:
                 files = matched.get(world, [])
-                info = [json.loads(self.aws("s3api", "head-object", *self.object_args(name))) for name in files]
+                info = [json.loads(bundle_store.aws("s3api", "head-object", *bundle_store.object_args(name))) for name in files]
                 complete = len(info) == 2 and sum("thumbnail_assets_" in name.lower() for name in files) == 1
                 result["worlds"].append({"id": world, "published": complete,
                                          "bytes": sum(item["ContentLength"] for item in info),
@@ -212,13 +287,16 @@ class ContentStore:
             detail = error.stderr.strip() if isinstance(error, subprocess.CalledProcessError) else str(error)
             return {"configRelease": "", "config": [], "configError": detail}
 
-    def publish(self, bundles, catalog, marker, expected_hash, temp, proof=None, proof_path=None):
+    def publish(self, bundles, catalog, marker, expected_hash, temp, proof=None, proof_path=None, *,
+                immutable_catalog=False, selected_world=None):
         previous = {}
         for path in (marker, catalog):
             backup = temp / path.name
             response = self.read_optional(path.name, backup)
             if response:
                 previous[path] = (backup, response["ETag"])
+        if immutable_catalog and any(path.read_bytes() != backup.read_bytes() for path, (backup, _) in previous.items()):
+            raise RuntimeError("Published iOS release cannot be replaced. Generate a new Player build.")
         if expected_hash and (marker not in previous or catalog not in previous or
                               previous[marker][0].read_text().strip() != expected_hash):
             raise RuntimeError("Live catalog has changed or is missing. Refresh before retrying.")
@@ -233,50 +311,72 @@ class ContentStore:
             if any(not path.name.startswith("myshelterremote") for path in bundles):
                 raise RuntimeError("Content update contains a bundle outside the MyShelter remote groups.")
 
-        verify_path = temp / "bundle-readback"
-        for bundle in bundles:
-            remote = self.read_optional(bundle.name, verify_path)
-            if remote is None:
-                try:
-                    self.write(bundle.name, bundle, "--if-none-match", "*", immutable=True)
-                except subprocess.CalledProcessError as error:
-                    if "PreconditionFailed" not in error.stderr:
-                        raise
-                self.read(bundle.name, verify_path)
-                print(f"Uploaded {bundle.name}", flush=True)
-            else:
-                print(f"Reused {bundle.name}", flush=True)
-            if bundle.read_bytes() != verify_path.read_bytes():
-                raise RuntimeError(f"Immutable bundle differs: {bundle.name}")
-            self.verify_https(bundle)
-
-        # Updates may reference unchanged bundles omitted from this build's output.
+        data = catalog.read_bytes()
+        if selected_world:
+            if not expected_hash:
+                raise ValueError("Single-world publishing requires an existing catalog")
+            remote_name = rb"myshelterremote[A-Za-z0-9_-]+_[a-f0-9]{32}\.bundle"
+            old_names = set(re.findall(remote_name, previous[catalog][0].read_bytes()))
+            new_names = set(re.findall(remote_name, data))
+            allowed = set(self.catalog_bundles(previous[catalog][0].read_bytes(), [selected_world])[selected_world])
+            allowed.update(self.catalog_bundles(data, [selected_world])[selected_world])
+            if not allowed or (old_names ^ new_names) - {name.encode() for name in allowed}:
+                raise RuntimeError("Other world bundles also changed. Review and use Publish All Changes.")
+        bundle_prefix = bundle_prefix_for(proof, self.prefix)
+        validate_catalog_bundle_prefix(data, bundle_prefix)
         if expected_hash:
-            references = set(re.findall(rb"myshelterremote[a-zA-Z0-9_-]+_[0-9a-f]{32}\.bundle", catalog.read_bytes()))
-            if not references:
-                raise RuntimeError("Updated catalog does not identify a MyShelter remote bundle.")
-            for name in sorted({item.decode() for item in references} - {b.name for b in bundles}):
-                with urlopen(f"{self.url}/{quote(name)}", timeout=30) as response:
-                    if response.status != 200 or not response.read(1):
-                        raise RuntimeError(f"Previous bundle is unavailable: {name}")
-
+            validate_catalog_bundle_prefix(previous[catalog][0].read_bytes(), bundle_prefix)
         if proof is not None:
+            draft_hash = proof.get("catalogSha256")
+            actual_hash = hashlib.sha256(data).hexdigest()
+            if ((draft_hash is not None or bundle_prefix != self.prefix) and draft_hash != actual_hash):
+                raise RuntimeError("Bundle evidence does not match the staged catalog SHA-256.")
             if proof.get("platform") != "iOS" or marker.stem != f'catalog_{proof.get("playerVersion")}':
                 raise RuntimeError("Release evidence does not match the platform and catalog.")
             names = {name for world in proof["worlds"] for name in world["bundles"]}
             declared = {item for files in self.catalog_bundles(
-                catalog.read_bytes(), [world["id"] for world in proof["worlds"]]).values() for item in files}
-            if not names <= declared:
-                raise RuntimeError("Release evidence contains a bundle outside the built catalog.")
-            hashes = {}
-            for name in sorted(names):
-                bundle = temp / name
-                self.read(name, bundle)
-                self.verify_https(bundle)
-                hashes[name] = hashlib.sha256(bundle.read_bytes()).hexdigest()
-            proof.update(baseUrl=self.url, catalog=catalog.name, marker=marker.name,
-                         catalogSha256=hashlib.sha256(catalog.read_bytes()).hexdigest(),
-                         markerSha256=hashlib.sha256(marker.read_bytes()).hexdigest(), bundles=hashes)
+                data, [world["id"] for world in proof["worlds"]]).values() for item in files}
+            if not names or not names <= declared or any(not BUNDLE_NAME.fullmatch(name) for name in names):
+                raise RuntimeError("Release evidence contains an invalid bundle or a bundle outside the built catalog.")
+        else:
+            names = set()
+
+        bundle_store = self if bundle_prefix == self.prefix else ContentStore(
+            self.bucket, bundle_prefix, self.profile, self.region)
+        references = {name.decode() for name in re.findall(rb"myshelterremote[A-Za-z0-9_-]+_[a-f0-9]{32}\.bundle", data)}
+        if not references or any(path.name not in references for path in bundles):
+            raise RuntimeError("Build contains bundles outside its MyShelter catalog.")
+        # The on-disk files have already passed the archive SHA-256 manifest check.
+        hashes = {}
+        verify_path = temp / "bundle-readback"
+        for bundle in bundles:
+            local_hash = hashlib.sha256(bundle.read_bytes()).hexdigest()
+            if bundle_store.read_optional(bundle.name, verify_path) is None:
+                try:
+                    bundle_store.write(bundle.name, bundle, "--if-none-match", "*", immutable=True)
+                except subprocess.CalledProcessError as error:
+                    if "PreconditionFailed" not in error.stderr:
+                        raise
+                bundle_store.read(bundle.name, verify_path)
+                print(f"Uploaded {bundle.name}", flush=True)
+            else:
+                print(f"Reused {bundle.name}", flush=True)
+            if hashlib.sha256(verify_path.read_bytes()).hexdigest() != local_hash:
+                raise RuntimeError(f"Immutable bundle differs: {bundle.name}")
+            bundle_store.verify_https(bundle)
+            hashes[bundle.name] = local_hash
+
+        for name in sorted(references - hashes.keys()):
+            bundle = temp / name
+            bundle_store.read(name, bundle)
+            bundle_store.verify_https(bundle)
+            hashes[name] = hashlib.sha256(bundle.read_bytes()).hexdigest()
+
+        if proof is not None:
+            proof.update(baseUrl=self.url, bundleBaseUrl=bundle_store.url, catalog=catalog.name, marker=marker.name,
+                         catalogSha256=hashlib.sha256(data).hexdigest(),
+                         markerSha256=hashlib.sha256(marker.read_bytes()).hexdigest(),
+                         bundles={name: hashes[name] for name in sorted(names)})
 
         published = {}
         try:

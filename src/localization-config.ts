@@ -10,8 +10,10 @@ const language = z.strictObject({ enabled: z.boolean(), font, fallbacks: z.array
   .refine(value => !value.fallbacks.includes(value.font) && new Set(value.fallbacks).size === value.fallbacks.length,
     { path: ['fallbacks'], message: 'Fallback fonts must be distinct and exclude the primary font.' });
 const key = z.string().regex(/^[a-z][a-z0-9_-]*(\.[a-z0-9_-]+)+$/).max(128);
+export const worldNameKeyPattern = /^world\.([a-z0-9-]+)\.name$/;
 const entry = z.strictObject({ category: z.string().trim().min(1).max(64),
-  copy: z.partialRecord(localeSchema, z.string().trim().min(1).max(2000)).and(z.object({ en: z.string() })) });
+  copy: z.partialRecord(localeSchema, z.string().trim().min(1).max(2000)).and(z.object({ en: z.string() })),
+  sourceByLocale: z.partialRecord(localeSchema, z.string().min(1).max(100)).optional() });
 
 export function copyFormat(value: string): string | undefined {
   const variables = new Set<string>();
@@ -36,7 +38,10 @@ export const localizationConfigSchema = z.strictObject({
 }).superRefine(({ languages, entries }, context) => {
   if (!languages.en.enabled || languages.ar.enabled || languages.hi.enabled)
     context.addIssue({ code: 'custom', path: ['languages'], message: 'English is required. Arabic and Hindi are reserved for phase two.' });
-  for (const [id, { copy }] of Object.entries(entries)) {
+  for (const [id, { copy, sourceByLocale }] of Object.entries(entries)) {
+    if (sourceByLocale && (!worldNameKeyPattern.test(id) || Object.keys(sourceByLocale).some(locale =>
+      locale === 'en' || copy[locale as Locale] === undefined)))
+      context.addIssue({ code: 'custom', path: ['entries', id, 'sourceByLocale'], message: 'Review sources require an existing world name translation.' });
     const notification = /^notification\.([a-z_]+)\.(title|body|fallback)$/.exec(id);
     for (const [locale, value] of Object.entries(copy)) {
       const format = copyFormat(value);
@@ -52,8 +57,11 @@ export type LocalizationConfig = z.infer<typeof localizationConfigSchema>;
 
 export function localizationPack(config: LocalizationConfig, locale: Locale) {
   const strings = Object.fromEntries(Object.entries(config.entries).sort(([a], [b]) => a.localeCompare(b))
-    .flatMap(([id, { copy }]) => copy[locale] === undefined ? [] : [[id, copy[locale]]]));
+    .flatMap(([id, { copy, sourceByLocale }]) => copy[locale] === undefined ||
+      (sourceByLocale?.[locale] !== undefined && sourceByLocale[locale] !== copy.en) ? [] : [[id, copy[locale]]]));
+  const worldNameSources = Object.fromEntries(Object.keys(strings).filter(id => worldNameKeyPattern.test(id))
+    .map(id => [id, config.entries[id]!.copy.en]));
   const { font, fallbacks } = config.languages[locale];
-  const pack = { locale, font, fallbacks, strings };
+  const pack = { locale, font, fallbacks, strings, worldNameSources };
   return { ...pack, version: createHash('sha256').update(JSON.stringify(pack)).digest('hex') };
 }
