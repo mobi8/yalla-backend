@@ -10,7 +10,7 @@ const pushPolicy = notificationPolicy.parse(JSON.parse(
   readFileSync(new URL('../config/dev/notifications.json', import.meta.url), 'utf8')));
 
 describe('localization catalog', () => {
-  it('ships complete packs for ten enabled languages and reserves Arabic and Hindi', () => {
+  it('ships complete packs for twelve enabled languages and reserves Arabic and Hindi', () => {
     for (const locale of locales) {
       const pack = localizationPack(config, locale);
       if (locale === 'ar' || locale === 'hi') {
@@ -21,6 +21,21 @@ describe('localization catalog', () => {
         expect(Object.keys(pack.strings)).toHaveLength(Object.keys(config.entries).length);
       }
     }
+  });
+
+  it('loads previously published catalogs with Chinese disabled and preserves legacy locale settings', () => {
+    const legacy = JSON.parse(seed);
+    for (const code of ['zh-Hans', 'zh-Hant']) {
+      delete legacy.data.languages[code];
+      for (const entry of Object.values(legacy.data.entries) as { copy: Record<string, string> }[]) delete entry.copy[code];
+    }
+    const data = parseConfig('localization', JSON.stringify(legacy), 'dev').data;
+    expect(data.languages['zh-Hans']).toEqual({ enabled: false, font: 'noto-sans-sc-black', fallbacks: ['liberation-sans'] });
+    expect(data.languages['zh-Hant']).toEqual({ enabled: false, font: 'noto-sans-tc-black', fallbacks: ['liberation-sans'] });
+    expect(data.languages.ko).toEqual(config.languages.ko);
+    expect(data.languages.ar).toEqual(config.languages.ar);
+    expect(data.languages.hi).toEqual(config.languages.hi);
+    expect(localizationPack(data, 'en')).toEqual(localizationPack(config, 'en'));
   });
 
   it('updates only the version of the pack being edited', () => {

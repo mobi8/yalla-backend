@@ -87,6 +87,20 @@
         "fallbacks": [
           "liberation-sans"
         ]
+      },
+      "zh-Hans": {
+        "enabled": true,
+        "font": "noto-sans-sc-black",
+        "fallbacks": [
+          "liberation-sans"
+        ]
+      },
+      "zh-Hant": {
+        "enabled": true,
+        "font": "noto-sans-tc-black",
+        "fallbacks": [
+          "liberation-sans"
+        ]
       }
     },
     "entries": {
@@ -102,7 +116,9 @@
           "ko": "설정",
           "ja": "設定",
           "de": "Einstellungen",
-          "fr": "Paramètres"
+          "fr": "Paramètres",
+          "zh-Hans": "设置",
+          "zh-Hant": "設置"
         }
       },
       "settings.game": {
@@ -117,7 +133,9 @@
           "ko": "게임",
           "ja": "ゲーム",
           "de": "Spiel",
-          "fr": "Jeu"
+          "fr": "Jeu",
+          "zh-Hans": "游戏",
+          "zh-Hant": "游戲"
         }
       },
       "settings.sound": {
@@ -132,7 +150,9 @@
           "ko": "효과음",
           "ja": "効果音",
           "de": "Ton",
-          "fr": "Son"
+          "fr": "Son",
+          "zh-Hans": "音效",
+          "zh-Hant": "音效"
         }
       },
       "settings.music": {
@@ -147,7 +167,9 @@
           "ko": "음악",
           "ja": "音楽",
           "de": "Musik",
-          "fr": "Musique"
+          "fr": "Musique",
+          "zh-Hans": "音乐",
+          "zh-Hant": "音樂"
         }
       },
       "settings.camel_voice": {
@@ -162,7 +184,9 @@
           "ko": "낙타 소리",
           "ja": "ラクダの声",
           "de": "Kamelstimme",
-          "fr": "Voix du chameau"
+          "fr": "Voix du chameau",
+          "zh-Hans": "骆驼语音",
+          "zh-Hant": "駱駝語音"
         }
       },
       "settings.haptics": {
@@ -177,7 +201,9 @@
           "ko": "진동",
           "ja": "振動",
           "de": "Vibration",
-          "fr": "Vibrations"
+          "fr": "Vibrations",
+          "zh-Hans": "振动",
+          "zh-Hant": "振動"
         }
       },
       "settings.language": {
@@ -192,7 +218,9 @@
           "ko": "언어",
           "ja": "言語",
           "de": "Sprache",
-          "fr": "Langue"
+          "fr": "Langue",
+          "zh-Hans": "语言",
+          "zh-Hant": "語言"
         }
       },
       "common.close": {
@@ -207,7 +235,9 @@
           "ko": "닫기",
           "ja": "閉じる",
           "de": "Schließen",
-          "fr": "Fermer"
+          "fr": "Fermer",
+          "zh-Hans": "关闭",
+          "zh-Hant": "關閉"
         }
       },
       "common.continue": {
@@ -222,7 +252,9 @@
           "ko": "계속",
           "ja": "続ける",
           "de": "Weiter",
-          "fr": "Continuer"
+          "fr": "Continuer",
+          "zh-Hans": "继续",
+          "zh-Hant": "繼續"
         }
       },
       "common.retry": {
@@ -237,7 +269,9 @@
           "ko": "다시 시도",
           "ja": "再試行",
           "de": "Erneut versuchen",
-          "fr": "Réessayer"
+          "fr": "Réessayer",
+          "zh-Hans": "重试",
+          "zh-Hant": "重試"
         }
       },
       "common.claim": {
@@ -252,7 +286,9 @@
           "ko": "받기",
           "ja": "受け取る",
           "de": "Abholen",
-          "fr": "Récupérer"
+          "fr": "Récupérer",
+          "zh-Hans": "领取",
+          "zh-Hant": "領取"
         }
       },
       "common.cancel": {
@@ -267,7 +303,9 @@
           "ko": "취소",
           "ja": "キャンセル",
           "de": "Abbrechen",
-          "fr": "Annuler"
+          "fr": "Annuler",
+          "zh-Hans": "取消",
+          "zh-Hant": "取消"
         }
       },
       "common.loading": {
@@ -282,7 +320,9 @@
           "ko": "불러오는 중…",
           "ja": "読み込み中…",
           "de": "Lädt …",
-          "fr": "Chargement…"
+          "fr": "Chargement…",
+          "zh-Hans": "加载中…",
+          "zh-Hant": "載入中…"
         }
       },
       "common.error": {
@@ -297,7 +337,9 @@
           "ko": "문제가 발생했어요.",
           "ja": "問題が発生しました。",
           "de": "Etwas ist schiefgelaufen.",
-          "fr": "Un problème est survenu."
+          "fr": "Un problème est survenu.",
+          "zh-Hans": "出了点问题。",
+          "zh-Hant": "出了點問題。"
         }
       },
       "common.connection": {
@@ -312,7 +354,9 @@
           "ko": "연결할 수 없어요.",
           "ja": "接続できません。",
           "de": "Keine Verbindung.",
-          "fr": "Connexion indisponible."
+          "fr": "Connexion indisponible.",
+          "zh-Hans": "无法连接。",
+          "zh-Hant": "無法連線。"
         }
       },
       "daily.title": {
@@ -327,7 +371,9 @@
           "ko": "일일 선물",
           "ja": "デイリーギフト",
           "de": "Tagesgeschenke",
-          "fr": "Cadeaux du jour"
+          "fr": "Cadeaux du jour",
+          "zh-Hans": "每日礼物",
+          "zh-Hant": "每日禮物"
         }
       },
       "daily.day": {
@@ -342,7 +388,9 @@
           "ko": "{day}일 차",
           "ja": "{day}日目",
           "de": "TAG {day}",
-          "fr": "JOUR {day}"
+          "fr": "JOUR {day}",
+          "zh-Hans": "第 {day} 天",
+          "zh-Hant": "第 {day} 天"
         }
       },
       "bingo.title": {
@@ -357,7 +405,9 @@
           "ko": "빙고 보상",
           "ja": "ビンゴ報酬",
           "de": "Bingo-Belohnungen",
-          "fr": "Récompenses du bingo"
+          "fr": "Récompenses du bingo",
+          "zh-Hans": "宾果奖励",
+          "zh-Hant": "賓果獎勵"
         }
       },
       "bingo.lines": {
@@ -372,7 +422,9 @@
           "ko": "완성 줄 {count}/8",
           "ja": "ライン {count}/8",
           "de": "Reihen {count}/8",
-          "fr": "Lignes {count}/8"
+          "fr": "Lignes {count}/8",
+          "zh-Hans": "连线 {count}/8",
+          "zh-Hant": "連線 {count}/8"
         }
       },
       "drop.choose_color": {
@@ -387,7 +439,9 @@
           "ko": "먼저 색을 골라요!",
           "ja": "先に色を選んでね！",
           "de": "Wähle zuerst eine Farbe!",
-          "fr": "Choisis d’abord une couleur !"
+          "fr": "Choisis d’abord une couleur !",
+          "zh-Hans": "先选一个颜色！",
+          "zh-Hant": "先選一個顏色！"
         }
       },
       "drop.round": {
@@ -402,7 +456,9 @@
           "ko": "라운드 {round} / {total}",
           "ja": "ラウンド {round} / {total}",
           "de": "RUNDE {round} / {total}",
-          "fr": "MANCHE {round} / {total}"
+          "fr": "MANCHE {round} / {total}",
+          "zh-Hans": "第 {round}/{total} 轮",
+          "zh-Hant": "第 {round}/{total} 輪"
         }
       },
       "world.complete": {
@@ -417,7 +473,9 @@
           "ko": "월드 완료!",
           "ja": "ワールドクリア！",
           "de": "WELT GESCHAFFT!",
-          "fr": "MONDE TERMINÉ !"
+          "fr": "MONDE TERMINÉ !",
+          "zh-Hans": "世界已完成！",
+          "zh-Hant": "世界已完成！"
         }
       },
       "feature.friends": {
@@ -432,7 +490,9 @@
           "ko": "친구",
           "ja": "フレンド",
           "de": "Freunde",
-          "fr": "Amis"
+          "fr": "Amis",
+          "zh-Hans": "好友",
+          "zh-Hant": "好友"
         }
       },
       "feature.gifts": {
@@ -447,7 +507,9 @@
           "ko": "선물",
           "ja": "ギフト",
           "de": "Geschenke",
-          "fr": "Cadeaux"
+          "fr": "Cadeaux",
+          "zh-Hans": "礼物",
+          "zh-Hant": "禮物"
         }
       },
       "feature.activity": {
@@ -462,7 +524,9 @@
           "ko": "활동",
           "ja": "アクティビティ",
           "de": "Aktivität",
-          "fr": "Activité"
+          "fr": "Activité",
+          "zh-Hans": "动态",
+          "zh-Hant": "動態"
         }
       },
       "feature.referral": {
@@ -477,7 +541,9 @@
           "ko": "초대",
           "ja": "招待",
           "de": "Einladen",
-          "fr": "Inviter"
+          "fr": "Inviter",
+          "zh-Hans": "邀请",
+          "zh-Hant": "邀請"
         }
       },
       "feature.ranking": {
@@ -492,7 +558,9 @@
           "ko": "랭킹",
           "ja": "ランキング",
           "de": "Rangliste",
-          "fr": "Classement"
+          "fr": "Classement",
+          "zh-Hans": "排行榜",
+          "zh-Hant": "排行榜"
         }
       },
       "feature.raid": {
@@ -507,7 +575,9 @@
           "ko": "레이드",
           "ja": "レイド",
           "de": "Überfall",
-          "fr": "Raid"
+          "fr": "Raid",
+          "zh-Hans": "突袭",
+          "zh-Hant": "突襲"
         }
       },
       "feature.jackpot": {
@@ -522,7 +592,9 @@
           "ko": "잭팟",
           "ja": "ジャックポット",
           "de": "Jackpot",
-          "fr": "Jackpot"
+          "fr": "Jackpot",
+          "zh-Hans": "大奖",
+          "zh-Hant": "大獎"
         }
       },
       "feature.collection": {
@@ -537,7 +609,9 @@
           "ko": "컬렉션",
           "ja": "コレクション",
           "de": "Sammlung",
-          "fr": "Collection"
+          "fr": "Collection",
+          "zh-Hans": "收藏",
+          "zh-Hant": "收藏"
         }
       },
       "feature.shop": {
@@ -552,7 +626,9 @@
           "ko": "상점",
           "ja": "ショップ",
           "de": "Shop",
-          "fr": "Boutique"
+          "fr": "Boutique",
+          "zh-Hans": "商店",
+          "zh-Hant": "商店"
         }
       },
       "feature.costumes": {
@@ -567,7 +643,9 @@
           "ko": "코스튬",
           "ja": "コスチューム",
           "de": "Kostüme",
-          "fr": "Costumes"
+          "fr": "Costumes",
+          "zh-Hans": "装扮",
+          "zh-Hant": "裝扮"
         }
       },
       "item.energy": {
@@ -582,7 +660,9 @@
           "ko": "에너지",
           "ja": "エナジー",
           "de": "Energie",
-          "fr": "Énergie"
+          "fr": "Énergie",
+          "zh-Hans": "体力",
+          "zh-Hant": "體力"
         }
       },
       "item.diamonds": {
@@ -597,7 +677,9 @@
           "ko": "다이아",
           "ja": "ダイヤ",
           "de": "Diamanten",
-          "fr": "Diamants"
+          "fr": "Diamants",
+          "zh-Hans": "钻石",
+          "zh-Hant": "鑽石"
         }
       },
       "item.shield": {
@@ -612,7 +694,9 @@
           "ko": "방패",
           "ja": "シールド",
           "de": "Schild",
-          "fr": "Bouclier"
+          "fr": "Bouclier",
+          "zh-Hans": "护盾",
+          "zh-Hant": "護盾"
         }
       },
       "item.clover": {
@@ -627,7 +711,9 @@
           "ko": "클로버",
           "ja": "クローバー",
           "de": "Klee",
-          "fr": "Trèfle"
+          "fr": "Trèfle",
+          "zh-Hans": "四叶草",
+          "zh-Hant": "四葉草"
         }
       },
       "notification.energy_full.title": {
@@ -642,7 +728,9 @@
           "ko": "에너지가 가득 찼어요!",
           "ja": "エナジーが満タン！",
           "de": "Deine Energie ist voll!",
-          "fr": "Ton énergie est au max !"
+          "fr": "Ton énergie est au max !",
+          "zh-Hans": "体力已满！",
+          "zh-Hant": "體力已滿！"
         }
       },
       "notification.energy_full.body": {
@@ -657,7 +745,9 @@
           "ko": "에너지 {capacity}/{capacity}! 지금 플레이할까요?",
           "ja": "エナジー {capacity}/{capacity}！遊びに行こう！",
           "de": "Energie: {capacity}/{capacity}. Bereit zum Spielen?",
-          "fr": "Énergie : {capacity}/{capacity}. On joue ?"
+          "fr": "Énergie : {capacity}/{capacity}. On joue ?",
+          "zh-Hans": "体力 {capacity}/{capacity}！准备好玩了吗？",
+          "zh-Hant": "體力 {capacity}/{capacity}！準備好玩了嗎？"
         }
       },
       "notification.raid_stolen.title": {
@@ -672,7 +762,9 @@
           "ko": "코인을 도둑맞았어요!",
           "ja": "コインが盗まれた！",
           "de": "Deine Münzen wurden gestohlen!",
-          "fr": "On t’a volé des pièces !"
+          "fr": "On t’a volé des pièces !",
+          "zh-Hans": "你的金币被抢走了！",
+          "zh-Hant": "你的金幣被搶走了！"
         }
       },
       "notification.raid_stolen.body": {
@@ -687,7 +779,9 @@
           "ko": "{actor} 님이 {amount} YP를 훔쳐 갔어요!",
           "ja": "{actor}に{amount} YPを盗まれた！",
           "de": "{actor} hat dir {amount} YP gestohlen!",
-          "fr": "{actor} t’a volé {amount} YP !"
+          "fr": "{actor} t’a volé {amount} YP !",
+          "zh-Hans": "{actor} 抢走了你 {amount} 点 YP！",
+          "zh-Hant": "{actor} 搶走了你 {amount} 點 YP！"
         }
       },
       "notification.attack_hit.title": {
@@ -702,7 +796,9 @@
           "ko": "마을이 공격받았어요!",
           "ja": "村が攻撃された！",
           "de": "Dein Dorf wurde angegriffen!",
-          "fr": "Ton village a été attaqué !"
+          "fr": "Ton village a été attaqué !",
+          "zh-Hans": "你的村庄被袭击了！",
+          "zh-Hant": "你的村莊被襲擊了！"
         }
       },
       "notification.attack_hit.body": {
@@ -717,7 +813,9 @@
           "ko": "{actor} 님이 시설을 파괴했어요: {building}!",
           "ja": "{actor}が施設「{building}」にダメージを与えた！",
           "de": "{actor} hat dein Gebäude beschädigt: {building}!",
-          "fr": "{actor} a endommagé ton bâtiment : {building} !"
+          "fr": "{actor} a endommagé ton bâtiment : {building} !",
+          "zh-Hans": "{actor} 损坏了你的{building}！",
+          "zh-Hant": "{actor} 損壞了你的{building}！"
         }
       },
       "notification.attack_hit.fallback": {
@@ -732,7 +830,9 @@
           "ko": "{actor} 님이 마을을 공격했어요!",
           "ja": "{actor}が村を攻撃した！",
           "de": "{actor} hat dein Dorf angegriffen!",
-          "fr": "{actor} a attaqué ton village !"
+          "fr": "{actor} a attaqué ton village !",
+          "zh-Hans": "{actor} 袭击了你的村庄！",
+          "zh-Hant": "{actor} 襲擊了你的村莊！"
         }
       },
       "notification.attack_blocked.title": {
@@ -747,7 +847,9 @@
           "ko": "방패가 마을을 지켰어요!",
           "ja": "シールドが守ってくれた！",
           "de": "Dein Schild hat dich gerettet!",
-          "fr": "Ton bouclier t’a sauvé !"
+          "fr": "Ton bouclier t’a sauvé !",
+          "zh-Hans": "护盾保护了你！",
+          "zh-Hant": "護盾保護了你！"
         }
       },
       "notification.attack_blocked.body": {
@@ -762,7 +864,9 @@
           "ko": "방패가 {actor} 님의 공격을 막았어요!",
           "ja": "シールドが{actor}の攻撃を防いだ！",
           "de": "Dein Schild hat den Angriff von {actor} abgewehrt!",
-          "fr": "Ton bouclier a bloqué l’attaque de {actor} !"
+          "fr": "Ton bouclier a bloqué l’attaque de {actor} !",
+          "zh-Hans": "护盾挡住了 {actor} 的攻击！",
+          "zh-Hant": "護盾擋住了 {actor} 的攻擊！"
         }
       },
       "notification.rank_overtaken.title": {
@@ -777,7 +881,9 @@
           "ko": "순위에서 추월당했어요!",
           "ja": "順位を抜かれた！",
           "de": "Du wurdest überholt!",
-          "fr": "Tu as été dépassé !"
+          "fr": "Tu as été dépassé !",
+          "zh-Hans": "你被超越了！",
+          "zh-Hant": "你被超越了！"
         }
       },
       "notification.rank_overtaken.body": {
@@ -792,7 +898,9 @@
           "ko": "{actor} 님이 추월했어요! 현재 {rank}위예요.",
           "ja": "{actor}に抜かれた！現在{rank}位。",
           "de": "{actor} hat dich überholt! Jetzt bist du auf Platz {rank}.",
-          "fr": "{actor} t’a dépassé ! Tu es à la place nº {rank}."
+          "fr": "{actor} t’a dépassé ! Tu es à la place nº {rank}.",
+          "zh-Hans": "{actor} 超过了你！你现在排第 {rank} 名。",
+          "zh-Hant": "{actor} 超過了你！你現在排第 {rank} 名。"
         }
       },
       "notification.friend_repair.title": {
@@ -807,7 +915,9 @@
           "ko": "친구가 마을을 수리해 줬어요!",
           "ja": "フレンドが村の修理を手伝ってくれた！",
           "de": "Ein Freund hat dein Dorf repariert!",
-          "fr": "Un ami a aidé à réparer ton village !"
+          "fr": "Un ami a aidé à réparer ton village !",
+          "zh-Hans": "好友帮你修好了村庄！",
+          "zh-Hant": "好友幫你修好了村莊！"
         }
       },
       "notification.friend_repair.body": {
@@ -822,7 +932,9 @@
           "ko": "{actor} 님이 시설을 수리해 줬어요: {building}!",
           "ja": "{actor}が施設「{building}」の修理を手伝ってくれた！",
           "de": "{actor} hat dein Gebäude repariert: {building}!",
-          "fr": "{actor} a réparé ton bâtiment : {building} !"
+          "fr": "{actor} a réparé ton bâtiment : {building} !",
+          "zh-Hans": "{actor} 帮你修好了{building}！",
+          "zh-Hant": "{actor} 幫你修好了{building}！"
         }
       },
       "notification.costume_gift_received.title": {
@@ -837,7 +949,9 @@
           "ko": "코스튬 선물이 도착했어요!",
           "ja": "コスチュームが届いた！",
           "de": "Du hast ein Kostüm bekommen!",
-          "fr": "Tu as reçu un costume !"
+          "fr": "Tu as reçu un costume !",
+          "zh-Hans": "你收到了装扮礼物！",
+          "zh-Hant": "你收到了裝扮禮物！"
         }
       },
       "notification.costume_gift_received.body": {
@@ -852,7 +966,9 @@
           "ko": "{actor} 님이 코스튬을 보냈어요!",
           "ja": "{actor}からコスチュームが届いた！",
           "de": "{actor} hat dir ein Kostüm geschenkt!",
-          "fr": "{actor} t’a offert un costume !"
+          "fr": "{actor} t’a offert un costume !",
+          "zh-Hans": "{actor} 送了你一件装扮！",
+          "zh-Hant": "{actor} 送了你一件裝扮！"
         }
       },
       "notification.operations.title": {
@@ -867,7 +983,9 @@
           "ko": "YallaDrop",
           "ja": "YallaDrop",
           "de": "YallaDrop",
-          "fr": "YallaDrop"
+          "fr": "YallaDrop",
+          "zh-Hans": "YallaDrop",
+          "zh-Hant": "YallaDrop"
         }
       },
       "notification.operations.body": {
@@ -882,7 +1000,9 @@
           "ko": "새 메시지가 있어요.",
           "ja": "新しいメッセージが届いたよ。",
           "de": "Du hast eine neue Nachricht.",
-          "fr": "Tu as un nouveau message."
+          "fr": "Tu as un nouveau message.",
+          "zh-Hans": "你有一条新消息。",
+          "zh-Hant": "你有一條新訊息。"
         }
       },
       "world.dunes.name": {
@@ -897,7 +1017,9 @@
           "ko": "모래 언덕",
           "ja": "砂丘",
           "de": "Dünen",
-          "fr": "Dunes"
+          "fr": "Dunes",
+          "zh-Hans": "沙丘",
+          "zh-Hant": "沙丘"
         }
       },
       "world.canyon.name": {
@@ -912,7 +1034,9 @@
           "ko": "협곡",
           "ja": "峡谷",
           "de": "Canyon",
-          "fr": "Canyon"
+          "fr": "Canyon",
+          "zh-Hans": "峡谷",
+          "zh-Hant": "峽谷"
         }
       },
       "world.oasis.name": {
@@ -927,7 +1051,9 @@
           "ko": "오아시스",
           "ja": "オアシス",
           "de": "Oase",
-          "fr": "Oasis"
+          "fr": "Oasis",
+          "zh-Hans": "绿洲",
+          "zh-Hant": "綠洲"
         }
       },
       "world.bazaar.name": {
@@ -942,7 +1068,9 @@
           "ko": "시장",
           "ja": "バザール",
           "de": "Basar",
-          "fr": "Bazar"
+          "fr": "Bazar",
+          "zh-Hans": "集市",
+          "zh-Hant": "集市"
         }
       },
       "world.palace.name": {
@@ -957,7 +1085,9 @@
           "ko": "궁전",
           "ja": "宮殿",
           "de": "Palast",
-          "fr": "Palais"
+          "fr": "Palais",
+          "zh-Hans": "宫殿",
+          "zh-Hant": "宮殿"
         }
       },
       "world.nightcity.name": {
@@ -972,7 +1102,9 @@
           "ko": "밤의 도시",
           "ja": "夜の街",
           "de": "Nachtstadt",
-          "fr": "Ville nocturne"
+          "fr": "Ville nocturne",
+          "zh-Hans": "夜城",
+          "zh-Hant": "夜城"
         }
       },
       "world.goldentemple.name": {
@@ -987,7 +1119,9 @@
           "ko": "황금 사원",
           "ja": "黄金の神殿",
           "de": "Goldener Tempel",
-          "fr": "Temple doré"
+          "fr": "Temple doré",
+          "zh-Hans": "金色神殿",
+          "zh-Hant": "金色神殿"
         }
       },
       "world.world-008.name": {
@@ -1002,7 +1136,9 @@
           "ko": "속삭이는 모래",
           "ja": "ささやく砂",
           "de": "Flüsternder Sand",
-          "fr": "Sables murmurants"
+          "fr": "Sables murmurants",
+          "zh-Hans": "风语沙海",
+          "zh-Hant": "風語沙海"
         }
       },
       "world.world-009.name": {
@@ -1017,7 +1153,9 @@
           "ko": "진홍빛 계곡",
           "ja": "深紅の谷",
           "de": "Purpurtal",
-          "fr": "Vallée carmin"
+          "fr": "Vallée carmin",
+          "zh-Hans": "绯红谷",
+          "zh-Hant": "緋紅谷"
         }
       },
       "world.world-010.name": {
@@ -1032,7 +1170,9 @@
           "ko": "달빛 모래 언덕",
           "ja": "月明かりの砂丘",
           "de": "Monddünen",
-          "fr": "Dunes au clair de lune"
+          "fr": "Dunes au clair de lune",
+          "zh-Hans": "月影沙丘",
+          "zh-Hant": "月影沙丘"
         }
       },
       "world.world-011.name": {
@@ -1047,7 +1187,9 @@
           "ko": "하얀 모래",
           "ja": "白い砂",
           "de": "Weiße Sande",
-          "fr": "Sables blancs"
+          "fr": "Sables blancs",
+          "zh-Hans": "白沙原",
+          "zh-Hant": "白沙原"
         }
       },
       "world.world-012.name": {
@@ -1062,7 +1204,9 @@
           "ko": "호박빛 절벽",
           "ja": "琥珀の崖",
           "de": "Bernsteinklippen",
-          "fr": "Falaises d’ambre"
+          "fr": "Falaises d’ambre",
+          "zh-Hans": "琥珀崖",
+          "zh-Hant": "琥珀崖"
         }
       },
       "world.world-013.name": {
@@ -1077,7 +1221,9 @@
           "ko": "숨겨진 샘",
           "ja": "秘められた泉",
           "de": "Verborgene Quellen",
-          "fr": "Sources cachées"
+          "fr": "Sources cachées",
+          "zh-Hans": "隐泉",
+          "zh-Hant": "隱泉"
         }
       },
       "world.world-014.name": {
@@ -1092,7 +1238,9 @@
           "ko": "검은 바위 사막",
           "ja": "黒岩の砂漠",
           "de": "Schwarzsteinwüste",
-          "fr": "Désert de Roche-Noire"
+          "fr": "Désert de Roche-Noire",
+          "zh-Hans": "黑石沙漠",
+          "zh-Hant": "黑石沙漠"
         }
       },
       "world.world-015.name": {
@@ -1107,7 +1255,9 @@
           "ko": "장밋빛 모래 언덕",
           "ja": "バラ色の砂丘",
           "de": "Rosendünen",
-          "fr": "Dunes roses"
+          "fr": "Dunes roses",
+          "zh-Hans": "玫瑰沙丘",
+          "zh-Hant": "玫瑰沙丘"
         }
       },
       "building.building-1.name": {
@@ -1122,7 +1272,9 @@
           "ko": "쉼터",
           "ja": "シェルター",
           "de": "Unterschlupf",
-          "fr": "Abri"
+          "fr": "Abri",
+          "zh-Hans": "庇护所",
+          "zh-Hant": "庇護所"
         }
       },
       "building.building-2.name": {
@@ -1137,7 +1289,9 @@
           "ko": "아이스크림 가게",
           "ja": "アイス屋",
           "de": "Eisdiele",
-          "fr": "Glacier"
+          "fr": "Glacier",
+          "zh-Hans": "冰淇淋店",
+          "zh-Hant": "冰淇淋店"
         }
       },
       "building.building-3.name": {
@@ -1152,7 +1306,9 @@
           "ko": "옷 가게",
           "ja": "服屋",
           "de": "Kleiderladen",
-          "fr": "Boutique de vêtements"
+          "fr": "Boutique de vêtements",
+          "zh-Hans": "服装店",
+          "zh-Hant": "服裝店"
         }
       },
       "building.building-4.name": {
@@ -1167,7 +1323,9 @@
           "ko": "우물",
           "ja": "井戸",
           "de": "Brunnen",
-          "fr": "Puits"
+          "fr": "Puits",
+          "zh-Hans": "水井",
+          "zh-Hant": "水井"
         }
       },
       "building.building-5.name": {
@@ -1182,7 +1340,9 @@
           "ko": "보물 창고",
           "ja": "宝物庫",
           "de": "Schatzkammer",
-          "fr": "Trésor"
+          "fr": "Trésor",
+          "zh-Hans": "宝库",
+          "zh-Hant": "寶庫"
         }
       },
       "bingo.mission.play": {
@@ -1197,7 +1357,9 @@
           "ko": "첫 플레이",
           "ja": "初プレイ",
           "de": "Erstes Spiel",
-          "fr": "Première partie"
+          "fr": "Première partie",
+          "zh-Hans": "首次游玩",
+          "zh-Hant": "首次游玩"
         }
       },
       "bingo.mission.redmatch": {
@@ -1212,7 +1374,9 @@
           "ko": "빨강 맞히기",
           "ja": "赤を当てる",
           "de": "Rot treffen",
-          "fr": "Trouver le rouge"
+          "fr": "Trouver le rouge",
+          "zh-Hans": "匹配红色",
+          "zh-Hant": "匹配紅色"
         }
       },
       "bingo.mission.bluematch": {
@@ -1227,7 +1391,9 @@
           "ko": "파랑 맞히기",
           "ja": "青を当てる",
           "de": "Blau treffen",
-          "fr": "Trouver le bleu"
+          "fr": "Trouver le bleu",
+          "zh-Hans": "匹配蓝色",
+          "zh-Hant": "匹配藍色"
         }
       },
       "bingo.mission.multiplier": {
@@ -1242,7 +1408,9 @@
           "ko": "배수",
           "ja": "倍率",
           "de": "Multiplikator",
-          "fr": "Multiplicateur"
+          "fr": "Multiplicateur",
+          "zh-Hans": "倍率",
+          "zh-Hant": "倍率"
         }
       },
       "bingo.mission.attack": {
@@ -1257,7 +1425,9 @@
           "ko": "공격",
           "ja": "攻撃",
           "de": "Angriff",
-          "fr": "Attaque"
+          "fr": "Attaque",
+          "zh-Hans": "攻击",
+          "zh-Hant": "攻擊"
         }
       },
       "bingo.mission.upgrade": {
@@ -1272,7 +1442,9 @@
           "ko": "업그레이드",
           "ja": "アップグレード",
           "de": "Verbessern",
-          "fr": "Améliorer"
+          "fr": "Améliorer",
+          "zh-Hans": "升级",
+          "zh-Hant": "升級"
         }
       },
       "bingo.mission.journeychest": {
@@ -1287,7 +1459,9 @@
           "ko": "여정 상자",
           "ja": "旅の宝箱",
           "de": "Reisetruhe",
-          "fr": "Coffre de voyage"
+          "fr": "Coffre de voyage",
+          "zh-Hans": "旅途宝箱",
+          "zh-Hant": "旅途寶箱"
         }
       },
       "bingo.mission.jackpot": {
@@ -1302,7 +1476,9 @@
           "ko": "잭팟",
           "ja": "ジャックポット",
           "de": "Jackpot",
-          "fr": "Jackpot"
+          "fr": "Jackpot",
+          "zh-Hans": "大奖",
+          "zh-Hant": "大獎"
         }
       },
       "bingo.mission.raid": {
@@ -1317,7 +1493,9 @@
           "ko": "레이드",
           "ja": "レイド",
           "de": "Überfall",
-          "fr": "Raid"
+          "fr": "Raid",
+          "zh-Hans": "突袭",
+          "zh-Hant": "突襲"
         }
       },
       "tip.auto": {
@@ -1332,7 +1510,9 @@
           "ko": "색 버튼을 <b><color=#975900>0.5초</color></b> 누르면 자동 플레이!",
           "ja": "色ボタンを<b><color=#975900>0.5秒</color></b>長押しでオートプレイ！",
           "de": "Halte eine Farbe <b><color=#975900>0,5 Sek.</color></b> für Autospiel!",
-          "fr": "Maintiens une couleur <b><color=#975900>0,5 s</color></b> pour le jeu auto !"
+          "fr": "Maintiens une couleur <b><color=#975900>0,5 s</color></b> pour le jeu auto !",
+          "zh-Hans": "长按任意颜色按钮<b><color=#975900>0.5 秒</color></b>即可自动游玩！",
+          "zh-Hant": "長按任意顏色按鈕<b><color=#975900>0.5 秒</color></b>即可自動游玩！"
         }
       },
       "tip.invite": {
@@ -1347,7 +1527,9 @@
           "ko": "<b><color=#975900>QR 코드</color></b>를 공유해 친구를 초대하세요!",
           "ja": "<b><color=#975900>QRコード</color></b>をシェアして友だちを招待！",
           "de": "Teile deinen <b><color=#975900>QR-Code</color></b> und lade Freunde ein!",
-          "fr": "Partage ton <b><color=#975900>code QR</color></b> pour inviter des amis !"
+          "fr": "Partage ton <b><color=#975900>code QR</color></b> pour inviter des amis !",
+          "zh-Hans": "分享你的<b><color=#975900>二维码</color></b>邀请好友！",
+          "zh-Hant": "分享你的<b><color=#975900>QR 碼</color></b>邀請好友！"
         }
       },
       "tip.costume": {
@@ -1362,7 +1544,9 @@
           "ko": "<b><color=#975900>중복 코스튬</color></b>을 친구에게 선물하세요!",
           "ja": "<b><color=#975900>ダブった衣装</color></b>をフレンドに贈ろう！",
           "de": "Schenke Freunden <b><color=#975900>doppelte Kostüme</color></b>!",
-          "fr": "Offre tes <b><color=#975900>costumes en double</color></b> à tes amis !"
+          "fr": "Offre tes <b><color=#975900>costumes en double</color></b> à tes amis !",
+          "zh-Hans": "把<b><color=#975900>重复装扮</color></b>送给好友吧！",
+          "zh-Hant": "把<b><color=#975900>重復裝扮</color></b>送給好友吧！"
         }
       },
       "tip.clover": {
@@ -1377,7 +1561,9 @@
           "ko": "<b><color=#975900>클로버</color></b>로 친구를 도와주세요!",
           "ja": "<b><color=#975900>クローバー</color></b>でフレンドを手伝おう！",
           "de": "Hilf deinen Freunden mit <b><color=#975900>Klee</color></b>!",
-          "fr": "Utilise des <b><color=#975900>trèfles</color></b> pour aider tes amis !"
+          "fr": "Utilise des <b><color=#975900>trèfles</color></b> pour aider tes amis !",
+          "zh-Hans": "用<b><color=#975900>四叶草</color></b>帮助好友吧！",
+          "zh-Hant": "用<b><color=#975900>四葉草</color></b>幫助好友吧！"
         }
       },
       "costume.original_bg.name": {
@@ -1392,7 +1578,9 @@
           "ko": "기본 배경",
           "ja": "基本の背景",
           "de": "Originalhintergrund",
-          "fr": "Fond d’origine"
+          "fr": "Fond d’origine",
+          "zh-Hans": "默认背景",
+          "zh-Hant": "預設背景"
         }
       },
       "costume.original_board.name": {
@@ -1407,7 +1595,9 @@
           "ko": "기본 보드",
           "ja": "基本のボード",
           "de": "Originalbrett",
-          "fr": "Plateau d’origine"
+          "fr": "Plateau d’origine",
+          "zh-Hans": "默认棋盘",
+          "zh-Hant": "預設棋盤"
         }
       },
       "costume.camel_hat_star_cap.name": {
@@ -1422,7 +1612,9 @@
           "ko": "별 모자",
           "ja": "星のキャップ",
           "de": "Sternkappe",
-          "fr": "Casquette étoilée"
+          "fr": "Casquette étoilée",
+          "zh-Hans": "星星帽",
+          "zh-Hant": "星星帽"
         }
       },
       "costume.camel_hat_turkey.name": {
@@ -1437,7 +1629,9 @@
           "ko": "칠면조 모자",
           "ja": "七面鳥帽子",
           "de": "Truthahnhut",
-          "fr": "Chapeau dinde"
+          "fr": "Chapeau dinde",
+          "zh-Hans": "火鸡帽",
+          "zh-Hant": "火雞帽"
         }
       },
       "costume.camel_hat_viking.name": {
@@ -1452,7 +1646,9 @@
           "ko": "바이킹 투구",
           "ja": "バイキングの兜",
           "de": "Wikingerhelm",
-          "fr": "Casque viking"
+          "fr": "Casque viking",
+          "zh-Hans": "维京头盔",
+          "zh-Hant": "維京頭盔"
         }
       },
       "costume.camel_hat_yellow_snow.name": {
@@ -1467,7 +1663,9 @@
           "ko": "노란 털모자",
           "ja": "黄色のニット帽",
           "de": "Gelbe Wintermütze",
-          "fr": "Bonnet jaune"
+          "fr": "Bonnet jaune",
+          "zh-Hans": "金黄雪帽",
+          "zh-Hant": "金黃雪帽"
         }
       },
       "costume.camel_glasses_aqua.name": {
@@ -1482,7 +1680,9 @@
           "ko": "아쿠아 안경",
           "ja": "アクアメガネ",
           "de": "Aquabrille",
-          "fr": "Lunettes aqua"
+          "fr": "Lunettes aqua",
+          "zh-Hans": "水蓝眼镜",
+          "zh-Hant": "水藍眼鏡"
         }
       },
       "costume.camel_glasses_fire.name": {
@@ -1497,7 +1697,9 @@
           "ko": "불꽃 안경",
           "ja": "炎のメガネ",
           "de": "Feuerbrille",
-          "fr": "Lunettes de feu"
+          "fr": "Lunettes de feu",
+          "zh-Hans": "火焰眼镜",
+          "zh-Hant": "火焰眼鏡"
         }
       },
       "costume.camel_glasses_gold.name": {
@@ -1512,7 +1714,9 @@
           "ko": "황금 안경",
           "ja": "金のメガネ",
           "de": "Goldbrille",
-          "fr": "Lunettes dorées"
+          "fr": "Lunettes dorées",
+          "zh-Hans": "金色眼镜",
+          "zh-Hant": "金色眼鏡"
         }
       },
       "costume.camel_glasses_pineapple.name": {
@@ -1527,7 +1731,9 @@
           "ko": "파인애플 안경",
           "ja": "パイナップルメガネ",
           "de": "Ananasbrille",
-          "fr": "Lunettes ananas"
+          "fr": "Lunettes ananas",
+          "zh-Hans": "菠萝眼镜",
+          "zh-Hant": "鳳梨眼鏡"
         }
       },
       "costume.camel_glasses_ray_ban.name": {
@@ -1542,7 +1748,9 @@
           "ko": "클래식 안경",
           "ja": "クラシックメガネ",
           "de": "Klassische Brille",
-          "fr": "Lunettes classiques"
+          "fr": "Lunettes classiques",
+          "zh-Hans": "Ray-Ban 眼镜",
+          "zh-Hant": "Ray-Ban 眼鏡"
         }
       },
       "costume.camel_glasses_star.name": {
@@ -1557,7 +1765,9 @@
           "ko": "별 안경",
           "ja": "星のメガネ",
           "de": "Sternbrille",
-          "fr": "Lunettes étoilées"
+          "fr": "Lunettes étoilées",
+          "zh-Hans": "星星眼镜",
+          "zh-Hant": "星星眼鏡"
         }
       },
       "costume.camel_neck_bell.name": {
@@ -1572,7 +1782,9 @@
           "ko": "방울 목걸이",
           "ja": "鈴の首飾り",
           "de": "Glöckchenkette",
-          "fr": "Collier à clochette"
+          "fr": "Collier à clochette",
+          "zh-Hans": "铃铛项饰",
+          "zh-Hant": "鈴鐺項飾"
         }
       },
       "costume.camel_neck_egypt.name": {
@@ -1587,7 +1799,9 @@
           "ko": "이집트 목걸이",
           "ja": "エジプトの首飾り",
           "de": "Ägyptische Kette",
-          "fr": "Collier égyptien"
+          "fr": "Collier égyptien",
+          "zh-Hans": "埃及项饰",
+          "zh-Hant": "埃及項飾"
         }
       },
       "costume.camel_neck_star.name": {
@@ -1602,7 +1816,9 @@
           "ko": "별 목걸이",
           "ja": "星の首飾り",
           "de": "Sternkette",
-          "fr": "Collier étoilé"
+          "fr": "Collier étoilé",
+          "zh-Hans": "星星项饰",
+          "zh-Hant": "星星項飾"
         }
       },
       "costume.camel_back_blue_crown.name": {
@@ -1617,7 +1833,9 @@
           "ko": "파란 왕관",
           "ja": "青い王冠",
           "de": "Blaue Krone",
-          "fr": "Couronne bleue"
+          "fr": "Couronne bleue",
+          "zh-Hans": "蓝冠背饰",
+          "zh-Hant": "藍冠背飾"
         }
       },
       "costume.camel_back_ivory_angel.name": {
@@ -1632,7 +1850,9 @@
           "ko": "아이보리 천사 날개",
           "ja": "象牙色の天使の翼",
           "de": "Elfenbeinflügel",
-          "fr": "Ailes d’ivoire"
+          "fr": "Ailes d’ivoire",
+          "zh-Hans": "象牙白天使翅膀",
+          "zh-Hant": "象牙白天使翅膀"
         }
       },
       "costume.camel_back_purple_evil.name": {
@@ -1647,7 +1867,9 @@
           "ko": "보라 악마 날개",
           "ja": "紫の悪魔の翼",
           "de": "Violette Dämonenflügel",
-          "fr": "Ailes de démon violettes"
+          "fr": "Ailes de démon violettes",
+          "zh-Hans": "紫色恶魔翅膀",
+          "zh-Hant": "紫色惡魔翅膀"
         }
       },
       "costume.camel_shoes_blue_snow.name": {
@@ -1662,7 +1884,9 @@
           "ko": "파란 방한 부츠",
           "ja": "青いスノーブーツ",
           "de": "Blaue Schneestiefel",
-          "fr": "Bottes de neige bleues"
+          "fr": "Bottes de neige bleues",
+          "zh-Hans": "蓝色雪靴",
+          "zh-Hant": "藍色雪靴"
         }
       },
       "costume.camel_shoes_red_snow.name": {
@@ -1677,7 +1901,9 @@
           "ko": "빨간 방한 부츠",
           "ja": "赤いスノーブーツ",
           "de": "Rote Schneestiefel",
-          "fr": "Bottes de neige rouges"
+          "fr": "Bottes de neige rouges",
+          "zh-Hans": "红色雪靴",
+          "zh-Hant": "紅色雪靴"
         }
       },
       "costume.camel_tail_fire.name": {
@@ -1692,7 +1918,9 @@
           "ko": "불꽃 꼬리",
           "ja": "炎のしっぽ",
           "de": "Feuerschweif",
-          "fr": "Queue de feu"
+          "fr": "Queue de feu",
+          "zh-Hans": "火焰尾饰",
+          "zh-Hant": "火焰尾飾"
         }
       },
       "costume.camel_tail_purple_fire.name": {
@@ -1707,7 +1935,9 @@
           "ko": "보라 불꽃 꼬리",
           "ja": "紫炎のしっぽ",
           "de": "Violetter Feuerschweif",
-          "fr": "Queue de feu violet"
+          "fr": "Queue de feu violet",
+          "zh-Hans": "紫焰尾饰",
+          "zh-Hant": "紫焰尾飾"
         }
       },
       "costume.camel_tail_universe.name": {
@@ -1722,7 +1952,9 @@
           "ko": "우주 꼬리",
           "ja": "宇宙のしっぽ",
           "de": "Kosmischer Schweif",
-          "fr": "Queue cosmique"
+          "fr": "Queue cosmique",
+          "zh-Hans": "星河尾饰",
+          "zh-Hant": "星河尾飾"
         }
       },
       "costume.category.bg": {
@@ -1737,7 +1969,9 @@
           "ko": "배경",
           "ja": "背景",
           "de": "Hintergrund",
-          "fr": "Fond"
+          "fr": "Fond",
+          "zh-Hans": "背景",
+          "zh-Hant": "背景"
         }
       },
       "costume.category.board": {
@@ -1752,7 +1986,9 @@
           "ko": "보드",
           "ja": "ボード",
           "de": "Spielbrett",
-          "fr": "Plateau"
+          "fr": "Plateau",
+          "zh-Hans": "棋盘",
+          "zh-Hant": "棋盤"
         }
       },
       "costume.category.head": {
@@ -1767,7 +2003,9 @@
           "ko": "머리",
           "ja": "頭",
           "de": "Kopfbedeckung",
-          "fr": "Chapeaux"
+          "fr": "Chapeaux",
+          "zh-Hans": "头部",
+          "zh-Hant": "頭部"
         }
       },
       "costume.category.glass": {
@@ -1782,7 +2020,9 @@
           "ko": "안경",
           "ja": "メガネ",
           "de": "Brillen",
-          "fr": "Lunettes"
+          "fr": "Lunettes",
+          "zh-Hans": "眼镜",
+          "zh-Hant": "眼鏡"
         }
       },
       "costume.category.neck": {
@@ -1797,7 +2037,9 @@
           "ko": "목",
           "ja": "首",
           "de": "Hals",
-          "fr": "Colliers"
+          "fr": "Colliers",
+          "zh-Hans": "颈部",
+          "zh-Hant": "頸部"
         }
       },
       "costume.category.body": {
@@ -1812,7 +2054,9 @@
           "ko": "몸",
           "ja": "体",
           "de": "Körper",
-          "fr": "Corps"
+          "fr": "Corps",
+          "zh-Hans": "身体",
+          "zh-Hant": "身體"
         }
       },
       "costume.category.feet": {
@@ -1827,7 +2071,9 @@
           "ko": "발",
           "ja": "足",
           "de": "Schuhe",
-          "fr": "Chaussures"
+          "fr": "Chaussures",
+          "zh-Hans": "脚部",
+          "zh-Hant": "腳部"
         }
       },
       "costume.category.tail": {
@@ -1842,7 +2088,9 @@
           "ko": "꼬리",
           "ja": "しっぽ",
           "de": "Schweif",
-          "fr": "Queue"
+          "fr": "Queue",
+          "zh-Hans": "尾部",
+          "zh-Hant": "尾部"
         }
       },
       "common.ok": {
@@ -1857,7 +2105,9 @@
           "ko": "확인",
           "ja": "OK",
           "de": "OK",
-          "fr": "OK"
+          "fr": "OK",
+          "zh-Hans": "确定",
+          "zh-Hant": "確定"
         }
       },
       "common.back": {
@@ -1872,7 +2122,9 @@
           "ko": "뒤로",
           "ja": "戻る",
           "de": "Zurück",
-          "fr": "Retour"
+          "fr": "Retour",
+          "zh-Hans": "返回",
+          "zh-Hant": "返回"
         }
       },
       "common.next": {
@@ -1887,7 +2139,9 @@
           "ko": "다음",
           "ja": "次へ",
           "de": "Weiter",
-          "fr": "Suivant"
+          "fr": "Suivant",
+          "zh-Hans": "下一步",
+          "zh-Hant": "下一步"
         }
       },
       "common.done": {
@@ -1902,7 +2156,9 @@
           "ko": "완료",
           "ja": "完了",
           "de": "Fertig",
-          "fr": "Terminé"
+          "fr": "Terminé",
+          "zh-Hans": "完成",
+          "zh-Hant": "完成"
         }
       },
       "common.buy": {
@@ -1917,7 +2173,9 @@
           "ko": "구매",
           "ja": "購入",
           "de": "Kaufen",
-          "fr": "Acheter"
+          "fr": "Acheter",
+          "zh-Hans": "购买",
+          "zh-Hant": "購買"
         }
       },
       "common.free": {
@@ -1932,7 +2190,9 @@
           "ko": "무료",
           "ja": "無料",
           "de": "Gratis",
-          "fr": "Gratuit"
+          "fr": "Gratuit",
+          "zh-Hans": "免费",
+          "zh-Hant": "免費"
         }
       },
       "common.send": {
@@ -1947,7 +2207,9 @@
           "ko": "보내기",
           "ja": "送る",
           "de": "Senden",
-          "fr": "Envoyer"
+          "fr": "Envoyer",
+          "zh-Hans": "发送",
+          "zh-Hant": "發送"
         }
       },
       "common.unlock": {
@@ -1962,7 +2224,9 @@
           "ko": "잠금 해제",
           "ja": "解放",
           "de": "Freischalten",
-          "fr": "Débloquer"
+          "fr": "Débloquer",
+          "zh-Hans": "解锁",
+          "zh-Hant": "解鎖"
         }
       },
       "common.confirm": {
@@ -1977,7 +2241,9 @@
           "ko": "확인",
           "ja": "確認",
           "de": "Bestätigen",
-          "fr": "Confirmer"
+          "fr": "Confirmer",
+          "zh-Hans": "确认",
+          "zh-Hant": "確認"
         }
       },
       "common.on": {
@@ -1992,7 +2258,9 @@
           "ko": "켜기",
           "ja": "オン",
           "de": "An",
-          "fr": "Activé"
+          "fr": "Activé",
+          "zh-Hans": "开",
+          "zh-Hant": "開"
         }
       },
       "common.off": {
@@ -2007,7 +2275,9 @@
           "ko": "끄기",
           "ja": "オフ",
           "de": "Aus",
-          "fr": "Désactivé"
+          "fr": "Désactivé",
+          "zh-Hans": "关",
+          "zh-Hant": "關"
         }
       },
       "common.player": {
@@ -2022,7 +2292,9 @@
           "ko": "플레이어",
           "ja": "プレイヤー",
           "de": "Spieler",
-          "fr": "Joueur"
+          "fr": "Joueur",
+          "zh-Hans": "玩家",
+          "zh-Hant": "玩家"
         }
       },
       "common.you": {
@@ -2037,7 +2309,9 @@
           "ko": "나",
           "ja": "自分",
           "de": "Du",
-          "fr": "Toi"
+          "fr": "Toi",
+          "zh-Hans": "你",
+          "zh-Hant": "你"
         }
       },
       "common.no_connection": {
@@ -2052,7 +2326,9 @@
           "ko": "연결을 확인하고 다시 시도해 주세요.",
           "ja": "接続を確認してもう一度お試しください。",
           "de": "Prüfe deine Verbindung und versuche es erneut.",
-          "fr": "Vérifie ta connexion, puis réessaie."
+          "fr": "Vérifie ta connexion, puis réessaie.",
+          "zh-Hans": "请检查网络连接后重试。",
+          "zh-Hant": "請檢查網路連線後重試。"
         }
       },
       "drop.continue_error": {
@@ -2067,7 +2343,9 @@
           "ko": "계속할 수 없어요. 다시 시도해 주세요.",
           "ja": "続行できません。もう一度お試しください。",
           "de": "Fortfahren fehlgeschlagen. Versuche es erneut.",
-          "fr": "Impossible de continuer. Réessaie."
+          "fr": "Impossible de continuer. Réessaie.",
+          "zh-Hans": "无法继续，请重试。",
+          "zh-Hant": "無法繼續，請重試。"
         }
       },
       "world.travel_error": {
@@ -2082,7 +2360,9 @@
           "ko": "월드를 저장했지만 이동할 수 없어요.",
           "ja": "ワールドを保存しましたが、移動できませんでした。",
           "de": "Welt gespeichert. Reise fehlgeschlagen.",
-          "fr": "Monde enregistré. Voyage interrompu."
+          "fr": "Monde enregistré. Voyage interrompu.",
+          "zh-Hans": "世界进度已保存，但未能完成前往下一世界的操作。",
+          "zh-Hant": "世界進度已保存，但未能完成前往下一世界的操作。"
         }
       },
       "world.retry_travel": {
@@ -2097,7 +2377,9 @@
           "ko": "이동 다시 시도",
           "ja": "移動を再試行",
           "de": "Reise erneut versuchen",
-          "fr": "Réessayer le voyage"
+          "fr": "Réessayer le voyage",
+          "zh-Hans": "重新出发",
+          "zh-Hant": "重新出發"
         }
       },
       "bingo.wheel": {
@@ -2112,7 +2394,9 @@
           "ko": "룰렛",
           "ja": "ルーレット",
           "de": "Glücksrad",
-          "fr": "Roue"
+          "fr": "Roue",
+          "zh-Hans": "转盘",
+          "zh-Hant": "轉盤"
         }
       },
       "world.ready": {
@@ -2127,7 +2411,9 @@
           "ko": "시작 가능",
           "ja": "スタートできます",
           "de": "Startbereit",
-          "fr": "Prêt à commencer"
+          "fr": "Prêt à commencer",
+          "zh-Hans": "可以开始",
+          "zh-Hant": "可以開始"
         }
       },
       "world.locked": {
@@ -2142,7 +2428,9 @@
           "ko": "잠김",
           "ja": "未解放",
           "de": "Gesperrt",
-          "fr": "Verrouillé"
+          "fr": "Verrouillé",
+          "zh-Hans": "未解锁",
+          "zh-Hant": "未解鎖"
         }
       },
       "costume.filter.all": {
@@ -2157,7 +2445,9 @@
           "ko": "전체",
           "ja": "すべて",
           "de": "Alle",
-          "fr": "Tout"
+          "fr": "Tout",
+          "zh-Hans": "全部",
+          "zh-Hant": "全部"
         }
       },
       "costume.filter.collected": {
@@ -2172,7 +2462,9 @@
           "ko": "보유",
           "ja": "入手済み",
           "de": "Gesammelt",
-          "fr": "Obtenus"
+          "fr": "Obtenus",
+          "zh-Hans": "已收集",
+          "zh-Hant": "已收集"
         }
       },
       "costume.filter.uncollected": {
@@ -2187,7 +2479,9 @@
           "ko": "미보유",
           "ja": "未入手",
           "de": "Fehlend",
-          "fr": "Manquants"
+          "fr": "Manquants",
+          "zh-Hans": "未收集",
+          "zh-Hant": "未收集"
         }
       },
       "costume.preview": {
@@ -2202,7 +2496,9 @@
           "ko": "미리 보기",
           "ja": "プレビュー",
           "de": "Vorschau",
-          "fr": "Aperçu"
+          "fr": "Aperçu",
+          "zh-Hans": "预览",
+          "zh-Hant": "預覽"
         }
       },
       "friends.find": {
@@ -2217,7 +2513,9 @@
           "ko": "친구 찾기",
           "ja": "フレンドを探す",
           "de": "Freund finden",
-          "fr": "Trouver un ami"
+          "fr": "Trouver un ami",
+          "zh-Hans": "查找好友",
+          "zh-Hant": "查找好友"
         }
       },
       "friends.costume_gift": {
@@ -2232,7 +2530,9 @@
           "ko": "코스튬 선물하기",
           "ja": "コスチュームを贈る",
           "de": "Kostüm verschenken",
-          "fr": "Offrir un costume"
+          "fr": "Offrir un costume",
+          "zh-Hans": "赠送装扮",
+          "zh-Hant": "贈送裝扮"
         }
       },
       "friends.loading": {
@@ -2247,7 +2547,9 @@
           "ko": "친구를 불러오는 중…",
           "ja": "フレンド読み込み中…",
           "de": "Freunde werden geladen …",
-          "fr": "Chargement des amis…"
+          "fr": "Chargement des amis…",
+          "zh-Hans": "正在加载好友…",
+          "zh-Hant": "正在載入好友…"
         }
       },
       "friends.list_error": {
@@ -2262,7 +2564,9 @@
           "ko": "친구 목록을 불러올 수 없어요",
           "ja": "フレンド一覧を表示できません",
           "de": "Freundesliste nicht verfügbar",
-          "fr": "Liste d’amis indisponible"
+          "fr": "Liste d’amis indisponible",
+          "zh-Hans": "好友列表暂不可用",
+          "zh-Hant": "好友列表暫時無法使用"
         }
       },
       "friends.sent": {
@@ -2277,7 +2581,9 @@
           "ko": "선물을 보냈어요!",
           "ja": "ギフトを送りました！",
           "de": "Geschenk gesendet!",
-          "fr": "Cadeau envoyé !"
+          "fr": "Cadeau envoyé !",
+          "zh-Hans": "礼物已送出！",
+          "zh-Hant": "禮物已送出！"
         }
       },
       "friends.code_copied": {
@@ -2292,7 +2598,9 @@
           "ko": "친구 코드를 복사했어요",
           "ja": "フレンドコードをコピーしました",
           "de": "Freundescode kopiert",
-          "fr": "Code ami copié"
+          "fr": "Code ami copié",
+          "zh-Hans": "已复制好友代码",
+          "zh-Hant": "已複製好友代碼"
         }
       },
       "friends.link_copied": {
@@ -2307,7 +2615,9 @@
           "ko": "초대 링크를 복사했어요",
           "ja": "招待リンクをコピーしました",
           "de": "Einladungslink kopiert",
-          "fr": "Lien d’invitation copié"
+          "fr": "Lien d’invitation copié",
+          "zh-Hans": "已复制邀请链接",
+          "zh-Hant": "已複製邀請連結"
         }
       },
       "friends.requests": {
@@ -2322,7 +2632,9 @@
           "ko": "친구 요청 ({count})",
           "ja": "フレンド申請（{count}）",
           "de": "Freundschaftsanfragen ({count})",
-          "fr": "Demandes d’amis ({count})"
+          "fr": "Demandes d’amis ({count})",
+          "zh-Hans": "好友申请（{count}）",
+          "zh-Hant": "好友申請（{count}）"
         }
       },
       "activity.empty": {
@@ -2337,7 +2649,9 @@
           "ko": "아직 활동이 없어요",
           "ja": "アクティビティはまだありません",
           "de": "Noch keine Aktivität",
-          "fr": "Aucune activité pour l’instant"
+          "fr": "Aucune activité pour l’instant",
+          "zh-Hans": "暂无动态",
+          "zh-Hant": "暫無動態"
         }
       },
       "common.sending": {
@@ -2352,7 +2666,9 @@
           "ko": "보내는 중…",
           "ja": "送信中…",
           "de": "Wird gesendet …",
-          "fr": "Envoi…"
+          "fr": "Envoi…",
+          "zh-Hans": "发送中…",
+          "zh-Hant": "發送中…"
         }
       },
       "common.wait": {
@@ -2367,7 +2683,9 @@
           "ko": "잠시만 기다려 주세요",
           "ja": "お待ちください",
           "de": "Bitte warten",
-          "fr": "Patiente un instant"
+          "fr": "Patiente un instant",
+          "zh-Hans": "请稍候",
+          "zh-Hant": "請稍候"
         }
       },
       "common.connecting": {
@@ -2382,7 +2700,9 @@
           "ko": "연결 중…",
           "ja": "接続中…",
           "de": "Verbindung wird aufgebaut …",
-          "fr": "Connexion…"
+          "fr": "Connexion…",
+          "zh-Hans": "连接中…",
+          "zh-Hant": "連線中…"
         }
       },
       "common.load_error": {
@@ -2397,7 +2717,9 @@
           "ko": "불러올 수 없어요 · 탭해 다시 시도",
           "ja": "読み込めません · タップして再試行",
           "de": "Laden fehlgeschlagen · Tippe zum Wiederholen",
-          "fr": "Chargement impossible · Touche pour réessayer"
+          "fr": "Chargement impossible · Touche pour réessayer",
+          "zh-Hans": "加载失败 · 点击重试",
+          "zh-Hant": "載入失敗 · 點擊重試"
         }
       },
       "common.try_again": {
@@ -2412,7 +2734,9 @@
           "ko": "확인할 수 없어요. 다시 시도해 주세요.",
           "ja": "確認できません。もう一度お試しください。",
           "de": "Bestätigung fehlgeschlagen. Versuche es erneut.",
-          "fr": "Confirmation impossible. Réessaie."
+          "fr": "Confirmation impossible. Réessaie.",
+          "zh-Hans": "无法确认，请重试。",
+          "zh-Hant": "無法確認，請重試。"
         }
       },
       "reward.saved": {
@@ -2427,7 +2751,9 @@
           "ko": "보상을 저장했어요.",
           "ja": "報酬を保存しました。",
           "de": "Belohnung gespeichert.",
-          "fr": "Récompense enregistrée."
+          "fr": "Récompense enregistrée.",
+          "zh-Hans": "奖励已保存。",
+          "zh-Hant": "獎勵已保存。"
         }
       },
       "reward.claimed": {
@@ -2442,7 +2768,9 @@
           "ko": "보상을 받았어요",
           "ja": "報酬を受け取りました",
           "de": "Belohnung abgeholt",
-          "fr": "Récompense récupérée"
+          "fr": "Récompense récupérée",
+          "zh-Hans": "奖励已领取",
+          "zh-Hant": "獎勵已領取"
         }
       },
       "reward.claiming": {
@@ -2457,7 +2785,9 @@
           "ko": "보상 받는 중…",
           "ja": "報酬受け取り中…",
           "de": "Belohnung wird abgeholt …",
-          "fr": "Récupération…"
+          "fr": "Récupération…",
+          "zh-Hans": "正在领取奖励…",
+          "zh-Hant": "正在領取獎勵…"
         }
       },
       "reward.unavailable": {
@@ -2472,7 +2802,9 @@
           "ko": "보상을 받을 수 없어요. 다시 시도해 주세요.",
           "ja": "報酬を受け取れません。再試行してください。",
           "de": "Belohnung nicht verfügbar. Versuche es erneut.",
-          "fr": "Récompense indisponible. Réessaie."
+          "fr": "Récompense indisponible. Réessaie.",
+          "zh-Hans": "奖励暂不可用，请重试。",
+          "zh-Hant": "獎勵暫時無法使用，請重試。"
         }
       },
       "referral.loading": {
@@ -2487,7 +2819,9 @@
           "ko": "초대 링크를 불러오는 중…",
           "ja": "招待リンクを読み込み中…",
           "de": "Einladung wird geladen …",
-          "fr": "Chargement de l’invitation…"
+          "fr": "Chargement de l’invitation…",
+          "zh-Hans": "正在加载邀请…",
+          "zh-Hant": "正在載入邀請…"
         }
       },
       "referral.link_error": {
@@ -2502,7 +2836,9 @@
           "ko": "초대 링크를 가져올 수 없어요. 다시 시도해 주세요.",
           "ja": "招待リンクを取得できません。再試行してください。",
           "de": "Einladungslink nicht verfügbar. Versuche es erneut.",
-          "fr": "Lien indisponible. Réessaie."
+          "fr": "Lien indisponible. Réessaie.",
+          "zh-Hans": "无法获取邀请链接，请重试。",
+          "zh-Hant": "無法取得邀請連結，請重試。"
         }
       },
       "shop.purchase_error": {
@@ -2517,7 +2853,9 @@
           "ko": "구매 창을 열 수 없어요. 다시 시도해 주세요.",
           "ja": "購入画面を開けません。再試行してください。",
           "de": "Kauf konnte nicht geöffnet werden. Versuche es erneut.",
-          "fr": "Impossible d’ouvrir l’achat. Réessaie."
+          "fr": "Impossible d’ouvrir l’achat. Réessaie.",
+          "zh-Hans": "无法开启购买流程，请重试。",
+          "zh-Hant": "無法開啓購買流程，請重試。"
         }
       },
       "shelter.helping": {
@@ -2532,7 +2870,9 @@
           "ko": "도와주는 중…",
           "ja": "お手伝い中…",
           "de": "Hilfe läuft …",
-          "fr": "Entraide…"
+          "fr": "Entraide…",
+          "zh-Hans": "正在帮忙…",
+          "zh-Hant": "正在幫忙…"
         }
       },
       "raid.select_target": {
@@ -2547,7 +2887,9 @@
           "ko": "대상 선택",
           "ja": "ターゲット選択",
           "de": "Ziel wählen",
-          "fr": "Choisis une cible"
+          "fr": "Choisis une cible",
+          "zh-Hans": "选择目标",
+          "zh-Hant": "選擇目標"
         }
       },
       "ranking.global": {
@@ -2562,7 +2904,9 @@
           "ko": "글로벌 랭킹",
           "ja": "世界ランキング",
           "de": "Weltrangliste",
-          "fr": "Classement mondial"
+          "fr": "Classement mondial",
+          "zh-Hans": "全球排行榜",
+          "zh-Hant": "全球排行榜"
         }
       },
       "ranking.friends": {
@@ -2577,7 +2921,9 @@
           "ko": "친구 랭킹",
           "ja": "フレンドランキング",
           "de": "Freundesrangliste",
-          "fr": "Classement des amis"
+          "fr": "Classement des amis",
+          "zh-Hans": "好友排行榜",
+          "zh-Hant": "好友排行榜"
         }
       },
       "jackpot.spin": {
@@ -2592,7 +2938,9 @@
           "ko": "돌리기",
           "ja": "回す",
           "de": "Drehen",
-          "fr": "Tourner"
+          "fr": "Tourner",
+          "zh-Hans": "转动",
+          "zh-Hant": "轉動"
         }
       },
       "item.points": {
@@ -2607,7 +2955,9 @@
           "ko": "얄라 포인트",
           "ja": "ヤラポイント",
           "de": "Yalla-Punkte",
-          "fr": "Points Yalla"
+          "fr": "Points Yalla",
+          "zh-Hans": "Yalla 点数",
+          "zh-Hant": "Yalla 點數"
         }
       },
       "item.journey_chest": {
@@ -2622,7 +2972,9 @@
           "ko": "여정 상자",
           "ja": "旅の宝箱",
           "de": "Reisetruhe",
-          "fr": "Coffre de voyage"
+          "fr": "Coffre de voyage",
+          "zh-Hans": "旅途宝箱",
+          "zh-Hant": "旅途寶箱"
         }
       },
       "item.bingo_box": {
@@ -2637,7 +2989,9 @@
           "ko": "빙고 상자",
           "ja": "ビンゴボックス",
           "de": "Bingo-Box",
-          "fr": "Boîte bingo"
+          "fr": "Boîte bingo",
+          "zh-Hans": "宾果宝箱",
+          "zh-Hant": "賓果寶箱"
         }
       },
       "item.random_costume": {
@@ -2652,7 +3006,9 @@
           "ko": "랜덤 코스튬",
           "ja": "ランダム衣装",
           "de": "Zufallskostüm",
-          "fr": "Costume aléatoire"
+          "fr": "Costume aléatoire",
+          "zh-Hans": "随机装扮",
+          "zh-Hant": "隨機裝扮"
         }
       },
       "error.no_internet.title": {
@@ -2667,7 +3023,9 @@
           "ko": "인터넷 연결 없음",
           "ja": "インターネット未接続",
           "de": "KEIN INTERNET",
-          "fr": "PAS D’INTERNET"
+          "fr": "PAS D’INTERNET",
+          "zh-Hans": "无网络连接",
+          "zh-Hant": "無網路連線"
         }
       },
       "error.no_internet.body": {
@@ -2682,7 +3040,9 @@
           "ko": "인터넷에 연결한 뒤 다시 시도해 주세요.",
           "ja": "インターネット接続を確認して再試行してください。",
           "de": "Prüfe deine Internetverbindung und versuche es erneut.",
-          "fr": "Vérifie ta connexion Internet, puis réessaie."
+          "fr": "Vérifie ta connexion Internet, puis réessaie.",
+          "zh-Hans": "请检查网络连接后重试。",
+          "zh-Hant": "請檢查網路連線後重試。"
         }
       },
       "error.connection_lost.title": {
@@ -2697,7 +3057,9 @@
           "ko": "연결 끊김",
           "ja": "接続が切れました",
           "de": "VERBINDUNG VERLOREN",
-          "fr": "CONNEXION PERDUE"
+          "fr": "CONNEXION PERDUE",
+          "zh-Hans": "连接中断",
+          "zh-Hant": "連線中斷"
         }
       },
       "error.connection_lost.body": {
@@ -2712,7 +3074,9 @@
           "ko": "Yalla Drop에 연결할 수 없어요. 다시 시도해 주세요.",
           "ja": "Yalla Dropに接続できません。再試行してください。",
           "de": "Yalla Drop ist nicht erreichbar. Versuche es erneut.",
-          "fr": "Impossible de joindre Yalla Drop. Réessaie."
+          "fr": "Impossible de joindre Yalla Drop. Réessaie.",
+          "zh-Hans": "无法连接 Yalla Drop，请重试。",
+          "zh-Hant": "無法連線 Yalla Drop，請重試。"
         }
       },
       "error.timeout.title": {
@@ -2727,7 +3091,9 @@
           "ko": "연결 시간 초과",
           "ja": "接続がタイムアウトしました",
           "de": "ZEITLIMIT ERREICHT",
-          "fr": "DÉLAI DE CONNEXION DÉPASSÉ"
+          "fr": "DÉLAI DE CONNEXION DÉPASSÉ",
+          "zh-Hans": "连接超时",
+          "zh-Hant": "連線逾時"
         }
       },
       "error.timeout.body": {
@@ -2742,7 +3108,9 @@
           "ko": "서버 응답이 지연되고 있어요.",
           "ja": "サーバーの応答に時間がかかりすぎました。",
           "de": "Der Server hat zu lange gebraucht.",
-          "fr": "Le serveur a mis trop de temps à répondre."
+          "fr": "Le serveur a mis trop de temps à répondre.",
+          "zh-Hans": "服务器响应时间过长。",
+          "zh-Hant": "伺服器響應時間過長。"
         }
       },
       "error.server_unavailable.title": {
@@ -2757,7 +3125,9 @@
           "ko": "서버 연결 불가",
           "ja": "サーバーに接続できません",
           "de": "SERVER NICHT ERREICHBAR",
-          "fr": "SERVEUR INDISPONIBLE"
+          "fr": "SERVEUR INDISPONIBLE",
+          "zh-Hans": "服务器不可用",
+          "zh-Hant": "伺服器無法使用"
         }
       },
       "error.server_unavailable.body": {
@@ -2772,7 +3142,9 @@
           "ko": "지금은 Yalla Drop을 이용할 수 없어요. 잠시 후 다시 시도해 주세요.",
           "ja": "現在Yalla Dropを利用できません。少し待ってから再試行してください。",
           "de": "Yalla Drop ist vorübergehend nicht verfügbar. Versuche es gleich noch einmal.",
-          "fr": "Yalla Drop est temporairement indisponible. Réessaie dans un instant."
+          "fr": "Yalla Drop est temporairement indisponible. Réessaie dans un instant.",
+          "zh-Hans": "Yalla Drop 暂不可用，请稍后重试。",
+          "zh-Hant": "Yalla Drop 暫時無法使用，請稍後重試。"
         }
       },
       "error.maintenance.title": {
@@ -2787,7 +3159,9 @@
           "ko": "점검 중",
           "ja": "メンテナンス中",
           "de": "WARTUNG",
-          "fr": "MAINTENANCE"
+          "fr": "MAINTENANCE",
+          "zh-Hans": "维护中",
+          "zh-Hant": "維護中"
         }
       },
       "error.maintenance.body": {
@@ -2802,7 +3176,9 @@
           "ko": "Yalla Drop을 점검하고 있어요. 잠시 후에 다시 와 주세요.",
           "ja": "Yalla Dropはメンテナンス中です。後でまたお試しください。",
           "de": "Yalla Drop wird gewartet. Versuche es später erneut.",
-          "fr": "Yalla Drop est en maintenance. Réessaie plus tard."
+          "fr": "Yalla Drop est en maintenance. Réessaie plus tard.",
+          "zh-Hans": "Yalla Drop 正在维护，请稍后重试。",
+          "zh-Hant": "Yalla Drop 正在維護，請稍後重試。"
         }
       },
       "error.update_required.title": {
@@ -2817,7 +3193,9 @@
           "ko": "업데이트 필요",
           "ja": "アップデートが必要です",
           "de": "UPDATE ERFORDERLICH",
-          "fr": "MISE À JOUR REQUISE"
+          "fr": "MISE À JOUR REQUISE",
+          "zh-Hans": "需要更新",
+          "zh-Hant": "需要更新"
         }
       },
       "error.update_required.body": {
@@ -2832,7 +3210,9 @@
           "ko": "계속하려면 앱 스토어에서 최신 버전을 받아 주세요.",
           "ja": "続けるにはストアで最新版を入手してください。",
           "de": "Lade im App-Store die neueste Version, um weiterzuspielen.",
-          "fr": "Télécharge la dernière version dans ta boutique d’apps pour continuer."
+          "fr": "Télécharge la dernière version dans ta boutique d’apps pour continuer.",
+          "zh-Hans": "请前往应用商店下载最新版本后继续。",
+          "zh-Hant": "請前往應用程式商店下載最新版本後繼續。"
         }
       },
       "error.auth_expired.title": {
@@ -2847,7 +3227,9 @@
           "ko": "세션 만료",
           "ja": "セッションの有効期限切れ",
           "de": "SITZUNG ABGELAUFEN",
-          "fr": "SESSION EXPIRÉE"
+          "fr": "SESSION EXPIRÉE",
+          "zh-Hans": "登录已过期",
+          "zh-Hant": "登錄已過期"
         }
       },
       "error.auth_expired.body": {
@@ -2862,7 +3244,9 @@
           "ko": "다시 연결하면 기존 계정으로 계속할 수 있어요.",
           "ja": "再接続してプレイヤーアカウントで続けてください。",
           "de": "Verbinde dich erneut, um mit deinem Konto weiterzuspielen.",
-          "fr": "Reconnecte-toi pour continuer avec ton compte."
+          "fr": "Reconnecte-toi pour continuer avec ton compte.",
+          "zh-Hans": "请重新连接以继续使用你的玩家账号。",
+          "zh-Hant": "請重新連線以繼續使用你的玩家帳號。"
         }
       },
       "error.data_load_failed.title": {
@@ -2877,7 +3261,9 @@
           "ko": "데이터 불러오기 실패",
           "ja": "データを読み込めません",
           "de": "DATEN NICHT GELADEN",
-          "fr": "DONNÉES NON CHARGÉES"
+          "fr": "DONNÉES NON CHARGÉES",
+          "zh-Hans": "无法加载数据",
+          "zh-Hant": "無法載入資料"
         }
       },
       "error.data_load_failed.body": {
@@ -2892,7 +3278,9 @@
           "ko": "데이터를 다시 불러와 주세요.",
           "ja": "データをもう一度読み込んでください。",
           "de": "Versuche erneut, deine Daten zu laden.",
-          "fr": "Essaie de recharger tes données."
+          "fr": "Essaie de recharger tes données.",
+          "zh-Hans": "请重新加载你的数据。",
+          "zh-Hant": "請重新載入你的資料。"
         }
       },
       "error.save_failed.title": {
@@ -2907,7 +3295,9 @@
           "ko": "저장 확인 실패",
           "ja": "保存を確認できません",
           "de": "SPEICHERN NICHT BESTÄTIGT",
-          "fr": "SAUVEGARDE NON CONFIRMÉE"
+          "fr": "SAUVEGARDE NON CONFIRMÉE",
+          "zh-Hans": "无法确认保存",
+          "zh-Hant": "無法確認保存"
         }
       },
       "error.save_failed.body": {
@@ -2922,7 +3312,9 @@
           "ko": "다시 연결해 최근 저장 상태를 확인해 주세요.",
           "ja": "再接続して最新の保存内容を確認してください。",
           "de": "Verbinde dich erneut, um deinen Spielstand zu prüfen.",
-          "fr": "Reconnecte-toi pour vérifier ta progression sauvegardée."
+          "fr": "Reconnecte-toi pour vérifier ta progression sauvegardée.",
+          "zh-Hans": "请重新连接，查看最近保存的进度。",
+          "zh-Hant": "請重新連線，查看最近保存的進度。"
         }
       },
       "error.settlement_pending.title": {
@@ -2937,7 +3329,9 @@
           "ko": "결과 확인 중",
           "ja": "結果を確認中",
           "de": "ERGEBNIS AUSSTEHEND",
-          "fr": "RÉSULTAT EN ATTENTE"
+          "fr": "RÉSULTAT EN ATTENTE",
+          "zh-Hans": "结果待确认",
+          "zh-Hant": "結果待確認"
         }
       },
       "error.settlement_pending.body": {
@@ -2952,7 +3346,9 @@
           "ko": "다시 연결해 마지막 드롭 결과를 확인해 주세요.",
           "ja": "再接続して前回のドロップ結果を確認してください。",
           "de": "Verbinde dich erneut, um das Ergebnis der letzten Runde zu sehen.",
-          "fr": "Reconnecte-toi pour voir le résultat de ta dernière partie."
+          "fr": "Reconnecte-toi pour voir le résultat de ta dernière partie.",
+          "zh-Hans": "请重新连接，查看上一次投球结果。",
+          "zh-Hant": "請重新連線，查看上一次投球結果。"
         }
       },
       "error.rate_limited.title": {
@@ -2967,7 +3363,9 @@
           "ko": "잠시만 기다려 주세요",
           "ja": "お待ちください",
           "de": "BITTE WARTEN",
-          "fr": "PATIENCE"
+          "fr": "PATIENCE",
+          "zh-Hans": "请稍候",
+          "zh-Hant": "請稍候"
         }
       },
       "error.rate_limited.body": {
@@ -2982,7 +3380,9 @@
           "ko": "요청이 너무 많아요. 잠시 후 다시 시도해 주세요.",
           "ja": "リクエストが多すぎます。少し待ってから再試行してください。",
           "de": "Zu viele Anfragen. Warte kurz und versuche es erneut.",
-          "fr": "Trop de demandes. Patiente un instant, puis réessaie."
+          "fr": "Trop de demandes. Patiente un instant, puis réessaie.",
+          "zh-Hans": "操作过于频繁，请稍后重试。",
+          "zh-Hant": "操作過於頻繁，請稍後重試。"
         }
       },
       "error.request_failed.title": {
@@ -2997,7 +3397,9 @@
           "ko": "요청 실패",
           "ja": "リクエストに失敗しました",
           "de": "ANFRAGE FEHLGESCHLAGEN",
-          "fr": "ÉCHEC DE LA DEMANDE"
+          "fr": "ÉCHEC DE LA DEMANDE",
+          "zh-Hans": "请求失败",
+          "zh-Hant": "請求失敗"
         }
       },
       "error.request_failed.body": {
@@ -3012,7 +3414,9 @@
           "ko": "요청을 완료할 수 없어요.",
           "ja": "リクエストを完了できませんでした。",
           "de": "Die Anfrage konnte nicht abgeschlossen werden.",
-          "fr": "Impossible de terminer cette demande."
+          "fr": "Impossible de terminer cette demande.",
+          "zh-Hans": "无法完成这次请求。",
+          "zh-Hant": "無法完成這次請求。"
         }
       },
       "error.unknown.title": {
@@ -3027,7 +3431,9 @@
           "ko": "문제가 발생했어요",
           "ja": "問題が発生しました",
           "de": "ETWAS IST SCHIEFGELAUFEN",
-          "fr": "UN PROBLÈME EST SURVENU"
+          "fr": "UN PROBLÈME EST SURVENU",
+          "zh-Hans": "出了点问题",
+          "zh-Hant": "出了點問題"
         }
       },
       "error.unknown.body": {
@@ -3042,7 +3448,9 @@
           "ko": "나중에 다시 시도해 주세요.",
           "ja": "後でもう一度お試しください。",
           "de": "Versuche es später erneut.",
-          "fr": "Réessaie plus tard."
+          "fr": "Réessaie plus tard.",
+          "zh-Hans": "请稍后重试。",
+          "zh-Hant": "請稍後重試。"
         }
       },
       "drop.blue": {
@@ -3057,7 +3465,9 @@
           "ko": "파랑",
           "ja": "青",
           "de": "Blau",
-          "fr": "Bleu"
+          "fr": "Bleu",
+          "zh-Hans": "蓝色",
+          "zh-Hant": "藍色"
         }
       },
       "drop.red": {
@@ -3072,7 +3482,9 @@
           "ko": "빨강",
           "ja": "赤",
           "de": "Rot",
-          "fr": "Rouge"
+          "fr": "Rouge",
+          "zh-Hans": "红色",
+          "zh-Hant": "紅色"
         }
       },
       "drop.gold": {
@@ -3087,7 +3499,9 @@
           "ko": "골드",
           "ja": "金",
           "de": "Gold",
-          "fr": "Or"
+          "fr": "Or",
+          "zh-Hans": "金色",
+          "zh-Hant": "金色"
         }
       },
       "drop.stop": {
@@ -3102,7 +3516,9 @@
           "ko": "정지",
           "ja": "停止",
           "de": "Stopp",
-          "fr": "Arrêter"
+          "fr": "Arrêter",
+          "zh-Hans": "停止",
+          "zh-Hant": "停止"
         }
       },
       "drop.hold": {
@@ -3117,7 +3533,9 @@
           "ko": "길게 누르기",
           "ja": "長押し",
           "de": "Halten",
-          "fr": "Maintenir"
+          "fr": "Maintenir",
+          "zh-Hans": "长按",
+          "zh-Hant": "長按"
         }
       },
       "drop.history": {
@@ -3132,7 +3550,9 @@
           "ko": "기록",
           "ja": "履歴",
           "de": "Verlauf",
-          "fr": "Historique"
+          "fr": "Historique",
+          "zh-Hans": "记录",
+          "zh-Hant": "記錄"
         }
       },
       "drop.you_win": {
@@ -3147,7 +3567,9 @@
           "ko": "승리!",
           "ja": "勝利！",
           "de": "Gewonnen!",
-          "fr": "Victoire !"
+          "fr": "Victoire !",
+          "zh-Hans": "你赢了",
+          "zh-Hant": "你贏了"
         }
       },
       "drop.win": {
@@ -3162,7 +3584,9 @@
           "ko": "승리",
           "ja": "勝利",
           "de": "Sieg",
-          "fr": "Victoire"
+          "fr": "Victoire",
+          "zh-Hans": "获胜",
+          "zh-Hant": "獲勝"
         }
       },
       "drop.round_label": {
@@ -3177,7 +3601,9 @@
           "ko": "라운드",
           "ja": "ラウンド",
           "de": "Runde",
-          "fr": "Manche"
+          "fr": "Manche",
+          "zh-Hans": "轮次",
+          "zh-Hant": "輪次"
         }
       },
       "drop.color": {
@@ -3192,7 +3618,9 @@
           "ko": "색상",
           "ja": "色",
           "de": "Farbe",
-          "fr": "Couleur"
+          "fr": "Couleur",
+          "zh-Hans": "颜色",
+          "zh-Hant": "顏色"
         }
       },
       "drop.minimum": {
@@ -3207,7 +3635,9 @@
           "ko": "최소",
           "ja": "最小",
           "de": "Min.",
-          "fr": "Min."
+          "fr": "Min.",
+          "zh-Hans": "最低",
+          "zh-Hant": "最低"
         }
       },
       "common.no_items": {
@@ -3222,7 +3652,9 @@
           "ko": "아이템이 없어요",
           "ja": "アイテムなし",
           "de": "Keine Gegenstände",
-          "fr": "Aucun objet"
+          "fr": "Aucun objet",
+          "zh-Hans": "暂无物品",
+          "zh-Hant": "暫無物品"
         }
       },
       "common.reward": {
@@ -3237,7 +3669,9 @@
           "ko": "보상",
           "ja": "報酬",
           "de": "Belohnung",
-          "fr": "Récompense"
+          "fr": "Récompense",
+          "zh-Hans": "奖励",
+          "zh-Hant": "獎勵"
         }
       },
       "common.complete": {
@@ -3252,7 +3686,9 @@
           "ko": "완료",
           "ja": "完了",
           "de": "Abgeschlossen",
-          "fr": "Terminé"
+          "fr": "Terminé",
+          "zh-Hans": "完成",
+          "zh-Hant": "完成"
         }
       },
       "common.coming_soon": {
@@ -3267,7 +3703,9 @@
           "ko": "준비 중",
           "ja": "近日公開",
           "de": "Demnächst",
-          "fr": "Bientôt"
+          "fr": "Bientôt",
+          "zh-Hans": "即将推出",
+          "zh-Hant": "即將推出"
         }
       },
       "world.map": {
@@ -3282,7 +3720,9 @@
           "ko": "지도",
           "ja": "マップ",
           "de": "Karte",
-          "fr": "Carte"
+          "fr": "Carte",
+          "zh-Hans": "地图",
+          "zh-Hant": "地圖"
         }
       },
       "world.distance": {
@@ -3297,7 +3737,9 @@
           "ko": "이동 거리",
           "ja": "移動距離",
           "de": "Zurückgelegte Strecke",
-          "fr": "Distance parcourue"
+          "fr": "Distance parcourue",
+          "zh-Hans": "累计里程",
+          "zh-Hant": "累計里程"
         }
       },
       "world.my_village": {
@@ -3312,7 +3754,9 @@
           "ko": "내 마을",
           "ja": "マイビレッジ",
           "de": "Mein Dorf",
-          "fr": "Mon village"
+          "fr": "Mon village",
+          "zh-Hans": "我的村庄",
+          "zh-Hant": "我的村莊"
         }
       },
       "world.stars": {
@@ -3327,7 +3771,9 @@
           "ko": "획득한 별",
           "ja": "獲得した星",
           "de": "Verdiente Sterne",
-          "fr": "Étoiles gagnées"
+          "fr": "Étoiles gagnées",
+          "zh-Hans": "已获星星",
+          "zh-Hant": "已獲星星"
         }
       },
       "world.back_to_shelter": {
@@ -3342,7 +3788,9 @@
           "ko": "쉼터로 돌아가기",
           "ja": "シェルターに戻る",
           "de": "Zurück zum Unterschlupf",
-          "fr": "Retour à l’abri"
+          "fr": "Retour à l’abri",
+          "zh-Hans": "返回庇护所",
+          "zh-Hant": "返回庇護所"
         }
       },
       "world.new_world": {
@@ -3357,7 +3805,9 @@
           "ko": "새로운 월드",
           "ja": "新しいワールド",
           "de": "Eine neue Welt",
-          "fr": "Un nouveau monde"
+          "fr": "Un nouveau monde",
+          "zh-Hans": "新世界",
+          "zh-Hant": "新世界"
         }
       },
       "world.progress_error": {
@@ -3372,7 +3822,9 @@
           "ko": "진행도를 불러올 수 없어요. 지도를 다시 열어 주세요.",
           "ja": "進捗を取得できません。マップを開き直してください。",
           "de": "Fortschritt nicht verfügbar. Öffne die Karte erneut.",
-          "fr": "Progression indisponible. Rouvre la carte."
+          "fr": "Progression indisponible. Rouvre la carte.",
+          "zh-Hans": "无法读取进度，请重新打开地图。",
+          "zh-Hant": "無法讀取進度，請重新打開地圖。"
         }
       },
       "raid.change_target": {
@@ -3387,7 +3839,9 @@
           "ko": "대상 변경",
           "ja": "ターゲット変更",
           "de": "Ziel wechseln",
-          "fr": "Changer de cible"
+          "fr": "Changer de cible",
+          "zh-Hans": "更换目标",
+          "zh-Hant": "更換目標"
         }
       },
       "raid.current_target": {
@@ -3402,7 +3856,9 @@
           "ko": "현재 대상",
           "ja": "現在のターゲット",
           "de": "Aktuelles Ziel",
-          "fr": "Cible actuelle"
+          "fr": "Cible actuelle",
+          "zh-Hans": "当前目标",
+          "zh-Hant": "當前目標"
         }
       },
       "raid.friends_targets": {
@@ -3417,7 +3873,9 @@
           "ko": "공격할 수 있는 친구가 여기에 표시돼요.",
           "ja": "選べるフレンドがここに表示されます。",
           "de": "Hier erscheinen Freunde als Ziele.",
-          "fr": "Tes amis apparaîtront ici comme cibles."
+          "fr": "Tes amis apparaîtront ici comme cibles.",
+          "zh-Hans": "好友目标将在这里显示。",
+          "zh-Hant": "好友目標將在這裡顯示。"
         }
       },
       "raid.loot": {
@@ -3432,7 +3890,9 @@
           "ko": "전리품!",
           "ja": "戦利品！",
           "de": "Beute!",
-          "fr": "Butin !"
+          "fr": "Butin !",
+          "zh-Hans": "抢战利品！",
+          "zh-Hant": "搶戰利品！"
         }
       },
       "raid.revenge": {
@@ -3447,7 +3907,9 @@
           "ko": "복수",
           "ja": "リベンジ",
           "de": "Rache",
-          "fr": "Revanche"
+          "fr": "Revanche",
+          "zh-Hans": "复仇",
+          "zh-Hant": "復仇"
         }
       },
       "ranking.rank": {
@@ -3462,7 +3924,9 @@
           "ko": "순위",
           "ja": "順位",
           "de": "Rang",
-          "fr": "Rang"
+          "fr": "Rang",
+          "zh-Hans": "名次",
+          "zh-Hant": "名次"
         }
       },
       "ranking.your_rank": {
@@ -3477,7 +3941,9 @@
           "ko": "내 순위",
           "ja": "自分の順位",
           "de": "Dein Rang",
-          "fr": "Ton rang"
+          "fr": "Ton rang",
+          "zh-Hans": "你的名次",
+          "zh-Hant": "你的名次"
         }
       },
       "ranking.weekly_distance": {
@@ -3492,7 +3958,9 @@
           "ko": "주간 이동 거리",
           "ja": "週間の移動距離",
           "de": "Wochenstrecke",
-          "fr": "Distance hebdomadaire"
+          "fr": "Distance hebdomadaire",
+          "zh-Hans": "本周里程",
+          "zh-Hant": "本周里程"
         }
       },
       "collection.complete": {
@@ -3507,7 +3975,9 @@
           "ko": "컬렉션 완성!",
           "ja": "コレクション完成！",
           "de": "Sammlung komplett!",
-          "fr": "Collection complète !"
+          "fr": "Collection complète !",
+          "zh-Hans": "收藏完成！",
+          "zh-Hant": "收藏完成！"
         }
       },
       "collection.bronze": {
@@ -3522,7 +3992,9 @@
           "ko": "브론즈 컬렉션",
           "ja": "ブロンズコレクション",
           "de": "Bronzesammlung",
-          "fr": "Collection bronze"
+          "fr": "Collection bronze",
+          "zh-Hans": "青铜收藏",
+          "zh-Hant": "青銅收藏"
         }
       },
       "collection.levels": {
@@ -3537,7 +4009,9 @@
           "ko": "레벨을 완료하고 보상을 받으세요!",
           "ja": "レベルをクリアして報酬をゲット！",
           "de": "Schließe Level ab und sammle Belohnungen!",
-          "fr": "Termine des niveaux pour gagner des récompenses !"
+          "fr": "Termine des niveaux pour gagner des récompenses !",
+          "zh-Hans": "完成关卡即可获得奖励！",
+          "zh-Hant": "完成關卡即可獲得獎勵！"
         }
       },
       "settings.master_volume": {
@@ -3552,7 +4026,9 @@
           "ko": "전체 음량",
           "ja": "全体音量",
           "de": "Gesamtlautstärke",
-          "fr": "Volume général"
+          "fr": "Volume général",
+          "zh-Hans": "总音量",
+          "zh-Hant": "總音量"
         }
       },
       "settings.sfx_volume": {
@@ -3567,7 +4043,9 @@
           "ko": "효과음 음량",
           "ja": "効果音の音量",
           "de": "Effektlautstärke",
-          "fr": "Volume des effets"
+          "fr": "Volume des effets",
+          "zh-Hans": "音效音量",
+          "zh-Hant": "音效音量"
         }
       },
       "settings.music_volume": {
@@ -3582,7 +4060,9 @@
           "ko": "음악 음량",
           "ja": "音楽の音量",
           "de": "Musiklautstärke",
-          "fr": "Volume de la musique"
+          "fr": "Volume de la musique",
+          "zh-Hans": "音乐音量",
+          "zh-Hant": "音樂音量"
         }
       },
       "common.get": {
@@ -3597,7 +4077,9 @@
           "ko": "받기",
           "ja": "入手",
           "de": "Holen",
-          "fr": "Obtenir"
+          "fr": "Obtenir",
+          "zh-Hans": "领取",
+          "zh-Hant": "領取"
         }
       },
       "item.diamond": {
@@ -3612,7 +4094,9 @@
           "ko": "다이아",
           "ja": "ダイヤ",
           "de": "Diamant",
-          "fr": "Diamant"
+          "fr": "Diamant",
+          "zh-Hans": "钻石",
+          "zh-Hant": "鑽石"
         }
       },
       "feature.costume": {
@@ -3627,7 +4111,9 @@
           "ko": "코스튬",
           "ja": "コスチューム",
           "de": "Kostüm",
-          "fr": "Costume"
+          "fr": "Costume",
+          "zh-Hans": "装扮",
+          "zh-Hant": "裝扮"
         }
       },
       "feature.caravan": {
@@ -3642,7 +4128,9 @@
           "ko": "캐러밴",
           "ja": "キャラバン",
           "de": "Karawane",
-          "fr": "Caravane"
+          "fr": "Caravane",
+          "zh-Hans": "商队",
+          "zh-Hant": "商隊"
         }
       },
       "shop.unavailable": {
@@ -3657,7 +4145,9 @@
           "ko": "이용 불가",
           "ja": "利用不可",
           "de": "Nicht verfügbar",
-          "fr": "Indisponible"
+          "fr": "Indisponible",
+          "zh-Hans": "暂不可用",
+          "zh-Hant": "暫時無法使用"
         }
       },
       "shop.extra": {
@@ -3672,7 +4162,9 @@
           "ko": "+{percent}% 추가",
           "ja": "+{percent}% おまけ",
           "de": "+{percent}% EXTRA",
-          "fr": "+{percent} % EN PLUS"
+          "fr": "+{percent} % EN PLUS",
+          "zh-Hans": "额外 +{percent}%",
+          "zh-Hant": "額外 +{percent}%"
         }
       },
       "shop.energy": {
@@ -3687,7 +4179,9 @@
           "ko": "에너지 팩",
           "ja": "エナジーパック",
           "de": "Energiepakete",
-          "fr": "Packs d’énergie"
+          "fr": "Packs d’énergie",
+          "zh-Hans": "体力包",
+          "zh-Hant": "體力包"
         }
       },
       "shop.points": {
@@ -3702,7 +4196,9 @@
           "ko": "얄라 포인트 팩",
           "ja": "ヤラポイントパック",
           "de": "Yalla-Punktepakete",
-          "fr": "Packs de Points Yalla"
+          "fr": "Packs de Points Yalla",
+          "zh-Hans": "Yalla 点数包",
+          "zh-Hant": "Yalla 點數包"
         }
       },
       "raid.stage": {
@@ -3717,7 +4213,9 @@
           "ko": "{building} · {level}단계",
           "ja": "{building}・段階{level}",
           "de": "{building} · Stufe {level}",
-          "fr": "{building} · Niveau {level}"
+          "fr": "{building} · Niveau {level}",
+          "zh-Hans": "{building} · 第 {level} 阶",
+          "zh-Hant": "{building} · 第 {level} 階"
         }
       },
       "raid.stage_max": {
@@ -3732,7 +4230,9 @@
           "ko": "{building} · {level}단계 · 최대",
           "ja": "{building}・段階{level}・最大",
           "de": "{building} · Stufe {level} · MAX.",
-          "fr": "{building} · Niveau {level} · MAX."
+          "fr": "{building} · Niveau {level} · MAX.",
+          "zh-Hans": "{building} · 第 {level} 阶 · 满级",
+          "zh-Hant": "{building} · 第 {level} 階 · 滿級"
         }
       },
       "raid.finding": {
@@ -3747,7 +4247,9 @@
           "ko": "새 공격 대상을 찾는 중…",
           "ja": "新しい攻撃対象を検索中…",
           "de": "Neues Angriffsziel wird gesucht …",
-          "fr": "Recherche d’une nouvelle cible…"
+          "fr": "Recherche d’une nouvelle cible…",
+          "zh-Hans": "正在寻找新的攻击目标…",
+          "zh-Hant": "正在尋找新的攻擊目標…"
         }
       },
       "raid.target_error": {
@@ -3762,7 +4264,9 @@
           "ko": "대상을 찾을 수 없어요. 다시 시도해 주세요.",
           "ja": "対象が見つかりません。再試行してください。",
           "de": "Kein Ziel gefunden. Versuche es erneut.",
-          "fr": "Aucune cible trouvée. Réessaie."
+          "fr": "Aucune cible trouvée. Réessaie.",
+          "zh-Hans": "找不到目标，请重试。",
+          "zh-Hant": "找不到目標，請重試。"
         }
       },
       "raid.attacking": {
@@ -3777,7 +4281,9 @@
           "ko": "공격 중…",
           "ja": "攻撃中…",
           "de": "Angriff läuft …",
-          "fr": "Attaque…"
+          "fr": "Attaque…",
+          "zh-Hans": "攻击中…",
+          "zh-Hant": "攻擊中…"
         }
       },
       "raid.random_target": {
@@ -3792,7 +4298,9 @@
           "ko": "무작위 대상",
           "ja": "ランダムターゲット",
           "de": "Zufallsziel",
-          "fr": "Cible aléatoire"
+          "fr": "Cible aléatoire",
+          "zh-Hans": "随机目标",
+          "zh-Hant": "隨機目標"
         }
       },
       "item.costume_point": {
@@ -3807,7 +4315,9 @@
           "ko": "코스튬 포인트",
           "ja": "コスチュームポイント",
           "de": "Kostümpunkte",
-          "fr": "Points de costume"
+          "fr": "Points de costume",
+          "zh-Hans": "装扮点数",
+          "zh-Hant": "裝扮點數"
         }
       },
       "feature.bingo": {
@@ -3822,7 +4332,9 @@
           "ko": "빙고",
           "ja": "ビンゴ",
           "de": "Bingo",
-          "fr": "Bingo"
+          "fr": "Bingo",
+          "zh-Hans": "宾果",
+          "zh-Hant": "賓果"
         }
       },
       "feature.journey": {
@@ -3837,7 +4349,9 @@
           "ko": "여정",
           "ja": "旅",
           "de": "Reise",
-          "fr": "Voyage"
+          "fr": "Voyage",
+          "zh-Hans": "旅途",
+          "zh-Hant": "旅途"
         }
       },
       "common.share": {
@@ -3852,7 +4366,9 @@
           "ko": "공유",
           "ja": "シェア",
           "de": "Teilen",
-          "fr": "Partager"
+          "fr": "Partager",
+          "zh-Hans": "分享",
+          "zh-Hant": "分享"
         }
       },
       "common.paste": {
@@ -3867,7 +4383,9 @@
           "ko": "붙여넣기",
           "ja": "貼り付け",
           "de": "Einfügen",
-          "fr": "Coller"
+          "fr": "Coller",
+          "zh-Hans": "粘贴",
+          "zh-Hant": "貼上"
         }
       },
       "common.copy": {
@@ -3882,7 +4400,9 @@
           "ko": "복사",
           "ja": "コピー",
           "de": "Kopieren",
-          "fr": "Copier"
+          "fr": "Copier",
+          "zh-Hans": "复制",
+          "zh-Hant": "複製"
         }
       },
       "common.help": {
@@ -3897,7 +4417,9 @@
           "ko": "도움",
           "ja": "手伝う",
           "de": "Helfen",
-          "fr": "Aider"
+          "fr": "Aider",
+          "zh-Hans": "帮忙",
+          "zh-Hant": "幫忙"
         }
       },
       "common.accept": {
@@ -3912,7 +4434,9 @@
           "ko": "수락",
           "ja": "承認",
           "de": "Annehmen",
-          "fr": "Accepter"
+          "fr": "Accepter",
+          "zh-Hans": "接受",
+          "zh-Hant": "接受"
         }
       },
       "common.decline": {
@@ -3927,7 +4451,9 @@
           "ko": "거절",
           "ja": "拒否",
           "de": "Ablehnen",
-          "fr": "Refuser"
+          "fr": "Refuser",
+          "zh-Hans": "拒绝",
+          "zh-Hant": "拒絕"
         }
       },
       "common.equip": {
@@ -3942,7 +4468,9 @@
           "ko": "장착",
           "ja": "装備",
           "de": "Anlegen",
-          "fr": "Équiper"
+          "fr": "Équiper",
+          "zh-Hans": "穿戴",
+          "zh-Hant": "穿戴"
         }
       },
       "common.equipped": {
@@ -3957,7 +4485,9 @@
           "ko": "장착 중",
           "ja": "装備中",
           "de": "Angelegt",
-          "fr": "Équipé"
+          "fr": "Équipé",
+          "zh-Hans": "已穿戴",
+          "zh-Hant": "已穿戴"
         }
       },
       "common.remove": {
@@ -3972,7 +4502,9 @@
           "ko": "제거",
           "ja": "外す",
           "de": "Entfernen",
-          "fr": "Retirer"
+          "fr": "Retirer",
+          "zh-Hans": "移除",
+          "zh-Hant": "移除"
         }
       },
       "friend.send_this": {
@@ -3987,7 +4519,9 @@
           "ko": "이 선물을 보낼까요?",
           "ja": "このギフトを送りますか？",
           "de": "Geschenk senden?",
-          "fr": "Envoyer ce cadeau ?"
+          "fr": "Envoyer ce cadeau ?",
+          "zh-Hans": "要送出这份礼物吗？",
+          "zh-Hant": "要送出這份禮物嗎？"
         }
       },
       "friend.gift_final": {
@@ -4002,7 +4536,9 @@
           "ko": "보낸 선물은 돌려받을 수 없어요.",
           "ja": "送ったギフトは取り消せません。",
           "de": "Dieses Geschenk kann nicht zurückgegeben werden.",
-          "fr": "Ce cadeau ne peut pas être retourné."
+          "fr": "Ce cadeau ne peut pas être retourné.",
+          "zh-Hans": "礼物送出后无法退回。",
+          "zh-Hant": "禮物送出後無法退回。"
         }
       },
       "friend.costume_gifts": {
@@ -4017,7 +4553,9 @@
           "ko": "코스튬 선물",
           "ja": "コスチュームギフト",
           "de": "Kostümgeschenke",
-          "fr": "Cadeaux costumes"
+          "fr": "Cadeaux costumes",
+          "zh-Hans": "装扮礼物",
+          "zh-Hant": "裝扮禮物"
         }
       },
       "camel.yalla": {
@@ -4032,7 +4570,9 @@
           "ko": "Yalla!",
           "ja": "Yalla!",
           "de": "Yalla!",
-          "fr": "Yalla!"
+          "fr": "Yalla!",
+          "zh-Hans": "Yalla!",
+          "zh-Hant": "Yalla!"
         }
       },
       "camel.habibi": {
@@ -4047,7 +4587,9 @@
           "ko": "Habibi!",
           "ja": "Habibi!",
           "de": "Habibi!",
-          "fr": "Habibi!"
+          "fr": "Habibi!",
+          "zh-Hans": "Habibi!",
+          "zh-Hant": "Habibi!"
         }
       },
       "camel.greeting": {
@@ -4062,7 +4604,9 @@
           "ko": "{yalla}\n<color=#A31308>{habibi}</color>",
           "ja": "{yalla}\n<color=#A31308>{habibi}</color>",
           "de": "{yalla}\n<color=#A31308>{habibi}</color>",
-          "fr": "{yalla}\n<color=#A31308>{habibi}</color>"
+          "fr": "{yalla}\n<color=#A31308>{habibi}</color>",
+          "zh-Hans": "{yalla}\n<color=#A31308>{habibi}</color>",
+          "zh-Hant": "{yalla}\n<color=#A31308>{habibi}</color>"
         }
       },
       "camel.pick_color": {
@@ -4077,7 +4621,9 @@
           "ko": "색을\n<color=#A31308>골라요!</color>",
           "ja": "色を\n<color=#A31308>選んでね！</color>",
           "de": "Wähle\n<color=#A31308>eine Farbe!</color>",
-          "fr": "Choisis\n<color=#A31308>une couleur !</color>"
+          "fr": "Choisis\n<color=#A31308>une couleur !</color>",
+          "zh-Hans": "选个\n<color=#A31308>颜色吧！</color>",
+          "zh-Hant": "選個\n<color=#A31308>顏色吧！</color>"
         }
       },
       "camel.oops": {
@@ -4092,7 +4638,9 @@
           "ko": "<color=#82150D>앗!</color>",
           "ja": "<color=#82150D>あっ！</color>",
           "de": "<color=#82150D>Ups!</color>",
-          "fr": "<color=#82150D>Oups !</color>"
+          "fr": "<color=#82150D>Oups !</color>",
+          "zh-Hans": "<color=#82150D>哎呀！</color>",
+          "zh-Hant": "<color=#82150D>哎呀！</color>"
         }
       },
       "camel.yay": {
@@ -4107,7 +4655,9 @@
           "ko": "<size=138%><b><color=#FFD46A>와!</color></b></size>",
           "ja": "<size=138%><b><color=#FFD46A>やった！</color></b></size>",
           "de": "<size=138%><b><color=#FFD46A>JUHU!</color></b></size>",
-          "fr": "<size=138%><b><color=#FFD46A>OUAIS !</color></b></size>"
+          "fr": "<size=138%><b><color=#FFD46A>OUAIS !</color></b></size>",
+          "zh-Hans": "<size=138%><b><color=#FFD46A>太棒了！</color></b></size>",
+          "zh-Hant": "<size=138%><b><color=#FFD46A>太棒了！</color></b></size>"
         }
       },
       "reward.save_error": {
@@ -4122,7 +4672,9 @@
           "ko": "보상을 저장하지 못했어요. 다시 시도해 주세요.",
           "ja": "報酬を保存できませんでした。もう一度お試しください。",
           "de": "Belohnung konnte nicht gespeichert werden. Versuche es erneut.",
-          "fr": "Impossible d’enregistrer la récompense. Réessaie."
+          "fr": "Impossible d’enregistrer la récompense. Réessaie.",
+          "zh-Hans": "无法保存奖励，请重试。",
+          "zh-Hant": "無法保存獎勵，請重試。"
         }
       },
       "common.confirming": {
@@ -4137,7 +4689,9 @@
           "ko": "확인 중…",
           "ja": "確認中…",
           "de": "Wird bestätigt …",
-          "fr": "Confirmation…"
+          "fr": "Confirmation…",
+          "zh-Hans": "确认中…",
+          "zh-Hant": "確認中…"
         }
       },
       "common.confirm_error": {
@@ -4152,7 +4706,9 @@
           "ko": "확인할 수 없어요",
           "ja": "確認できません",
           "de": "Bestätigung fehlgeschlagen",
-          "fr": "Confirmation impossible"
+          "fr": "Confirmation impossible",
+          "zh-Hans": "无法确认",
+          "zh-Hant": "無法確認"
         }
       },
       "common.tap_retry": {
@@ -4167,7 +4723,9 @@
           "ko": "{action} 버튼을 눌러 다시 시도하세요",
           "ja": "{action}をタップして再試行",
           "de": "Tippe auf {action}, um es erneut zu versuchen",
-          "fr": "Touche {action} pour réessayer"
+          "fr": "Touche {action} pour réessayer",
+          "zh-Hans": "点击{action}重试",
+          "zh-Hant": "點擊{action}重試"
         }
       },
       "common.close_error": {
@@ -4182,7 +4740,9 @@
           "ko": "닫을 수 없어요. 다시 시도해 주세요.",
           "ja": "閉じられませんでした。再試行してください。",
           "de": "Schließen fehlgeschlagen. Versuche es erneut.",
-          "fr": "Impossible de fermer. Réessaie."
+          "fr": "Impossible de fermer. Réessaie.",
+          "zh-Hans": "无法关闭，请重试。",
+          "zh-Hant": "無法關閉，請重試。"
         }
       },
       "common.processing": {
@@ -4197,7 +4757,9 @@
           "ko": "처리 중…",
           "ja": "処理中…",
           "de": "Wird verarbeitet …",
-          "fr": "Traitement…"
+          "fr": "Traitement…",
+          "zh-Hans": "处理中…",
+          "zh-Hant": "處理中…"
         }
       },
       "energy.pack_limit": {
@@ -4212,7 +4774,9 @@
           "ko": "에너지 팩을 더 충전할 수 없어요.",
           "ja": "エナジーパックをこれ以上追加できません。",
           "de": "Ein weiteres Energiepaket passt nicht mehr.",
-          "fr": "Pas assez de place pour un autre pack d’énergie."
+          "fr": "Pas assez de place pour un autre pack d’énergie.",
+          "zh-Hans": "当前体力无法再加入一包体力。",
+          "zh-Hant": "當前體力無法再加入一包體力。"
         }
       },
       "energy.not_enough": {
@@ -4227,7 +4791,9 @@
           "ko": "에너지가 부족해요.",
           "ja": "エナジーが足りません。",
           "de": "Nicht genug Energie.",
-          "fr": "Tu manques d’énergie."
+          "fr": "Tu manques d’énergie.",
+          "zh-Hans": "体力不足。",
+          "zh-Hant": "體力不足。"
         }
       },
       "energy.refill": {
@@ -4242,7 +4808,9 @@
           "ko": "에너지 충전",
           "ja": "エナジー補充",
           "de": "Energie auffüllen",
-          "fr": "Recharger l’énergie"
+          "fr": "Recharger l’énergie",
+          "zh-Hans": "补充体力",
+          "zh-Hant": "補充體力"
         }
       },
       "energy.diamond_cost": {
@@ -4257,7 +4825,9 @@
           "ko": "다이아 {amount}개",
           "ja": "ダイヤ {amount}",
           "de": "Diamanten: {amount}",
-          "fr": "Diamants : {amount}"
+          "fr": "Diamants : {amount}",
+          "zh-Hans": "{amount} 颗钻石",
+          "zh-Hant": "{amount} 顆鑽石"
         }
       },
       "shop.not_enough_diamonds": {
@@ -4272,7 +4842,9 @@
           "ko": "다이아가 부족해요.",
           "ja": "ダイヤが足りません。",
           "de": "Nicht genug Diamanten.",
-          "fr": "Tu manques de diamants."
+          "fr": "Tu manques de diamants.",
+          "zh-Hans": "钻石不足。",
+          "zh-Hant": "鑽石不足。"
         }
       },
       "shop.loading_products": {
@@ -4287,7 +4859,9 @@
           "ko": "상품을 불러오는 중…",
           "ja": "商品を読み込み中…",
           "de": "Angebote werden geladen …",
-          "fr": "Chargement des offres…"
+          "fr": "Chargement des offres…",
+          "zh-Hans": "正在加载商品…",
+          "zh-Hant": "正在載入商品…"
         }
       },
       "shop.load_error": {
@@ -4302,7 +4876,9 @@
           "ko": "상품을 불러올 수 없어요. 상점을 다시 열어 주세요.",
           "ja": "商品を読み込めません。ショップを開き直してください。",
           "de": "Angebote konnten nicht geladen werden. Öffne den Shop erneut.",
-          "fr": "Impossible de charger les offres. Rouvre la boutique."
+          "fr": "Impossible de charger les offres. Rouvre la boutique.",
+          "zh-Hans": "无法加载商品，请重新打开商店。",
+          "zh-Hant": "無法載入商品，請重新打開商店。"
         }
       },
       "shop.waiting_purchase": {
@@ -4317,7 +4893,9 @@
           "ko": "구매 결과를 기다리는 중…",
           "ja": "購入結果を確認中…",
           "de": "Kaufergebnis wird abgewartet …",
-          "fr": "En attente du résultat de l’achat…"
+          "fr": "En attente du résultat de l’achat…",
+          "zh-Hans": "等待购买结果…",
+          "zh-Hant": "等待購買結果…"
         }
       },
       "shop.purchase_failed": {
@@ -4332,7 +4910,9 @@
           "ko": "구매하지 못했어요. 다시 시도해 주세요.",
           "ja": "購入に失敗しました。もう一度お試しください。",
           "de": "Kauf fehlgeschlagen. Versuche es erneut.",
-          "fr": "L’achat a échoué. Réessaie."
+          "fr": "L’achat a échoué. Réessaie.",
+          "zh-Hans": "购买失败，请重试。",
+          "zh-Hant": "購買失敗，請重試。"
         }
       },
       "friends.gifts_unavailable": {
@@ -4347,7 +4927,9 @@
           "ko": "선물을 이용할 수 없어요. 다시 시도해 주세요.",
           "ja": "ギフトを利用できません。再試行してください。",
           "de": "Geschenke sind nicht verfügbar. Versuche es erneut.",
-          "fr": "Cadeaux indisponibles. Réessaie."
+          "fr": "Cadeaux indisponibles. Réessaie.",
+          "zh-Hans": "礼物暂不可用，请重试。",
+          "zh-Hant": "禮物暫時無法使用，請重試。"
         }
       },
       "friends.open_gifts_error": {
@@ -4362,7 +4944,9 @@
           "ko": "선물 화면을 열지 못했어요. 다시 시도해 주세요.",
           "ja": "ギフトを開けませんでした。再試行してください。",
           "de": "Geschenke konnten nicht geöffnet werden. Versuche es erneut.",
-          "fr": "Impossible d’ouvrir les cadeaux. Réessaie."
+          "fr": "Impossible d’ouvrir les cadeaux. Réessaie.",
+          "zh-Hans": "无法打开礼物，请重试。",
+          "zh-Hant": "無法打開禮物，請重試。"
         }
       },
       "friends.invalid_clipboard": {
@@ -4377,7 +4961,9 @@
           "ko": "클립보드에 친구 코드가 없어요.",
           "ja": "クリップボードにフレンドコードがありません。",
           "de": "In der Zwischenablage ist kein Freundescode.",
-          "fr": "Le presse-papiers ne contient aucun code ami."
+          "fr": "Le presse-papiers ne contient aucun code ami.",
+          "zh-Hans": "剪贴板中没有好友代码。",
+          "zh-Hant": "剪貼簿中沒有好友代碼。"
         }
       },
       "friends.enter_code": {
@@ -4392,7 +4978,9 @@
           "ko": "{example} 형식의 코드를 입력하세요.",
           "ja": "{example}のようなコードを入力してください。",
           "de": "Gib einen Code wie {example} ein.",
-          "fr": "Saisis un code comme {example}."
+          "fr": "Saisis un code comme {example}.",
+          "zh-Hans": "输入类似 {example} 的代码。",
+          "zh-Hant": "輸入類似 {example} 的代碼。"
         }
       },
       "friends.empty": {
@@ -4407,7 +4995,9 @@
           "ko": "아직 친구가 없어요",
           "ja": "フレンドはまだいません",
           "de": "Noch keine Freunde",
-          "fr": "Aucun ami pour l’instant"
+          "fr": "Aucun ami pour l’instant",
+          "zh-Hans": "暂无好友",
+          "zh-Hant": "暫無好友"
         }
       },
       "friends.invite_loading": {
@@ -4422,7 +5012,9 @@
           "ko": "초대장을 불러오는 중…",
           "ja": "招待を読み込み中…",
           "de": "Einladung wird geladen …",
-          "fr": "Chargement de l’invitation…"
+          "fr": "Chargement de l’invitation…",
+          "zh-Hans": "正在加载邀请…",
+          "zh-Hant": "正在載入邀請…"
         }
       },
       "friends.qr_error": {
@@ -4437,7 +5029,9 @@
           "ko": "QR 코드를 불러올 수 없어요",
           "ja": "QRコードを取得できません",
           "de": "QR-Code nicht verfügbar",
-          "fr": "Code QR indisponible"
+          "fr": "Code QR indisponible",
+          "zh-Hans": "二维码不可用",
+          "zh-Hant": "QR 碼無法使用"
         }
       },
       "costume.update_error": {
@@ -4452,7 +5046,9 @@
           "ko": "코스튬을 변경하지 못했어요. 다시 시도해 주세요.",
           "ja": "コスチュームを変更できませんでした。再試行してください。",
           "de": "Kostüm konnte nicht geändert werden. Versuche es erneut.",
-          "fr": "Impossible de changer de costume. Réessaie."
+          "fr": "Impossible de changer de costume. Réessaie.",
+          "zh-Hans": "无法更新装扮，请重试。",
+          "zh-Hant": "無法更新裝扮，請重試。"
         }
       },
       "jackpot.spin_error": {
@@ -4467,7 +5063,9 @@
           "ko": "룰렛 결과를 저장하지 못했어요. 다시 시도해 주세요.",
           "ja": "スピンを保存できませんでした。再試行してください。",
           "de": "Dreh konnte nicht gespeichert werden. Versuche es erneut.",
-          "fr": "Impossible d’enregistrer le tour. Réessaie."
+          "fr": "Impossible d’enregistrer le tour. Réessaie.",
+          "zh-Hans": "无法保存转盘结果，请重试。",
+          "zh-Hant": "無法保存轉盤結果，請重試。"
         }
       },
       "jackpot.saved_retry": {
@@ -4482,7 +5080,9 @@
           "ko": "보상을 저장했어요. 돌리기를 눌러 다시 시도하세요.",
           "ja": "報酬を保存しました。「回す」をタップして再試行。",
           "de": "Belohnung gespeichert. Tippe auf Drehen, um es erneut zu versuchen.",
-          "fr": "Récompense enregistrée. Touche Tourner pour réessayer."
+          "fr": "Récompense enregistrée. Touche Tourner pour réessayer.",
+          "zh-Hans": "奖励已保存。点击转动重试。",
+          "zh-Hant": "獎勵已保存。點擊轉動重試。"
         }
       },
       "shelter.repair_result_error": {
@@ -4497,7 +5097,9 @@
           "ko": "수리 결과를 불러오지 못했어요. 탭해 다시 시도하세요.",
           "ja": "修理結果を取得できません。タップして再試行。",
           "de": "Reparaturergebnis nicht verfügbar. Tippe zum Wiederholen.",
-          "fr": "Résultat de la réparation indisponible. Touche pour réessayer."
+          "fr": "Résultat de la réparation indisponible. Touche pour réessayer.",
+          "zh-Hans": "无法读取修理结果，点击重试。",
+          "zh-Hant": "無法讀取修繕結果，點擊重試。"
         }
       },
       "shelter.help_result_error": {
@@ -4512,7 +5114,9 @@
           "ko": "결과를 표시할 수 없어요. 도움을 눌러 다시 시도하세요.",
           "ja": "結果を表示できません。「手伝う」をタップして再試行。",
           "de": "Ergebnis nicht verfügbar. Tippe auf Helfen, um es erneut zu versuchen.",
-          "fr": "Résultat indisponible. Touche Aider pour réessayer."
+          "fr": "Résultat indisponible. Touche Aider pour réessayer.",
+          "zh-Hans": "无法显示结果，点击帮忙重试。",
+          "zh-Hant": "無法顯示結果，點擊幫忙重試。"
         }
       },
       "world.distance_left": {
@@ -4527,7 +5131,9 @@
           "ko": "{distance}m 남음",
           "ja": "あと{distance} m",
           "de": "Noch {distance} m",
-          "fr": "Encore {distance} m"
+          "fr": "Encore {distance} m",
+          "zh-Hans": "还剩 {distance} 米",
+          "zh-Hant": "還剩 {distance} 公尺"
         }
       },
       "world.distance_value": {
@@ -4542,7 +5148,9 @@
           "ko": "이동 거리: {distance}",
           "ja": "移動距離：{distance}",
           "de": "Strecke: {distance}",
-          "fr": "Distance : {distance}"
+          "fr": "Distance : {distance}",
+          "zh-Hans": "距离：{distance}",
+          "zh-Hant": "距離：{distance}"
         }
       },
       "world.unavailable": {
@@ -4557,7 +5165,9 @@
           "ko": "이용할 수 없는 월드",
           "ja": "ワールドを利用できません",
           "de": "Welt nicht verfügbar",
-          "fr": "Monde indisponible"
+          "fr": "Monde indisponible",
+          "zh-Hans": "世界暂不可用",
+          "zh-Hant": "世界暫時無法使用"
         }
       },
       "drop.entry_error": {
@@ -4572,7 +5182,9 @@
           "ko": "입장을 저장하지 못했어요. 게임은 시작되지 않았어요.",
           "ja": "入場を保存できませんでした。ゲームは開始されていません。",
           "de": "Eintritt nicht gespeichert. Die Runde wurde nicht gestartet.",
-          "fr": "Entrée non enregistrée. La partie n’a pas commencé."
+          "fr": "Entrée non enregistrée. La partie n’a pas commencé.",
+          "zh-Hans": "无法保存入场记录，本局尚未开始。",
+          "zh-Hant": "無法保存入場記錄，本局尚未開始。"
         }
       },
       "drop.unavailable": {
@@ -4587,7 +5199,9 @@
           "ko": "게임을 이용할 수 없어요.",
           "ja": "ゲームを利用できません。",
           "de": "Spiel nicht verfügbar.",
-          "fr": "Jeu indisponible."
+          "fr": "Jeu indisponible.",
+          "zh-Hans": "游戏暂不可用。",
+          "zh-Hant": "游戲暫時無法使用。"
         }
       },
       "friends.request_sent": {
@@ -4602,7 +5216,9 @@
           "ko": "친구 요청을 보냈어요",
           "ja": "フレンド申請を送りました",
           "de": "Freundschaftsanfrage gesendet",
-          "fr": "Demande d’ami envoyée"
+          "fr": "Demande d’ami envoyée",
+          "zh-Hans": "好友申请已发送",
+          "zh-Hant": "好友申請已發送"
         }
       },
       "friends.already": {
@@ -4617,7 +5233,9 @@
           "ko": "이미 친구예요",
           "ja": "すでにフレンドです",
           "de": "Ihr seid bereits befreundet",
-          "fr": "Vous êtes déjà amis"
+          "fr": "Vous êtes déjà amis",
+          "zh-Hans": "已是好友",
+          "zh-Hant": "已是好友"
         }
       },
       "friends.request_closed": {
@@ -4632,7 +5250,9 @@
           "ko": "대기 중인 친구 요청이 아니에요",
           "ja": "フレンド申請は保留中ではありません",
           "de": "Anfrage ist nicht mehr offen",
-          "fr": "La demande n’est plus en attente"
+          "fr": "La demande n’est plus en attente",
+          "zh-Hans": "好友申请已处理",
+          "zh-Hant": "好友申請已處理"
         }
       },
       "friends.request_pending": {
@@ -4647,7 +5267,9 @@
           "ko": "요청 대기 중",
           "ja": "申請保留中",
           "de": "Anfrage offen",
-          "fr": "Demande en attente"
+          "fr": "Demande en attente",
+          "zh-Hans": "申请待处理",
+          "zh-Hant": "申請待處理"
         }
       },
       "friends.request_duplicate": {
@@ -4662,7 +5284,9 @@
           "ko": "이미 대기 중인 요청이 있어요",
           "ja": "すでに送信済みの申請があります",
           "de": "Anfrage ist bereits offen",
-          "fr": "Une demande est déjà en attente"
+          "fr": "Une demande est déjà en attente",
+          "zh-Hans": "已有待处理的申请",
+          "zh-Hant": "已有待處理的申請"
         }
       },
       "friends.your_code": {
@@ -4677,7 +5301,9 @@
           "ko": "내 친구 코드",
           "ja": "自分のフレンドコード",
           "de": "Dein Freundescode",
-          "fr": "Ton code ami"
+          "fr": "Ton code ami",
+          "zh-Hans": "你的好友代码",
+          "zh-Hant": "你的好友代碼"
         }
       },
       "friends.found": {
@@ -4692,7 +5318,9 @@
           "ko": "친구 코드를 찾았어요",
           "ja": "フレンドコードが見つかりました",
           "de": "Freundescode gefunden",
-          "fr": "Code ami trouvé"
+          "fr": "Code ami trouvé",
+          "zh-Hans": "已找到好友代码",
+          "zh-Hant": "已找到好友代碼"
         }
       },
       "friends.not_found": {
@@ -4707,7 +5335,9 @@
           "ko": "친구 코드를 찾을 수 없어요",
           "ja": "フレンドコードが見つかりません",
           "de": "Freundescode nicht gefunden",
-          "fr": "Code ami introuvable"
+          "fr": "Code ami introuvable",
+          "zh-Hans": "找不到好友代码",
+          "zh-Hant": "找不到好友代碼"
         }
       },
       "friends.check_code": {
@@ -4722,7 +5352,9 @@
           "ko": "친구 코드를 확인해 주세요",
           "ja": "フレンドコードを確認してください",
           "de": "Prüfe den Freundescode",
-          "fr": "Vérifie le code ami"
+          "fr": "Vérifie le code ami",
+          "zh-Hans": "请检查好友代码",
+          "zh-Hant": "請檢查好友代碼"
         }
       },
       "friends.player_not_found": {
@@ -4737,7 +5369,9 @@
           "ko": "플레이어를 찾을 수 없어요.",
           "ja": "プレイヤーが見つかりません。",
           "de": "Spieler nicht gefunden.",
-          "fr": "Joueur introuvable."
+          "fr": "Joueur introuvable.",
+          "zh-Hans": "找不到玩家。",
+          "zh-Hant": "找不到玩家。"
         }
       },
       "friends.gift_duplicate": {
@@ -4752,7 +5386,9 @@
           "ko": "중복 아이템만 선물할 수 있어요.",
           "ja": "重複したアイテムだけ贈れます。",
           "de": "Zum Verschenken brauchst du ein Duplikat.",
-          "fr": "Il te faut un objet en double pour l’offrir."
+          "fr": "Il te faut un objet en double pour l’offrir.",
+          "zh-Hans": "需要有重复的装扮才能赠送。",
+          "zh-Hant": "需要有重復的裝扮才能贈送。"
         }
       },
       "friends.gift_self": {
@@ -4767,7 +5403,9 @@
           "ko": "나에게는 선물할 수 없어요.",
           "ja": "自分にはギフトを送れません。",
           "de": "Du kannst dir selbst kein Geschenk senden.",
-          "fr": "Tu ne peux pas t’envoyer un cadeau."
+          "fr": "Tu ne peux pas t’envoyer un cadeau.",
+          "zh-Hans": "不能给自己送礼物。",
+          "zh-Hant": "不能給自己送禮物。"
         }
       },
       "friends.gift_retry_original": {
@@ -4782,7 +5420,9 @@
           "ko": "먼저 이전 선물 보내기를 다시 시도하세요.",
           "ja": "先に前のギフトの送信を再試行してください。",
           "de": "Versuche zuerst, das ursprüngliche Geschenk erneut zu senden.",
-          "fr": "Réessaie d’envoyer le premier cadeau."
+          "fr": "Réessaie d’envoyer le premier cadeau.",
+          "zh-Hans": "请先重试原来的赠礼操作。",
+          "zh-Hant": "請先重試原來的贈禮操作。"
         }
       },
       "friends.gift_confirm_error": {
@@ -4797,7 +5437,9 @@
           "ko": "선물을 확인하지 못했어요. 다시 시도해 주세요.",
           "ja": "ギフトを確認できません。再試行してください。",
           "de": "Geschenk konnte nicht bestätigt werden. Versuche es erneut.",
-          "fr": "Impossible de confirmer le cadeau. Réessaie."
+          "fr": "Impossible de confirmer le cadeau. Réessaie.",
+          "zh-Hans": "无法确认赠礼，请重试。",
+          "zh-Hant": "無法確認贈禮，請重試。"
         }
       },
       "friends.gift_limit": {
@@ -4812,7 +5454,9 @@
           "ko": "오늘 선물 한도에 도달했어요.",
           "ja": "今日のギフト上限に達しました。",
           "de": "Tägliches Geschenklimit erreicht.",
-          "fr": "Limite quotidienne de cadeaux atteinte."
+          "fr": "Limite quotidienne de cadeaux atteinte.",
+          "zh-Hans": "今日赠礼次数已用完。",
+          "zh-Hant": "今日贈禮次數已用完。"
         }
       },
       "friends.gifts_loading": {
@@ -4827,7 +5471,9 @@
           "ko": "선물을 불러오는 중…",
           "ja": "ギフトを読み込み中…",
           "de": "Geschenke werden geladen …",
-          "fr": "Chargement des cadeaux…"
+          "fr": "Chargement des cadeaux…",
+          "zh-Hans": "正在加载礼物…",
+          "zh-Hant": "正在載入禮物…"
         }
       },
       "friends.gifts_history_empty": {
@@ -4842,7 +5488,9 @@
           "ko": "아직 선물 내역이 없어요!",
           "ja": "ギフト履歴はまだありません！",
           "de": "Noch kein Geschenkverlauf!",
-          "fr": "Aucun historique de cadeaux !"
+          "fr": "Aucun historique de cadeaux !",
+          "zh-Hans": "暂无赠礼记录！",
+          "zh-Hant": "暫無贈禮記錄！"
         }
       },
       "friends.gifts_history_error": {
@@ -4857,7 +5505,9 @@
           "ko": "선물 내역을 모두 불러오지 못했어요. 내역을 눌러 다시 시도하세요.",
           "ja": "ギフト履歴を読み込めませんでした。「履歴」をタップして再試行。",
           "de": "Geschenkverlauf nicht vollständig geladen. Tippe auf Verlauf, um es erneut zu versuchen.",
-          "fr": "Impossible de charger tout l’historique. Touche Historique pour réessayer."
+          "fr": "Impossible de charger tout l’historique. Touche Historique pour réessayer.",
+          "zh-Hans": "无法加载完整的赠礼记录，点击记录重试。",
+          "zh-Hant": "無法載入完整的贈禮記錄，點擊記錄重試。"
         }
       },
       "friends.gifts_no_duplicates": {
@@ -4872,7 +5522,9 @@
           "ko": "아직 중복 코스튬이 없어요!",
           "ja": "重複したコスチュームはまだありません！",
           "de": "Noch keine doppelten Kostüme!",
-          "fr": "Aucun costume en double !"
+          "fr": "Aucun costume en double !",
+          "zh-Hans": "暂无多余装扮！",
+          "zh-Hant": "暫無多餘裝扮！"
         }
       },
       "friends.thanks_expired": {
@@ -4887,7 +5539,9 @@
           "ko": "선물에 감사 인사를 보낼 수 있는 기간이 끝났어요.",
           "ja": "ギフトのお礼を送れる期間が終了しました。",
           "de": "Die Frist zum Bedanken ist abgelaufen.",
-          "fr": "Le délai pour remercier a expiré."
+          "fr": "Le délai pour remercier a expiré.",
+          "zh-Hans": "这份礼物的感谢期限已过。",
+          "zh-Hant": "這份禮物的感謝期限已過。"
         }
       },
       "friends.thanks_error": {
@@ -4902,7 +5556,9 @@
           "ko": "감사 인사를 보내지 못했어요.",
           "ja": "ギフトのお礼を送れませんでした。",
           "de": "Dank für das Geschenk konnte nicht gesendet werden.",
-          "fr": "Impossible d’envoyer un remerciement pour ce cadeau."
+          "fr": "Impossible d’envoyer un remerciement pour ce cadeau.",
+          "zh-Hans": "无法发送感谢。",
+          "zh-Hant": "無法發送感謝。"
         }
       },
       "referral.refresh_error": {
@@ -4917,7 +5573,9 @@
           "ko": "보상 정보를 갱신하지 못했어요. 다시 시도 중…",
           "ja": "報酬を更新できませんでした。再試行中…",
           "de": "Belohnungen konnten nicht aktualisiert werden. Neuer Versuch …",
-          "fr": "Impossible d’actualiser les récompenses. Nouvelle tentative…"
+          "fr": "Impossible d’actualiser les récompenses. Nouvelle tentative…",
+          "zh-Hans": "无法刷新奖励，正在重试…",
+          "zh-Hant": "無法刷新獎勵，正在重試…"
         }
       },
       "bingo.load_error": {
@@ -4932,7 +5590,9 @@
           "ko": "빙고를 불러오지 못했어요. 탭해 다시 시도하세요.",
           "ja": "ビンゴを読み込めません。タップして再試行。",
           "de": "Bingo konnte nicht geladen werden. Tippe zum Wiederholen.",
-          "fr": "Impossible de charger le bingo. Touche pour réessayer."
+          "fr": "Impossible de charger le bingo. Touche pour réessayer.",
+          "zh-Hans": "无法加载宾果，点击重试。",
+          "zh-Hant": "無法載入賓果，點擊重試。"
         }
       },
       "shelter.repair": {
@@ -4947,7 +5607,9 @@
           "ko": "수리",
           "ja": "修理",
           "de": "Reparieren",
-          "fr": "Réparer"
+          "fr": "Réparer",
+          "zh-Hans": "修理",
+          "zh-Hant": "修繕"
         }
       },
       "shelter.repaired": {
@@ -4962,7 +5624,9 @@
           "ko": "수리 완료",
           "ja": "修理済み",
           "de": "Repariert",
-          "fr": "Réparés"
+          "fr": "Réparés",
+          "zh-Hans": "已修好",
+          "zh-Hant": "已修好"
         }
       },
       "shelter.saved": {
@@ -4977,7 +5641,9 @@
           "ko": "절약",
           "ja": "節約",
           "de": "Gespart",
-          "fr": "Économisé"
+          "fr": "Économisé",
+          "zh-Hans": "已节省",
+          "zh-Hant": "已節省"
         }
       },
       "energy.countdown": {
@@ -4992,7 +5658,9 @@
           "ko": "{time} 후 에너지 +{amount}",
           "ja": "あと{time}でエナジー+{amount}",
           "de": "+{amount} Energie in {time}",
-          "fr": "+{amount} d’énergie dans {time}"
+          "fr": "+{amount} d’énergie dans {time}",
+          "zh-Hans": "{time} 后 +{amount} 体力",
+          "zh-Hant": "{time} 後 +{amount} 體力"
         }
       },
       "friends.send_count": {
@@ -5007,7 +5675,9 @@
           "ko": "보내기 ({count})",
           "ja": "送る（{count}）",
           "de": "Senden ({count})",
-          "fr": "Envoyer ({count})"
+          "fr": "Envoyer ({count})",
+          "zh-Hans": "赠送（{count}）",
+          "zh-Hant": "贈送（{count}）"
         }
       },
       "bingo.time_left": {
@@ -5022,7 +5692,9 @@
           "ko": "{time} 남음",
           "ja": "残り{time}",
           "de": "Noch {time}",
-          "fr": "Encore {time}"
+          "fr": "Encore {time}",
+          "zh-Hans": "剩余 {time}",
+          "zh-Hant": "剩餘 {time}"
         }
       },
       "drop.wallet_points": {
@@ -5037,7 +5709,9 @@
           "ko": "얄라 포인트 {amount}",
           "ja": "ヤラポイント {amount}",
           "de": "YALLA-PUNKTE {amount}",
-          "fr": "POINTS YALLA {amount}"
+          "fr": "POINTS YALLA {amount}",
+          "zh-Hans": "Yalla 点数 {amount}",
+          "zh-Hant": "Yalla 點數 {amount}"
         }
       },
       "shop.empty": {
@@ -5052,7 +5726,9 @@
           "ko": "판매 중인 상품이 없어요.",
           "ja": "購入できる商品はありません。",
           "de": "Keine Produkte verfügbar.",
-          "fr": "Aucun produit disponible."
+          "fr": "Aucun produit disponible.",
+          "zh-Hans": "暂无商品。",
+          "zh-Hant": "暫無商品。"
         }
       },
       "shop.prices_unavailable": {
@@ -5067,7 +5743,9 @@
           "ko": "가격을 불러올 수 없어요.",
           "ja": "価格を取得できません。",
           "de": "Preise nicht verfügbar.",
-          "fr": "Prix indisponibles."
+          "fr": "Prix indisponibles.",
+          "zh-Hans": "价格暂不可用。",
+          "zh-Hant": "價格暫時無法使用。"
         }
       },
       "shop.cancelled": {
@@ -5082,7 +5760,9 @@
           "ko": "구매를 취소했어요.",
           "ja": "購入をキャンセルしました。",
           "de": "Kauf abgebrochen.",
-          "fr": "Achat annulé."
+          "fr": "Achat annulé.",
+          "zh-Hans": "已取消购买。",
+          "zh-Hant": "已取消購買。"
         }
       },
       "shop.success": {
@@ -5097,7 +5777,9 @@
           "ko": "구매가 완료됐어요.",
           "ja": "購入が完了しました。",
           "de": "Kauf erfolgreich.",
-          "fr": "Achat réussi."
+          "fr": "Achat réussi.",
+          "zh-Hans": "购买成功。",
+          "zh-Hant": "購買成功。"
         }
       },
       "shop.refunded": {
@@ -5112,7 +5794,9 @@
           "ko": "구매가 환불됐어요.",
           "ja": "購入が返金されました。",
           "de": "Kauf erstattet.",
-          "fr": "Achat remboursé."
+          "fr": "Achat remboursé.",
+          "zh-Hans": "已退款。",
+          "zh-Hant": "已退款。"
         }
       },
       "shelter.help_energy": {
@@ -5127,7 +5811,9 @@
           "ko": "친구를 돕고 에너지를 받으세요!",
           "ja": "フレンドを助けてエナジーをゲット！",
           "de": "Hilf einem Freund und verdiene Energie!",
-          "fr": "Aide un ami et gagne de l’énergie !"
+          "fr": "Aide un ami et gagne de l’énergie !",
+          "zh-Hans": "帮助好友，赚取体力！",
+          "zh-Hant": "幫助好友，賺取體力！"
         }
       },
       "shelter.no_clover": {
@@ -5142,7 +5828,9 @@
           "ko": "클로버가 없어요.",
           "ja": "クローバーがありません。",
           "de": "Kein Klee verfügbar.",
-          "fr": "Aucun trèfle disponible."
+          "fr": "Aucun trèfle disponible.",
+          "zh-Hans": "没有可用的四叶草。",
+          "zh-Hant": "沒有可用的四葉草。"
         }
       },
       "shelter.no_repairs": {
@@ -5157,7 +5845,9 @@
           "ko": "수리할 곳이 없어요.",
           "ja": "修理できる施設がありません。",
           "de": "Nichts zu reparieren.",
-          "fr": "Rien à réparer."
+          "fr": "Rien à réparer.",
+          "zh-Hans": "暂无可修理的设施。",
+          "zh-Hant": "暫無可修繕的設施。"
         }
       },
       "shelter.help_confirm_error": {
@@ -5172,7 +5862,9 @@
           "ko": "도움을 확인하지 못했어요. 탭해 다시 시도하세요.",
           "ja": "お手伝いを確認できません。タップして再試行。",
           "de": "Hilfe konnte nicht bestätigt werden. Tippe zum Wiederholen.",
-          "fr": "Impossible de confirmer l’aide. Touche pour réessayer."
+          "fr": "Impossible de confirmer l’aide. Touche pour réessayer.",
+          "zh-Hans": "无法确认帮助结果，点击重试。",
+          "zh-Hant": "無法確認幫助結果，點擊重試。"
         }
       },
       "reward.ready": {
@@ -5187,7 +5879,9 @@
           "ko": "받을 보상이 있어요",
           "ja": "報酬を受け取れます",
           "de": "Belohnung verfügbar",
-          "fr": "Récompense disponible"
+          "fr": "Récompense disponible",
+          "zh-Hans": "奖励可领取",
+          "zh-Hant": "獎勵可領取"
         }
       },
       "ranking.empty": {
@@ -5202,7 +5896,9 @@
           "ko": "아직 랭킹이 없어요",
           "ja": "ランキングはまだありません",
           "de": "Noch keine Rangliste",
-          "fr": "Aucun classement pour l’instant"
+          "fr": "Aucun classement pour l’instant",
+          "zh-Hans": "暂无排名",
+          "zh-Hant": "暫無排名"
         }
       },
       "ranking.total": {
@@ -5217,7 +5913,9 @@
           "ko": "전체 랭킹",
           "ja": "総合ランキング",
           "de": "Gesamtrangliste",
-          "fr": "Classement général"
+          "fr": "Classement général",
+          "zh-Hans": "总排行榜",
+          "zh-Hant": "總排行榜"
         }
       },
       "bingo.line_count": {
@@ -5232,7 +5930,9 @@
           "ko": "빙고 줄: {count}",
           "ja": "ライン：{count}",
           "de": "Reihen: {count}",
-          "fr": "Lignes : {count}"
+          "fr": "Lignes : {count}",
+          "zh-Hans": "连线：{count}",
+          "zh-Hant": "連線：{count}"
         }
       },
       "referral.friend_count": {
@@ -5247,7 +5947,9 @@
           "ko": "친구: {count}명",
           "ja": "フレンド：{count}人",
           "de": "Freunde: {count}",
-          "fr": "Amis : {count}"
+          "fr": "Amis : {count}",
+          "zh-Hans": "好友：{count}",
+          "zh-Hant": "好友：{count}"
         }
       },
       "common.play": {
@@ -5262,7 +5964,9 @@
           "ko": "플레이",
           "ja": "プレイ",
           "de": "Spielen",
-          "fr": "Jouer"
+          "fr": "Jouer",
+          "zh-Hans": "开始",
+          "zh-Hant": "開始"
         }
       },
       "referral.bingo_one": {
@@ -5277,7 +5981,9 @@
           "ko": "3. 빙고 한 줄 완성하기",
           "ja": "3. ビンゴを1ラインそろえる",
           "de": "3. Eine Bingo-Reihe abschließen",
-          "fr": "3. Complète une ligne de bingo"
+          "fr": "3. Complète une ligne de bingo",
+          "zh-Hans": "3. 完成一条宾果连线",
+          "zh-Hant": "3. 完成一條賓果連線"
         }
       },
       "referral.bingo_many": {
@@ -5292,7 +5998,9 @@
           "ko": "3. 빙고 {count}줄 완성하기",
           "ja": "3. ビンゴを{count}ラインそろえる",
           "de": "3. {count} Bingo-Reihen abschließen",
-          "fr": "3. Complète {count} lignes de bingo"
+          "fr": "3. Complète {count} lignes de bingo",
+          "zh-Hans": "3. 完成 {count} 条宾果连线",
+          "zh-Hant": "3. 完成 {count} 條賓果連線"
         }
       },
       "referral.bingo_default": {
@@ -5307,7 +6015,9 @@
           "ko": "3. 빙고 줄 완성하기",
           "ja": "3. ビンゴのラインをそろえる",
           "de": "3. Bingo-Reihen abschließen",
-          "fr": "3. Complète des lignes de bingo"
+          "fr": "3. Complète des lignes de bingo",
+          "zh-Hans": "3. 完成宾果连线",
+          "zh-Hant": "3. 完成賓果連線"
         }
       },
       "referral.bingo_rule_one": {
@@ -5322,7 +6032,9 @@
           "ko": "초대한 친구가 친구 요청을 보낸 뒤 첫 빙고 줄을 완성해야 해요. 조건은 친구 요청을 보낼 때 확정돼요.",
           "ja": "招待したフレンドは、フレンド申請を送った後に最初のビンゴラインをそろえる必要があります。条件は申請時に決まります。",
           "de": "Eingeladene Freunde müssen nach ihrer Freundschaftsanfrage die erste Bingo-Reihe abschließen. Die Vorgabe wird beim Senden der Anfrage festgelegt.",
-          "fr": "Tes amis invités doivent compléter leur première ligne de bingo après avoir envoyé leur demande d’ami. L’objectif est fixé lors de l’envoi."
+          "fr": "Tes amis invités doivent compléter leur première ligne de bingo après avoir envoyé leur demande d’ami. L’objectif est fixé lors de l’envoi.",
+          "zh-Hans": "受邀好友需要在发送好友申请后完成首条宾果连线。连线要求以发送申请时为准。",
+          "zh-Hant": "受邀好友需要在發送好友申請後完成首條賓果連線。連線要求以發送申請時為準。"
         }
       },
       "referral.bingo_rule_many": {
@@ -5337,7 +6049,9 @@
           "ko": "초대한 친구가 친구 요청을 보낸 뒤 빙고 {count}줄을 완성해야 해요. 조건은 친구 요청을 보낼 때 확정돼요.",
           "ja": "招待したフレンドは、フレンド申請を送った後にビンゴを{count}ラインそろえる必要があります。条件は申請時に決まります。",
           "de": "Eingeladene Freunde müssen nach ihrer Freundschaftsanfrage {count} Bingo-Reihen abschließen. Die Vorgabe wird beim Senden der Anfrage festgelegt.",
-          "fr": "Tes amis invités doivent compléter {count} lignes de bingo après avoir envoyé leur demande d’ami. L’objectif est fixé lors de l’envoi."
+          "fr": "Tes amis invités doivent compléter {count} lignes de bingo après avoir envoyé leur demande d’ami. L’objectif est fixé lors de l’envoi.",
+          "zh-Hans": "受邀好友需要在发送好友申请后完成 {count} 条宾果连线。连线要求以发送申请时为准。",
+          "zh-Hant": "受邀好友需要在發送好友申請後完成 {count} 條賓果連線。連線要求以發送申請時為準。"
         }
       },
       "referral.bingo_unavailable": {
@@ -5352,7 +6066,9 @@
           "ko": "현재 빙고 조건을 확인할 수 없어요.",
           "ja": "現在ビンゴの条件を確認できません。",
           "de": "Die Bingo-Vorgabe ist gerade nicht verfügbar.",
-          "fr": "L’objectif de bingo est indisponible pour l’instant."
+          "fr": "L’objectif de bingo est indisponible pour l’instant.",
+          "zh-Hans": "暂时无法查看宾果连线要求。",
+          "zh-Hant": "暫時無法查看賓果連線要求。"
         }
       },
       "raid.select_facility": {
@@ -5367,7 +6083,9 @@
           "ko": "공격할 시설을 선택하세요",
           "ja": "攻撃する施設を選んでね",
           "de": "Wähle ein Gebäude zum Angreifen",
-          "fr": "Choisis un bâtiment à attaquer"
+          "fr": "Choisis un bâtiment à attaquer",
+          "zh-Hans": "选择一个设施进行攻击",
+          "zh-Hant": "選擇一個設施進行攻擊"
         }
       },
       "raid.no_facilities": {
@@ -5382,7 +6100,9 @@
           "ko": "공격할 시설이 없어요. 대상을 바꿔 주세요.",
           "ja": "攻撃できる施設がありません。対象を変更してください。",
           "de": "Keine Gebäude verfügbar. Wechsle das Ziel.",
-          "fr": "Aucun bâtiment disponible. Change de cible."
+          "fr": "Aucun bâtiment disponible. Change de cible.",
+          "zh-Hans": "没有可攻击的设施，请更换目标。",
+          "zh-Hant": "沒有可攻擊的設施，請更換目標。"
         }
       },
       "raid.retry_bag": {
@@ -5397,7 +6117,9 @@
           "ko": "같은 가방으로 다시 시도하세요",
           "ja": "同じ袋で再試行してね",
           "de": "Versuche es mit demselben Beutel erneut",
-          "fr": "Réessaie avec le même sac"
+          "fr": "Réessaie avec le même sac",
+          "zh-Hans": "重试同一个袋子",
+          "zh-Hant": "重試同一個袋子"
         }
       },
       "raid.target_gone": {
@@ -5412,7 +6134,9 @@
           "ko": "대상을 더 이상 선택할 수 없어요",
           "ja": "このターゲットはもう選べません",
           "de": "Ziel nicht mehr verfügbar",
-          "fr": "Cible désormais indisponible"
+          "fr": "Cible désormais indisponible",
+          "zh-Hans": "目标已不可用",
+          "zh-Hant": "目標已無法使用"
         }
       },
       "raid.attack_save_error": {
@@ -5427,7 +6151,9 @@
           "ko": "공격을 저장하지 못했어요. 다시 시도해 주세요.",
           "ja": "攻撃を保存できませんでした。再試行してください。",
           "de": "Angriff konnte nicht gespeichert werden. Versuche es erneut.",
-          "fr": "Impossible d’enregistrer l’attaque. Réessaie."
+          "fr": "Impossible d’enregistrer l’attaque. Réessaie.",
+          "zh-Hans": "无法保存攻击结果，请重试。",
+          "zh-Hant": "無法保存攻擊結果，請重試。"
         }
       },
       "raid.no_more_friends": {
@@ -5442,7 +6168,9 @@
           "ko": "아직 다른 친구가 없어요.",
           "ja": "ほかのフレンドはまだいません。",
           "de": "Noch keine weiteren Freunde.",
-          "fr": "Pas encore d’autres amis."
+          "fr": "Pas encore d’autres amis.",
+          "zh-Hans": "暂无其他好友。",
+          "zh-Hant": "暫無其他好友。"
         }
       },
       "raid.no_more_targets": {
@@ -5457,7 +6185,9 @@
           "ko": "아직 다른 대상이 없어요.",
           "ja": "ほかのターゲットはまだありません。",
           "de": "Noch keine weiteren Ziele.",
-          "fr": "Pas encore d’autres cibles."
+          "fr": "Pas encore d’autres cibles.",
+          "zh-Hans": "暂无其他目标。",
+          "zh-Hant": "暫無其他目標。"
         }
       },
       "raid.targets_load_error": {
@@ -5472,7 +6202,9 @@
           "ko": "대상을 불러오지 못했어요. 탭을 선택해 다시 시도하세요.",
           "ja": "対象を読み込めません。タブを選んで再試行してください。",
           "de": "Ziele konnten nicht geladen werden. Wähle einen Tab zum Wiederholen.",
-          "fr": "Impossible de charger les cibles. Sélectionne un onglet pour réessayer."
+          "fr": "Impossible de charger les cibles. Sélectionne un onglet pour réessayer.",
+          "zh-Hans": "无法加载目标，选择一个标签页重试。",
+          "zh-Hant": "無法載入目標，選擇一個分頁重試。"
         }
       },
       "raid.attack_cooldown": {
@@ -5487,7 +6219,9 @@
           "ko": "이 대상은 대기 시간 중이에요. 다른 대상을 선택하세요.",
           "ja": "この対象はクールダウン中です。別の対象を選んでね。",
           "de": "Dieses Ziel hat eine Abklingzeit. Wähle ein anderes.",
-          "fr": "Cette cible est en récupération. Choisis-en une autre."
+          "fr": "Cette cible est en récupération. Choisis-en une autre.",
+          "zh-Hans": "该目标正在冷却，请选择其他目标。",
+          "zh-Hant": "該目標正在冷卻，請選擇其他目標。"
         }
       },
       "raid.no_buildings": {
@@ -5502,7 +6236,9 @@
           "ko": "공격할 건물이 없어요. 다른 대상을 선택하세요.",
           "ja": "攻撃できる建物がありません。別の対象を選んでね。",
           "de": "Keine Gebäude zum Angreifen. Wähle ein anderes Ziel.",
-          "fr": "Aucun bâtiment à attaquer. Choisis une autre cible."
+          "fr": "Aucun bâtiment à attaquer. Choisis une autre cible.",
+          "zh-Hans": "没有可攻击的建筑，请选择其他目标。",
+          "zh-Hant": "沒有可攻擊的建築，請選擇其他目標。"
         }
       },
       "raid.recent_raid": {
@@ -5517,7 +6253,9 @@
           "ko": "최근 레이드를 당한 대상이에요.",
           "ja": "この対象は最近レイドされました。",
           "de": "Dieses Ziel wurde kürzlich überfallen.",
-          "fr": "Cette cible a récemment subi un raid."
+          "fr": "Cette cible a récemment subi un raid.",
+          "zh-Hans": "该目标最近已被突袭。",
+          "zh-Hant": "該目標最近已被突襲。"
         }
       },
       "raid.unavailable": {
@@ -5532,7 +6270,9 @@
           "ko": "레이드할 수 없는 대상이에요.",
           "ja": "この対象にはレイドできません。",
           "de": "Dieses Ziel kann nicht überfallen werden.",
-          "fr": "Cette cible ne peut pas subir de raid."
+          "fr": "Cette cible ne peut pas subir de raid.",
+          "zh-Hans": "该目标无法突袭。",
+          "zh-Hant": "該目標無法突襲。"
         }
       },
       "raid.change_error": {
@@ -5547,7 +6287,9 @@
           "ko": "대상을 바꾸지 못했어요. 다시 시도해 주세요.",
           "ja": "対象を変更できません。もう一度お試しください。",
           "de": "Ziel konnte nicht gewechselt werden. Versuche es erneut.",
-          "fr": "Impossible de changer de cible. Réessaie."
+          "fr": "Impossible de changer de cible. Réessaie.",
+          "zh-Hans": "无法更换目标，请重试。",
+          "zh-Hant": "無法更換目標，請重試。"
         }
       },
       "energy.select_amount": {
@@ -5562,7 +6304,9 @@
           "ko": "+ 버튼으로 에너지를 선택하세요 (다이아당 {amount}).",
           "ja": "＋でエナジーを選んでね（ダイヤ1個で{amount}）。",
           "de": "Wähle Energie mit + ({amount} pro Diamant).",
-          "fr": "Choisis l’énergie avec + ({amount} par diamant)."
+          "fr": "Choisis l’énergie avec + ({amount} par diamant).",
+          "zh-Hans": "点击 + 选择体力数量（每颗钻石兑换 {amount} 点）。",
+          "zh-Hant": "點擊 + 選擇體力數量（每顆鑽石兌換 {amount} 點）。"
         }
       },
       "drop.opening": {
@@ -5577,7 +6321,9 @@
           "ko": "Yalla Drop을 여는 중…",
           "ja": "Yalla Dropを開いています…",
           "de": "Yalla Drop wird geöffnet …",
-          "fr": "Ouverture de Yalla Drop…"
+          "fr": "Ouverture de Yalla Drop…",
+          "zh-Hans": "正在打开 Yalla Drop…",
+          "zh-Hant": "正在打開 Yalla Drop…"
         }
       },
       "drop.resuming": {
@@ -5592,7 +6338,9 @@
           "ko": "게임을 이어가는 중…",
           "ja": "セッションを再開中…",
           "de": "Sitzung wird fortgesetzt …",
-          "fr": "Reprise de la partie…"
+          "fr": "Reprise de la partie…",
+          "zh-Hans": "正在恢复本局…",
+          "zh-Hant": "正在恢復本局…"
         }
       },
       "drop.starting": {
@@ -5607,7 +6355,9 @@
           "ko": "게임을 시작하는 중…",
           "ja": "セッションを開始中…",
           "de": "Sitzung wird gestartet …",
-          "fr": "Démarrage de la partie…"
+          "fr": "Démarrage de la partie…",
+          "zh-Hans": "正在开始新一局…",
+          "zh-Hant": "正在開始新一局…"
         }
       },
       "raid.shields": {
@@ -5622,7 +6372,9 @@
           "ko": "방패 {count}개",
           "ja": "シールド：{count}",
           "de": "Schilde: {count}",
-          "fr": "Boucliers : {count}"
+          "fr": "Boucliers : {count}",
+          "zh-Hans": "护盾：{count}",
+          "zh-Hant": "護盾：{count}"
         }
       },
       "raid.attack_progress": {
@@ -5637,7 +6389,9 @@
           "ko": "공격 {current}/{total}",
           "ja": "攻撃 {current}/{total}",
           "de": "Angriff {current}/{total}",
-          "fr": "Attaque {current}/{total}"
+          "fr": "Attaque {current}/{total}",
+          "zh-Hans": "攻击 {current}/{total}",
+          "zh-Hant": "攻擊 {current}/{total}"
         }
       },
       "raid.attack_loot": {
@@ -5652,7 +6406,9 @@
           "ko": "공격 전리품",
           "ja": "攻撃の戦利品",
           "de": "Angriffsbeute",
-          "fr": "Butin d’attaque"
+          "fr": "Butin d’attaque",
+          "zh-Hans": "攻击战利品",
+          "zh-Hant": "攻擊戰利品"
         }
       },
       "raid.attack_loot_multiplier": {
@@ -5667,7 +6423,9 @@
           "ko": "공격 전리품 ×{multiplier}",
           "ja": "攻撃の戦利品 ×{multiplier}",
           "de": "Angriffsbeute ×{multiplier}",
-          "fr": "Butin d’attaque ×{multiplier}"
+          "fr": "Butin d’attaque ×{multiplier}",
+          "zh-Hans": "攻击战利品 ×{multiplier}",
+          "zh-Hant": "攻擊戰利品 ×{multiplier}"
         }
       },
       "energy.unit_price": {
@@ -5682,7 +6440,9 @@
           "ko": "다이아 1개 = 에너지 {amount}",
           "ja": "ダイヤ1個＝エナジー{amount}",
           "de": "1 Diamant = {amount} Energie",
-          "fr": "1 diamant = {amount} d’énergie"
+          "fr": "1 diamant = {amount} d’énergie",
+          "zh-Hans": "1 颗钻石 = {amount} 点体力",
+          "zh-Hant": "1 顆鑽石 = {amount} 點體力"
         }
       },
       "energy.reward_amount": {
@@ -5697,7 +6457,9 @@
           "ko": "에너지 +{amount}",
           "ja": "エナジー +{amount}",
           "de": "+{amount} Energie",
-          "fr": "+{amount} d’énergie"
+          "fr": "+{amount} d’énergie",
+          "zh-Hans": "+{amount} 体力",
+          "zh-Hant": "+{amount} 體力"
         }
       },
       "energy.unavailable": {
@@ -5712,7 +6474,9 @@
           "ko": "에너지를 받을 수 없어요",
           "ja": "エナジーを受け取れません",
           "de": "Energie nicht verfügbar",
-          "fr": "Énergie indisponible"
+          "fr": "Énergie indisponible",
+          "zh-Hans": "体力暂不可用",
+          "zh-Hant": "體力暫時無法使用"
         }
       },
       "energy.save_error": {
@@ -5727,7 +6491,9 @@
           "ko": "구매를 저장하지 못했어요.",
           "ja": "購入を保存できませんでした。",
           "de": "Kauf konnte nicht gespeichert werden.",
-          "fr": "Impossible d’enregistrer l’achat."
+          "fr": "Impossible d’enregistrer l’achat.",
+          "zh-Hans": "无法保存购买结果。",
+          "zh-Hant": "無法保存購買結果。"
         }
       },
       "referral.guide": {
@@ -5742,7 +6508,9 @@
           "ko": "이용 방법",
           "ja": "遊び方",
           "de": "So funktioniert’s",
-          "fr": "Comment ça marche"
+          "fr": "Comment ça marche",
+          "zh-Hans": "玩法说明",
+          "zh-Hant": "玩法說明"
         }
       },
       "referral.guide_invite": {
@@ -5757,7 +6525,9 @@
           "ko": "1. 친구 초대하기",
           "ja": "1. フレンドを招待する",
           "de": "1. Freunde einladen",
-          "fr": "1. Invite tes amis"
+          "fr": "1. Invite tes amis",
+          "zh-Hans": "1. 邀请好友",
+          "zh-Hant": "1. 邀請好友"
         }
       },
       "referral.guide_invite_body": {
@@ -5772,7 +6542,9 @@
           "ko": "내 초대 링크를 친구에게 공유하세요.",
           "ja": "自分の招待リンクをフレンドにシェアしよう。",
           "de": "Teile deinen Einladungslink mit Freunden.",
-          "fr": "Partage ton lien d’invitation avec tes amis."
+          "fr": "Partage ton lien d’invitation avec tes amis.",
+          "zh-Hans": "与好友分享你的专属邀请链接。",
+          "zh-Hant": "與好友分享你的專屬邀請連結。"
         }
       },
       "referral.guide_new": {
@@ -5787,7 +6559,9 @@
           "ko": "2. 신규 플레이어만 참여",
           "ja": "2. 新規プレイヤー限定",
           "de": "2. Nur neue Spieler",
-          "fr": "2. Nouveaux joueurs uniquement"
+          "fr": "2. Nouveaux joueurs uniquement",
+          "zh-Hans": "2. 仅限新玩家",
+          "zh-Hant": "2. 僅限新玩家"
         }
       },
       "referral.guide_new_body": {
@@ -5802,7 +6576,9 @@
           "ko": "친구는 초대 링크로 가입한 Yalla Journey 신규 플레이어여야 해요. 계정을 만든 뒤 24시간 안에 친구 요청을 보내야 해요.",
           "ja": "フレンドはYalla Journeyの新規プレイヤーで、招待リンクから参加する必要があります。アカウント作成から24時間以内にフレンド申請を送ってください。",
           "de": "Deine Freunde müssen neu bei Yalla Journey sein und über deinen Link beitreten. Nach der Kontoerstellung haben sie 24 Stunden für die Freundschaftsanfrage.",
-          "fr": "Tes amis doivent découvrir Yalla Journey via ton lien. Après avoir créé leur compte, ils ont 24 heures pour envoyer leur demande d’ami."
+          "fr": "Tes amis doivent découvrir Yalla Journey via ton lien. Après avoir créé leur compte, ils ont 24 heures pour envoyer leur demande d’ami.",
+          "zh-Hans": "好友必须是 Yalla Journey 的新玩家并通过你的邀请链接加入。他们须在创建账号后 24 小时内发送好友申请。",
+          "zh-Hant": "好友必須是 Yalla Journey 的新玩家並通過你的邀請連結加入。他們須在創建帳號後 24 小時內發送好友申請。"
         }
       },
       "referral.guide_rewards": {
@@ -5817,7 +6593,9 @@
           "ko": "4. 보상 받기",
           "ja": "4. 報酬を獲得する",
           "de": "4. Belohnungen verdienen",
-          "fr": "4. Gagne des récompenses"
+          "fr": "4. Gagne des récompenses",
+          "zh-Hans": "4. 领取奖励",
+          "zh-Hant": "4. 領取獎勵"
         }
       },
       "referral.guide_rewards_body": {
@@ -5832,7 +6610,9 @@
           "ko": "친구 초대 목표를 달성하고 보상을 받으세요!",
           "ja": "招待の目標を達成して報酬を受け取ろう！",
           "de": "Erreiche Einladungsziele und hol deine Belohnungen ab!",
-          "fr": "Atteins les objectifs d’invitation et récupère tes récompenses !"
+          "fr": "Atteins les objectifs d’invitation et récupère tes récompenses !",
+          "zh-Hans": "达到邀请目标，即可领取奖励！",
+          "zh-Hant": "達到邀請目標，即可領取獎勵！"
         }
       },
       "referral.guide_unique": {
@@ -5847,7 +6627,9 @@
           "ko": "초대한 친구는 한 번만 집계돼요.",
           "ja": "招待したフレンドは1人につき1回だけカウントされます。",
           "de": "Jeder eingeladene Freund zählt einmal.",
-          "fr": "Chaque ami invité ne compte qu’une fois."
+          "fr": "Chaque ami invité ne compte qu’une fois.",
+          "zh-Hans": "每位受邀好友仅计一次。",
+          "zh-Hant": "每位受邀好友僅計一次。"
         }
       },
       "common.got_it": {
@@ -5862,7 +6644,9 @@
           "ko": "알겠어요",
           "ja": "わかった",
           "de": "Verstanden",
-          "fr": "Compris"
+          "fr": "Compris",
+          "zh-Hans": "知道了",
+          "zh-Hant": "知道了"
         }
       },
       "friends.scan_invite": {
@@ -5877,7 +6661,9 @@
           "ko": "스캔해서 친구를 초대하세요!",
           "ja": "スキャンしてフレンドを招待！",
           "de": "Scanne den Code, um Freunde einzuladen!",
-          "fr": "Scanne pour inviter des amis !"
+          "fr": "Scanne pour inviter des amis !",
+          "zh-Hans": "扫码邀请好友！",
+          "zh-Hant": "掃碼邀請好友！"
         }
       },
       "daily.status_unavailable": {
@@ -5892,7 +6678,9 @@
           "ko": "출석 선물 상태를 확인할 수 없어요.",
           "ja": "デイリーギフトの状態を確認できません。",
           "de": "Status der Tagesgeschenke nicht verfügbar.",
-          "fr": "Statut des cadeaux du jour indisponible."
+          "fr": "Statut des cadeaux du jour indisponible.",
+          "zh-Hans": "无法查看每日礼物状态。",
+          "zh-Hant": "無法查看每日禮物狀態。"
         }
       },
       "drop.session_complete": {
@@ -5907,7 +6695,9 @@
           "ko": "게임 완료",
           "ja": "セッション完了",
           "de": "Sitzung abgeschlossen",
-          "fr": "Partie terminée"
+          "fr": "Partie terminée",
+          "zh-Hans": "本局已完成",
+          "zh-Hant": "本局已完成"
         }
       },
       "drop.session_ended": {
@@ -5922,7 +6712,9 @@
           "ko": "게임 종료",
           "ja": "セッション終了",
           "de": "Sitzung beendet",
-          "fr": "Partie finie"
+          "fr": "Partie finie",
+          "zh-Hans": "本局已结束",
+          "zh-Hant": "本局已結束"
         }
       },
       "collection.rewards": {
@@ -5937,7 +6729,9 @@
           "ko": "컬렉션 보상",
           "ja": "コレクション報酬",
           "de": "Sammlungsbelohnungen",
-          "fr": "Récompenses de collection"
+          "fr": "Récompenses de collection",
+          "zh-Hans": "收藏奖励",
+          "zh-Hant": "收藏獎勵"
         }
       },
       "world.reward": {
@@ -5952,7 +6746,9 @@
           "ko": "월드 보상",
           "ja": "ワールド報酬",
           "de": "Weltbelohnung",
-          "fr": "Récompense du monde"
+          "fr": "Récompense du monde",
+          "zh-Hans": "世界奖励",
+          "zh-Hant": "世界獎勵"
         }
       },
       "world.new_unlocked": {
@@ -5967,7 +6763,9 @@
           "ko": "새 월드가 열렸어요!",
           "ja": "新しいワールドが解放された！",
           "de": "Neue Welt freigeschaltet!",
-          "fr": "Nouveau monde débloqué !"
+          "fr": "Nouveau monde débloqué !",
+          "zh-Hans": "新世界已解锁！",
+          "zh-Hant": "新世界已解鎖！"
         }
       },
       "world.next": {
@@ -5982,7 +6780,9 @@
           "ko": "다음 월드",
           "ja": "次のワールド",
           "de": "Nächste Welt",
-          "fr": "Monde suivant"
+          "fr": "Monde suivant",
+          "zh-Hans": "下一个世界",
+          "zh-Hant": "下一個世界"
         }
       },
       "world.all_complete": {
@@ -5997,7 +6797,9 @@
           "ko": "모든 월드를 완료했어요!",
           "ja": "全ワールドクリア！",
           "de": "Alle Welten geschafft!",
-          "fr": "Tous les mondes sont terminés !"
+          "fr": "Tous les mondes sont terminés !",
+          "zh-Hans": "所有世界均已完成！",
+          "zh-Hant": "所有世界均已完成！"
         }
       },
       "world.journey_complete": {
@@ -6012,7 +6814,9 @@
           "ko": "여정 완료",
           "ja": "旅を完了",
           "de": "Reise abgeschlossen",
-          "fr": "Voyage terminé"
+          "fr": "Voyage terminé",
+          "zh-Hans": "旅途已完成",
+          "zh-Hant": "旅途已完成"
         }
       },
       "shelter.help_complete": {
@@ -6027,7 +6831,9 @@
           "ko": "도움 완료!",
           "ja": "お手伝い完了！",
           "de": "Hilfe abgeschlossen!",
-          "fr": "Entraide terminée !"
+          "fr": "Entraide terminée !",
+          "zh-Hans": "帮助完成！",
+          "zh-Hant": "幫助完成！"
         }
       },
       "shelter.repair_percent": {
@@ -6042,7 +6848,9 @@
           "ko": "수리 {percent}%",
           "ja": "修理 {percent}%",
           "de": "{percent}% Reparatur",
-          "fr": "{percent} % de réparation"
+          "fr": "{percent} % de réparation",
+          "zh-Hans": "修理 {percent}%",
+          "zh-Hant": "修繕 {percent}%"
         }
       },
       "raid.miss": {
@@ -6057,7 +6865,9 @@
           "ko": "빗나감",
           "ja": "ハズレ",
           "de": "Daneben",
-          "fr": "Raté"
+          "fr": "Raté",
+          "zh-Hans": "未命中",
+          "zh-Hant": "未命中"
         }
       },
       "raid.find_another": {
@@ -6072,7 +6882,9 @@
           "ko": "다른 대상 찾기",
           "ja": "別の対象を探す",
           "de": "Anderes Ziel finden",
-          "fr": "Trouver une autre cible"
+          "fr": "Trouver une autre cible",
+          "zh-Hans": "寻找其他目标",
+          "zh-Hant": "尋找其他目標"
         }
       },
       "common.tip": {
@@ -6087,7 +6899,9 @@
           "ko": "팁",
           "ja": "ヒント",
           "de": "Tipp",
-          "fr": "Astuce"
+          "fr": "Astuce",
+          "zh-Hans": "提示",
+          "zh-Hant": "提示"
         }
       },
       "costume.not_enough_points": {
@@ -6102,7 +6916,9 @@
           "ko": "코스튬 포인트가 부족해요.",
           "ja": "コスチュームポイントが足りません。",
           "de": "Nicht genug Kostümpunkte.",
-          "fr": "Tu manques de points de costume."
+          "fr": "Tu manques de points de costume.",
+          "zh-Hans": "装扮点数不足。",
+          "zh-Hant": "裝扮點數不足。"
         }
       },
       "raid.cooldown": {
@@ -6117,7 +6933,9 @@
           "ko": "대기 시간",
           "ja": "クールダウン",
           "de": "Abklingzeit",
-          "fr": "Récupération"
+          "fr": "Récupération",
+          "zh-Hans": "冷却中",
+          "zh-Hant": "冷卻中"
         }
       },
       "raid.cooldown_minutes": {
@@ -6132,7 +6950,9 @@
           "ko": "대기 시간 · {count}분 남음",
           "ja": "クールダウン・残り{count}分",
           "de": "Abklingzeit · noch {count} Min.",
-          "fr": "Récupération · encore {count} min"
+          "fr": "Récupération · encore {count} min",
+          "zh-Hans": "冷却中 · 还剩 {count} 分钟",
+          "zh-Hant": "冷卻中 · 還剩 {count} 分鐘"
         }
       },
       "raid.no_attackable": {
@@ -6147,7 +6967,9 @@
           "ko": "공격할 건물이 없어요",
           "ja": "攻撃できる建物がありません",
           "de": "Keine Gebäude zum Angreifen",
-          "fr": "Aucun bâtiment à attaquer"
+          "fr": "Aucun bâtiment à attaquer",
+          "zh-Hans": "暂无可攻击的建筑",
+          "zh-Hant": "暫無可攻擊的建築"
         }
       },
       "raid.attack_unavailable": {
@@ -6162,7 +6984,9 @@
           "ko": "공격할 수 없어요",
           "ja": "攻撃できません",
           "de": "Angriff nicht verfügbar",
-          "fr": "Attaque indisponible"
+          "fr": "Attaque indisponible",
+          "zh-Hans": "暂时无法攻击",
+          "zh-Hant": "暫時無法攻擊"
         }
       },
       "raid.open_error": {
@@ -6177,7 +7001,9 @@
           "ko": "레이드를 열지 못했어요. 다시 시도해 주세요.",
           "ja": "レイドを開けませんでした。再試行してください。",
           "de": "Überfall konnte nicht geöffnet werden. Versuche es erneut.",
-          "fr": "Impossible d’ouvrir le raid. Réessaie."
+          "fr": "Impossible d’ouvrir le raid. Réessaie.",
+          "zh-Hans": "无法开启突袭，请重试。",
+          "zh-Hant": "無法開啓突襲，請重試。"
         }
       },
       "jackpot.open_error": {
@@ -6192,7 +7018,9 @@
           "ko": "룰렛을 열 수 없어요. 다시 시도하세요.",
           "ja": "ルーレットを開けません。再試行してください。",
           "de": "Rad konnte nicht geöffnet werden. Versuche es erneut.",
-          "fr": "Impossible d’ouvrir la roue. Réessaie."
+          "fr": "Impossible d’ouvrir la roue. Réessaie.",
+          "zh-Hans": "无法打开转盘，请重试。",
+          "zh-Hant": "無法打開轉盤，請重試。"
         }
       },
       "collection.bonus_open_error": {
@@ -6207,7 +7035,9 @@
           "ko": "보너스를 열 수 없어요. 다시 시도해 주세요.",
           "ja": "ボーナスを開けません。再試行して続けてください。",
           "de": "Bonus konnte nicht geöffnet werden. Versuche es erneut, um fortzufahren.",
-          "fr": "Impossible d’ouvrir le bonus. Réessaie pour continuer."
+          "fr": "Impossible d’ouvrir le bonus. Réessaie pour continuer.",
+          "zh-Hans": "无法开启奖励环节，请重试后继续。",
+          "zh-Hant": "無法開啓獎勵環節，請重試後繼續。"
         }
       },
       "world.next_distance": {
@@ -6222,7 +7052,9 @@
           "ko": "다음\n{distance}m",
           "ja": "次まで\n{distance} m",
           "de": "Weiter\n{distance} m",
-          "fr": "Suivant\n{distance} m"
+          "fr": "Suivant\n{distance} m",
+          "zh-Hans": "下一个目标\n{distance} 米",
+          "zh-Hant": "下一個目標\n{distance} 公尺"
         }
       },
       "common.thanks": {
@@ -6237,7 +7069,9 @@
           "ko": "감사 인사",
           "ja": "お礼",
           "de": "Danke",
-          "fr": "Merci"
+          "fr": "Merci",
+          "zh-Hans": "感谢",
+          "zh-Hant": "感謝"
         }
       },
       "common.thanked": {
@@ -6252,7 +7086,9 @@
           "ko": "인사 보냄",
           "ja": "お礼済み",
           "de": "Bedankt",
-          "fr": "Remercié"
+          "fr": "Remercié",
+          "zh-Hans": "已感谢",
+          "zh-Hant": "已感謝"
         }
       },
       "time.now": {
@@ -6267,7 +7103,9 @@
           "ko": "방금",
           "ja": "たった今",
           "de": "Gerade eben",
-          "fr": "À l’instant"
+          "fr": "À l’instant",
+          "zh-Hans": "刚刚",
+          "zh-Hant": "剛剛"
         }
       },
       "time.minutes": {
@@ -6282,7 +7120,9 @@
           "ko": "{count}분 전",
           "ja": "{count}分前",
           "de": "Vor {count} Min.",
-          "fr": "Il y a {count} min"
+          "fr": "Il y a {count} min",
+          "zh-Hans": "{count} 分钟前",
+          "zh-Hant": "{count} 分鐘前"
         }
       },
       "time.hours": {
@@ -6297,7 +7137,9 @@
           "ko": "{count}시간 전",
           "ja": "{count}時間前",
           "de": "Vor {count} Std.",
-          "fr": "Il y a {count} h"
+          "fr": "Il y a {count} h",
+          "zh-Hans": "{count} 小时前",
+          "zh-Hant": "{count} 小時前"
         }
       },
       "time.days": {
@@ -6312,7 +7154,9 @@
           "ko": "{count}일 전",
           "ja": "{count}日前",
           "de": "Vor {count} T.",
-          "fr": "Il y a {count} j"
+          "fr": "Il y a {count} j",
+          "zh-Hans": "{count} 天前",
+          "zh-Hant": "{count} 天前"
         }
       },
       "activity.gift": {
@@ -6327,7 +7171,9 @@
           "ko": "선물을 보냈어요!",
           "ja": "ギフトを送ってくれた！",
           "de": "Hat dir ein Geschenk geschickt!",
-          "fr": "T’a envoyé un cadeau !"
+          "fr": "T’a envoyé un cadeau !",
+          "zh-Hans": "送了你一份礼物！",
+          "zh-Hant": "送了你一份禮物！"
         }
       },
       "activity.gift_item": {
@@ -6342,7 +7188,9 @@
           "ko": "<b><color=#16822B>{item}</color></b> 선물을 보냈어요!",
           "ja": "<b><color=#16822B>{item}</color></b>を贈ってくれた！",
           "de": "Hat dir <b><color=#16822B>{item}</color></b> geschenkt!",
-          "fr": "T’a offert <b><color=#16822B>{item}</color></b> !"
+          "fr": "T’a offert <b><color=#16822B>{item}</color></b> !",
+          "zh-Hans": "送了你一份礼物！<b><color=#16822B>{item}</color></b>",
+          "zh-Hant": "送了你一份禮物！<b><color=#16822B>{item}</color></b>"
         }
       },
       "activity.help": {
@@ -6357,7 +7205,9 @@
           "ko": "수리비 <b><color=#16822B>{percent}%</color></b> 할인.",
           "ja": "修理費が<b><color=#16822B>{percent}%</color></b>オフ。",
           "de": "<b><color=#16822B>{percent}%</color></b> Rabatt auf deine Reparatur.",
-          "fr": "<b><color=#16822B>{percent} %</color></b> de réduction sur ta réparation."
+          "fr": "<b><color=#16822B>{percent} %</color></b> de réduction sur ta réparation.",
+          "zh-Hans": "你的修理费用减免了 <b><color=#16822B>{percent}%</color></b>。",
+          "zh-Hant": "你的修繕費用減免了 <b><color=#16822B>{percent}%</color></b>。"
         }
       },
       "activity.gift_thanks": {
@@ -6372,7 +7222,9 @@
           "ko": "코스튬 선물에 <b><color=#16822B>감사 인사</color></b>를 보냈어요!",
           "ja": "コスチュームギフトの<b><color=#16822B>お礼</color></b>が届いた！",
           "de": "Hat dir für das Kostüm <b><color=#16822B>gedankt</color></b>!",
-          "fr": "T’a <b><color=#16822B>remercié</color></b> pour le costume !"
+          "fr": "T’a <b><color=#16822B>remercié</color></b> pour le costume !",
+          "zh-Hans": "<b><color=#16822B>感谢你</color></b>赠送的装扮！",
+          "zh-Hant": "<b><color=#16822B>感謝你</color></b>贈送的裝扮！"
         }
       },
       "activity.help_thanks": {
@@ -6387,7 +7239,9 @@
           "ko": "도움에 <b><color=#16822B>감사 인사</color></b>를 보냈어요!",
           "ja": "お手伝いの<b><color=#16822B>お礼</color></b>が届いた！",
           "de": "Hat dir für deine Hilfe <b><color=#16822B>gedankt</color></b>!",
-          "fr": "T’a <b><color=#16822B>remercié</color></b> pour ton aide !"
+          "fr": "T’a <b><color=#16822B>remercié</color></b> pour ton aide !",
+          "zh-Hans": "<b><color=#16822B>感谢你</color></b>提供帮助！",
+          "zh-Hant": "<b><color=#16822B>感謝你</color></b>提供幫助！"
         }
       },
       "activity.raid_in": {
@@ -6402,7 +7256,9 @@
           "ko": "<b><color=#CB3020>{loot}</color></b>를 훔쳐 갔어요.",
           "ja": "<b><color=#CB3020>{loot}</color></b>を盗まれた。",
           "de": "Hat dir <b><color=#CB3020>{loot}</color></b> gestohlen.",
-          "fr": "T’a volé <b><color=#CB3020>{loot}</color></b>."
+          "fr": "T’a volé <b><color=#CB3020>{loot}</color></b>.",
+          "zh-Hans": "抢走了你的<b><color=#CB3020>{loot}</color></b>。",
+          "zh-Hant": "搶走了你的<b><color=#CB3020>{loot}</color></b>。"
         }
       },
       "activity.raid_out": {
@@ -6417,7 +7273,9 @@
           "ko": "<b><color=#16822B>{loot}</color></b>를 훔쳤어요.",
           "ja": "<b><color=#16822B>{loot}</color></b>を奪った。",
           "de": "Du hast <b><color=#16822B>{loot}</color></b> gestohlen.",
-          "fr": "Tu as volé <b><color=#16822B>{loot}</color></b>."
+          "fr": "Tu as volé <b><color=#16822B>{loot}</color></b>.",
+          "zh-Hans": "你抢到了<b><color=#16822B>{loot}</color></b>。",
+          "zh-Hant": "你搶到了<b><color=#16822B>{loot}</color></b>。"
         }
       },
       "activity.shield_in": {
@@ -6432,7 +7290,9 @@
           "ko": "방패가 공격을 <b><color=#16822B>막았어요</color></b>.",
           "ja": "シールドが攻撃を<b><color=#16822B>防いだ</color></b>。",
           "de": "Dein Schild hat den Angriff <b><color=#16822B>abgewehrt</color></b>.",
-          "fr": "Ton bouclier a <b><color=#16822B>bloqué</color></b> l’attaque."
+          "fr": "Ton bouclier a <b><color=#16822B>bloqué</color></b> l’attaque.",
+          "zh-Hans": "你的护盾<b><color=#16822B>挡住了</color></b>攻击。",
+          "zh-Hant": "你的護盾<b><color=#16822B>擋住了</color></b>攻擊。"
         }
       },
       "activity.shield_out": {
@@ -6447,7 +7307,9 @@
           "ko": "상대방의 방패가 공격을 <b><color=#CB3020>막았어요</color></b>.",
           "ja": "相手のシールドに攻撃を<b><color=#CB3020>防がれた</color></b>。",
           "de": "Der gegnerische Schild hat deinen Angriff <b><color=#CB3020>abgewehrt</color></b>.",
-          "fr": "Son bouclier a <b><color=#CB3020>bloqué</color></b> ton attaque."
+          "fr": "Son bouclier a <b><color=#CB3020>bloqué</color></b> ton attaque.",
+          "zh-Hans": "对方的护盾<b><color=#CB3020>挡住了</color></b>你的攻击。",
+          "zh-Hant": "對方的護盾<b><color=#CB3020>擋住了</color></b>你的攻擊。"
         }
       },
       "activity.hit_in": {
@@ -6462,7 +7324,9 @@
           "ko": "내 시설이 <b><color=#CB3020>파손</color></b>됐어요.<b><color=#CB3020>{levels}</color></b>",
           "ja": "建物が<b><color=#CB3020>壊された</color></b>。<b><color=#CB3020>{levels}</color></b>",
           "de": "Hat dein Gebäude <b><color=#CB3020>beschädigt</color></b>.<b><color=#CB3020>{levels}</color></b>",
-          "fr": "A <b><color=#CB3020>endommagé</color></b> ton bâtiment.<b><color=#CB3020>{levels}</color></b>"
+          "fr": "A <b><color=#CB3020>endommagé</color></b> ton bâtiment.<b><color=#CB3020>{levels}</color></b>",
+          "zh-Hans": "你的建筑<b><color=#CB3020>受损了</color></b>。<b><color=#CB3020>{levels}</color></b>",
+          "zh-Hant": "你的建築<b><color=#CB3020>受損了</color></b>。<b><color=#CB3020>{levels}</color></b>"
         }
       },
       "activity.hit_out": {
@@ -6477,7 +7341,9 @@
           "ko": "상대방의 시설을 <b><color=#16822B>파손</color></b>했어요.<b><color=#16822B>{levels}</color></b>",
           "ja": "相手の建物を<b><color=#16822B>壊した</color></b>。<b><color=#16822B>{levels}</color></b>",
           "de": "Du hast ihr Gebäude <b><color=#16822B>beschädigt</color></b>.<b><color=#16822B>{levels}</color></b>",
-          "fr": "Tu as <b><color=#16822B>endommagé</color></b> son bâtiment.<b><color=#16822B>{levels}</color></b>"
+          "fr": "Tu as <b><color=#16822B>endommagé</color></b> son bâtiment.<b><color=#16822B>{levels}</color></b>",
+          "zh-Hans": "你<b><color=#16822B>损坏了</color></b>对方的建筑。<b><color=#16822B>{levels}</color></b>",
+          "zh-Hant": "你<b><color=#16822B>損壞了</color></b>對方的建築。<b><color=#16822B>{levels}</color></b>"
         }
       },
       "clover.next": {
@@ -6492,7 +7358,9 @@
           "ko": "{current}/{total} · {time} 후 +1",
           "ja": "{current}/{total}・あと{time}で+1",
           "de": "{current}/{total} · +1 in {time}",
-          "fr": "{current}/{total} · +1 dans {time}"
+          "fr": "{current}/{total} · +1 dans {time}",
+          "zh-Hans": "{current}/{total} · {time} 后 +1",
+          "zh-Hant": "{current}/{total} · {time} 後 +1"
         }
       },
       "clover.refreshing": {
@@ -6507,7 +7375,9 @@
           "ko": "클로버를 갱신하는 중…",
           "ja": "クローバーを更新中…",
           "de": "Klee wird aktualisiert …",
-          "fr": "Actualisation des trèfles…"
+          "fr": "Actualisation des trèfles…",
+          "zh-Hans": "正在刷新四叶草…",
+          "zh-Hant": "正在刷新四葉草…"
         }
       },
       "clover.unavailable": {
@@ -6522,7 +7392,9 @@
           "ko": "클로버 수량을 확인할 수 없어요",
           "ja": "クローバーの残数を確認できません",
           "de": "Kleebestand nicht verfügbar",
-          "fr": "Solde de trèfles indisponible"
+          "fr": "Solde de trèfles indisponible",
+          "zh-Hans": "无法查看四叶草数量",
+          "zh-Hant": "無法查看四葉草數量"
         }
       },
       "clover.full": {
@@ -6537,7 +7409,9 @@
           "ko": "{count}/{count} · 최대",
           "ja": "{count}/{count}・最大",
           "de": "{count}/{count} · MAX.",
-          "fr": "{count}/{count} · MAX."
+          "fr": "{count}/{count} · MAX.",
+          "zh-Hans": "{count}/{count} · 已满",
+          "zh-Hant": "{count}/{count} · 已滿"
         }
       },
       "item.shield_reward": {
@@ -6552,7 +7426,9 @@
           "ko": "방패 +{amount}",
           "ja": "シールド +{amount}",
           "de": "Schild +{amount}",
-          "fr": "Bouclier +{amount}"
+          "fr": "Bouclier +{amount}",
+          "zh-Hans": "护盾 +{amount}",
+          "zh-Hant": "護盾 +{amount}"
         }
       },
       "ranking.distance_period": {
@@ -6567,7 +7443,9 @@
           "ko": "{days}일 이동 거리 · UTC",
           "ja": "{days}日間の移動距離 · UTC",
           "de": "Strecke über {days} Tage · UTC",
-          "fr": "Distance sur {days} jours · UTC"
+          "fr": "Distance sur {days} jours · UTC",
+          "zh-Hans": "{days} 日里程 · UTC",
+          "zh-Hant": "{days} 日里程 · UTC"
         }
       },
       "ranking.distance_daily": {
@@ -6582,7 +7460,9 @@
           "ko": "일간 이동 거리 · UTC",
           "ja": "1日の移動距離 · UTC",
           "de": "Tagesstrecke · UTC",
-          "fr": "Distance quotidienne · UTC"
+          "fr": "Distance quotidienne · UTC",
+          "zh-Hans": "每日里程 · UTC",
+          "zh-Hant": "每日里程 · UTC"
         }
       },
       "ranking.distance_weekly": {
@@ -6597,7 +7477,9 @@
           "ko": "주간 이동 거리 · UTC",
           "ja": "週間の移動距離 · UTC",
           "de": "Wochenstrecke · UTC",
-          "fr": "Distance hebdomadaire · UTC"
+          "fr": "Distance hebdomadaire · UTC",
+          "zh-Hans": "每周里程 · UTC",
+          "zh-Hant": "每周里程 · UTC"
         }
       },
       "costume.none_uncollected": {
@@ -6612,7 +7494,9 @@
           "ko": "모든 아이템을 모았어요",
           "ja": "すべてのアイテムを入手済み",
           "de": "Alle Gegenstände gesammelt",
-          "fr": "Tous les objets sont obtenus"
+          "fr": "Tous les objets sont obtenus",
+          "zh-Hans": "没有未收集的物品",
+          "zh-Hant": "沒有未收集的物品"
         }
       },
       "costume.try_it_on": {
@@ -6627,7 +7511,9 @@
           "ko": "입어 보기!",
           "ja": "試着しよう！",
           "de": "Anprobieren!",
-          "fr": "Essaie-le !"
+          "fr": "Essaie-le !",
+          "zh-Hans": "试穿一下！",
+          "zh-Hant": "試穿一下！"
         }
       },
       "referral.menu": {
@@ -6642,7 +7528,9 @@
           "ko": "초대",
           "ja": "招待",
           "de": "Einladen",
-          "fr": "Inviter"
+          "fr": "Inviter",
+          "zh-Hans": "邀请",
+          "zh-Hant": "邀請"
         }
       },
       "referral.intro": {
@@ -6657,7 +7545,9 @@
           "ko": "친구를 초대하고 <color=#A46729>보상을 받으세요!</color>",
           "ja": "フレンドを招待して<color=#A46729>報酬をゲット！</color>",
           "de": "Lade Freunde ein <color=#A46729>und verdiene Belohnungen!</color>",
-          "fr": "Invite des amis <color=#A46729>et gagne des récompenses !</color>"
+          "fr": "Invite des amis <color=#A46729>et gagne des récompenses !</color>",
+          "zh-Hans": "邀请好友<color=#A46729>赢取奖励！</color>",
+          "zh-Hant": "邀請好友<color=#A46729>贏取獎勵！</color>"
         }
       },
       "referral.tier_one": {
@@ -6672,7 +7562,9 @@
           "ko": "친구 {count}명",
           "ja": "フレンド{count}人",
           "de": "{count} Freund",
-          "fr": "{count} ami"
+          "fr": "{count} ami",
+          "zh-Hans": "{count} 位好友",
+          "zh-Hant": "{count} 位好友"
         }
       },
       "referral.tier_many": {
@@ -6687,7 +7579,9 @@
           "ko": "친구 {count}명",
           "ja": "フレンド{count}人",
           "de": "{count} Freunde",
-          "fr": "{count} amis"
+          "fr": "{count} amis",
+          "zh-Hans": "{count} 位好友",
+          "zh-Hant": "{count} 位好友"
         }
       },
       "referral.reward_amount": {
@@ -6702,7 +7596,9 @@
           "ko": "<size=79%>{item}</size> {amount}",
           "ja": "<size=79%>{item}</size> {amount}",
           "de": "{amount} <size=79%>{item}</size>",
-          "fr": "{amount} <size=79%>{item}</size>"
+          "fr": "{amount} <size=79%>{item}</size>",
+          "zh-Hans": "{amount} <size=79%>{item}</size>",
+          "zh-Hant": "{amount} <size=79%>{item}</size>"
         }
       },
       "referral.claimed": {
@@ -6717,7 +7613,9 @@
           "ko": "받기 완료",
           "ja": "受取済み",
           "de": "Abgeholt",
-          "fr": "Récupéré"
+          "fr": "Récupéré",
+          "zh-Hans": "已领取",
+          "zh-Hant": "已領取"
         }
       },
       "referral.share_link": {
@@ -6732,7 +7630,9 @@
           "ko": "링크 공유",
           "ja": "リンクを共有",
           "de": "Link teilen",
-          "fr": "Partager le lien"
+          "fr": "Partager le lien",
+          "zh-Hans": "分享链接",
+          "zh-Hant": "分享連結"
         }
       },
       "item.coin": {
@@ -6747,7 +7647,9 @@
           "ko": "코인",
           "ja": "コイン",
           "de": "Münzen",
-          "fr": "Pièces"
+          "fr": "Pièces",
+          "zh-Hans": "金币",
+          "zh-Hant": "金幣"
         }
       },
       "item.costume_box_bronze": {
@@ -6762,7 +7664,9 @@
           "ko": "브론즈 코스튬 상자",
           "ja": "ブロンズ衣装ボックス",
           "de": "Bronze-Kostümkiste",
-          "fr": "Coffre de costume bronze"
+          "fr": "Coffre de costume bronze",
+          "zh-Hans": "青铜装扮宝箱",
+          "zh-Hant": "青銅裝扮寶箱"
         }
       },
       "item.costume_box_silver": {
@@ -6777,7 +7681,9 @@
           "ko": "실버 코스튬 상자",
           "ja": "シルバー衣装ボックス",
           "de": "Silber-Kostümkiste",
-          "fr": "Coffre de costume argent"
+          "fr": "Coffre de costume argent",
+          "zh-Hans": "白银装扮宝箱",
+          "zh-Hant": "白銀裝扮寶箱"
         }
       },
       "item.costume_box_gold": {
@@ -6792,7 +7698,9 @@
           "ko": "골드 코스튬 상자",
           "ja": "ゴールド衣装ボックス",
           "de": "Gold-Kostümkiste",
-          "fr": "Coffre de costume or"
+          "fr": "Coffre de costume or",
+          "zh-Hans": "黄金装扮宝箱",
+          "zh-Hant": "黃金裝扮寶箱"
         }
       },
       "collection.yalla_card": {
@@ -6807,7 +7715,9 @@
           "ko": "얄라 카드",
           "ja": "ヤラカード",
           "de": "Yalla-Karte",
-          "fr": "Carte Yalla"
+          "fr": "Carte Yalla",
+          "zh-Hans": "Yalla 卡",
+          "zh-Hant": "Yalla 卡"
         }
       },
       "collection.yalla_card_reward": {
@@ -6822,7 +7732,9 @@
           "ko": "1세트 = 레이드 또는 공격 1회",
           "ja": "1セットでレイドか攻撃を1回",
           "de": "1 Set = 1 Überfall oder 1 Angriff",
-          "fr": "1 set = 1 raid ou 1 attaque"
+          "fr": "1 set = 1 raid ou 1 attaque",
+          "zh-Hans": "1 套 = 1 次突袭或攻击",
+          "zh-Hant": "1 套 = 1 次突襲或攻擊"
         }
       },
       "collection.yalla_card_limit": {
@@ -6837,7 +7749,9 @@
           "ko": "최대 {count}세트",
           "ja": "最大{count}セット",
           "de": "Bis zu {count} Sets",
-          "fr": "Jusqu’à {count} sets"
+          "fr": "Jusqu’à {count} sets",
+          "zh-Hans": "最多 {count} 套",
+          "zh-Hant": "最多 {count} 套"
         }
       },
       "friends.gifts_daily": {
@@ -6852,7 +7766,9 @@
           "ko": "오늘 남은 선물: {remaining}/{limit} · {time} UTC 초기화",
           "ja": "今日の残りギフト：{remaining}/{limit}・{time} UTCに更新",
           "de": "Geschenke heute: {remaining} von {limit} · Reset um {time} UTC",
-          "fr": "Cadeaux aujourd’hui : {remaining} sur {limit} · Réinitialisation à {time} UTC"
+          "fr": "Cadeaux aujourd’hui : {remaining} sur {limit} · Réinitialisation à {time} UTC",
+          "zh-Hans": "今日剩余赠礼次数：{remaining}/{limit} · {time} UTC 重置",
+          "zh-Hant": "今日剩餘贈禮次數：{remaining}/{limit} · {time} UTC 重設"
         }
       },
       "friends.gifts_daily_unknown": {
@@ -6867,7 +7783,9 @@
           "ko": "오늘 남은 선물: —",
           "ja": "今日の残りギフト：—",
           "de": "Geschenke heute: —",
-          "fr": "Cadeaux aujourd’hui : —"
+          "fr": "Cadeaux aujourd’hui : —",
+          "zh-Hans": "今日剩余赠礼次数：—",
+          "zh-Hant": "今日剩餘贈禮次數：—"
         }
       },
       "friends.gift_received": {
@@ -6882,7 +7800,9 @@
           "ko": "받음",
           "ja": "受取済み",
           "de": "Erhalten",
-          "fr": "Reçu"
+          "fr": "Reçu",
+          "zh-Hans": "收到",
+          "zh-Hant": "收到"
         }
       },
       "daily.header_top": {
@@ -6897,7 +7817,9 @@
           "ko": "일일",
           "ja": "デイリー",
           "de": "Tages",
-          "fr": "Cadeaux"
+          "fr": "Cadeaux",
+          "zh-Hans": "每日",
+          "zh-Hant": "每日"
         }
       },
       "daily.header_bottom": {
@@ -6912,7 +7834,9 @@
           "ko": "선물",
           "ja": "ギフト",
           "de": "Geschenke",
-          "fr": "du jour"
+          "fr": "du jour",
+          "zh-Hans": "礼物",
+          "zh-Hant": "禮物"
         }
       },
       "bingo.header_top": {
@@ -6927,7 +7851,9 @@
           "ko": "빙고",
           "ja": "ビンゴ",
           "de": "Bingo",
-          "fr": "Bingo"
+          "fr": "Bingo",
+          "zh-Hans": "宾果",
+          "zh-Hant": "賓果"
         }
       },
       "bingo.header_bottom": {
@@ -6942,7 +7868,9 @@
           "ko": "미션",
           "ja": "ミッション",
           "de": "Missionen",
-          "fr": "Missions"
+          "fr": "Missions",
+          "zh-Hans": "任务",
+          "zh-Hant": "任務"
         }
       },
       "shelter.luck_header": {
@@ -6957,7 +7885,9 @@
           "ko": "행운",
           "ja": "幸運",
           "de": "Glück",
-          "fr": "Chance"
+          "fr": "Chance",
+          "zh-Hans": "幸运",
+          "zh-Hant": "幸運"
         }
       },
       "referral.header": {
@@ -6972,7 +7902,9 @@
           "ko": "친구 초대!",
           "ja": "友だちを招待！",
           "de": "Freunde einladen!",
-          "fr": "Invite tes amis !"
+          "fr": "Invite tes amis !",
+          "zh-Hans": "邀请好友！",
+          "zh-Hant": "邀請好友！"
         }
       },
       "shelter.friends_helped": {
@@ -6987,7 +7919,9 @@
           "ko": "친구 도움",
           "ja": "フレンドの助け",
           "de": "Freundeshilfe",
-          "fr": "Aide des amis"
+          "fr": "Aide des amis",
+          "zh-Hans": "好友相助",
+          "zh-Hant": "好友相助"
         }
       },
       "world.world-016.name": {
@@ -7002,7 +7936,9 @@
           "ko": "신기루 평원",
           "ja": "蜃気楼の平原",
           "de": "Fata-Morgana-Ebene",
-          "fr": "Plaines des mirages"
+          "fr": "Plaines des mirages",
+          "zh-Hans": "蜃影平原",
+          "zh-Hant": "蜃影平原"
         }
       },
       "world.world-017.name": {
@@ -7017,7 +7953,9 @@
           "ko": "바람 협곡",
           "ja": "風刻の峡谷",
           "de": "Windschlucht",
-          "fr": "Canyon des vents"
+          "fr": "Canyon des vents",
+          "zh-Hans": "风蚀峡谷",
+          "zh-Hant": "風蝕峽谷"
         }
       },
       "world.world-018.name": {
@@ -7032,7 +7970,43 @@
           "ko": "구리 언덕",
           "ja": "銅の丘",
           "de": "Kupferhügel",
-          "fr": "Collines de cuivre"
+          "fr": "Collines de cuivre",
+          "zh-Hans": "赤铜丘陵",
+          "zh-Hant": "赤銅丘陵"
+        }
+      },
+      "world.world-019.name": {
+        "category": "world",
+        "copy": {
+          "en": "Sunstone Ridge",
+          "ru": "Хребет Солнечного Камня",
+          "pt-BR": "Cume da Pedra Solar",
+          "es-419": "Cresta de Piedra Solar",
+          "id": "Pegunungan Batu Matahari",
+          "tr": "Güneş Taşı Sırtları",
+          "ko": "태양석 능선",
+          "ja": "太陽の石の尾根",
+          "de": "Sonnenstein-Rücken",
+          "fr": "Crête de Pierre-Soleil",
+          "zh-Hans": "日曜石岭",
+          "zh-Hant": "日曜石嶺"
+        }
+      },
+      "world.world-020.name": {
+        "category": "world",
+        "copy": {
+          "en": "Palm Valley",
+          "ru": "Пальмовая долина",
+          "pt-BR": "Vale das Palmeiras",
+          "es-419": "Valle de Palmeras",
+          "id": "Lembah Palem",
+          "tr": "Palmiye Vadisi",
+          "ko": "야자수 계곡",
+          "ja": "ヤシの谷",
+          "de": "Palmental",
+          "fr": "Vallée des Palmiers",
+          "zh-Hans": "棕榈谷",
+          "zh-Hant": "棕櫚谷"
         }
       }
     }

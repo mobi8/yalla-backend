@@ -1,10 +1,12 @@
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 
-export const locales = ['en', 'ru', 'pt-BR', 'es-419', 'id', 'tr', 'ko', 'ja', 'de', 'fr', 'ar', 'hi'] as const;
+const legacyLocales = ['en', 'ru', 'pt-BR', 'es-419', 'id', 'tr', 'ko', 'ja', 'de', 'fr', 'ar', 'hi'] as const;
+export const chineseLocales = ['zh-Hans', 'zh-Hant'] as const;
+export const locales = [...legacyLocales, ...chineseLocales] as const;
 export const localeSchema = z.enum(locales);
 export type Locale = z.infer<typeof localeSchema>;
-export const fontIds = ['lilita-one', 'liberation-sans', 'noto-sans-black', 'noto-sans-kr-black', 'noto-sans-jp-black'] as const;
+export const fontIds = ['lilita-one', 'liberation-sans', 'noto-sans-black', 'noto-sans-kr-black', 'noto-sans-jp-black', 'noto-sans-sc-black', 'noto-sans-tc-black'] as const;
 const font = z.enum(fontIds);
 const language = z.strictObject({ enabled: z.boolean(), font, fallbacks: z.array(font).max(4) })
   .refine(value => !value.fallbacks.includes(value.font) && new Set(value.fallbacks).size === value.fallbacks.length,
@@ -33,7 +35,17 @@ export function copyFormat(value: string): string | undefined {
 }
 
 export const localizationConfigSchema = z.strictObject({
-  languages: z.record(localeSchema, language),
+  languages: z.partialRecord(localeSchema, language).transform((values, context) => {
+    for (const locale of legacyLocales) {
+      if (!values[locale]) context.addIssue({ code: 'custom', path: [locale], message: 'Existing locale configuration is required.' });
+    }
+    if (context.issues.length) return z.NEVER;
+    return {
+      ...values,
+      'zh-Hans': values['zh-Hans'] ?? { enabled: false, font: 'noto-sans-sc-black', fallbacks: ['liberation-sans'] },
+      'zh-Hant': values['zh-Hant'] ?? { enabled: false, font: 'noto-sans-tc-black', fallbacks: ['liberation-sans'] },
+    } as Record<Locale, z.infer<typeof language>>;
+  }),
   entries: z.record(key, entry),
 }).superRefine(({ languages, entries }, context) => {
   if (!languages.en.enabled || languages.ar.enabled || languages.hi.enabled)
