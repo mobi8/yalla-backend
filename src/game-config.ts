@@ -124,8 +124,13 @@ export async function loadEnergyCapacity(configs: ConfigSource): Promise<number>
   return (await configs.load('journey')).data.energyCapacity ?? defaultEnergyCapacity;
 }
 export function parseConfig<K extends ConfigName>(name: K, text: string, environment: string): GameConfig<K> {
+  const dataSchema = name === 'localization' && environment !== 'dev'
+    ? localizationConfigSchema.refine(data => !data.languages.ar.enabled, {
+      path: ['languages', 'ar', 'enabled'], message: 'Arabic can currently be enabled only in DEV.',
+    })
+    : configSchemas[name];
   const parsed = z.strictObject({ schemaVersion: z.literal(1), environment: z.literal(environment),
-    version: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$/), data: configSchemas[name] }).parse(JSON.parse(text));
+    version: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$/), data: dataSchema }).parse(JSON.parse(text));
   return { ...parsed, contentHash: createHash('sha256').update(text).digest('hex') } as GameConfig<K>;
 }
 export function parseEconomyRelease(text: string, environment: string) {

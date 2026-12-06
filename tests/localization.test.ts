@@ -23,6 +23,23 @@ describe('localization catalog', () => {
     }
   });
 
+  it('allows Arabic activation in DEV only and keeps the English and Hindi guards', () => {
+    const document = JSON.parse(seed);
+    document.data.languages.ar.enabled = true;
+    const enabled = parseConfig('localization', JSON.stringify(document), 'dev').data;
+    expect(enabled.languages.ar.enabled).toBe(true);
+    expect(localizationPack(enabled, 'ar').font).toBe('noto-sans-arabic-black');
+    for (const environment of ['staging', 'prod']) {
+      expect(() => parseConfig('localization', JSON.stringify({ ...document, environment }), environment))
+        .toThrow(/only in DEV/);
+    }
+    document.data.languages.hi.enabled = true;
+    expect(() => parseConfig('localization', JSON.stringify(document), 'dev')).toThrow(/Hindi remains disabled/);
+    document.data.languages.hi.enabled = false;
+    document.data.languages.en.enabled = false;
+    expect(() => parseConfig('localization', JSON.stringify(document), 'dev')).toThrow(/English is required/);
+  });
+
   it('loads previously published catalogs with Chinese disabled and preserves legacy locale settings', () => {
     const legacy = JSON.parse(seed);
     for (const code of ['zh-Hans', 'zh-Hant']) {

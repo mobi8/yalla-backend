@@ -49,8 +49,8 @@ export const localizationConfigSchema = z.strictObject({
   }),
   entries: z.record(key, entry),
 }).superRefine(({ languages, entries }, context) => {
-  if (!languages.en.enabled || languages.ar.enabled || languages.hi.enabled)
-    context.addIssue({ code: 'custom', path: ['languages'], message: 'English is required. Arabic and Hindi remain disabled until rendering is verified.' });
+  if (!languages.en.enabled || languages.hi.enabled)
+    context.addIssue({ code: 'custom', path: ['languages'], message: 'English is required. Hindi remains disabled until rendering is verified.' });
   for (const [id, { copy, sourceByLocale }] of Object.entries(entries)) {
     if (sourceByLocale && (!worldNameKeyPattern.test(id) || Object.keys(sourceByLocale).some(locale =>
       locale === 'en' || copy[locale as Locale] === undefined)))
