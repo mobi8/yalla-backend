@@ -1,0 +1,60 @@
+import { z } from 'zod';
+import { addedCostumeIds, costumeIds, costumeSlotPrefixes } from './costume-catalog.js';
+
+export const wearableSlot = z.enum(['HEAD', 'GLASS', 'NECK', 'BODY', 'FEET', 'TAIL']);
+export const costumeId = z.enum(costumeIds);
+const newIds: ReadonlySet<string> = new Set(addedCostumeIds);
+export const requiresCostumeRegistration = (id: string) => newIds.has(id);
+
+export function costumeSlot(id: string) {
+  if (!costumeId.safeParse(id).success) return undefined;
+  return wearableSlot.options.find(slot => id.startsWith(costumeSlotPrefixes[slot]));
+}
+
+export const costumeIdentity = z.strictObject({
+  slot: wearableSlot,
+  englishName: z.string().trim().min(1).max(120).regex(/^[^<>{}\x00-\x1f]+$/),
+});
+export const costumeSettings = costumeIdentity.extend({
+  enabled: z.boolean(),
+  forSale: z.boolean(),
+  rewardEnabled: z.boolean(),
+  displayOrder: z.number().int().min(0).max(2147483647),
+});
+export const costumeSettingsById = z.partialRecord(costumeId, costumeSettings)
+  .refine(rows => Object.entries(rows).every(([id, row]) => costumeSlot(id) === row.slot),
+    'Costume registration slot does not match its ID.');
+
+type Operations = {
+  costumes?: z.infer<typeof costumeSettingsById>;
+  costumePrices?: Record<string, number>;
+};
+
+export function costumeEnabled(config: Operations, id: string) {
+  const settings: Partial<Record<string, z.infer<typeof costumeSettings>>> = config.costumes ?? {};
+  return settings[id]?.enabled ?? !requiresCostumeRegistration(id);
+}
+
+export function costumeSalePrices(config: Operations) {
+  const settings: Partial<Record<string, z.infer<typeof costumeSettings>>> = config.costumes ?? {};
+  return Object.fromEntries(Object.entries(config.costumePrices ?? {}).filter(([id]) => {
+    const row = Object.hasOwn(settings, id) ? settings[id] : undefined;
+    return row ? row.enabled && row.forSale : !requiresCostumeRegistration(id);
+  }));
+}
+
+export function costumeRewardIssue(config: Operations, pool: readonly { itemId: string }[]) {
+  const settings: Partial<Record<string, z.infer<typeof costumeSettings>>> = config.costumes ?? {};
+  return pool.find(({ itemId }) => {
+    const row = settings[itemId];
+    return row ? !row.enabled || !row.rewardEnabled : requiresCostumeRegistration(itemId);
+  })?.itemId;
+}
+
+export const costumeRegistrationSchema = z.strictObject({
+  schemaVersion: z.literal(1),
+  items: z.array(costumeIdentity.extend({ id: costumeId })).min(1).max(addedCostumeIds.length),
+}).refine(({ items }) => new Set(items.map(item => item.id)).size === items.length &&
+  items.every(item => requiresCostumeRegistration(item.id) && costumeSlot(item.id) === item.slot),
+  'Registration must contain unique new Costume IDs with their authored slots.');
+

@@ -1,3 +1,4 @@
+import { costumeSettingsById, costumeRewardIssue } from './costume-operations.js';
 import { shopConfigSchema } from './shop-config.js';
 import { localizationConfigSchema } from "./localization-config.js";
 import { gameTipsConfigSchema } from './game-tips-config.js';
@@ -90,6 +91,7 @@ export const raidConfigSchema = z.strictObject({ ticketCost: z.literal(1), multi
     minGold: positive, maxGold: positive, goldCap: positive, costumePointPerWin: amount})
     .refine(b => b.winners <= b.count && b.picks <= b.count && b.minGold <= b.maxGold, 'Invalid RAID bag rules').optional(),
   costumeGiftDailyLimit: amount.optional(),
+  costumes: costumeSettingsById.optional(),
   costumePrices: z.record(z.string().regex(/^[a-z0-9_-]{1,100}$/), positive).optional(),
   initialFacilityLevels: z.array(positive.max(5)).length(5).optional(), initialShieldCounts: z.array(amount.max(3)).length(6),
   eligibleUpgradeCost: positive.optional(), levelSource: z.literal('CONFIG_INITIAL').optional(), shieldRule: z.literal('CONSUME_ONE_BLOCK_ALL'),
@@ -142,7 +144,17 @@ export function parseEconomyRelease(text: string, environment: string) {
     [name, parseConfig(name, configJson(envelope.configs[name]), environment)])) as EconomyConfigs;
   if (new Set([configs.world.data.releaseId, configs['world-buildings'].data.releaseId,
     configs['world-rewards'].data.releaseId]).size !== 1) throw new Error('WORLD_CONFIG_RELEASE_MISMATCH');
+  const issue = economyCostumeRewardIssue(configs);
+  if (issue) throw new Error(`COSTUME_REWARD_NOT_AVAILABLE: ${issue}`);
   return { releaseId: envelope.releaseId, configs };
+}
+
+export function economyCostumeRewardIssue(configs: EconomyDocuments) {
+  const pools = [
+    ...Object.values(configs['world-rewards'].data.boxes ?? {}),
+    ...Object.values(configs.journey.data.costumeBoxes ?? {}).filter(box => box.enabled !== false),
+  ];
+  return pools.map(box => costumeRewardIssue(configs.raid.data, box.pool)).find(Boolean);
 }
 
 export class GameConfigs implements ConfigSource {

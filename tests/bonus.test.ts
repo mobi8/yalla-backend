@@ -940,3 +940,32 @@ describe('costume gift settlement', () => {
     expect((await f.bonus.get(p)).giftDaily).toMatchObject({limit:0,used:2,remaining:0});
   });
 });
+
+it('uses server costume status for offers while retaining owned glasses and their fitted slot', async () => {
+  const id = 'camel_glasses_classicshades';
+  const row = { slot: 'GLASS' as const, englishName: 'Classic Shades', enabled: true, forSale: true,
+    rewardEnabled: false, displayOrder: 25 };
+  const f = await fixture('Raid', 1, { costumes: { [id]: row }, costumePrices: { [id]: 7 } });
+  f.items.get('WALLET').costumePoint = 20;
+  const purchase = { itemId: id, requestId: randomUUID(), expectedPrice: 7 };
+  expect((await f.bonus.get(p)).costume).toMatchObject({ prices: { [id]: 7 }, items: { [id]: row } });
+  await f.bonus.purchaseCostume(p, purchase);
+  await f.bonus.equipCostume(p, { slot: 'GLASS', itemId: id, requestId: randomUUID() });
+  await expect(f.bonus.equipCostume(p, { slot: 'HEAD', itemId: id, requestId: randomUUID() }))
+    .rejects.toMatchObject({ code: 'COSTUME_SLOT_MISMATCH' });
+
+  row.forSale = false;
+  await expect(f.bonus.purchaseCostume(p, { ...purchase, requestId: randomUUID() }))
+    .rejects.toMatchObject({ code: 'COSTUME_NOT_FOR_SALE' });
+  row.forSale = true;
+  row.enabled = false;
+  await expect(f.bonus.purchaseCostume(p, { ...purchase, requestId: randomUUID() }))
+    .rejects.toMatchObject({ code: 'COSTUME_NOT_FOR_SALE' });
+  await expect(f.bonus.giftCostume(p, { itemId: id, requestId: randomUUID(), recipientId: randomUUID() }))
+    .rejects.toMatchObject({ code: 'COSTUME_NOT_ACTIVE' });
+  await f.bonus.purchaseCostume(p, purchase);
+  await f.bonus.equipCostume(p, { slot: 'GLASS', itemId: id, requestId: randomUUID() });
+  expect((await f.bonus.get(p)).costume).toMatchObject({ ownedIds: [id], equipped: { GLASS: id }, quantities: { [id]: 1 } });
+  expect((await f.bonus.get(p)).costume.prices).not.toHaveProperty(id);
+  expect(f.items.get('WALLET').costumePoint).toBe(13);
+});

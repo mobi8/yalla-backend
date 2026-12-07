@@ -1,3 +1,4 @@
+import { costumeEnabled, costumeSalePrices, costumeSlot, wearableSlot } from './costume-operations.js';
 import { costumeIds, costumeSlotPrefixes } from './costume-catalog.js';
 import { changeCostumeQuantity, costumeQuantities, costumeQuantity } from './costume-inventory.js';
 import { activityExpiry, loadActivityPolicy } from './activity-policy.js';
@@ -33,7 +34,7 @@ export const costumePurchaseInput = bonusInput.extend({
 });
 export const costumeGiftInput = bonusInput.extend({ recipientId: z.uuid().transform(id => id.toLowerCase()), itemId: z.enum(costumeIds) });
 export const costumeEquipInput=bonusInput.extend({
-  slot:z.enum(['HEAD','GLASS','NECK','BODY','FEET','TAIL']),
+  slot:wearableSlot,
   itemId:costumePurchaseInput.shape.itemId.nullable(),
 });
 type Item = Record<string, any>;
@@ -155,7 +156,7 @@ export class BonusService {
       if (walletRaid.length && (await this.db.get(player,'WALLET'))?.version !== drop.save.wallet.version) continue;
       return {...drop,bonus:visibleState,incomingRaid,incomingActivity,bagRaid:publicRaidReceipt(bagRaid)??null,
         giftDaily:dailyGiftStatus(giftCounter,currentRaidConfig.data.costumeGiftDailyLimit??defaultCostumeGiftDailyLimit,this.now()),
-        costume:{ownedIds:costume?.ownedIds??[],quantities:costumeQuantities(costume),equipped:costume?.equipped??{},prices:currentRaidConfig.data.costumePrices??{}},settings:{jackpot:jackpotConfig,raid:raidConfig,
+        costume:{ownedIds:costume?.ownedIds??[],quantities:costumeQuantities(costume),equipped:costume?.equipped??{},prices:costumeSalePrices(currentRaidConfig.data),items:currentRaidConfig.data.costumes??{}},settings:{jackpot:jackpotConfig,raid:raidConfig,
         collection:await this.configs.load('collection'),journey:await this.configs.load('journey')}};
     }
     throw new ApiError(409,'STATE_CHANGED_RETRY_SAME_REQUEST');
@@ -701,7 +702,7 @@ export class BonusService {
         if(previous.requestHash!==requestHash)throw new ApiError(409,'IDEMPOTENCY_CONFLICT');
         return previous.result;
       }
-      const config=await this.configs.load('raid'), prices=config.data.costumePrices??{};
+      const config=await this.configs.load('raid'), prices=costumeSalePrices(config.data);
       if(!Object.hasOwn(prices,input.itemId))throw new ApiError(409,'COSTUME_NOT_FOR_SALE');
       const price=prices[input.itemId]!;
       if(input.expectedPrice!==undefined && input.expectedPrice!==price)throw new ApiError(409,'COSTUME_PRICE_CHANGED');
@@ -735,6 +736,7 @@ export class BonusService {
     const result = await this.retry(async () => {
       const previous = await replay();
       if (previous) return previous;
+      if (!costumeEnabled(config.data, itemId)) throw new ApiError(409, 'COSTUME_NOT_ACTIVE');
       // Only real accounts have a canonical UUID and a matching persisted PROFILE.
       const [recipient, inventory, targetInventory, giftCounter] = await Promise.all([
         this.db.get(recipientId, 'PROFILE'), this.db.get(player, 'COSTUME'),
@@ -792,7 +794,8 @@ export class BonusService {
       }
       const inventory=await this.db.get(player,'COSTUME'),ownedIds=inventory?.ownedIds??[];
       if(input.itemId!==null){
-        if(!input.itemId.startsWith(costumeSlotPrefixes[input.slot]))throw new ApiError(409,'COSTUME_SLOT_MISMATCH');
+        const registeredSlot = costumeSlot(input.itemId);
+        if(registeredSlot ? registeredSlot !== input.slot : !input.itemId.startsWith(costumeSlotPrefixes[input.slot]))throw new ApiError(409,'COSTUME_SLOT_MISMATCH');
         if(!ownedIds.includes(input.itemId))throw new ApiError(409,'COSTUME_NOT_OWNED');
       }
       const now=this.now(),result={slot:input.slot,itemId:input.itemId};
