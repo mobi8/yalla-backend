@@ -204,6 +204,21 @@ class ContentStore:
                               })
                 for world in worlds}
 
+    @classmethod
+    def validate_update_scope(cls, previous, staged, scope):
+        remote_name = rb"myshelterremote[A-Za-z0-9_-]+_[a-f0-9]{32}\.bundle"
+        old_names = set(re.findall(remote_name, previous))
+        new_names = set(re.findall(remote_name, staged))
+        if scope in ("costume-all", "worlds-all"):
+            costume_scope = scope == "costume-all"
+            allowed = {name for name in old_names | new_names
+                       if name.lower().startswith(b"myshelterremotecostume") == costume_scope}
+        else:
+            allowed = {name.encode() for catalog in (previous, staged)
+                       for name in cls.catalog_bundles(catalog, [scope])[scope]}
+        if not allowed or (old_names ^ new_names) - allowed:
+            raise RuntimeError("Other content bundles also changed. Publish only the selected scope or review the shared catalog update.")
+
     def status(self, version, worlds, temp, bundle_prefix=None):
         bundle_store = ContentStore(self.bucket, bundle_prefix or self.prefix, self.profile, self.region)
         with concurrent.futures.ThreadPoolExecutor(max_workers=2) as executor:
@@ -232,7 +247,8 @@ class ContentStore:
             for world in worlds:
                 files = matched.get(world, [])
                 info = [json.loads(bundle_store.aws("s3api", "head-object", *bundle_store.object_args(name))) for name in files]
-                complete = len(info) == 2 and sum("thumbnail_assets_" in name.lower() for name in files) == 1
+                complete = len(info) == 1 if world.startswith("costume-") else (
+                    len(info) == 2 and sum("thumbnail_assets_" in name.lower() for name in files) == 1)
                 result["worlds"].append({"id": world, "published": complete,
                                          "bytes": sum(item["ContentLength"] for item in info),
                                          "publishedAt": max((item["LastModified"] for item in info), default="")})
@@ -315,13 +331,7 @@ class ContentStore:
         if selected_world:
             if not expected_hash:
                 raise ValueError("Single-world publishing requires an existing catalog")
-            remote_name = rb"myshelterremote[A-Za-z0-9_-]+_[a-f0-9]{32}\.bundle"
-            old_names = set(re.findall(remote_name, previous[catalog][0].read_bytes()))
-            new_names = set(re.findall(remote_name, data))
-            allowed = set(self.catalog_bundles(previous[catalog][0].read_bytes(), [selected_world])[selected_world])
-            allowed.update(self.catalog_bundles(data, [selected_world])[selected_world])
-            if not allowed or (old_names ^ new_names) - {name.encode() for name in allowed}:
-                raise RuntimeError("Other world bundles also changed. Review and use Publish All Changes.")
+            self.validate_update_scope(previous[catalog][0].read_bytes(), data, selected_world)
         bundle_prefix = bundle_prefix_for(proof, self.prefix)
         validate_catalog_bundle_prefix(data, bundle_prefix)
         if expected_hash:
@@ -338,6 +348,15 @@ class ContentStore:
                 data, [world["id"] for world in proof["worlds"]]).values() for item in files}
             if not names or not names <= declared or any(not BUNDLE_NAME.fullmatch(name) for name in names):
                 raise RuntimeError("Release evidence contains an invalid bundle or a bundle outside the built catalog.")
+            costume_rows = proof.get("costumes") or []
+            remote_costumes = [row for row in costume_rows if row["policy"] != "BuiltIn"]
+            costume_keys = ["costume-" + row["id"] for row in remote_costumes]
+            discovered = self.catalog_bundles(data, costume_keys)
+            for row, key in zip(remote_costumes, costume_keys):
+                if (row["policy"] not in ("Preload", "OnDemand") or row["address"] != f'costume/{row["id"]}' or
+                        len(row["bundles"]) != 1 or row["bundles"] != discovered[key]):
+                    raise RuntimeError("Costume evidence does not match the built catalog.")
+
         else:
             names = set()
 

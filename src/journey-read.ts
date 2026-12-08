@@ -5,7 +5,7 @@ import { activityCutoff, activityDisplayUntil, loadActivityPolicy } from './acti
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import { DynamoDBDocumentClient, GetCommand, QueryCommand, type QueryCommandInput } from '@aws-sdk/lib-dynamodb';
 import { z } from 'zod';
-import { costumeIds } from './costume-catalog.js';
+import { costumeId } from './costume-operations.js';
 import { ApiError, decodeProgress, playerKey, playerNumberOptions, type PlayerRepository } from './repository.js';
 import { decimal, scaled } from './drop-economy.js';
 import { activityPartition, deltaPartition, distanceOrder, journeyIndex, privateActivity, totalPartition } from './journey-read-keys.js';
@@ -20,7 +20,7 @@ type Query = {
   start?: Pick<Row, 'PK' | 'SK' | 'journeySK'>;
 };
 const sentGiftPrefix = 'ECONOMY#OP#costume-gift:';
-const sentGiftReceipt = z.object({ itemId: z.enum(costumeIds), recipientId: z.uuid(), sentAt: z.iso.datetime() });
+const sentGiftReceipt = z.object({ itemId: costumeId, recipientId: z.uuid(), sentAt: z.iso.datetime() });
 type SentGiftRow = { SK: string; result?: unknown };
 
 export interface JourneyReadStore {

@@ -2,9 +2,11 @@ import { z } from 'zod';
 import { addedCostumeIds, costumeIds, costumeSlotPrefixes } from './costume-catalog.js';
 
 export const wearableSlot = z.enum(['HEAD', 'GLASS', 'NECK', 'BODY', 'FEET', 'TAIL']);
-export const costumeId = z.enum(costumeIds);
+export const costumeId = z.string().max(100).regex(/^camel_(?:hat|glasses|neck|back|shoes|tail)_[a-z0-9]+(?:_[a-z0-9]+)*$/);
 const newIds: ReadonlySet<string> = new Set(addedCostumeIds);
-export const requiresCostumeRegistration = (id: string) => newIds.has(id);
+const existingIds: ReadonlySet<string> = new Set(costumeIds);
+export const requiresCostumeRegistration = (id: string) => newIds.has(id) ||
+  (!existingIds.has(id) && costumeId.safeParse(id).success);
 
 export function costumeSlot(id: string) {
   if (!costumeId.safeParse(id).success) return undefined;
@@ -21,7 +23,7 @@ export const costumeSettings = costumeIdentity.extend({
   rewardEnabled: z.boolean().optional(), // Accepted for existing published releases and rollback history.
   displayOrder: z.number().int().min(0).max(2147483647),
 });
-export const costumeSettingsById = z.partialRecord(costumeId, costumeSettings)
+export const costumeSettingsById = z.record(costumeId, costumeSettings)
   .refine(rows => Object.entries(rows).every(([id, row]) => costumeSlot(id) === row.slot),
     'Costume registration slot does not match its ID.');
 
@@ -53,7 +55,7 @@ export function costumeRewardIssue(config: Operations, pool: readonly { itemId: 
 
 export const costumeRegistrationSchema = z.strictObject({
   schemaVersion: z.literal(1),
-  items: z.array(costumeIdentity.extend({ id: costumeId })).min(1).max(addedCostumeIds.length),
+  items: z.array(costumeIdentity.extend({ id: costumeId })).min(1).max(1000),
 }).refine(({ items }) => new Set(items.map(item => item.id)).size === items.length &&
   items.every(item => requiresCostumeRegistration(item.id) && costumeSlot(item.id) === item.slot),
   'Registration must contain unique new Costume IDs with their authored slots.');

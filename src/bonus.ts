@@ -1,5 +1,5 @@
-import { costumeEnabled, costumeSalePrices, costumeSlot, wearableSlot } from './costume-operations.js';
-import { costumeIds, costumeSlotPrefixes } from './costume-catalog.js';
+import { costumeEnabled, costumeId, costumeSalePrices, costumeSlot, wearableSlot } from './costume-operations.js';
+import { costumeSlotPrefixes } from './costume-catalog.js';
 import { changeCostumeQuantity, costumeQuantities, costumeQuantity } from './costume-inventory.js';
 import { activityExpiry, loadActivityPolicy } from './activity-policy.js';
 import { activityPartition } from './journey-read-keys.js';
@@ -32,7 +32,7 @@ export const costumePurchaseInput = bonusInput.extend({
   itemId: z.string().regex(/^[a-z0-9_-]{1,100}$/),
   expectedPrice: z.number().int().positive().max(2147483647).optional(),
 });
-export const costumeGiftInput = bonusInput.extend({ recipientId: z.uuid().transform(id => id.toLowerCase()), itemId: z.enum(costumeIds) });
+export const costumeGiftInput = bonusInput.extend({ recipientId: z.uuid().transform(id => id.toLowerCase()), itemId: costumeId });
 export const costumeEquipInput=bonusInput.extend({
   slot:wearableSlot,
   itemId:costumePurchaseInput.shape.itemId.nullable(),

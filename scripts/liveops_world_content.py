@@ -119,12 +119,22 @@ def status(prefix, version, ids, bundle_prefix=None, proof=None):
         store.read(marker.name, check)
         require(check.read_bytes() == marker.read_bytes(), "Catalog changed during status check")
         fingerprints = published_fingerprints(prefix, version, marker.read_text().strip())
+        costume_proof = {"costume-" + row["id"]: row for row in ((proof or {}).get("costumes") or [])}
         for world, names in found.items():
-            if len(names) == 2 and sum("thumbnail_assets_" in name.lower() for name in names) == 1 and all(name in files for name in names):
+            row = costume_proof.get(world)
+            if world.startswith("costume-"):
+                if row and row.get("policy") == "BuiltIn":
+                    result["worlds"][world] = {"bytes": 0, "publishedAt": "", "policy": "BuiltIn"}
+                    continue
+                complete = row and row.get("bundles") == names and len(names) == 1
+            else:
+                complete = len(names) == 2 and sum("thumbnail_assets_" in name.lower() for name in names) == 1
+            if complete and all(name in files for name in names):
                 result["worlds"][world] = {
                     "fingerprint": fingerprints.get(world),
                     "bytes": sum(files[name]["Size"] for name in names),
                     "publishedAt": max(files[name]["LastModified"] for name in names),
+                    **({"policy": row["policy"]} if row else {}),
                 }
         return result
 

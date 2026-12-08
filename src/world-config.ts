@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { costumeIds } from './costume-catalog.js';
+import { costumeId } from './costume-operations.js';
 import { createHash } from 'node:crypto';
 import { legacyWorlds, worldIdSchema, worldIndex } from './world-ids.js';
 import type { ConfigSource } from './game-config.js';
@@ -16,8 +16,8 @@ export const worldBuildingsSchema=z.strictObject({releaseId:z.string().min(1),de
 export const costumeBoxIds = ['bronze', 'silver', 'gold'] as const;
 const costumeBoxId = z.enum(costumeBoxIds);
 export const costumeBoxPool = z.array(z.strictObject({
- itemId: z.enum(costumeIds), weight: z.number().int().min(1).max(10000),
-})).min(1).max(costumeIds.length)
+ itemId: costumeId, weight: z.number().int().min(1).max(10000),
+})).min(1).max(1000)
  .refine(pool => new Set(pool.map(entry => entry.itemId)).size === pool.length, 'Duplicate costume ID in box')
  .refine(pool => pool.reduce((sum, entry) => sum + entry.weight, 0) === 10000, 'Costume box weights must total 10,000 BPS');
 const costumeBoxSchema = z.strictObject({ energy: amount, costumePoint: amount, yallaPoint: amount, pool: costumeBoxPool });

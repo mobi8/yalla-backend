@@ -1,6 +1,6 @@
 import { localeSchema, type Locale, type LocalizationConfig } from './localization-config.js';
 import { z } from 'zod';
-import { costumeIds } from './costume-catalog.js';
+import { costumeId } from './costume-operations.js';
 import { privateActivity } from './journey-read-keys.js';
 
 const base = z.object({eventId:z.string().min(1).max(256),recipientPlayerId:z.uuid(),
@@ -14,7 +14,7 @@ export const notificationEvent = z.discriminatedUnion('eventType', [
   base.extend({eventType:z.literal('ATTACK_HIT'),payload:z.object({buildingId:z.string().min(1),worldId:z.string().optional(),buildingName:z.string().optional()})}),
   base.extend({eventType:z.literal('ATTACK_BLOCKED'),payload:z.object({shieldConsumed:z.literal(true)})}),
   base.extend({eventType:z.literal('FRIEND_REPAIR'),payload:z.object({buildingId:z.string().min(1),buildingName:z.string().min(1)})}),
-  base.extend({eventType:z.literal('COSTUME_GIFT_RECEIVED'),payload:z.object({itemId:z.enum(costumeIds)})}),
+  base.extend({eventType:z.literal('COSTUME_GIFT_RECEIVED'),payload:z.object({itemId:costumeId})}),
   base.extend({eventType:z.literal('RANK_OVERTAKEN'),payload:z.object({
     rank:z.number().int().min(2),scope:z.literal('FRIENDS'),periodStartsAt:z.iso.datetime(),
   })}),
@@ -46,7 +46,7 @@ const humanSender = z.object({ id: z.uuid(), type: z.literal('PLAYER'), nickname
 const socialReceipt = z.object({ eventId: z.string(), occurredAt: z.iso.datetime(), recipientId: z.uuid(), sender: humanSender });
 const repairReceipt = socialReceipt.extend({ type: z.literal('FRIEND_HELP_REPAIR'), eventId: z.uuid(),
   buildingId: z.string().min(1), buildingName: z.string().min(1), savedYP: z.number().int().positive() });
-const giftReceipt = socialReceipt.extend({ type: z.literal('COSTUME_GIFT'), itemId: z.enum(costumeIds) });
+const giftReceipt = socialReceipt.extend({ type: z.literal('COSTUME_GIFT'), itemId: costumeId });
 
 export function friendNotificationName(value: unknown) {
   const name = typeof value === 'string' ? value.trim().slice(0, 100) : '';
