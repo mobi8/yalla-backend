@@ -18,7 +18,7 @@ export const costumeIdentity = z.strictObject({
 export const costumeSettings = costumeIdentity.extend({
   enabled: z.boolean(),
   forSale: z.boolean(),
-  rewardEnabled: z.boolean(),
+  rewardEnabled: z.boolean().optional(), // Accepted for existing published releases and rollback history.
   displayOrder: z.number().int().min(0).max(2147483647),
 });
 export const costumeSettingsById = z.partialRecord(costumeId, costumeSettings)
@@ -47,7 +47,7 @@ export function costumeRewardIssue(config: Operations, pool: readonly { itemId: 
   const settings: Partial<Record<string, z.infer<typeof costumeSettings>>> = config.costumes ?? {};
   return pool.find(({ itemId }) => {
     const row = settings[itemId];
-    return row ? !row.enabled || !row.rewardEnabled : requiresCostumeRegistration(itemId);
+    return row ? !row.enabled : requiresCostumeRegistration(itemId);
   })?.itemId;
 }
 
