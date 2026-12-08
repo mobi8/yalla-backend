@@ -278,12 +278,12 @@ describe('atomic bonus lifecycle',()=>{
   it('prices every DEV wearable at one CP and persists one owned item per slot after reconnect', async () => {
     const f=await fixture();
     const prices=load('raid').data.costumePrices!;
-    expect(Object.values(prices)).toEqual(Array(21).fill(1));
+    expect(Object.values(prices)).toEqual(Array(19).fill(1));
     expect(prices).not.toHaveProperty('original_bg');
     expect(prices).not.toHaveProperty('original_board');
     const loadout={
       HEAD:'camel_hat_star_cap',GLASS:'camel_glasses_aqua',NECK:'camel_neck_bell',
-      BODY:'camel_back_blue_crown',FEET:'camel_shoes_blue_snow',TAIL:'camel_tail_fire',
+      BODY:'camel_back_blue_crown',TAIL:'camel_tail_fire',
     } as const;
     const items=Object.values(loadout);
     f.items.get('WALLET').costumePoint=items.length+1;
@@ -968,4 +968,39 @@ it('uses server costume status for offers while retaining owned glasses and thei
   expect((await f.bonus.get(p)).costume).toMatchObject({ ownedIds: [id], equipped: { GLASS: id }, quantities: { [id]: 1 } });
   expect((await f.bonus.get(p)).costume.prices).not.toHaveProperty(id);
   expect(f.items.get('WALLET').costumePoint).toBe(13);
+});
+
+it('keeps retired shoe inventory readable while blocking new purchase, gift and equip requests', async () => {
+  const id = 'camel_shoes_red_snow';
+  const f = await fixture('Raid', 1, { costumePrices: { [id]: 1 } });
+  const inventory = {
+    version: 1, schemaVersion: 1, updatedAt: f.save.wallet.updatedAt,
+    ownedIds: [id], quantities: { [id]: 2 }, equipped: { FEET: id },
+  };
+  f.items.set('COSTUME', inventory);
+  expect((await f.bonus.get(p)).costume).toMatchObject({
+    ownedIds: [id], quantities: { [id]: 2 }, equipped: { FEET: id }, prices: {},
+  });
+  await expect(f.bonus.purchaseCostume(p, { itemId: id, requestId: randomUUID() }))
+    .rejects.toMatchObject({ code: 'COSTUME_NOT_FOR_SALE' });
+  await expect(f.bonus.giftCostume(p, { itemId: id, requestId: randomUUID(), recipientId: randomUUID() }))
+    .rejects.toMatchObject({ code: 'COSTUME_NOT_ACTIVE' });
+  await expect(f.bonus.equipCostume(p, { slot: 'FEET', itemId: id, requestId: randomUUID() }))
+    .rejects.toMatchObject({ code: 'COSTUME_RETIRED' });
+  expect(f.items.get('COSTUME')).toEqual(inventory);
+});
+
+it('stores a newly registered shoe as one purchase and one equipment slot', async () => {
+  const id = 'camel_shoes_test_single';
+  const f = await fixture('Raid', 1, {
+    costumes: { [id]: { slot: 'FEET', englishName: 'Test Shoe', enabled: true, forSale: true, displayOrder: 1000 } },
+    costumePrices: { [id]: 3 },
+  });
+  f.items.get('WALLET').costumePoint = 10;
+  await f.bonus.purchaseCostume(p, { itemId: id, requestId: randomUUID(), expectedPrice: 3 });
+  await f.bonus.equipCostume(p, { slot: 'FEET', itemId: id, requestId: randomUUID() });
+  expect((await f.bonus.get(p)).costume).toMatchObject({
+    ownedIds: [id], quantities: { [id]: 1 }, equipped: { FEET: id },
+  });
+  expect(f.items.get('WALLET').costumePoint).toBe(7);
 });

@@ -126,12 +126,13 @@ def status(prefix, version, ids, bundle_prefix=None, proof=None):
                 if row and row.get("policy") == "BuiltIn":
                     result["worlds"][world] = {"bytes": 0, "publishedAt": "", "policy": "BuiltIn"}
                     continue
-                complete = row and row.get("bundles") == names and len(names) == 1
+                complete = row and row.get("bundles") == names and len(names) == 1 and (
+                    not world.startswith("costume-camel_shoes_") or (proof or {}).get("shoePlacementVersion") == 1)
             else:
                 complete = len(names) == 2 and sum("thumbnail_assets_" in name.lower() for name in names) == 1
             if complete and all(name in files for name in names):
                 result["worlds"][world] = {
-                    "fingerprint": fingerprints.get(world),
+                    "fingerprint": row.get("fingerprint") if row else fingerprints.get(world),
                     "bytes": sum(files[name]["Size"] for name in names),
                     "publishedAt": max(files[name]["LastModified"] for name in names),
                     **({"policy": row["policy"]} if row else {}),

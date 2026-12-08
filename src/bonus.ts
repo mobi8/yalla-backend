@@ -1,5 +1,5 @@
 import { costumeEnabled, costumeId, costumeSalePrices, costumeSlot, wearableSlot } from './costume-operations.js';
-import { costumeSlotPrefixes } from './costume-catalog.js';
+import { costumeSlotPrefixes, retiredCostumeIds } from './costume-catalog.js';
 import { changeCostumeQuantity, costumeQuantities, costumeQuantity } from './costume-inventory.js';
 import { activityExpiry, loadActivityPolicy } from './activity-policy.js';
 import { activityPartition } from './journey-read-keys.js';
@@ -156,7 +156,7 @@ export class BonusService {
       if (walletRaid.length && (await this.db.get(player,'WALLET'))?.version !== drop.save.wallet.version) continue;
       return {...drop,bonus:visibleState,incomingRaid,incomingActivity,bagRaid:publicRaidReceipt(bagRaid)??null,
         giftDaily:dailyGiftStatus(giftCounter,currentRaidConfig.data.costumeGiftDailyLimit??defaultCostumeGiftDailyLimit,this.now()),
-        costume:{ownedIds:costume?.ownedIds??[],quantities:costumeQuantities(costume),equipped:costume?.equipped??{},prices:costumeSalePrices(currentRaidConfig.data),items:currentRaidConfig.data.costumes??{}},settings:{jackpot:jackpotConfig,raid:raidConfig,
+        costume:{ownedIds:costume?.ownedIds??[],quantities:costumeQuantities(costume),equipped:costume?.equipped??{},prices:costumeSalePrices(currentRaidConfig.data),items:Object.fromEntries(Object.entries(currentRaidConfig.data.costumes??{}).filter(([id])=>!retiredCostumeIds.has(id)))},settings:{jackpot:jackpotConfig,raid:raidConfig,
         collection:await this.configs.load('collection'),journey:await this.configs.load('journey')}};
     }
     throw new ApiError(409,'STATE_CHANGED_RETRY_SAME_REQUEST');
@@ -794,6 +794,7 @@ export class BonusService {
       }
       const inventory=await this.db.get(player,'COSTUME'),ownedIds=inventory?.ownedIds??[];
       if(input.itemId!==null){
+        if (retiredCostumeIds.has(input.itemId)) throw new ApiError(409, 'COSTUME_RETIRED');
         const registeredSlot = costumeSlot(input.itemId);
         if(registeredSlot ? registeredSlot !== input.slot : !input.itemId.startsWith(costumeSlotPrefixes[input.slot]))throw new ApiError(409,'COSTUME_SLOT_MISMATCH');
         if(!ownedIds.includes(input.itemId))throw new ApiError(409,'COSTUME_NOT_OWNED');

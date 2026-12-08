@@ -222,7 +222,7 @@ class ContentStore:
     def status(self, version, worlds, temp, bundle_prefix=None):
         bundle_store = ContentStore(self.bucket, bundle_prefix or self.prefix, self.profile, self.region)
         with concurrent.futures.ThreadPoolExecutor(max_workers=2) as executor:
-            config = executor.submit(self.world_config, temp)
+            config = executor.submit(self.world_config, temp, any(id.startswith("costume-") for id in worlds))
             stem = f"catalog_{version}"
             marker = temp / f"{stem}.hash"
             marker_meta = self.read_optional(marker.name, marker)
@@ -230,6 +230,7 @@ class ContentStore:
             matched = {}
             if marker_meta:
                 result["catalogHash"] = marker.read_text().strip()
+                result["markerSha256"] = hashlib.sha256(marker.read_bytes()).hexdigest()
                 catalog = temp / f"{stem}.bin"
                 metadata = self.read_optional(catalog.name, catalog)
                 if not metadata:
@@ -255,7 +256,7 @@ class ContentStore:
             result.update(config.result())
             return result
 
-    def world_config(self, temp):
+    def world_config(self, temp, include_costumes=False):
         try:
             names = ("world", "world-buildings", "world-rewards")
             key = "game-config/dev/v1/economy-release.json"
@@ -298,7 +299,21 @@ class ContentStore:
                                                         "amount" in r and not r.get("itemId")
                                                         for r in reward["completionRewards"])))
                 entries.append({"id": world["id"], "open": bool(playable)})
-            return {"configRelease": versions.pop(), "config": entries, "configError": ""}
+            result = {"configRelease": versions.pop(), "config": entries, "configError": ""}
+            if include_costumes:
+                if active == key:
+                    raid = configs["raid"]["data"]
+                else:
+                    raid_path = temp / "server-raid.json"
+                    self.aws("s3api", "get-object", "--bucket", CONFIG_BUCKET,
+                             "--key", "game-config/dev/v1/raid.json", str(raid_path))
+                    raid = json.loads(raid_path.read_text())["data"]
+                costumes = {id: {"id": id, "enabled": True, "forSale": True}
+                            for id in raid.get("costumePrices", {})}
+                costumes.update({id: {"id": id, "enabled": row["enabled"], "forSale": row["forSale"]}
+                                 for id, row in raid.get("costumes", {}).items()})
+                result["costumes"] = list(costumes.values())
+            return result
         except (RuntimeError, OSError, subprocess.CalledProcessError, ValueError, KeyError, IndexError, TypeError) as error:
             detail = error.stderr.strip() if isinstance(error, subprocess.CalledProcessError) else str(error)
             return {"configRelease": "", "config": [], "configError": detail}

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { addedCostumeIds, costumeIds, costumeSlotPrefixes } from './costume-catalog.js';
+import { addedCostumeIds, costumeIds, costumeSlotPrefixes, retiredCostumeIds } from './costume-catalog.js';
 
 export const wearableSlot = z.enum(['HEAD', 'GLASS', 'NECK', 'BODY', 'FEET', 'TAIL']);
 export const costumeId = z.string().max(100).regex(/^camel_(?:hat|glasses|neck|back|shoes|tail)_[a-z0-9]+(?:_[a-z0-9]+)*$/);
@@ -33,6 +33,7 @@ type Operations = {
 };
 
 export function costumeEnabled(config: Operations, id: string) {
+  if (retiredCostumeIds.has(id)) return false;
   const settings: Partial<Record<string, z.infer<typeof costumeSettings>>> = config.costumes ?? {};
   return settings[id]?.enabled ?? !requiresCostumeRegistration(id);
 }
@@ -40,6 +41,7 @@ export function costumeEnabled(config: Operations, id: string) {
 export function costumeSalePrices(config: Operations) {
   const settings: Partial<Record<string, z.infer<typeof costumeSettings>>> = config.costumes ?? {};
   return Object.fromEntries(Object.entries(config.costumePrices ?? {}).filter(([id]) => {
+    if (retiredCostumeIds.has(id)) return false;
     const row = Object.hasOwn(settings, id) ? settings[id] : undefined;
     return row ? row.enabled && row.forSale : !requiresCostumeRegistration(id);
   }));
@@ -48,6 +50,8 @@ export function costumeSalePrices(config: Operations) {
 export function costumeRewardIssue(config: Operations, pool: readonly { itemId: string }[]) {
   const settings: Partial<Record<string, z.infer<typeof costumeSettings>>> = config.costumes ?? {};
   return pool.find(({ itemId }) => {
+    // Previously published pools are migrated separately; keep legacy releases readable.
+    if (retiredCostumeIds.has(itemId)) return false;
     const row = settings[itemId];
     return row ? !row.enabled : requiresCostumeRegistration(itemId);
   })?.itemId;
@@ -57,6 +61,6 @@ export const costumeRegistrationSchema = z.strictObject({
   schemaVersion: z.literal(1),
   items: z.array(costumeIdentity.extend({ id: costumeId })).min(1).max(1000),
 }).refine(({ items }) => new Set(items.map(item => item.id)).size === items.length &&
-  items.every(item => requiresCostumeRegistration(item.id) && costumeSlot(item.id) === item.slot),
+  items.every(item => !retiredCostumeIds.has(item.id) && requiresCostumeRegistration(item.id) && costumeSlot(item.id) === item.slot),
   'Registration must contain unique new Costume IDs with their authored slots.');
 

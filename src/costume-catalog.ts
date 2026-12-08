@@ -77,10 +77,18 @@ export const costumeIds = [
   'camel_back_blue_crown',
   'camel_back_ivory_angel',
   'camel_back_purple_evil',
-  'camel_shoes_blue_snow',
-  'camel_shoes_red_snow',
   'camel_tail_fire',
   'camel_tail_purple_fire',
   'camel_tail_universe',
   ...addedCostumeIds,
 ] as const;
+
+
+// These IDs remain readable in historic inventory, receipts and backups. Never reissue them.
+export const retiredCostumeIds: ReadonlySet<string> = new Set(['camel_shoes_blue_snow', 'camel_shoes_red_snow']);
+
+export function costumeDisplayOrder(id: string) {
+  const index = (costumeIds as readonly string[]).indexOf(id);
+  // Keep the two retired ordering positions reserved.
+  return index < 0 ? 1000 : index + (index >= 16 ? 4 : 2);
+}

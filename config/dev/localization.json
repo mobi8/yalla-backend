@@ -1976,42 +1976,6 @@
           "ar": "أجنحة أرجوانية"
         }
       },
-      "costume.camel_shoes_blue_snow.name": {
-        "category": "costume",
-        "copy": {
-          "en": "Shoes Blue Snow",
-          "ru": "Синие зимние сапоги",
-          "pt-BR": "Botas Azuis de Neve",
-          "es-419": "Botas Azules de Nieve",
-          "id": "Sepatu Salju Biru",
-          "tr": "Mavi Kar Botları",
-          "ko": "파란 방한 부츠",
-          "ja": "青いスノーブーツ",
-          "de": "Blaue Schneestiefel",
-          "fr": "Bottes de neige bleues",
-          "zh-Hans": "蓝色雪靴",
-          "zh-Hant": "藍色雪靴",
-          "ar": "حذاء ثلجي أزرق"
-        }
-      },
-      "costume.camel_shoes_red_snow.name": {
-        "category": "costume",
-        "copy": {
-          "en": "Shoes Red Snow",
-          "ru": "Красные зимние сапоги",
-          "pt-BR": "Botas Vermelhas de Neve",
-          "es-419": "Botas Rojas de Nieve",
-          "id": "Sepatu Salju Merah",
-          "tr": "Kırmızı Kar Botları",
-          "ko": "빨간 방한 부츠",
-          "ja": "赤いスノーブーツ",
-          "de": "Rote Schneestiefel",
-          "fr": "Bottes de neige rouges",
-          "zh-Hans": "红色雪靴",
-          "zh-Hant": "紅色雪靴",
-          "ar": "حذاء ثلجي أحمر"
-        }
-      },
       "costume.camel_tail_fire.name": {
         "category": "costume",
         "copy": {
