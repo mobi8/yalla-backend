@@ -3,7 +3,7 @@ import { DEFAULT_BOTS, inactiveBotRoles } from '../src/bots-config.js';
 import { IncomingRaidService, newIncomingSchedule } from '../src/incoming-raid.js';
 import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
-import { GameConfigs,economyNames,parseConfig,type ConfigSource,type ConfigName,type ConfigData } from '../src/game-config.js';
+import { GameConfigs,economyNames,parseConfig,supportedDropMultipliers,type ConfigSource,type ConfigName,type ConfigData } from '../src/game-config.js';
 import { BonusService,costumeGiftInput,jackpotSegment,mirrorBots,type BonusStore } from '../src/bonus.js';
 import { privateActivity } from '../src/journey-read-keys.js';
 import { DropService,type Write } from '../src/drop.js';
@@ -11,11 +11,15 @@ import { currentVillageDamage, newSave,type Principal,type Save } from '../src/m
 import { newCollection,settle } from '../src/drop-economy.js';
 import type { PlayerRepository } from '../src/repository.js';
 import { ListObjectsV2Command, type S3Client } from '@aws-sdk/client-s3';
-import { defaultAttackEconomy, defaultRaidEconomy, raidEconomySchema, rateAmount, rollBotLevels } from '../src/raid-economy.js';
+import { defaultAttackEconomy, defaultRaidEconomy, raidEconomySchema, rateAmount, rollBotLevels, worldAttackReward, worldConstructionCost } from '../src/raid-economy.js';
+import { loadWorldCatalog } from '../src/world-config.js';
+import { createRaidAssignments } from '../src/raid-assignments.js';
 const load=<K extends ConfigName>(name:K)=>parseConfig(name,readFileSync(new URL(`../config/dev/${name}.json`,import.meta.url),'utf8'),'dev');
 process.env.ENVIRONMENT='dev';process.env.RESULT_POLICY='PERMISSIVE';
 const p:Principal={provider:'guest',subject:'owner'};
-async function fixture(kind:'Jackpot'|'Raid'='Jackpot',count=2, raidOverrides: Partial<ConfigData['raid']> = {}, modern=false) {
+const allJackpotMultipliers = { maximum: 1000 as const, active: [...supportedDropMultipliers] };
+async function fixture(kind:'Jackpot'|'Raid'='Jackpot',count=2, raidOverrides: Partial<ConfigData['raid']> = {}, modern=false,
+  jackpotOverrides: Partial<ConfigData['jackpot']> = {}) {
   const save=newSave('2026-11-17T00:00:00.000Z'),items=new Map<string,any>([['PROFILE',save.profile],['PROGRESS',save.progress],['WALLET',save.wallet]]);
   const player=save.profile.playerId;
   const partitions = new Map<string, Map<string, any>>([[player, items]]);
@@ -48,8 +52,11 @@ async function fixture(kind:'Jackpot'|'Raid'='Jackpot',count=2, raidOverrides: P
       wallet:partition(id).get('WALLET')}) as Save,create:async()=>{}};
   const configs:ConfigSource={load:async name=>{
     const result = load(name);
+    if (name === 'jackpot') Object.assign(result.data, jackpotOverrides);
     if (name === 'raid') {
       const data=result.data as ConfigData['raid'];
+      delete data.attackWorldReward;
+      delete data.raidWorldReward;
       if (!modern) {
         delete data.attackEconomy;
         delete data.raidEconomy;
@@ -126,6 +133,291 @@ describe('versioned S3 game config',()=>{
   it('reproduces each jackpot probability bucket for all 10000 rolls',()=>{
     const j=load('jackpot'),counts=[0,0,0,0,0,0];for(let roll=0;roll<10000;roll++)counts[jackpotSegment(j.data.weights,roll)]!++;
     expect(counts).toEqual([3500,2500,1800,1200,800,200]);expect(j.data.rewards).toEqual([100,250,500,1000,2500,5000]);
+  });
+});
+
+describe('world-based Attack multipliers', () => {
+  const policy = { baseBps: 50, blockedBps: 1000, multipliers: allJackpotMultipliers };
+  async function prepare(multiplier: number, shieldCount: number, balance = 0, targetWorld: 'palace' | 'oasis' = 'palace') {
+    const f = await fixture('Raid', multiplier + 2, { attackWorldReward: policy }, true);
+    const remote = newSave(f.save.wallet.updatedAt);
+    const defender = remote.profile.playerId, attacker = f.save.profile.playerId;
+    remote.progress.worldId = targetWorld;
+    remote.progress.highestUnlockedWorld = 4;
+    remote.progress.facilityLevels = [2, 3, 4, 5, 2];
+    const rows = f.partition(defender);
+    rows.set('PROFILE', remote.profile);
+    rows.set('PROGRESS', remote.progress);
+    rows.set('WALLET', { ...remote.wallet, yallaPoint: balance });
+    rows.set('COLLECTION', { ...newCollection(remote.wallet.updatedAt), shieldCount });
+    f.partition(`FRIENDS#PAIR#${[attacker, defender].sort().join('#')}`).set('STATE', { state: 'ACCEPTED', revision: randomUUID() });
+    let index = 0;
+    Object.assign(f.items.get('BONUS#batch#Raid'), createRaidAssignments(multiplier + 2, () =>
+      index++ === multiplier ? 'RAID' : 'ATTACK'));
+    const readConfig = f.configs.load;
+    f.configs.load = async name => {
+      const config = await readConfig(name);
+      if (name === 'world-buildings') Object.assign((config.data as ConfigData['world-buildings']).worldOverrides, {
+        dunes: { upgradePrices: [101, 102, 103, 104] },
+        palace: { upgradePrices: [50, 500, 1000, 25000] },
+      });
+      return config;
+    };
+    await f.bonus.ensure(p, 'Raid');
+    const id = randomUUID();
+    const began = await f.bonus.beginRaid(p, { requestId: id, targetPlayerId: defender });
+    return { ...f, rows, defender, id, began };
+  }
+
+  it('sums only the 20 upgrade prices and floors once at payout without a minimum', async () => {
+    const catalog = await loadWorldCatalog({ load: async name => load(name) });
+    for (const world of catalog.worlds.filter(world => world.enabled)) {
+      expect(world.buildings).toHaveLength(5);
+      expect(worldConstructionCost(world)).toBe(200);
+    }
+    expect(worldAttackReward(0, 50, 1000, 1000, false)).toBe(0);
+    expect(worldAttackReward(4250, 50, 1000, 3, false)).toBe(63);
+    expect(worldAttackReward(200, 50, 1000, 1, true)).toBe(0);
+    expect(worldAttackReward(200, 50, 1000, 10, true)).toBe(1);
+    expect(worldAttackReward(20 * 2147483647, 10000, 10000, 1000, true)).toBe(20 * 2147483647 * 1000);
+  });
+
+  it.each(supportedDropMultipliers.flatMap(multiplier => [false, true].map(blocked => ({ multiplier, blocked }))))
+    ('settles Attack x$multiplier with blocked=$blocked and one defender effect', async ({ multiplier, blocked }) => {
+      const f = await prepare(multiplier, blocked ? 2 : 0, 999999);
+      expect(f.began.result!.operation).toMatchObject({
+        worldId: 'palace', attackRewardBasis: { worldId: 'dunes', totalCost: 2050, baseBps: 50, blockedBps: 1000 },
+      });
+      expect(f.began.result!.operation.attackMultipliers).toContain(multiplier);
+      const fromDisk = f.configs.load;
+      f.configs.load = async name => {
+        const config = await fromDisk(name);
+        if (name === 'raid') (config.data as ConfigData['raid']).attackWorldReward = { baseBps: 9999, blockedBps: 9999 };
+        return config;
+      };
+      const command = { requestId: randomUUID(), facilityId: 3, multiplier };
+      const [first, replay] = await Promise.all([f.bonus.attack(p, f.id, command), f.bonus.attack(p, f.id, command)]);
+      const reward = Math.floor(2050 * multiplier / (blocked ? 2000 : 200));
+      expect(first.result!.result).toMatchObject({ rewardAmount: reward, ticketsUsed: multiplier, shieldConsumed: blocked });
+      expect(replay.result!.result).toEqual(first.result!.result);
+      expect((await f.bonus.get(p)).bonus.raid.activities).toContainEqual(first.result!.result);
+      expect(f.items.get('WALLET').yallaPoint).toBe(reward);
+      expect(f.rows.get('WALLET').yallaPoint).toBe(999999);
+      expect(f.rows.get('PROGRESS').facilityLevels).toEqual([2, 3, 4, blocked ? 5 : 4, 2]);
+      expect(f.rows.get('COLLECTION').shieldCount).toBe(blocked ? 1 : 0);
+      expect(f.items.get('COLLECTION').raidTickets).toBe(2);
+      const ack = await f.bonus.acknowledge(p, 'Raid', f.id);
+      expect(ack.bonus.run.completed).toBe(multiplier);
+      expect(ack.bonus.run.eventTypes.slice(multiplier)).toEqual(['RAID', 'ATTACK']);
+      expect((await f.bonus.acknowledge(p, 'Raid', f.id)).bonus.run.completed).toBe(multiplier);
+    });
+
+  it('keeps the same base across different opponents and rejects a multiplier above the shared balance', async () => {
+    const a = await prepare(1, 0, 10, 'palace');
+    const b = await prepare(1, 0, 200000, 'oasis');
+    const command = { requestId: randomUUID(), facilityId: 1 };
+    expect(a.began.result!.operation.attackMultipliers).toEqual([1, 2, 3]);
+    await expect(a.bonus.attack(p, a.id, { ...command, multiplier: 5 })).rejects.toMatchObject({ code: 'ATTACK_MULTIPLIER_UNAVAILABLE' });
+    const [one, two] = await Promise.all([a.bonus.attack(p, a.id, command), b.bonus.attack(p, b.id, { ...command, facilityId: 3 })]);
+    expect(one.result!.result.rewardAmount).toBe(10);
+    expect(two.result!.result.rewardAmount).toBe(10);
+  });
+
+  it('reopens a paid bot Attack without another debit and acknowledges the full batch', async () => {
+    const f = await fixture('Raid', 1000, { attackWorldReward: policy }, true);
+    await f.bonus.ensure(p, 'Raid');
+    const id = randomUUID();
+    const opened = await f.bonus.beginRaid(p, { requestId: id });
+    const facilityId = (opened.result!.operation.eligibleCosts as (number | null)[]).findIndex(value => value !== null);
+    expect(facilityId).toBeGreaterThanOrEqual(0);
+    const command = { requestId: randomUUID(), facilityId, multiplier: 1000 as const };
+    const paid = await f.bonus.attack(p, id, command);
+    expect(paid.result!.result).toMatchObject({ ticketsUsed: 1000, rewardAmount: 1000 });
+    const resumed = new BonusService(f.players, f.db, f.drops, f.configs, () => Date.parse(f.save.wallet.updatedAt),
+      undefined, { load: async () => f.botSettings });
+    expect((await resumed.attack(p, id, command)).result!.result).toEqual(paid.result!.result);
+    expect((await resumed.acknowledge(p, 'Raid', id)).bonus.run.completed).toBe(1000);
+    expect(f.items.get('COLLECTION').raidTickets).toBe(0);
+    expect(f.items.get('WALLET').yallaPoint).toBe(1000);
+  });
+
+  it('leaves tickets and the defender unchanged on overflow or cancellation', async () => {
+    const f = await prepare(1000, 0);
+    const wallet = f.items.get('WALLET');
+    wallet.yallaPoint = 2147483647 - 10250 + 1;
+    const command = { requestId: randomUUID(), facilityId: 3, multiplier: 1000 as const };
+    await expect(f.bonus.attack(p, f.id, command)).rejects.toMatchObject({ code: 'ATTACK_REWARD_CAPACITY' });
+    expect(f.items.get('COLLECTION').raidTickets).toBe(1002);
+    expect(f.rows.get('PROGRESS').facilityLevels[3]).toBe(5);
+    await f.bonus.cancelRaid(p, f.id);
+    await expect(f.bonus.attack(p, f.id, command)).rejects.toMatchObject({ code: 'RAID_CANCELLED' });
+    expect(f.items.get('COLLECTION').raidTickets).toBe(1002);
+    expect(f.rows.get('PROGRESS').facilityLevels[3]).toBe(5);
+  });
+});
+
+describe('shared ordered YALLA tickets', () => {
+  it.each([3, 5] as const)('uses Attack x%i for a mixed queue and preserves the unspent suffix', async multiplier => {
+    const f = await fixture('Raid', 5, {
+      attackWorldReward: { baseBps: 50, blockedBps: 1000, multipliers: allJackpotMultipliers },
+    }, true);
+    const batch = f.items.get('BONUS#batch#Raid');
+    Object.assign(batch, { total: 2, eventTypes: ['ATTACK', 'RAID'] });
+    f.items.set('BONUS#later#Raid', { ...batch, total: 3, eventTypes: ['RAID', 'ATTACK', 'RAID'] });
+    await f.bonus.ensure(p, 'Raid');
+    const id = randomUUID(), opened = await f.bonus.beginRaid(p, { requestId: id });
+    expect(opened.result!.operation).toMatchObject({ eventType: 'ATTACK', attackMultipliers: [1, 2, 3, 5] });
+    const facilityId = (opened.result!.operation.eligibleCosts as (number | null)[]).findIndex(cost => cost !== null);
+    const command = { requestId: randomUUID(), facilityId, multiplier };
+    const paid = await f.bonus.attack(p, id, command);
+    expect(paid.result!.result).toMatchObject({ ticketsUsed: multiplier, rewardAmount: multiplier, shieldConsumed: false });
+    expect((await f.bonus.attack(p,id,command)).result!.result).toEqual(paid.result!.result);
+    expect(paid.collection!.raidTickets).toBe(5 - multiplier);
+    const ack = await f.bonus.acknowledge(p, 'Raid', id);
+    expect(ack.bonus.run.completed).toBe(2);
+    const state = await f.bonus.finish(p, 'Raid');
+    if (multiplier === 5) {
+      expect(state.bonus.queue).toEqual([]);
+      expect(f.items.get('BONUS#later#Raid').status).toBe('DONE');
+    } else {
+      const rest = state.bonus.queue[0];
+      expect(rest.eventTypes.slice(rest.completed)).toEqual(['ATTACK', 'RAID']);
+    }
+  });
+
+  it.each([3, 1000] as const)('locks bot Raid x%i on the first bag and consumes a mixed prefix after three picks', async multiplier => {
+    const total = multiplier + 2;
+    const f = await fixture('Raid', total, { raidMultipliers: allJackpotMultipliers });
+    let event = 0;
+    Object.assign(f.items.get('BONUS#batch#Raid'), createRaidAssignments(total, () => {
+      const index = event++;
+      if (index === multiplier) return 'ATTACK';
+      if (index === multiplier + 1) return 'RAID';
+      return index % 2 === 0 ? 'RAID' : 'ATTACK';
+    }));
+    await f.bonus.ensure(p, 'Raid');
+    const cancelled = randomUUID();
+    expect((await f.bonus.beginRaid(p, { requestId: cancelled })).result!.operation.eventType).toBe('RAID');
+    await f.bonus.cancelRaid(p, cancelled);
+    const id = randomUUID();
+    const opened = await f.bonus.beginRaid(p, { requestId: id });
+    expect(opened.result!.operation).toMatchObject({ eventType: 'RAID', raidMultipliers: expect.arrayContaining([multiplier]) });
+    const first = { requestId: randomUUID(), bagId: 0, multiplier };
+    await f.bonus.pick(p, id, first);
+    expect((await f.bonus.get(p)).bagRaid).toMatchObject({ ticketsUsed: multiplier });
+    expect(f.items.get('COLLECTION').raidTickets).toBe(total);
+    await expect(f.bonus.cancelRaid(p, id)).rejects.toMatchObject({ code: 'RAID_ALREADY_STARTED' });
+    await expect(f.bonus.pick(p, id, { requestId: randomUUID(), bagId: 1, multiplier: 5 }))
+      .rejects.toMatchObject({ code: 'RAID_MULTIPLIER_UNAVAILABLE' });
+    await f.bonus.pick(p, id, { requestId: randomUUID(), bagId: 1 });
+    const last = { requestId: randomUUID(), bagId: 2 };
+    const [paid, replay] = await Promise.all([f.bonus.pick(p, id, last), f.bonus.pick(p, id, last)]);
+    const base = (f.items.get(`RAID#${id}`).bagGold as number[]).slice(0, 3).reduce((sum, gold) => sum + gold, 0);
+    expect(paid.result).toMatchObject({ picks: [{ bagId: 0 }, { bagId: 1 }, { bagId: 2 }],
+      result: { ticketsUsed: multiplier, rewardAmount: multiplier * base } });
+    expect(replay.result!.result).toEqual(paid.result!.result);
+    expect(paid.collection!.raidTickets).toBe(2);
+    const ack = await f.bonus.acknowledge(p, 'Raid', id);
+    expect(ack.bonus.run.eventTypes.slice(ack.bonus.run.completed)).toEqual(['ATTACK', 'RAID']);
+  });
+
+  it('keeps real-player Raid at x1 until its payout policy is configured', async () => {
+    const f = await fixture('Raid', 5, { raidMultipliers: allJackpotMultipliers });
+    f.items.get('BONUS#batch#Raid').eventTypes = ['RAID', 'ATTACK', 'RAID', 'ATTACK', 'RAID'];
+    const target = newSave(f.save.wallet.updatedAt), targetId = target.profile.playerId;
+    const rows = f.partition(targetId);
+    rows.set('PROFILE', target.profile);
+    rows.set('PROGRESS', target.progress);
+    rows.set('WALLET', { ...target.wallet, yallaPoint: 1000 });
+    rows.set('ACTIVITY', { lastActiveAt: f.save.wallet.updatedAt });
+    f.partition(`FRIENDS#PAIR#${[f.save.profile.playerId, targetId].sort().join('#')}`)
+      .set('STATE', { state: 'ACCEPTED', revision: randomUUID() });
+    f.advance(6 * 60_000);
+    await f.bonus.ensure(p, 'Raid');
+    const id = randomUUID();
+    const begun = await f.bonus.beginRaid(p, { requestId: id, targetPlayerId: targetId });
+    expect(begun.result!.operation).toMatchObject({ eventType: 'RAID', raidMultipliers: [1] });
+    await expect(f.bonus.pick(p, id, { requestId: randomUUID(), bagId: 0, multiplier: 5 }))
+      .rejects.toMatchObject({ code: 'RAID_MULTIPLIER_UNAVAILABLE' });
+    expect(f.items.get('COLLECTION').raidTickets).toBe(5);
+    expect(rows.get('WALLET').yallaPoint).toBe(1000);
+  });
+});
+
+describe('world Raid accounting', () => {
+  const raidWorldReward = { balanceRateBps: 200, bagWeightsBps: [1000, 2000, 2000, 0, 0] as [number, number, number, number, number] };
+  async function setup(multiplier: number, defenderBalance?: number) {
+    const f = await fixture('Raid', multiplier + 1, { raidWorldReward, raidMultipliers: allJackpotMultipliers }, true);
+    f.items.get('BONUS#batch#Raid').eventTypes = ['RAID', ...Array(multiplier).fill('ATTACK')];
+    const source = f.configs.load;
+    f.configs.load = async name => {
+      const config = await source(name);
+      if (name === 'world-buildings')
+        (config.data as ConfigData['world-buildings']).worldOverrides.dunes = { upgradePrices: [2500, 2500, 2500, 2500] };
+      return config;
+    };
+    const target = newSave(f.save.wallet.updatedAt), targetId = target.profile.playerId;
+    const rows = f.partition(targetId);
+    if (defenderBalance !== undefined) {
+      rows.set('PROFILE', target.profile);
+      rows.set('PROGRESS', { ...target.progress, worldId: 'palace', highestUnlockedWorld: 4 });
+      rows.set('WALLET', { ...target.wallet, yallaPoint: defenderBalance });
+      rows.set('ACTIVITY', { lastActiveAt: f.save.wallet.updatedAt });
+      f.partition(`FRIENDS#PAIR#${[f.save.profile.playerId, targetId].sort().join('#')}`)
+        .set('STATE', { state: 'ACCEPTED', revision: randomUUID() });
+      f.advance(6 * 60_000);
+    }
+    await f.bonus.ensure(p, 'Raid');
+    const id = randomUUID();
+    const opened = await f.bonus.beginRaid(p, { requestId: id, ...(defenderBalance === undefined ? {} : { targetPlayerId: targetId }) });
+    expect(opened.result!.operation.raidRewardBasis).toMatchObject({ totalCost: 50000, referenceBalance: 1000, worldId: 'dunes' });
+    expect(JSON.stringify(opened)).not.toMatch(/defenderBagGold|bagGold/);
+    const stored = f.items.get(`RAID#${id}`);
+    const bagIds = (stored.bagGold as number[]).flatMap((gold, index) => gold > 0 ? [index] : []);
+    return { ...f, rows, id, bagIds, stored };
+  }
+
+  it.each(supportedDropMultipliers.flatMap(multiplier => [undefined, 10000].map(balance => ({ multiplier, balance }))))
+    ('pays the same world reward at x$multiplier with defender balance $balance', async ({ multiplier, balance }) => {
+      const f = await setup(multiplier, balance);
+      const plannedDebit = balance === undefined ? 0 :
+        f.bagIds.reduce((sum, index) => sum + f.stored.defenderBagGold[index], 0);
+      const picks = f.bagIds.map(bagId => ({ requestId: randomUUID(), bagId }));
+      await f.bonus.pick(p, f.id, { ...picks[0]!, multiplier });
+      await f.bonus.pick(p, f.id, picks[1]!);
+      const [paid, replay] = await Promise.all([f.bonus.pick(p, f.id, picks[2]!), f.bonus.pick(p, f.id, picks[2]!)]);
+      const credited = 500 * multiplier, debit = Math.min(credited, plannedDebit);
+      expect(paid.result!.result).toMatchObject({ ticketsUsed: multiplier, attackerCreditedYP: credited,
+        defenderDebitedYP: debit, systemMintedYP: credited - debit, burnedYP: 0, costumePoint: 3 });
+      expect(replay.result!.result).toEqual(paid.result!.result);
+      expect(f.items.get('WALLET').yallaPoint).toBe(credited);
+      if (balance !== undefined) expect(f.rows.get('WALLET').yallaPoint).toBe(balance - debit);
+      expect(f.items.get('COLLECTION').raidTickets).toBe(1);
+      const resumed = await f.bonus.get(p);
+      expect(resumed.bagRaid!.result).toEqual(paid.result!.result);
+      expect(JSON.stringify(resumed)).not.toContain('defenderBagGold');
+    });
+
+  it.each([{ balance: 100, debit: 50 }, { balance: 99, debit: 0 }])
+    ('pays the world amount when the defender drops to $balance YP after issue', async ({ balance, debit }) => {
+      const f = await setup(10, 10000);
+      f.rows.get('WALLET').yallaPoint = balance;
+      let settled;
+      for (const bagId of f.bagIds)
+        settled = await f.bonus.pick(p, f.id, { requestId: randomUUID(), bagId, multiplier: 10 });
+      expect(settled!.result!.result).toMatchObject({ attackerCreditedYP: 5000, defenderDebitedYP: debit,
+        systemMintedYP: 5000 - debit, burnedYP: 0, costumePoint: debit ? 3 : 0 });
+      expect(f.rows.get('WALLET').yallaPoint).toBe(balance - debit);
+    });
+
+  it.each([undefined, 10000])('blocks an overflowing world Raid before any pick, defender balance %s', async balance => {
+    const f = await setup(1000, balance);
+    f.items.get('WALLET').yallaPoint = 2147483647 - 500000 + 1;
+    await expect(f.bonus.pick(p, f.id, { requestId: randomUUID(), bagId: f.bagIds[0]!, multiplier: 1000 }))
+      .rejects.toMatchObject({ code: 'RAID_REWARD_CAPACITY' });
+    expect(f.items.get(`RAID#${f.id}`).picks).toEqual([]);
+    expect(f.items.get('COLLECTION').raidTickets).toBe(1001);
+    if (balance !== undefined) expect(f.rows.get('WALLET').yallaPoint).toBe(balance);
   });
 });
 describe('config-driven Collection and Journey',()=>{
@@ -309,10 +601,20 @@ describe('atomic bonus lifecycle',()=>{
     expect((await reader.get(p)).costume.equipped).toMatchObject({...loadout,HEAD:null});
     expect(f.items.get('WALLET').costumePoint).toBe(0);
   });
-  it('restores ordered event types through the queue, active operation, acknowledgement and a new service instance', async () => {
-    const f = await fixture('Raid', 2);
-    f.items.get('BONUS#batch#Raid').eventTypes = ['ATTACK', 'RAID'];
-    expect((await f.bonus.get(p)).bonus.queue[0].eventTypes).toEqual(['ATTACK', 'RAID']);
+  it.each(['legacy', 'packed'] as const)('restores %s event ordering through the queue, acknowledgement and reconnect', async encoding => {
+    const prior = encoding === 'legacy' ? 0 : 7;
+    const total = prior + 2;
+    const f = await fixture('Raid', total);
+    const events = Array.from({length: total}, (_, i) => i === prior + 1 ? 'RAID' as const : 'ATTACK' as const);
+    let draw = 0;
+    const batch = f.items.get('BONUS#batch#Raid');
+    Object.assign(batch, { completed: prior }, encoding === 'legacy'
+      ? { eventTypes: events } : createRaidAssignments(total, () => events[draw++]!));
+    f.items.get('COLLECTION').raidTickets -= prior;
+    const queued = (await f.bonus.get(p)).bonus.queue[0];
+    expect(queued.eventTypes).toEqual(events);
+    expect(queued.eventTypeBits).toBeUndefined();
+    if (encoding === 'packed') expect(f.items.get('BONUS#STATE').queue[0].eventTypeBits).toBe(batch.eventTypeBits);
     await f.bonus.ensure(p, 'Raid');
     const firstId = randomUUID();
     const first = await f.bonus.beginRaid(p, { requestId: firstId });
@@ -323,9 +625,9 @@ describe('atomic bonus lifecycle',()=>{
     const reader = new BonusService(f.players, f.db, f.drops, f.configs,
       () => Date.parse(f.save.wallet.updatedAt), undefined, { load: async () => f.botSettings });
     const resumed = await reader.get(p);
-    expect(resumed.bonus.run).toMatchObject({ completed: 1, eventTypes: ['ATTACK', 'RAID'] });
+    expect(resumed.bonus.run).toMatchObject({ completed: prior + 1, eventTypes: events });
     expect(resumed.bonus.raid.activeRaid).toMatchObject({ raidId: second.result!.operation.raidId, eventType: 'RAID' });
-    expect(second.result).toMatchObject({ sequence: 2, operation: { eventType: 'RAID' } });
+    expect(second.result).toMatchObject({ sequence: prior + 2, operation: { eventType: 'RAID' } });
     const wallet = structuredClone(f.items.get('WALLET'));
     const state = structuredClone(f.items.get('BONUS#STATE'));
     const collection = structuredClone(f.items.get('COLLECTION'));
@@ -355,13 +657,95 @@ describe('atomic bonus lifecycle',()=>{
   });
   it('consumes and pays jackpot once, even with concurrent new request IDs',async()=>{
     const f=await fixture();await f.bonus.ensure(p,'Jackpot');
-    const [a,b]=await Promise.all([f.bonus.spin(p,{requestId:randomUUID()}),f.bonus.spin(p,{requestId:randomUUID()})]);
+    const first = { requestId: randomUUID() }, second = { requestId: randomUUID() };
+    const [a,b]=await Promise.all([f.bonus.spin(p,first),f.bonus.spin(p,second)]);
     expect(a.bingo.missions.find(m => m.missionId === 'Jackpot')?.progress).toBe(1);
     expect(a.result!.id).toBe(b.result!.id);expect(f.items.get('WALLET').yallaPoint).toBe(5000);expect(f.items.get('COLLECTION').jackpotTickets).toBe(1);
     await f.bonus.spin(p,{requestId:a.result!.id});expect(f.items.get('WALLET').yallaPoint).toBe(5000);
     await Promise.all([f.bonus.acknowledge(p,'Jackpot',a.result!.id),f.bonus.acknowledge(p,'Jackpot',a.result!.id)]);
+    expect((await f.bonus.spin(p, first)).result!.id).toBe(a.result!.id);
+    expect((await f.bonus.spin(p, second)).result!.id).toBe(a.result!.id);
     expect((await f.bonus.get(p)).bonus.run.completed).toBe(1);
     const receipt=f.items.get('ECONOMY#OP#jackpot:'+a.result!.id);expect(receipt.configVersion).toBe('jackpot-v1');expect(receipt.configHash).toHaveLength(64);
+  });
+  it.each(supportedDropMultipliers.map(multiplier => ({ multiplier })))('makes one paid draw at Jackpot x$multiplier', async ({ multiplier }) => {
+    const f = await fixture('Jackpot', multiplier + 2, {}, false, { multipliers: allJackpotMultipliers });
+    let draws = 0;
+    const bonus = new BonusService(f.players, f.db, f.drops, f.configs, () => Date.parse(f.save.wallet.updatedAt),
+      () => { draws++; return 9999; }, { load: async () => f.botSettings });
+    await bonus.ensure(p, 'Jackpot');
+    const input = { requestId: randomUUID(), multiplier };
+    const result = await bonus.spin(p, input);
+    expect(result.result).toMatchObject({ segment: 5, baseGoldReward: 5000, ticketsUsed: multiplier, goldReward: 5000 * multiplier });
+    expect(result.collection!.jackpotTickets).toBe(2);
+    expect(result.save.wallet.yallaPoint).toBe(5000 * multiplier);
+    expect((await bonus.spin(p, input)).result).toEqual(result.result);
+    await expect(bonus.spin(p, { ...input, multiplier: multiplier === 1 ? 2 : 1 }))
+      .rejects.toMatchObject({ code: 'IDEMPOTENCY_CONFLICT' });
+    const ack = await bonus.acknowledge(p, 'Jackpot', result.result!.id);
+    expect(ack.bonus.run).toMatchObject({ completed: multiplier, total: multiplier + 2, totalReward: 5000 * multiplier });
+    expect(draws).toBe(1);
+  });
+
+  it('reconciles Jackpot tickets across queued pages without changing the intervening Raid order', async () => {
+    const f = await fixture('Jackpot', 1, {}, false, { multipliers: allJackpotMultipliers });
+    const template = f.items.get('BONUS#batch#Jackpot');
+    f.items.set('BONUS#later#Raid', { ...template, kind: 'Raid', eventTypes: ['ATTACK'] });
+    for (let i = 0; i < 1000; i++)
+      f.items.set(`BONUS#next-${String(i).padStart(4, '0')}#Jackpot`, { ...template });
+    Object.assign(f.items.get('COLLECTION'), { jackpotTickets: 1001, raidTickets: 1 });
+    await f.bonus.ensure(p, 'Jackpot');
+    const id = randomUUID();
+    const paid = await f.bonus.spin(p, { requestId: id, multiplier: 1000 });
+    expect(paid.collection!.jackpotTickets).toBe(1);
+    await f.bonus.acknowledge(p, 'Jackpot', id);
+    const next = await f.bonus.finish(p, 'Jackpot');
+    expect(next.bonus.queue[0]).toMatchObject({ kind: 'Raid', eventTypes: ['ATTACK'] });
+    await f.bonus.ensure(p, 'Raid');
+    const attackId = randomUUID();
+    await f.bonus.beginRaid(p, { requestId: attackId });
+    await f.bonus.attack(p, attackId, { requestId: randomUUID(), facilityId: 0 });
+    await f.bonus.acknowledge(p, 'Raid', attackId);
+    const remaining = await f.bonus.finish(p, 'Raid');
+    expect(remaining.bonus.queue).toMatchObject([{ kind: 'Jackpot', total: 1, completed: 0 }]);
+    expect(remaining.collection!.jackpotTickets).toBe(1);
+    expect(f.items.get('BONUS#next-0998#Jackpot')).toMatchObject({ status: 'DONE', completed: 1 });
+    expect(f.items.get('BONUS#next-0999#Jackpot')).toMatchObject({ status: 'ASSIGNED', completed: 0 });
+  });
+
+  it('rejects unavailable or unaffordable multipliers and guards the cumulative wallet before any draw', async () => {
+    const f = await fixture('Jackpot', 1000, {}, false, { multipliers: { maximum: 1000, active: [1, 1000] } });
+    await f.bonus.ensure(p, 'Jackpot');
+    await expect(f.bonus.spin(p, { requestId: randomUUID(), multiplier: 5 }))
+      .rejects.toMatchObject({ code: 'JACKPOT_MULTIPLIER_UNAVAILABLE' });
+    f.items.get('COLLECTION').jackpotTickets = 999;
+    await expect(f.bonus.spin(p, { requestId: randomUUID(), multiplier: 1000 }))
+      .rejects.toMatchObject({ code: 'INSUFFICIENT_JACKPOT_TICKETS' });
+    f.items.get('COLLECTION').jackpotTickets = 1000;
+    const wallet = f.items.get('WALLET');
+    wallet.yallaPoint = 2147483647 - 5000000 + 1;
+    const id = randomUUID();
+    const bonus = new BonusService(f.players, f.db, f.drops, f.configs, () => Date.parse(f.save.wallet.updatedAt),
+      () => { throw new Error('Unexpected draw'); }, { load: async () => f.botSettings });
+    await expect(bonus.spin(p, { requestId: id, multiplier: 1000 })).rejects.toMatchObject({ code: 'JACKPOT_REWARD_CAPACITY' });
+    expect(f.items.has(`JACKPOT#${id}`)).toBe(false);
+    expect(f.items.get('COLLECTION').jackpotTickets).toBe(1000);
+    wallet.yallaPoint--;
+    expect((await f.bonus.spin(p, { requestId: id, multiplier: 1000 })).save.wallet.yallaPoint).toBe(2147483647);
+  });
+
+  it('cancels an uncommitted request without debit and cannot revoke a paid spin', async () => {
+    const f = await fixture('Jackpot', 10, {}, false, { multipliers: allJackpotMultipliers });
+    await f.bonus.ensure(p, 'Jackpot');
+    const cancelled = randomUUID();
+    for (let i = 0; i < 2; i++) expect(await f.bonus.cancelSpin(p, cancelled)).toEqual({ cancelled: true });
+    await expect(f.bonus.spin(p, { requestId: cancelled, multiplier: 10 })).rejects.toMatchObject({ code: 'JACKPOT_CANCELLED' });
+    expect(f.items.get('COLLECTION').jackpotTickets).toBe(10);
+    const id = randomUUID();
+    await f.bonus.spin(p, { requestId: id, multiplier: 10 });
+    await expect(f.bonus.cancelSpin(p, id)).rejects.toMatchObject({ code: 'JACKPOT_ALREADY_SETTLED' });
+    expect(f.items.get('COLLECTION').jackpotTickets).toBe(0);
+    expect(f.items.get('WALLET').yallaPoint).toBe(50000);
   });
   it('rejects insufficient rights, wrong owner and incomplete finish',async()=>{
     const f=await fixture('Jackpot',1);f.items.get('COLLECTION').jackpotTickets=0;await f.bonus.ensure(p,'Jackpot');
@@ -370,13 +754,18 @@ describe('atomic bonus lifecycle',()=>{
     await expect(f.bonus.finish(p,'Jackpot')).rejects.toMatchObject({code:'BONUS_NOT_COMPLETE'});
     expect(f.items.get('WALLET').yallaPoint).toBe(0);
   });
-  it('recovers a paid but unacknowledged result after a lost commit response',async()=>{
-    const f=await fixture('Jackpot',1);await f.bonus.ensure(p,'Jackpot');const commit=f.db.commit;let fail=true;
+  it.each([1, 1000] as const)('recovers a paid x%i result after a lost commit response',async multiplier=>{
+    const f=await fixture('Jackpot',multiplier,{},false,{ multipliers: allJackpotMultipliers });
+    await f.bonus.ensure(p,'Jackpot');const commit=f.db.commit;let fail=true;
     f.db.commit=async(p,w)=>{await commit(p,w);if(fail){fail=false;const e=new Error();e.name='TimeoutError';throw e;}};
-    const id=randomUUID();await expect(f.bonus.spin(p,{requestId:id})).rejects.toMatchObject({name:'TimeoutError'});
-    expect((await f.bonus.spin(p,{requestId:id})).result!.goldReward).toBe(5000);
+    const id=randomUUID(), request={requestId:id,multiplier};
+    await expect(f.bonus.spin(p,request)).rejects.toMatchObject({name:'TimeoutError'});
+    const resumed = new BonusService(f.players, f.db, f.drops, f.configs, () => Date.parse(f.save.wallet.updatedAt),
+      () => { throw new Error('Unexpected second draw'); }, { load: async () => f.botSettings });
+    expect((await resumed.get(p)).bonus.jackpot).toMatchObject({ id, ticketsUsed: multiplier, goldReward: 5000 * multiplier });
+    expect((await resumed.spin(p,request)).result!.goldReward).toBe(5000 * multiplier);
     await f.bonus.acknowledge(p,'Jackpot',id);await f.bonus.finish(p,'Jackpot');await f.bonus.finish(p,'Jackpot');
-    expect((await f.bonus.get(p)).bonus.run).toBeNull();expect(f.items.get('WALLET').yallaPoint).toBe(5000);
+    expect((await f.bonus.get(p)).bonus.run).toBeNull();expect(f.items.get('WALLET').yallaPoint).toBe(5000 * multiplier);
   });
   it('creates ten local mirrors with the exact existing initial-level rule and snapshots raid config',async()=>{
     const f=await fixture('Raid',1);f.items.get('PROGRESS').facilityLevels=[5,4,3,2,1];

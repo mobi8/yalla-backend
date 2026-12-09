@@ -1,13 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { once } from 'node:events';
 import { createServer } from 'node:http';
-import { defaultJourneyRates, parseConfig, type ConfigSource, type ConfigName } from '../src/game-config.js';
+import { defaultDropMultipliers, defaultJourneyRates, parseConfig, supportedDropMultipliers, type ConfigSource, type ConfigName } from '../src/game-config.js';
 import { describe, it, expect } from 'vitest';
-import { DropService, type DropStore, type Write, type Session } from '../src/drop.js';
+import { beginSchema, DropService, type DropStore, type Write, type Session } from '../src/drop.js';
 import { newSave, type Principal, type Save } from '../src/model.js';
 import { recharge, settle as settleConfigured, newCollection } from '../src/drop-economy.js';
 import { ResultPools, validatePool } from '../src/pools.js';
 import { firstDropWinKey, type PlayerRepository } from '../src/repository.js';
+import { publicRaidAssignments } from '../src/raid-assignments.js';
 import type { S3Client } from '@aws-sdk/client-s3';
 const configs: ConfigSource = { load: async <K extends ConfigName>(name:K) => parseConfig(name,readFileSync(new URL(`../config/dev/${name}.json`,import.meta.url),'utf8'),'dev') };
 const rules = parseConfig('collection',readFileSync(new URL('../config/dev/collection.json',import.meta.url),'utf8'),'dev').data;
@@ -15,7 +16,8 @@ const journey = { distancePerChest: '300', repeat: 'REPEATING' as const, rewardT
 const settle = (...args: Parameters<typeof settleConfigured> extends [...infer _] ? [Parameters<typeof settleConfigured>[0],Parameters<typeof settleConfigured>[1],Parameters<typeof settleConfigured>[2],Parameters<typeof settleConfigured>[3],string,number,string] : never) => settleConfigured(...args,rules,journey);
 process.env.ENVIRONMENT = 'dev'; process.env.RESULT_POLICY = 'PERMISSIVE';
 const principal: Principal = { provider: 'guest', subject: 'p' };
-const input = (id = '11111111-1111-4111-8111-111111111111') => ({ requestId: id, prediction: 'RED' as const, energyCost: 3 });
+type EnergyCost = (typeof supportedDropMultipliers)[number];
+const input = (id = '11111111-1111-4111-8111-111111111111') => ({ requestId: id, prediction: 'RED' as const, energyCost: 3 as const });
 const actual = { ball: 'Ball010', color: 'BLUE' as const, symbol: 'A' as const };
 const poolText = JSON.stringify(Array.from({ length: 1_000 }, (_, i) => ({ ...actual, setId: i + 1, order: Array.from({ length: 25 }, (_, j) => j) })));
 const assigned = validatePool(poolText, 'result-pools/v1/result_pool_1000.json')[0]!;
@@ -42,6 +44,13 @@ function fixture(rollEvent?: () => number, source = configs) {
   return { service, items, db, advance: (ms: number) => { time += ms; } };
 }
 describe('server drop economy', () => {
+  it.each(supportedDropMultipliers.map(cost => ({ cost })))('conserves all Crown pieces and ticket remainder at Drop x$cost', ({ cost }) => {
+    const s = newSave();
+    const result = settle(s.wallet, s.progress, { ...newCollection('now'), crownProgress: 2, jackpotTickets: 7 },
+      { ...actual, symbol: 'Crown' }, 'RED', cost, s.wallet.updatedAt);
+    expect(result.collection.jackpotTickets).toBe(7 + Math.floor((2 + cost) / 3));
+    expect(result.collection.crownProgress).toBe((2 + cost) % 3);
+  });
   it('charges one per 12 minutes, stops at the configured capacity, preserves above-cap rewards and rollback floor', () => {
     const w = newSave().wallet; w.energy = 25; w.energyRechargeAnchor = '1000'; w.energyRechargeHighWater = '1000';
     expect(recharge(w, 1719000).energy).toBe(25); expect(recharge(w, 1720000).energy).toBe(26);
@@ -58,6 +67,14 @@ describe('server drop economy', () => {
     c.camelProgress = 4; c.shieldCount = 3;
     expect(settle(s.wallet, s.progress, c, { ...actual, symbol: 'Camel' }, 'RED', 1, s.wallet.updatedAt).reward.collectionEnergy).toBe(3);
   });
+  it('banks a sixth Y at x1 and later spends it without showing a sixth UI row', () => {
+    const s = newSave(), c = { ...newCollection('now'), yallaYCount: 5, yallaACount: 2 };
+    const banked = settle(s.wallet, s.progress, c, { ...actual, symbol: 'Y' }, 'RED', 1, s.wallet.updatedAt);
+    expect(banked.collection).toMatchObject({ yallaYCount: 5, yallaLetterTotals: { Y: 6, A: 2, L: 0 } });
+    const consumed = settle(banked.wallet, banked.progress, banked.collection, { ...actual, symbol: 'L' }, 'RED', 3, s.wallet.updatedAt);
+    expect(consumed.collection).toMatchObject({ yallaYCount: 5, yallaACount: 0, yallaLCount: 1, raidTickets: 1 });
+    expect(consumed.collection.yallaLetterTotals).toBeUndefined();
+  });
   it('keeps decimal distance exact and produces jackpot and raid rights', () => {
     const s = newSave(), c = newCollection('now'); s.progress.distance = '123456789012345.1234567890123'; s.progress.lastDistanceMilestone = '411522630041';
     expect(settle(s.wallet, s.progress, c, actual, 'RED', 1, s.wallet.updatedAt).progress.distance).toBe('123456789012350.1234567890123');
@@ -67,6 +84,117 @@ describe('server drop economy', () => {
   });
 });
 describe('drop transaction lifecycle', () => {
+  it.each([
+    { symbol: 'Star', collection: { starProgress: 4 }, reward: { starCompletions: 2, collectionEnergy: 6 } },
+    { symbol: 'Camel', collection: { camelProgress: 4, shieldCount: 3 }, reward: { camelCompletions: 2, shields: 0, overflowShields: 2, collectionEnergy: 6 } },
+    { symbol: 'Crown', collection: { crownProgress: 2 }, reward: { crownCompletions: 4, jackpotTickets: 4 } },
+  ] as const)('settles x10 $symbol, journey and Bingo with the rollout policy', async ({ symbol, collection, reward }) => {
+    const source: ConfigSource = { load: async name => {
+      const config = await configs.load(name);
+      if (name === 'journey') Object.assign(config.data, {
+        dropMultipliers: { maximum: 10, active: [1, 3, 5, 10] },
+        rates: { ...defaultJourneyRates, distance: { ...defaultJourneyRates.distance, Crown: 15, Camel: 20 } },
+      });
+      if (name === 'collection') (config.data as typeof rules).star.rewardAmount = 3;
+      return config;
+    } };
+    const f = fixture(undefined, source);
+    const { session } = await f.service.open(principal);
+    const sid = session!.sessionId;
+    Object.assign(f.items.get('COLLECTION'), collection);
+    for (const energyCost of [2, 20] as const)
+      await expect(f.service.begin(principal, sid, { ...input(), energyCost })).rejects.toMatchObject({ code: 'DROP_MULTIPLIER_UNAVAILABLE' });
+    const { round, save } = await f.service.begin(principal, sid, { ...input(), prediction: 'GOLD', energyCost: 10 });
+    expect(save.wallet.energy).toBe(40);
+    const command = { requestId: input().requestId, actual: { ...actual, color: 'GOLD' as const, symbol }, physicsVersion: assigned.physicsVersion };
+    const result = await f.service.submit(principal, sid, round.roundId, command);
+    expect(result.round.reward).toMatchObject({ ...reward, yallaPoint: 800 });
+    const meters = { Star: 800, Camel: 1600, Crown: 1200 }[symbol];
+    expect(result.save.progress.distance).toBe(String(meters));
+    expect(f.items.get(`ROUND#${round.roundId}`).journeyAward.count).toBe(String(Math.floor(meters / 300)));
+    expect(result.bingo.missions.find(m => m.missionId === 'Multiplier')?.progress).toBe(1);
+    const replay = await f.service.submit(principal, sid, round.roundId, command);
+    expect(replay.save.wallet).toEqual(result.save.wallet);
+    expect(replay.collection).toEqual(result.collection);
+  });
+
+  it('keeps legacy defaults and rejects unsupported, inactive and unaffordable costs', async () => {
+    const legacy = fixture();
+    const opened = await legacy.service.open(principal);
+    expect(opened.dropMultipliers).toEqual(defaultDropMultipliers);
+    await expect(legacy.service.begin(principal, opened.session!.sessionId, { ...input(), energyCost: 5 }))
+      .rejects.toMatchObject({ code: 'DROP_MULTIPLIER_UNAVAILABLE' });
+    for (const energyCost of [0, 4, 3.5, 999, 1001])
+      expect(beginSchema.safeParse({ ...input(), energyCost }).success).toBe(false);
+
+    const source: ConfigSource = { load: async name => {
+      const config = await configs.load(name);
+      if (name === 'journey') Object.assign(config.data, { dropMultipliers: { maximum: 100, active: [1, 100] } });
+      return config;
+    } };
+    const { service, items } = fixture(undefined, source);
+    const { session, save } = await service.open(principal);
+    for (const energyCost of [5, 200] as const)
+      await expect(service.begin(principal, session!.sessionId, { ...input(), energyCost }))
+        .rejects.toMatchObject({ code: 'DROP_MULTIPLIER_UNAVAILABLE' });
+    await expect(service.begin(principal, session!.sessionId, { ...input(), energyCost: 100 }))
+      .rejects.toMatchObject({ code: 'INSUFFICIENT_ENERGY' });
+    expect(items.get('WALLET')).toEqual(save.wallet);
+  });
+
+  it.each(supportedDropMultipliers.map(cost => ({ cost })))('charges x$cost once and uses it in all base reward outcomes', async ({ cost }) => {
+    let policy = defaultDropMultipliers;
+    const source: ConfigSource = { load: async name => {
+      const config = await configs.load(name);
+      if (name === 'journey') Object.assign(config.data, { dropMultipliers: policy });
+      return config;
+    } };
+    for (const [prediction, resultColor, outcomeMultiplier] of [
+      ['RED', 'BLUE', 1], ['BLUE', 'BLUE', 2], ['GOLD', 'GOLD', 8],
+    ] as const) {
+      policy = { maximum: 1000, active: [...supportedDropMultipliers] };
+      const { service, items } = fixture(undefined, source);
+      items.get('WALLET').energy = 1001;
+      const { session } = await service.open(principal);
+      const sid = session!.sessionId;
+      const start = { ...input(), prediction, energyCost: cost };
+      const issued = await service.begin(principal, sid, start);
+      expect(issued.save.wallet.energy).toBe(1001 - cost);
+      policy = defaultDropMultipliers;
+      const replayed = await service.begin(principal, sid, start);
+      expect(replayed.round.roundId).toBe(issued.round.roundId);
+      expect(replayed.save.wallet.energy).toBe(1001 - cost);
+      const submission = { requestId: input().requestId, actual: { ...actual, color: resultColor }, physicsVersion: assigned.physicsVersion };
+      const settled = await service.submit(principal, sid, issued.round.roundId, submission);
+      expect(settled.round.reward).toMatchObject({ yallaPoint: 10 * cost * outcomeMultiplier, multiplier: outcomeMultiplier });
+      expect((await service.submit(principal, sid, issued.round.roundId, submission)).save.wallet).toEqual(settled.save.wallet);
+    }
+  });
+
+  it('keeps a high-cost round cancellable without wrapping a full YP wallet', async () => {
+    let policy = { maximum: 1000 as EnergyCost, active: [1, 1000] as EnergyCost[] };
+    const source: ConfigSource = { load: async name => {
+      const config = await configs.load(name);
+      if (name === 'journey') Object.assign(config.data, { dropMultipliers: policy });
+      return config;
+    } };
+    const { service, items, advance } = fixture(undefined, source);
+    Object.assign(items.get('WALLET'), { energy: 1000, yallaPoint: 2147483647 });
+    const sid = (await service.open(principal)).session!.sessionId;
+    const issued = await service.begin(principal, sid, { ...input(), energyCost: 1000 });
+    policy = defaultDropMultipliers;
+    await expect(service.submit(principal, sid, issued.round.roundId, {
+      requestId: input().requestId, actual, physicsVersion: assigned.physicsVersion,
+    })).rejects.toThrow();
+    expect(items.get('WALLET')).toEqual(issued.save.wallet);
+    expect(items.get(`ROUND#${issued.round.roundId}`).status).toBe('ISSUED');
+
+    advance(120_000);
+    const cancelled = await service.cancel(principal, sid, issued.round.roundId,
+      { requestId: input().requestId, reason: 'PHYSICS_TIMEOUT' });
+    expect(cancelled.save.wallet).toMatchObject({ energy: 1000, yallaPoint: 2147483647 });
+  });
+
   it('guarantees only the first settled drop for a newly registered guest', async () => {
     const { service, items, advance } = fixture();
     items.set(firstDropWinKey, { version: 1 });
@@ -139,6 +267,78 @@ describe('drop transaction lifecycle', () => {
     expect(f.items.get('COLLECTION')).toMatchObject({ raidTickets: 2, yallaYCount: 0, yallaACount: 0, yallaLCount: 0 });
     expect(rolls).toEqual([]);
   });
+  it.each([1, 3, 10, 100, 500, 1000] as const)('preserves YALLA letters and creates an ordered batch at x%i', async cost => {
+    const source: ConfigSource = { load: async name => {
+      const config = await configs.load(name);
+      if (name === 'journey') Object.assign(config.data, {
+        dropMultipliers: { maximum: 1000, active: [...supportedDropMultipliers] },
+      });
+      return config;
+    } };
+    let draws = 0;
+    const f = fixture(() => draws++ % 2 === 0 ? 4999 : 5000, source);
+    f.items.get('WALLET').energy = 5 * cost;
+    const sid = (await f.service.open(principal)).session!.sessionId;
+    // Old collection rows contain only the presentation fields.
+    Object.assign(f.items.get('COLLECTION'), { yallaACount: 1, yallaLCount: 1 });
+    const play = async (index: number, symbol: 'Y' | 'A' | 'L') => {
+      const requestId = `11111111-1111-4111-8111-${String(index).padStart(12, '0')}`;
+      const { round: { roundId } } = await f.service.begin(principal, sid, { ...input(requestId), energyCost: cost });
+      const result = { requestId, actual: { ...actual, symbol }, physicsVersion: assigned.physicsVersion };
+      const submit = () => f.service.submit(principal, sid, roundId, result);
+      return { roundId, submit };
+    };
+    for (const [index, symbol] of [[1, 'A'], [2, 'A'], [3, 'L'], [4, 'L']] as const)
+      await (await play(index, symbol)).submit();
+    const accumulated = (await f.service.active(principal)).collection!;
+    expect(accumulated).toMatchObject({ yallaYCount: 0, yallaACount: Math.min(10, 2 * cost + 1),
+      yallaLCount: Math.min(10, 2 * cost + 1), raidTickets: 0 });
+    if (2 * cost + 1 > 10)
+      expect(accumulated.yallaLetterTotals).toEqual({ Y: 0, A: 2 * cost + 1, L: 2 * cost + 1 });
+
+    const { roundId, submit } = await play(5, 'Y');
+    const responses = cost === 1000 ? await Promise.all([submit(), submit()]) : [await submit()];
+    for (const response of responses)
+      expect(response.round.reward).toMatchObject({ raidTickets: cost, yallaCompletions: cost });
+    const batchKey = `BONUS#${roundId}#raidTickets`;
+    const batch = structuredClone(f.items.get(batchKey));
+    const collection = structuredClone(f.items.get('COLLECTION'));
+    const drawsAfterCommit = draws;
+    await Promise.all([submit(), submit()]);
+    expect(f.items.get(batchKey)).toEqual(batch);
+    expect(f.items.get('COLLECTION')).toEqual(collection);
+    expect(collection).toMatchObject({ yallaYCount: 0, yallaACount: 1, yallaLCount: 1, raidTickets: cost });
+    expect(collection.yallaLetterTotals).toBeUndefined();
+    expect(draws).toBe(drawsAfterCommit);
+    if (cost !== 1000) expect(draws).toBe(cost);
+    expect(batch.total).toBe(cost);
+    if (cost >= 10) {
+      expect(batch.eventTypes).toBeUndefined();
+      expect(Buffer.from(batch.eventTypeBits, 'base64')).toHaveLength(Math.ceil(cost / 8));
+    }
+    expect(publicRaidAssignments(batch, batch.total).eventTypes)
+      .toEqual(Array.from({ length: cost }, (_, index) => index % 2 === 0 ? 'ATTACK' : 'RAID'));
+  });
+
+  it('fails atomically at the stored letter and ticket limits', async () => {
+    const max = 2147483647;
+    for (const state of [
+      { yallaYCount: 5, yallaLetterTotals: { Y: max, A: 0, L: 0 } },
+      { yallaACount: 2, yallaLCount: 2, raidTickets: max },
+    ]) {
+      const f = fixture();
+      const sid = (await f.service.open(principal)).session!.sessionId;
+      const collection = Object.assign(f.items.get('COLLECTION'), state);
+      const { round, save } = await f.service.begin(principal, sid, { ...input(), energyCost: 1 });
+      await expect(f.service.submit(principal, sid, round.roundId, {
+        requestId: input().requestId, actual: { ...actual, symbol: 'Y' }, physicsVersion: assigned.physicsVersion,
+      })).rejects.toThrow();
+      expect(f.items.get('COLLECTION')).toEqual(collection);
+      expect(f.items.get('WALLET')).toEqual(save.wallet);
+      expect(f.items.get(`ROUND#${round.roundId}`).status).toBe('ISSUED');
+      expect(f.items.has(`BONUS#${round.roundId}#raidTickets`)).toBe(false);
+    }
+  });
   it.each(['Clover', 'CostumePoint'] as const)('settles distance chest %s once', async rewardType => {
     const source: ConfigSource = { load: async name => name === 'journey'
       ? parseConfig(name, JSON.stringify({schemaVersion: 1, environment: 'dev', version: 'extra-chest',
@@ -195,11 +395,11 @@ describe('drop transaction lifecycle', () => {
     expect(settled.round.status).toBe('SETTLED');
     expect(settled.bingo.missions.filter(m => m.completed).map(m => m.missionId)).toEqual(['Play', 'Multiplier']);
   });
-  it.each([2, 3])('counts the committed ×%i energy setting, independent of color wins and play count', async energyCost => {
+  it.each([2, 3] as const)('counts the committed ×%i energy setting, independent of color wins and play count', async energyCost => {
     const f = fixture(), sid = (await f.service.open(principal)).session!.sessionId;
     const mission = (state: Awaited<ReturnType<typeof f.service.submit>>) =>
       state.bingo.missions.find(m => m.missionId === 'Multiplier');
-    const play = async (requestId: string, cost: number, color: 'RED' | 'BLUE') => {
+    const play = async (requestId: string, cost: EnergyCost, color: 'RED' | 'BLUE') => {
       const round = await f.service.begin(principal, sid, { ...input(requestId), energyCost: cost });
       return f.service.submit(principal, sid, round.round!.roundId, {
         requestId, actual: { ...actual, color }, physicsVersion: assigned.physicsVersion,
@@ -383,7 +583,7 @@ describe('sequential distance boxes', () => {
   const actualGold = { ...actual, color: 'GOLD' as const, symbol: 'Camel' as const };
 
   async function play(f: ReturnType<typeof fixture>, session: string, index: number,
-    options: { gold?: boolean; energy?: number } = {}) {
+    options: { gold?: boolean; energy?: EnergyCost } = {}) {
     const requestId = `11111111-1111-4111-8111-${String(index).padStart(12, '0')}`;
     const issued = await f.service.begin(principal, session, { requestId,
       prediction: options.gold ? 'GOLD' : 'RED', energyCost: options.energy ?? 1 });

@@ -5,7 +5,7 @@ import { activityExpiry, loadActivityPolicy } from './activity-policy.js';
 import { activityPartition } from './journey-read-keys.js';
 import { ACTIVITY_KEY, INACTIVE_AFTER_MS, OFFLINE_AFTER_MS } from './player-activity.js';
 import { loadPlayerWalletRaidPolicy, PLAYER_WALLET_RAID_COOLDOWN_MS } from './player-wallet-raid.js';
-import { walletRaidBags, walletRaidDebit, WALLET_RAID_PREFIX } from './incoming-wallet-raid.js';
+import { shuffleRaidBags, walletRaidBags, walletRaidDebit, WALLET_RAID_PREFIX } from './incoming-wallet-raid.js';
 import { mirrorBots, newBonusState, prepareBotAttack, syncRaidBots } from './raid-bots.js';
 export { mirrorBots } from './raid-bots.js';
 import { regenBot } from './balance.js';
@@ -16,18 +16,20 @@ import { DynamoDBDocumentClient } from '@aws-sdk/lib-dynamodb';
 import { z } from 'zod';
 import { ApiError, decodeProgress, decodeWallet, playerKey, playerNumberOptions, createDynamoRepository, type PlayerRepository } from './repository.js';
 import { DropService, DynamoDropStore, type DropStore, type Write, type Session } from './drop.js';
-import { defaultCostumeGiftDailyLimit, GameConfigs, type ConfigSource, type GameConfig } from './game-config.js';
+import { defaultAttackWorldReward, defaultCostumeGiftDailyLimit, defaultJackpotMultipliers, dropMultiplierSchema, GameConfigs, type ConfigSource, type GameConfig } from './game-config.js';
 import { collectionSchema, newCollection, type Collection } from './drop-economy.js';
 import { buildingIds, completedStageCost, loadWorldCatalog } from './world-config.js';
-import { attackStageReward, rollBotWallet } from './raid-economy.js';
+import { attackStageReward, rateAmount, rollBotWallet, worldAttackReward, worldConstructionCost } from './raid-economy.js';
+import { publicRaidAssignments, raidAssignmentAt } from './raid-assignments.js';
 import { currentVillageDamage, walletSchema, type Principal, type Save } from './model.js';
 export const bonusInput = z.strictObject({ requestId: z.string().uuid() });
+export const jackpotSpinInput = bonusInput.extend({ multiplier: dropMultiplierSchema.optional() });
 export const kindInput = z.strictObject({ kind: z.enum(['Jackpot','Raid']) });
 export const raidBeginInput = z.strictObject({ requestId: z.string().uuid(), botId: z.string().min(1).max(160).optional(),
   targetPlayerId: z.uuid().optional(), replaceRaidId: z.uuid().optional(),
 }).refine(value => !value.botId || !value.targetPlayerId);
-export const attackInput = z.strictObject({ requestId: z.string().uuid(), facilityId: z.number().int().min(0).max(4) });
-export const pickInput = bonusInput.extend({ bagId: z.number().int().min(0).max(11) });
+export const attackInput = z.strictObject({ requestId: z.string().uuid(), facilityId: z.number().int().min(0).max(4), multiplier: dropMultiplierSchema.optional() });
+export const pickInput = bonusInput.extend({ bagId: z.number().int().min(0).max(11), multiplier: dropMultiplierSchema.optional() });
 export const costumePurchaseInput = bonusInput.extend({
   itemId: z.string().regex(/^[a-z0-9_-]{1,100}$/),
   expectedPrice: z.number().int().positive().max(2147483647).optional(),
@@ -38,15 +40,24 @@ export const costumeEquipInput=bonusInput.extend({
   itemId:costumePurchaseInput.shape.itemId.nullable(),
 });
 type Item = Record<string, any>;
-type BagPick = {requestId: string; bagId: number; outcome: 'GOLD'|'MISS'; gold: number};
+type BagPick = {requestId: string; bagId: number; outcome: 'GOLD'|'MISS'; gold: number; multiplier?: number};
+const prepaidTicketKey = (kind: 'Jackpot' | 'Raid') => kind === 'Jackpot' ? 'prepaidJackpotTickets' : 'prepaidYallaTickets';
 export interface BonusStore extends DropStore { list(player: string, prefix: string, newestLimit?: number): Promise<Item[]> }
 const hash = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const ATTACK_COOLDOWN_MS = 60 * 60_000;
 const meta = (now: string, version = 1) => ({ schemaVersion: 1, version, updatedAt: now });
 function publicRaidReceipt(record: Item|undefined) {
   if (!record) return undefined;
-  const {bagGold, virtualWalletYP, ...visible}=record;
+  const {bagGold, defenderBagGold, virtualWalletYP, ...visible}=record;
   return visible;
+}
+function pinnedAttackReward(operation: Item, tickets: number, blocked: boolean): number | undefined {
+  const basis = operation.attackRewardBasis;
+  if (!basis) return undefined;
+  return worldAttackReward(basis.totalCost, basis.baseBps, basis.blockedBps, tickets, blocked);
+}
+function checkAttackRewardCapacity(reward: number, wallet: number, totalReward: number) {
+  if (reward > 2147483647 - Math.max(wallet, totalReward)) throw new ApiError(409, 'ATTACK_REWARD_CAPACITY');
 }
 export function jackpotSegment(weights: number[], roll: number) {
   if (!Number.isInteger(roll) || roll < 0 || roll >= 10000) throw new Error('Invalid roll');
@@ -81,17 +92,58 @@ export class BonusService {
         state = newBonusState(this.now());
         await this.db.commit(player,[{ sk:'BONUS#STATE',value:state }]);
       }
-      if (state.run || state.queue.length) return state;
-      const pending = (await this.db.list(player,'BONUS#')).filter(b => b.status === 'PENDING').sort((a,b) => a.updatedAt.localeCompare(b.updatedAt) || a._key.localeCompare(b._key)).slice(0,20);
-      if (!pending.length) return state;
-      const next = { ...state, ...meta(this.now(),state.version+1), queue: pending.map(b => ({ kind:b.kind,total:b.total,completed:b.completed,
-        totalReward:b.totalReward,roundId:b.roundId,cause:b.cause,announced:b.announced,batchKey:b._key,
-        ...(b.eventTypes ? {eventTypes:b.eventTypes} : {}) })) };
-      await this.db.commit(player,[{sk:'BONUS#STATE',value:next,expectedVersion:state.version},...pending.map(b => {
-        const {_key,...value}=b; return {sk:_key,value:{...value,status:'ASSIGNED',...meta(this.now(),b.version+1)},expectedVersion:b.version};
-      })]);
-      return next;
+      let pendingBatches: Item[] | undefined;
+      while (!state.run) {
+        if (state.queue.length) {
+          const kind = state.queue[0].kind as 'Jackpot' | 'Raid';
+          if (!state[prepaidTicketKey(kind)]) break;
+          state = await this.applyPrepaidTickets(player, state, kind);
+          continue;
+        }
+        pendingBatches ??= (await this.db.list(player,'BONUS#')).filter(b => b.status === 'PENDING')
+          .sort((a,b) => a.updatedAt.localeCompare(b.updatedAt) || a._key.localeCompare(b._key));
+        const pending = pendingBatches.splice(0,20);
+        if (!pending.length) break;
+        const next: Item = { ...state, ...meta(this.now(),state.version+1), queue: pending.map(b => ({ kind:b.kind,total:b.total,completed:b.completed,
+          totalReward:b.totalReward,roundId:b.roundId,cause:b.cause,announced:b.announced,batchKey:b._key,
+          ...(b.eventTypes ? {eventTypes:b.eventTypes} : {}),
+          ...(b.eventTypeBits !== undefined ? {eventTypeBits:b.eventTypeBits} : {}) })) };
+        await this.db.commit(player,[{sk:'BONUS#STATE',value:next,expectedVersion:state.version},...pending.map(b => {
+          const {_key,...value}=b; return {sk:_key,value:{...value,status:'ASSIGNED',...meta(this.now(),b.version+1)},expectedVersion:b.version};
+        })]);
+        state = next;
+      }
+      return state;
     });
+  }
+  private async applyPrepaidTickets(player: string, state: Item, kind: 'Jackpot' | 'Raid'): Promise<Item> {
+    // Inventory was debited by the paid operation. Advance only this ticket currency's ordered batches.
+    const key = prepaidTicketKey(kind);
+    let prepaid = state[key];
+    const queue: Item[] = [...state.queue];
+    const finished: Item[] = [];
+    while (prepaid > 0 && queue[0]?.kind === kind) {
+      const batch = queue[0]!;
+      const used = Math.min(prepaid, batch.total - batch.completed);
+      prepaid -= used;
+      const updated = { ...batch, completed: batch.completed + used };
+      if (updated.completed < batch.total) {
+        queue[0] = updated;
+        break;
+      }
+      finished.push(updated);
+      queue.shift();
+    }
+    const now = this.now();
+    const changes = await Promise.all(finished.map(async batch => {
+      const record = await this.db.get(player, batch.batchKey);
+      if (!record) throw new ApiError(409, 'BONUS_RECEIPT_CONFLICT');
+      return { sk: batch.batchKey, value: { ...record, ...batch, ...meta(now, record.version + 1), status: 'DONE' },
+        expectedVersion: record.version };
+    }));
+    const next = { ...state, ...meta(now, state.version + 1), [key]: prepaid, queue };
+    await this.db.commit(player, [{ sk: 'BONUS#STATE', value: next, expectedVersion: state.version }, ...changes]);
+    return next;
   }
   private async context(player: string) {
     const save=(await this.players.read(player))!;
@@ -130,7 +182,7 @@ export class BonusService {
       const jackpotConfig=state.jackpot && !state.jackpot.acknowledged ? state.jackpot.config : await this.configs.load('jackpot');
       const raidConfig=state.raid.activeRaid?.config ?? currentRaidConfig;
       const eventType = active ? active.eventType ?? 'ATTACK'
-        : state.run?.kind === 'Raid' ? state.run.eventTypes?.[state.run.completed] ?? 'ATTACK' : undefined;
+        : state.run?.kind === 'Raid' ? raidAssignmentAt(state.run, state.run.total, state.run.completed) : undefined;
       const profiles = new Map(botSettings.bots.map(bot => [bot.id, bot]));
       const visibleBots = mirrorBots(drop.save.progress, currentRaidConfig, bots, botSettings, true).flatMap(bot => {
         const profile = profiles.get(bot.profileTemplateId);
@@ -142,7 +194,9 @@ export class BonusService {
         }
         return [{ ...bot, ...(profile && botPresentation(profile)) }];
       });
-      const visibleState: Item = { ...state, raid: { ...state.raid, bots: visibleBots } };
+      const visibleState: Item = { ...state, raid: { ...state.raid, bots: visibleBots },
+        run: state.run && publicRaidAssignments(state.run, state.run.total),
+        queue: state.queue.map((batch: Item) => publicRaidAssignments(batch, batch.total)) };
       const incomingRaid=(await this.db.list(player,'INCOMING#RECEIPT#',40)).sort((a,b)=>b._key.localeCompare(a._key)).slice(0,40).map(({_key,...record})=>record);
       const walletRaid = botSettings.offlinePolicy ? await this.db.list(player, WALLET_RAID_PREFIX, 40) : [];
       const incomingActivity = [
@@ -197,27 +251,56 @@ export class BonusService {
       {sk:`ECONOMY#CAUSE#${cause}`,value:{operationId:id,requestHash}}];
   }
   private needRun(state:Item,kind:string) { if(state.run?.kind!==kind || state.run.completed>=state.run.total) throw new ApiError(409,'NO_BONUS_ENTITLEMENT'); }
-  async spin(principal:Principal,input:z.infer<typeof bonusInput>) {
+  async spin(principal:Principal,input:z.infer<typeof jackpotSpinInput>) {
     const player=await this.owner(principal);
+    const cost = input.multiplier ?? 1;
+    const key = `JACKPOT#${input.requestId}`;
     let resultId=input.requestId;
+    let draw: number | undefined;
     await this.retry(async()=>{
-      const previous=await this.db.get(player,`JACKPOT#${input.requestId}`);
-      if(previous) return;
+      const previous=await this.db.get(player,key);
+      if(previous) {
+        if (previous.status === 'CANCELLED') throw new ApiError(409, 'JACKPOT_CANCELLED');
+        if ((previous.ticketsUsed ?? 1) !== cost) throw new ApiError(409, 'IDEMPOTENCY_CONFLICT');
+        resultId = previous.spinId ?? input.requestId;
+        return;
+      }
       const state=await this.state(player);
-      if(state.jackpot && !state.jackpot.acknowledged) { resultId=state.jackpot.id; return; }
-      this.needRun(state,'Jackpot'); const ctx=await this.context(player),config=await this.configs.load('jackpot'),cost=config.data.ticketCost;
+      if(state.jackpot && !state.jackpot.acknowledged) {
+        resultId=state.jackpot.id;
+        await this.db.commit(player, [{ sk: key, value: { ...meta(this.now()), spinId: resultId, ticketsUsed: cost } }]);
+        return;
+      }
+      this.needRun(state,'Jackpot');
+      const ctx=await this.context(player),config=await this.configs.load('jackpot');
+      const policy = config.data.multipliers ?? defaultJackpotMultipliers;
+      if (cost > policy.maximum || !policy.active.includes(cost)) throw new ApiError(400, 'JACKPOT_MULTIPLIER_UNAVAILABLE');
       if(ctx.collection.jackpotTickets<cost) throw new ApiError(409,'INSUFFICIENT_JACKPOT_TICKETS');
-      const segment=jackpotSegment(config.data.weights,this.roll()), reward=config.data.rewards[segment]!;
-      const receipt={id:input.requestId,segment,weight:config.data.weights[segment],goldReward:reward,ticketsBefore:ctx.collection.jackpotTickets,
+      const maximumReward = Math.max(...config.data.rewards.filter((_, i) => config.data.weights[i]! > 0)) * cost;
+      if (maximumReward > 2147483647 - Math.max(ctx.save.wallet.yallaPoint, state.run.totalReward))
+        throw new ApiError(409, 'JACKPOT_REWARD_CAPACITY');
+      const segment=jackpotSegment(config.data.weights,draw ??= this.roll()), baseGoldReward=config.data.rewards[segment]!;
+      const reward = baseGoldReward * cost;
+      const receipt={id:input.requestId,segment,weight:config.data.weights[segment],baseGoldReward,ticketsUsed:cost,goldReward:reward,ticketsBefore:ctx.collection.jackpotTickets,
         goldBefore:ctx.save.wallet.yallaPoint,acknowledged:false,paidToYallaPoint:true,config,batchKey:state.run.batchKey,sequence:state.run.completed+1};
       const wallet=walletSchema.parse({...ctx.save.wallet,yallaPoint:ctx.save.wallet.yallaPoint+reward,...meta(this.now(),ctx.save.wallet.version+1)});
       const collection=collectionSchema.parse({...ctx.collection,jackpotTickets:ctx.collection.jackpotTickets-cost,...meta(this.now(),ctx.collection.version+1)});
       await this.write(player,state,{...state,jackpot:receipt},ctx,[{sk:'WALLET',value:wallet,expectedVersion:ctx.save.wallet.version},
-        {sk:'COLLECTION',value:collection,expectedVersion:ctx.collection.version},{sk:`JACKPOT#${input.requestId}`,value:{...receipt,...meta(this.now())}},
+        {sk:'COLLECTION',value:collection,expectedVersion:ctx.collection.version},{sk:key,value:{...receipt,...meta(this.now())}},
         ...await this.drops.bingoRecord(player,this.now(),[{type:'Jackpot'}]),
         ...this.receipt(`jackpot:${input.requestId}`,'jackpot',`bonus:${receipt.batchKey}:${receipt.sequence}`,config,ctx,wallet,receipt,hash(input))]);
     });
     return {...await this.snapshot(principal),result:await this.db.get(player,`JACKPOT#${resultId}`)};
+  }
+  async cancelSpin(principal: Principal, requestId: string) {
+    const player = await this.owner(principal), key = `JACKPOT#${requestId}`;
+    await this.retry(async () => {
+      const record = await this.db.get(player, key);
+      if (record?.status === 'CANCELLED') return;
+      if (record) throw new ApiError(409, 'JACKPOT_ALREADY_SETTLED');
+      await this.db.commit(player, [{ sk: key, value: { ...meta(this.now()), status: 'CANCELLED' } }]);
+    });
+    return { cancelled: true };
   }
   async acknowledge(principal:Principal,kind:'Jackpot'|'Raid',id:string) {
     const player=await this.owner(principal),key=kind==='Jackpot'?`JACKPOT#${id}`:`RAID#${id}`;
@@ -227,7 +310,13 @@ export class BonusService {
       const state=await this.state(player); this.needRun(state,kind);
       const reward=kind==='Jackpot'?record.goldReward:record.result?.rewardAmount;
       if(reward===undefined || record.batchKey!==state.run.batchKey || record.sequence!==state.run.completed+1) throw new ApiError(409,'BONUS_RECEIPT_CONFLICT');
-      const ctx=await this.context(player),next:Item={...state,run:{...state.run,completed:state.run.completed+1,totalReward:state.run.totalReward+reward}};
+      const ticketsUsed = kind === 'Jackpot' ? record.ticketsUsed ?? 1 : record.result?.ticketsUsed ?? 1;
+      const consumedInRun = Math.min(ticketsUsed, state.run.total - state.run.completed);
+      const ctx=await this.context(player),next:Item={...state,run:{...state.run,completed:state.run.completed+consumedInRun,totalReward:state.run.totalReward+reward}};
+      if (ticketsUsed > consumedInRun) {
+        const prepaidKey = prepaidTicketKey(kind);
+        next[prepaidKey] = (state[prepaidKey] ?? 0) + ticketsUsed - consumedInRun;
+      }
       if(kind==='Jackpot') { if(state.jackpot?.id!==id) throw new ApiError(409,'BONUS_RECEIPT_CONFLICT'); next.jackpot={...state.jackpot,acknowledged:true}; }
       else { if(state.raid.activeRaid?.raidId!==id) throw new ApiError(409,'BONUS_RECEIPT_CONFLICT'); next.raid={...state.raid,activeRaid:null}; }
       await this.write(player,state,next,ctx,[{sk:key,value:{...record,acknowledged:true,...meta(this.now(),record.version+1)},expectedVersion:record.version}]);
@@ -370,7 +459,7 @@ export class BonusService {
       const botSettings=await this.botsConfig.load();
       if(ctx.collection.raidTickets<config.data.ticketCost) throw new ApiError(409,'INSUFFICIENT_RAID_TICKETS');
       const now=this.clock();
-      const eventType=state.run.eventTypes?.[state.run.completed] ?? 'ATTACK';
+      const eventType=raidAssignmentAt(state.run, state.run.total, state.run.completed);
       const target = input.targetPlayerId && await this.playerTarget(player, input.targetPlayerId, eventType);
       const {attackEconomy,raidEconomy}=config.data;
       const walletPolicy = raidEconomy
@@ -397,12 +486,36 @@ export class BonusService {
       if (target && eventType === 'ATTACK' &&
           this.attackCooldownUntil(await this.db.get(player, this.attackCooldownKey(input.targetPlayerId!))))
         throw new ApiError(409, 'ATTACK_TARGET_COOLDOWN');
-      const needsCatalog = eventType==='ATTACK' ? !!attackEconomy : !!raidEconomy && !target;
+      const worldRewardPolicy = eventType === 'ATTACK' ? config.data.attackWorldReward : undefined;
+      const worldRaidPolicy = eventType === 'RAID' ? config.data.raidWorldReward : undefined;
+      let raidRewardBasis = replaced?.operation.raidRewardBasis;
+      const needsTargetCatalog = eventType === 'ATTACK' ? !!attackEconomy
+        : !!raidEconomy && !target && !worldRaidPolicy && !raidRewardBasis;
+      let attackRewardBasis = replaced?.operation.attackRewardBasis;
+      let attackMultipliers = replaced?.operation.attackMultipliers;
       const catalogSource=snapshot
         ? {load:this.configs.load.bind(this.configs), loadWorldBundle:snapshot.loadWorldBundle} : this.configs;
-      const catalog = needsCatalog ? await loadWorldCatalog(catalogSource) : undefined;
+      const catalog = needsTargetCatalog || (worldRewardPolicy && !attackRewardBasis) || (worldRaidPolicy && !raidRewardBasis)
+        ? await loadWorldCatalog(catalogSource) : undefined;
       const world = catalog?.worlds.find(entry=>entry.id===opponent.worldId);
-      if(needsCatalog && !world) throw new ApiError(503,'RAID_WORLD_PRICE_UNAVAILABLE');
+      if(needsTargetCatalog && !world) throw new ApiError(503,'RAID_WORLD_PRICE_UNAVAILABLE');
+      if (worldRewardPolicy && !attackRewardBasis) {
+        const attackerWorld = catalog?.worlds.find(entry => entry.id === ctx.save.progress.worldId);
+        if (!attackerWorld) throw new ApiError(503, 'ATTACK_WORLD_PRICE_UNAVAILABLE');
+        const { baseBps, blockedBps } = worldRewardPolicy;
+        attackRewardBasis = { worldId: attackerWorld.id, totalCost: worldConstructionCost(attackerWorld),
+          baseBps, blockedBps, catalogRevision: catalog!.revision, configVersion: config.version, configHash: config.contentHash };
+        const policy = worldRewardPolicy.multipliers ?? defaultAttackWorldReward.multipliers;
+        attackMultipliers = policy.active.filter(value => value <= Math.min(policy.maximum, ctx.collection.raidTickets));
+      }
+      if (worldRaidPolicy && !raidRewardBasis) {
+        const attackerWorld = catalog?.worlds.find(entry => entry.id === ctx.save.progress.worldId);
+        if (!attackerWorld) throw new ApiError(503, 'RAID_WORLD_PRICE_UNAVAILABLE');
+        const totalCost = worldConstructionCost(attackerWorld);
+        raidRewardBasis = { ...worldRaidPolicy, worldId: attackerWorld.id, totalCost,
+          referenceBalance: rateAmount(totalCost, worldRaidPolicy.balanceRateBps),
+          catalogRevision: catalog!.revision, configVersion: config.version, configHash: config.contentHash };
+      }
       const stagePrices = world && buildingIds.map(buildingId =>
         world.buildings.find(entry=>entry.id===buildingId)!.levels.map(level=>level.upgradeCost));
       const attackable = target && this.attackableFacilities(target.progress, target.collection.shieldCount, !!attackEconomy);
@@ -421,27 +534,37 @@ export class BonusService {
         worldRunId: target.progress.worldRunId, facilityLevels: target.progress.facilityLevels,
         shieldCount: target.collection.shieldCount,
       } : undefined;
+      const raidMultiplierPolicy = config.data.raidMultipliers ?? defaultJackpotMultipliers;
       const bags=eventType==='RAID'?config.data.bags:undefined;
-      if(eventType==='RAID' && !bags && !raidEconomy)throw new ApiError(503,'RAID_BAGS_NOT_CONFIGURED');
-      const virtualWalletYP=eventType==='RAID' && raidEconomy && !target
+      const threePickRaid = !!raidEconomy || bags?.picks === 3;
+      const raidMultipliers = eventType !== 'RAID' ? undefined : !raidRewardBasis && (target || !threePickRaid) ? [1] :
+        raidMultiplierPolicy.active.filter(value => value <= Math.min(raidMultiplierPolicy.maximum, ctx.collection.raidTickets));
+      if(eventType==='RAID' && !bags && !raidEconomy && !raidRewardBasis)throw new ApiError(503,'RAID_BAGS_NOT_CONFIGURED');
+      const virtualWalletYP=eventType==='RAID' && raidEconomy && !target && !raidRewardBasis
         ? rollBotWallet(stagePrices!.flat().reduce<number>((total,price)=>total+(price ?? 0),0),raidEconomy)
         : undefined;
       const operation={raidId:id,eventType,attackerId:player,botId:opponent.botId,worldId:opponent.worldId,village:opponent.village,botStateVersion:opponent.stateVersion,
         configurationVersion:config.version,ticketCost:config.data.ticketCost,multiplier:config.data.multiplier ?? 1,
         eligibleCosts:costs,config,
+        ...(attackRewardBasis ? { attackRewardBasis, attackMultipliers } : {}),
+        ...(raidMultipliers ? { raidMultipliers } : {}),
+        ...(raidRewardBasis ? { raidRewardBasis } : {}),
         ...(playerTarget ? {playerTarget} : {}),
         ...(eventType==='ATTACK' && attackEconomy ? {usesCompletedStagePricing:true} : {}),
         ...(eventType==='ATTACK' && attackEconomy && target ? {stagePrices} : {}),
-        ...(virtualWalletYP !== undefined || walletTarget ? {bagCount:5,pickLimit:3,walletPolicy} : bags ? {bagCount:bags.count,pickLimit:bags.picks} : {})};
+        ...(raidRewardBasis || virtualWalletYP !== undefined || walletTarget ? {bagCount:5,pickLimit:3,walletPolicy} : bags ? {bagCount:bags.count,pickLimit:bags.picks} : {})};
       const startYP=walletTarget ? walletTarget.wallet.yallaPoint : virtualWalletYP;
-      const bagGold=startYP !== undefined ? walletRaidBags(startYP,walletPolicy.bagWeightsBps)
-        : bags && Array.from({length:bags.count},(_,i)=>i<bags.winners?randomInt(bags.minGold,bags.maxGold+1):0);
-      if(bagGold && startYP === undefined)for(let i=bagGold.length-1;i>0;i--){
-        const j=randomInt(i+1);
-        [bagGold[i],bagGold[j]]=[bagGold[j]!,bagGold[i]!];
-      }
+      const pairedBags = raidRewardBasis ? shuffleRaidBags((raidRewardBasis.bagWeightsBps as number[]).map((weight, index) => ({
+        gold: rateAmount(raidRewardBasis.referenceBalance, weight),
+        defenderGold: walletTarget ? rateAmount(walletTarget.wallet.yallaPoint, walletPolicy.bagWeightsBps[index]!) : 0,
+      }))) : undefined;
+      const bagGold = pairedBags ? pairedBags.map(bag => bag.gold)
+        : startYP !== undefined ? walletRaidBags(startYP,walletPolicy.bagWeightsBps)
+        : bags && shuffleRaidBags(Array.from({length:bags.count},(_,i)=>i<bags.winners?randomInt(bags.minGold,bags.maxGold+1):0));
+      const defenderBagGold = pairedBags && walletTarget ? pairedBags.map(bag => bag.defenderGold) : undefined;
       await this.write(player,state,{...state,raid:{...state.raid,bots,activeRaid:operation}},ctx,[{sk:`RAID#${id}`,value:{...meta(this.now()),operation,
         ...(bagGold?{bagGold,picks:[]}:{}),
+        ...(defenderBagGold ? { defenderBagGold } : {}),
         ...(virtualWalletYP !== undefined ? {virtualWalletYP} : {}),
         ...(input.replaceRaidId ? {replacedRaidId:input.replaceRaidId} : {}),
         acknowledged:false,status:'READY',batchKey:state.run.batchKey,sequence:state.run.completed+1}},
@@ -451,20 +574,24 @@ export class BonusService {
   }
   async attack(principal:Principal,id:string,input:z.infer<typeof attackInput>) {
     const player=await this.owner(principal);
+    const ticketsUsed = input.multiplier ?? 1;
     await this.retry(async()=>{
       const record=await this.db.get(player,`RAID#${id}`); if(!record) throw new ApiError(404,'RAID_NOT_FOUND');
       if((record.operation.eventType ?? 'ATTACK') !== 'ATTACK') throw new ApiError(409,'BONUS_EVENT_TYPE_MISMATCH');
-      if(record.status==='SETTLED') { if(record.result.selectedFacilityId!==input.facilityId) throw new ApiError(409,'RESULT_CONFLICT'); return; }
+      if(record.status==='SETTLED') { if(record.result.selectedFacilityId!==input.facilityId ||
+        (record.result.ticketsUsed ?? 1) !== ticketsUsed) throw new ApiError(409,'RESULT_CONFLICT'); return; }
       if(record.status!=='READY') throw new ApiError(409,'RAID_CANCELLED');
       const state=await this.state(player);this.needRun(state,'Raid');
       if(state.raid.activeRaid?.raidId!==id) throw new ApiError(409,'RAID_NOT_ACTIVE');
       const ctx=await this.context(player),op=record.operation, config=op.config as GameConfig<'raid'>;
+      if (!(op.attackMultipliers ?? [1]).includes(ticketsUsed))
+        throw new ApiError(400, 'ATTACK_MULTIPLIER_UNAVAILABLE');
+      if (ctx.collection.raidTickets < ticketsUsed) throw new ApiError(409, 'INSUFFICIENT_RAID_TICKETS');
       if (op.playerTarget) {
-        await this.attackPlayer(player, id, input.facilityId, record, state, ctx);
+        await this.attackPlayer(player, id, input.facilityId, ticketsUsed, record, state, ctx);
         return;
       }
       if(op.worldId!==ctx.save.progress.worldId || op.village!==ctx.save.progress.village) throw new ApiError(409,'PROGRESS_CHANGED');
-      if(ctx.collection.raidTickets<op.ticketCost) throw new ApiError(409,'INSUFFICIENT_RAID_TICKETS');
       const storedBot=state.raid.bots.find((b:Item)=>b.botId===op.botId);
       const bot=storedBot && regenBot(storedBot as {shieldCount:number; shieldRegenAt?:string | null},this.clock(),(await this.botsConfig.load()).shield.regenHours) as Item;
       if(!bot || bot.stateVersion!==op.botStateVersion) throw new ApiError(409,'BOT_STATE_CHANGED');
@@ -474,8 +601,9 @@ export class BonusService {
       const levelBefore=bot.facilityLevels[input.facilityId];
       if(policy && (priceAtStart==null || levelBefore<=1 || bot.damagedFacilities?.[input.facilityId]))
         throw new ApiError(409,'RAID_TARGET_FACILITY_UNAVAILABLE');
-      let reward=policy ? attackStageReward(priceAtStart,blocked,policy) : priceAtStart*op.multiplier;
-      if(blocked && !policy) {
+      const pinned = pinnedAttackReward(op, ticketsUsed, blocked);
+      let reward = pinned ?? (policy ? attackStageReward(priceAtStart,blocked,policy) : priceAtStart*op.multiplier);
+      if(pinned === undefined && blocked && !policy) {
         const catalog=await loadWorldCatalog(this.configs);
         const world=catalog.worlds.find(entry=>entry.id===op.worldId);
         const building=world?.buildings.find(entry=>entry.id===buildingIds[input.facilityId]);
@@ -485,6 +613,7 @@ export class BonusService {
         if(price==null) throw new ApiError(503,'ATTACK_BUILDING_PRICE_UNAVAILABLE');
         reward=Math.floor(price/10);
       }
+      checkAttackRewardCapacity(reward, ctx.save.wallet.yallaPoint, state.run.totalReward);
       const hit=policy && !blocked;
       const facilityLevels=bot.facilityLevels.slice();
       const damagedFacilities=bot.damagedFacilities?.slice();
@@ -493,11 +622,11 @@ export class BonusService {
         damagedFacilities[input.facilityId]=true;
       }
       const result={raidId:id,attackerId:player,defenderId:bot.botId,attackerEntityType:'LocalPlayer',defenderEntityType:'SystemBot',
-        selectedFacilityId:input.facilityId,worldId:op.worldId,village:op.village,result:blocked?'BlockedByShield':'Success',rewardAmount:reward,
+        selectedFacilityId:input.facilityId,worldId:op.worldId,village:op.village,result:blocked?'BlockedByShield':'Success',rewardAmount:reward,ticketsUsed,
         outcome:blocked?'BLOCKED':'HIT',shieldConsumed:blocked,...(blocked?{blockedRewardEligible:true}:{}),
         ...(hit?{buildingId:buildingIds[input.facilityId],levelBefore,levelAfter:facilityLevels[input.facilityId]}:{}),timestamp:this.now()};
       const wallet=walletSchema.parse({...ctx.save.wallet,yallaPoint:ctx.save.wallet.yallaPoint+reward,...meta(this.now(),ctx.save.wallet.version+1)});
-      const collection=collectionSchema.parse({...ctx.collection,raidTickets:ctx.collection.raidTickets-op.ticketCost,...meta(this.now(),ctx.collection.version+1)});
+      const collection=collectionSchema.parse({...ctx.collection,raidTickets:ctx.collection.raidTickets-ticketsUsed,...meta(this.now(),ctx.collection.version+1)});
       const raid={...state.raid,bots:state.raid.bots.map((b:Item)=>b.botId===bot.botId?{...bot,
         ...(hit?{facilityLevels,damagedFacilities}:{}),
         shieldCount:bot.shieldCount-(blocked?1:0),shieldRegenAt:blocked && bot.shieldCount>=3 ? this.now() : bot.shieldRegenAt,stateVersion:bot.stateVersion+1}:b),
@@ -506,14 +635,13 @@ export class BonusService {
         {sk:'COLLECTION',value:collection,expectedVersion:ctx.collection.version},
         {sk:`RAID#${id}`,value:{...record,...meta(this.now(),record.version+1),status:'SETTLED',result},expectedVersion:record.version},
         ...await this.drops.bingoRecord(player,this.now(),[{type:'Attack'}]),
-        ...this.receipt(`raid:${id}`,'raid',`bonus:${record.batchKey}:${record.sequence}`,config,ctx,wallet,result,hash({id,facilityId:input.facilityId}))]);
+        ...this.receipt(`raid:${id}`,'raid',`bonus:${record.batchKey}:${record.sequence}`,config,ctx,wallet,result,hash({id,facilityId:input.facilityId,ticketsUsed}))]);
     }); return {...await this.snapshot(principal),result:await this.db.get(player,`RAID#${id}`)};
   }
-  private async attackPlayer(player: string, id: string, facility: number, record: Item, state: Item,
+  private async attackPlayer(player: string, id: string, facility: number, ticketsUsed: number, record: Item, state: Item,
     ctx: Awaited<ReturnType<BonusService['context']>>) {
     const op = record.operation;
     const defender = String(op.playerTarget.playerId);
-    if (ctx.collection.raidTickets < op.ticketCost) throw new ApiError(409, 'INSUFFICIENT_RAID_TICKETS');
     const cooldownKey = this.attackCooldownKey(defender);
     const [target, cooldown] = await Promise.all([
       this.playerTarget(player, defender, 'ATTACK'), this.db.get(player, cooldownKey),
@@ -537,23 +665,25 @@ export class BonusService {
     const now = this.now();
     const attackId = BigInt(`0x${id.replaceAll('-', '')}`).toString();
     const levelAfter = levelBefore - Number(!blocked);
-    let reward = op.eligibleCosts[facility] * op.multiplier;
+    const pinned = pinnedAttackReward(op, ticketsUsed, blocked);
+    let reward = pinned ?? op.eligibleCosts[facility] * op.multiplier;
     const buildingPriceBps = config.data.playerAttackBuildingPriceBps;
-    if (policy) {
+    if (pinned === undefined && policy) {
       const price=completedStageCost(op.stagePrices[facility],levelBefore);
       if(price==null) throw new ApiError(503,'ATTACK_BUILDING_PRICE_UNAVAILABLE');
       reward=attackStageReward(price,blocked,policy);
-    } else if (blocked || buildingPriceBps !== undefined) {
+    } else if (pinned === undefined && (blocked || buildingPriceBps !== undefined)) {
       const catalog = await loadWorldCatalog(this.configs);
       const building = catalog.worlds.find(world => world.id === progress.worldId)?.buildings[facility];
       const price = building?.levels[Math.min(levelBefore, 4) - 1]?.upgradeCost;
       if (price == null) throw new ApiError(503, 'ATTACK_BUILDING_PRICE_UNAVAILABLE');
       reward = blocked ? Math.floor(price / 10) : Math.floor(price * (buildingPriceBps ?? 0) / 10000) * op.multiplier;
     }
+    checkAttackRewardCapacity(reward, ctx.save.wallet.yallaPoint, state.run.totalReward);
     const result = {
       raidId:id, attackerId:player, defenderId:defender, attackerEntityType:'LocalPlayer', defenderEntityType:'RemotePlayer',
       selectedFacilityId:facility, worldId:op.worldId, village:op.village, result:blocked?'BlockedByShield':'Success',
-      rewardAmount:reward, outcome:blocked?'BLOCKED':'HIT', shieldConsumed:blocked, timestamp:now,
+      rewardAmount:reward, ticketsUsed, outcome:blocked?'BLOCKED':'HIT', shieldConsumed:blocked, timestamp:now,
       defenderShieldCount:collection.shieldCount - Number(blocked),
       ...(blocked ? {blockedRewardEligible:true} : {buildingId, levelBefore, levelAfter}),
     };
@@ -588,7 +718,7 @@ export class BonusService {
     const access = this.raidAccess(defender,'ATTACK',target);
     const wallet=walletSchema.parse({...ctx.save.wallet,yallaPoint:ctx.save.wallet.yallaPoint+reward,
       ...meta(now,ctx.save.wallet.version+1)});
-    const attackerCollection=collectionSchema.parse({...ctx.collection,raidTickets:ctx.collection.raidTickets-op.ticketCost,
+    const attackerCollection=collectionSchema.parse({...ctx.collection,raidTickets:ctx.collection.raidTickets-ticketsUsed,
       ...meta(now,ctx.collection.version+1)});
     const raid={...state.raid,activities:[...state.raid.activities,result].slice(-40)};
     await this.write(player,state,{...state,raid},ctx,[
@@ -598,7 +728,7 @@ export class BonusService {
       {sk:cooldownKey,value:meta(now,(cooldown?.version ?? 0)+1),expectedVersion:cooldown?.version},
       access,...defenderWrites,
       ...await this.drops.bingoRecord(player,now,[{type:'Attack'}]),
-      ...this.receipt(`raid:${id}`,'raid',`bonus:${record.batchKey}:${record.sequence}`,op.config,ctx,wallet,result,hash({id,facilityId:facility})),
+      ...this.receipt(`raid:${id}`,'raid',`bonus:${record.batchKey}:${record.sequence}`,op.config,ctx,wallet,result,hash({id,facilityId:facility,ticketsUsed})),
     ]);
   }
 
@@ -612,7 +742,7 @@ export class BonusService {
       await this.write(player,state,{...state,raid:{...state.raid,activeRaid:null}},ctx,[{sk:`RAID#${id}`,value:{...record,...meta(this.now(),record.version+1),status:'CANCELLED'},expectedVersion:record.version}]);
     });return this.snapshot(principal);
   }
-  private async settleWalletRaid(player: string, target: string, id: string, selected: number, now: string, policy: Pick<ReturnType<typeof loadPlayerWalletRaidPolicy>, 'minimumTargetYP' | 'protectedBalanceBps'>) {
+  private async settleWalletRaid(player: string, target: string, id: string, selected: number, now: string, policy: Pick<ReturnType<typeof loadPlayerWalletRaidPolicy>, 'minimumTargetYP' | 'protectedBalanceBps'>, attackerPayout?: number) {
     const writes: Write[] = [];
     let access, eligible;
     try {
@@ -635,7 +765,8 @@ export class BonusService {
       {owner:target,sk:cooldownKey,expectedVersion:cooldown?.version,value:meta(now,(cooldown?.version ?? 0)+1)},
       {owner:target,sk:revengeKey,expectedVersion:revenge?.version,value:{...meta(now,(revenge?.version ?? 0)+1),occurredAt:now}},
       {owner:target,sk:`INCOMING#PLAYER_RAID#${id}`,value:{...meta(now),actorId:player,actorType:'PLAYER',
-        targetPlayerId:target,eventType:'RAID',occurredAt:now,outcome:'HIT',stolenYP:rewardAmount,balanceBefore:wallet.yallaPoint}},
+        targetPlayerId:target,eventType:'RAID',occurredAt:now,outcome:'HIT',stolenYP:rewardAmount,defenderDebitedYP:rewardAmount,systemMintedYP:(attackerPayout ?? rewardAmount)-rewardAmount,
+        attackerCreditedYP:attackerPayout ?? rewardAmount,burnedYP:0,balanceBefore:wallet.yallaPoint}},
       {sk:ACTIVITY_KEY,value:{},check:{key:playerKey(target,ACTIVITY_KEY),field:'lastActiveAt',value:lastActiveAt}},
       this.raidAccess(target,'RAID',access),
     );
@@ -652,7 +783,8 @@ export class BonusService {
       const picks=record.picks as BagPick[];
       const previous=picks.find(p=>p.requestId===input.requestId);
       if(previous){
-        if(previous.bagId!==input.bagId)throw new ApiError(409,'IDEMPOTENCY_CONFLICT');
+        if(previous.bagId!==input.bagId || previous.multiplier !== input.multiplier)
+          throw new ApiError(409,'IDEMPOTENCY_CONFLICT');
         return previous;
       }
       if(record.status!=='READY')throw new ApiError(409,record.status==='CANCELLED'?'RAID_CANCELLED':'RAID_ALREADY_SETTLED');
@@ -664,27 +796,49 @@ export class BonusService {
       if(state.raid.activeRaid?.raidId!==id)throw new ApiError(409,'RAID_NOT_ACTIVE');
       const ctx=await this.context(player),p=ctx.save.progress;
       if(!op.playerTarget && (p.worldId!==op.worldId || p.village!==op.village))throw new ApiError(409,'PROGRESS_CHANGED');
-      if(ctx.collection.raidTickets<op.ticketCost)throw new ApiError(409,'INSUFFICIENT_RAID_TICKETS');
+      const ticketsUsed = record.ticketsUsed ?? (picks.length ? op.ticketCost : input.multiplier ?? op.ticketCost);
+      if (!(op.raidMultipliers ?? [1]).includes(ticketsUsed) || (op.playerTarget && !op.raidRewardBasis && ticketsUsed !== 1) ||
+        (input.multiplier !== undefined && input.multiplier !== ticketsUsed))
+        throw new ApiError(400, 'RAID_MULTIPLIER_UNAVAILABLE');
+      if(ctx.collection.raidTickets<ticketsUsed)throw new ApiError(409,'INSUFFICIENT_RAID_TICKETS');
+      const pickLimit: number = op.pickLimit ?? rules.picks;
+      const worldPayout = !!op.raidRewardBasis;
+      const scaledPayout = (gold: number) => (worldPayout || config.data.raidEconomy ? gold : Math.min(rules.goldCap, gold)) * ticketsUsed;
+      const rewardRoom = 2147483647 - Math.max(ctx.save.wallet.yallaPoint, state.run.totalReward);
+      if (!picks.length && (worldPayout || !op.playerTarget && ticketsUsed > 1)) {
+        const maxSelected = (record.bagGold as number[]).slice().sort((a,b) => b-a).slice(0, pickLimit)
+          .reduce((sum, gold) => sum + gold, 0);
+        if (scaledPayout(maxSelected) > rewardRoom) throw new ApiError(409, 'RAID_REWARD_CAPACITY');
+      }
       const gold=record.bagGold[input.bagId] as number;
       const pick:BagPick={...input,gold,outcome:gold>0?'GOLD':'MISS'};
       const nextPicks=[...picks,pick],now=this.now();
-      const next={...record,...meta(now,record.version+1),picks:nextPicks};
+      const next={...record,...meta(now,record.version+1),ticketsUsed,picks:nextPicks};
       const writes:Write[]=[{sk:key,value:next,expectedVersion:record.version}];
-      if(nextPicks.length===(op.pickLimit ?? rules.picks)){
+      if(nextPicks.length===pickLimit){
         const selected = nextPicks.reduce((sum,p)=>sum+p.gold,0);
-        const transfer = op.playerTarget && await this.settleWalletRaid(player, op.playerTarget.playerId, id, Math.min(selected, 2147483647 - ctx.save.wallet.yallaPoint), now, op.walletPolicy ?? this.legacyWalletPolicy());
-        const rewardAmount = transfer ? transfer.rewardAmount : config.data.raidEconomy ? selected : Math.min(rules.goldCap, selected);
-        const costumePoint = transfer && !rewardAmount ? 0 :
+        const payout = worldPayout || !op.playerTarget ? scaledPayout(selected) : undefined;
+        const debitBasis = worldPayout && op.playerTarget
+          ? nextPicks.reduce((sum, pick) => sum + (record.defenderBagGold[pick.bagId] as number), 0) : selected;
+        const debitLimit = worldPayout ? payout! : 2147483647 - ctx.save.wallet.yallaPoint;
+        const transfer = op.playerTarget && await this.settleWalletRaid(player, op.playerTarget.playerId, id,
+          Math.min(debitBasis, debitLimit), now, op.walletPolicy ?? this.legacyWalletPolicy(), payout);
+        const defenderDebitedYP = transfer ? transfer.rewardAmount : 0;
+        const rewardAmount = payout ?? defenderDebitedYP;
+        if (rewardAmount > rewardRoom)
+          throw new ApiError(409, 'RAID_REWARD_CAPACITY');
+        const costumePoint = transfer && !defenderDebitedYP ? 0 :
           nextPicks.filter(p=>p.outcome==='GOLD').length*(config.data.costumePointPerWin ?? rules.costumePointPerWin);
-        const result={raidId:id,eventType:'RAID',defenderId:op.botId,rewardAmount,costumePoint,timestamp:now,
+        const result={raidId:id,eventType:'RAID',defenderId:op.botId,rewardAmount,costumePoint,ticketsUsed,timestamp:now,
+          defenderDebitedYP, systemMintedYP:rewardAmount-defenderDebitedYP, attackerCreditedYP:rewardAmount, burnedYP:0,
           ...(transfer ? {attackerId:player,attackerEntityType:'LocalPlayer',defenderEntityType:'RemotePlayer',
-            stolenYP:rewardAmount,outcome:rewardAmount>0?'HIT':'MISS',targetUnavailable:transfer.unavailable} : {})};
+            stolenYP:defenderDebitedYP,outcome:rewardAmount>0?'HIT':'MISS',targetUnavailable:transfer.unavailable} : {})};
         if (transfer) writes.push(...transfer.writes);
         Object.assign(next,{status:'SETTLED',result});
         const before=ctx.save.wallet;
         const wallet=walletSchema.parse({...before,...meta(now,before.version+1),
           yallaPoint:before.yallaPoint+rewardAmount,costumePoint:(before.costumePoint??0)+costumePoint});
-        const collection=collectionSchema.parse({...ctx.collection,...meta(now,ctx.collection.version+1),raidTickets:ctx.collection.raidTickets-op.ticketCost});
+        const collection=collectionSchema.parse({...ctx.collection,...meta(now,ctx.collection.version+1),raidTickets:ctx.collection.raidTickets-ticketsUsed});
         writes.push({sk:'WALLET',value:wallet,expectedVersion:before.version},{sk:'COLLECTION',value:collection,expectedVersion:ctx.collection.version},
           ...await this.drops.bingoRecord(player,now,[{type:'Raid'}]),
           ...this.receipt(`raid:${id}`,'raid',`bonus:${record.batchKey}:${record.sequence}`,config,ctx,wallet,result,hash({id,picks:nextPicks})));

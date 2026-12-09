@@ -17,7 +17,7 @@ import { PlayerActivity } from './player-activity.js';
 import { z } from 'zod';
 import { createWorldService,worldCommand,upgradeCommand,repairCommand,type WorldService } from './world.js';
 import { GameConfigs, type ConfigSource } from './game-config.js';
-import { createBonusService, bonusInput, kindInput, raidBeginInput, attackInput, pickInput, costumePurchaseInput, costumeEquipInput, costumeGiftInput, type BonusService } from './bonus.js';
+import { createBonusService, jackpotSpinInput, kindInput, raidBeginInput, attackInput, pickInput, costumePurchaseInput, costumeEquipInput, costumeGiftInput, type BonusService } from './bonus.js';
 import { DynamoDropStore, createDropService, beginSchema, resultSchema, cancelSchema, type DropService } from './drop.js';
 import { playerAvatarIds, type Principal } from './model.js';
 import { ApiError, createDynamoRepository, playerNumberOptions } from './repository.js';
@@ -219,7 +219,7 @@ export function createHandler(service: PlayerService, authenticate: Authenticate
         if(route==='POST /bonuses/ensure')return response(200,await bonuses.ensure(principal,parse(kindInput).kind));
         if(route==='POST /bonuses/finish')return response(200,await bonuses.finish(principal,parse(kindInput).kind));
         if(route==='POST /bonuses/announce')return response(200,await bonuses.announce(principal,parse(z.strictObject({roundId:z.string().min(1).max(160)})).roundId));
-        if(route==='POST /bonuses/jackpot/spins')return response(200,await bonuses.spin(principal,parse(bonusInput)));
+        if(route==='POST /bonuses/jackpot/spins')return response(200,await bonuses.spin(principal,parse(jackpotSpinInput)));
         if(route==='POST /bonuses/raids')return response(200,await bonuses.beginRaid(principal,parse(raidBeginInput)));
         if(route==='POST /bonuses/costumes/purchase')return response(200,await bonuses.purchaseCostume(principal,parse(costumePurchaseInput)));
         if(route==='POST /bonuses/costumes/gift')return response(200,await bonuses.giftCostume(principal,parse(costumeGiftInput)));
@@ -227,6 +227,7 @@ export function createHandler(service: PlayerService, authenticate: Authenticate
         const m=/^\/bonuses\/(jackpot|raids)\/([a-f0-9-]{36})\/(ack|attack|pick|cancel)$/.exec(event.rawPath);
         if(m && event.requestContext.http.method==='POST') {
           if(m[3]==='ack'){parse(emptyBody);return response(200,await bonuses.acknowledge(principal,m[1]==='jackpot'?'Jackpot':'Raid',m[2]!));}
+          if(m[1]==='jackpot' && m[3]==='cancel'){parse(emptyBody);return response(200,await bonuses.cancelSpin(principal,m[2]!));}
           if(m[1]==='raids' && m[3]==='attack')return response(200,await bonuses.attack(principal,m[2]!,parse(attackInput)));
           if(m[1]==='raids' && m[3]==='pick')return response(200,await bonuses.pick(principal,m[2]!,parse(pickInput)));
           if(m[1]==='raids' && m[3]==='cancel'){parse(emptyBody);return response(200,await bonuses.cancelRaid(principal,m[2]!));}

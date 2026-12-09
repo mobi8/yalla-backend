@@ -1,5 +1,6 @@
 import { randomInt } from 'node:crypto';
 import { z } from 'zod';
+import type { WorldCatalog } from './world-config.js';
 
 const bps = z.number().int().min(0).max(10000);
 const level = z.number().int().min(1).max(4);
@@ -36,6 +37,16 @@ export function rateAmount(amount: number, rateBps: number) {
 
 export function attackStageReward(price: number, blocked: boolean, policy: AttackEconomy) {
   return rateAmount(price, blocked ? policy.blockedBps : policy.successBps);
+}
+
+export function worldConstructionCost(world: WorldCatalog['worlds'][number]) {
+  return world.buildings.reduce((total, building) =>
+    total + building.levels.reduce((sum, level) => sum + (level.upgradeCost ?? 0), 0), 0);
+}
+
+export function worldAttackReward(totalCost: number, baseBps: number, blockedBps: number, tickets: number, blocked: boolean) {
+  // Only the final payout is rounded down; fractional rewards can accumulate within a bundled attack.
+  return Number(BigInt(totalCost) * BigInt(baseBps) * BigInt(blocked ? blockedBps : 10000) * BigInt(tickets) / 100000000n);
 }
 
 export function rollBotLevels(policy: AttackEconomy, count: number,

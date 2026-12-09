@@ -68,6 +68,15 @@
       "botMinLevel": 1,
       "botMaxLevel": 4
     },
+    "attackWorldReward": {
+      "baseBps": 50,
+      "blockedBps": 1000,
+      "multipliers": { "maximum": 1, "active": [1] }
+    },
+    "raidWorldReward": {
+      "balanceRateBps": 200,
+      "bagWeightsBps": [1000, 2000, 2000, 0, 0]
+    },
     "raidEconomy": {
       "botWalletMinBps": 1000,
       "botWalletMaxBps": 2000,

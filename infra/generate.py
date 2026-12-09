@@ -202,6 +202,7 @@ routes += [("DistanceRanking", "GET /ranking/distance", "Player"), ("PlayerActiv
 routes += [("BonusGet", "GET /bonuses", "Player"), ("BonusEnsure", "POST /bonuses/ensure", "Player"),
            ("BonusAnnounce", "POST /bonuses/announce", "Player"), ("BonusFinish", "POST /bonuses/finish", "Player"),
            ("JackpotSpin", "POST /bonuses/jackpot/spins", "Player"), ("JackpotAck", "POST /bonuses/jackpot/{operationId}/ack", "Player"),
+           ("JackpotCancel", "POST /bonuses/jackpot/{operationId}/cancel", "Player"),
            ("RaidBegin", "POST /bonuses/raids", "Player"), ("RaidRevenge", "GET /bonuses/raids/revenge", "Player"), ("RaidAttack", "POST /bonuses/raids/{operationId}/attack", "Player"),
            ("RaidPick", "POST /bonuses/raids/{operationId}/pick", "Player"), ("CostumePurchase", "POST /bonuses/costumes/purchase", "Player"),
            ("CostumeEquip", "POST /bonuses/costumes/equip", "Player"),

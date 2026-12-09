@@ -8,14 +8,15 @@ import { createHash, randomInt, randomUUID } from 'node:crypto';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import { DynamoDBDocumentClient, GetCommand, TransactWriteCommand, type TransactWriteCommandInput, QueryCommand, NumberValue } from '@aws-sdk/lib-dynamodb';
 import { z } from 'zod';
-import { defaultEnergyCapacity, GameConfigs, loadEnergyCapacity, type ConfigSource, type GameConfig } from './game-config.js';
+import { defaultDropMultipliers, defaultEnergyCapacity, dropMultiplierSchema, GameConfigs, loadEnergyCapacity, type ConfigData, type ConfigSource, type GameConfig } from './game-config.js';
 import { ApiError, createDynamoRepository, firstDropWinKey, playerKey, type PlayerRepository } from './repository.js';
 import type { Principal, Save, Wallet, Progress } from './model.js';
 import { activityFeedItem, journeyReadKeys, withoutJourneyKeys } from './journey-read-keys.js';
 import { ResultPools, color, outcomeSchema, type AssignedSet, type Outcome, type PoolSource } from './pools.js';
 import { collectionSchema, newCollection, recharge, settle, multiplier, decimal, scaled, rollJourneyReward, type Collection } from './drop-economy.js';
+import { createRaidAssignments } from './raid-assignments.js';
 export const requestId = z.string().uuid();
-export const beginSchema = z.strictObject({ requestId, prediction: color, energyCost: z.number().int().min(1).max(3) });
+export const beginSchema = z.strictObject({ requestId, prediction: color, energyCost: dropMultiplierSchema });
 export const resultSchema = z.strictObject({ requestId, actual: outcomeSchema, physicsVersion: z.string().min(1).max(128) });
 export const cancelSchema = z.strictObject({ requestId, reason: z.literal('PHYSICS_TIMEOUT') });
 export interface Session { schemaVersion: 1; version: number; updatedAt: string; sessionId: string; mode: 'ENERGY_DROP';
@@ -119,7 +120,9 @@ export class DropService {
     return { ...current, progress: decimal(current.repeat === 'REPEATING' ? distance % target
       : distance > target ? target : distance), pending: false };
   }
-  private async snapshot(player: string, energyCapacity: number) {
+  private async snapshot(player: string, journey: ConfigData['journey']) {
+    const energyCapacity = journey.energyCapacity ?? defaultEnergyCapacity;
+    const dropMultipliers = journey.dropMultipliers ?? defaultDropMultipliers;
     for (let attempt = 0; attempt < 5; attempt++) {
       const s = await this.session(player);
       const save = await this.players.read(player); if (!save) throw new ApiError(404, 'PLAYER_NOT_FOUND');
@@ -133,7 +136,7 @@ export class DropService {
       const after = await this.session(player);
       // Every issue/settle/cancel changes this version. Never pair a stale issued Round with a settled Wallet.
       if (s?.version !== after?.version || s?.sessionId !== after?.sessionId) continue;
-      return { session: s ?? null, round: round ?? null, save, collection: collection ?? null, energyCapacity, serverTime: now, bingo: bingo.view(bingoState, now),
+      return { session: s ?? null, round: round ?? null, save, collection: collection ?? null, energyCapacity, dropMultipliers, serverTime: now, bingo: bingo.view(bingoState, now),
         activeDistanceBox,
         welcomeFlow: await welcomeFlowStage(player, chests, this.db,
           async () => (await this.configs.load('journey').catch(() => undefined))?.data),
@@ -146,7 +149,8 @@ export class DropService {
     const player = await this.owner(principal);
     return this.retry(async () => {
       const save = (await this.players.read(player))!, nowMs = this.clock(), now = new Date(nowMs).toISOString();
-      const capacity = await loadEnergyCapacity(this.configs);
+      const journey = (await this.configs.load('journey')).data;
+      const capacity = journey.energyCapacity ?? defaultEnergyCapacity;
       const w = recharge(save.wallet, nowMs, capacity);
       if (JSON.stringify(w) !== JSON.stringify(save.wallet)) {
         w.version++; w.updatedAt = now;
@@ -154,7 +158,7 @@ export class DropService {
         if (w.energy !== save.wallet.energy) writes.push(...this.receipt('recharge', `recharge:${w.version}`, `recharge:${w.version}`, save.wallet, w, {}, hash({ now }), now));
         await this.db.commit(player, writes);
       }
-      return this.snapshot(player, capacity);
+      return this.snapshot(player, journey);
     });
   }
   async open(principal: Principal) {
@@ -174,7 +178,7 @@ export class DropService {
   async round(principal: Principal, sessionId: string, roundId: string) {
     const player = await this.owner(principal); await this.session(player, sessionId);
     for (let attempt = 0; attempt < 5; attempt++) {
-      const snapshot = await this.snapshot(player, await loadEnergyCapacity(this.configs));
+      const snapshot = await this.snapshot(player, (await this.configs.load('journey')).data);
       const round = await this.db.get(player, `ROUND#${roundId}`);
       if (!round || round.sessionId !== sessionId) throw new ApiError(404, 'ROUND_NOT_FOUND');
       const after = await this.session(player, sessionId);
@@ -199,6 +203,9 @@ export class DropService {
       const save = (await this.players.read(player))!, nowMs = this.clock(), now = new Date(nowMs).toISOString();
       const journeyConfig = await this.configs.load('journey');
       const capacity = journeyConfig.data.energyCapacity ?? defaultEnergyCapacity;
+      const { maximum, active } = journeyConfig.data.dropMultipliers ?? defaultDropMultipliers;
+      if (input.energyCost > maximum || !active.includes(input.energyCost))
+        throw new ApiError(400, 'DROP_MULTIPLIER_UNAVAILABLE');
       const w = recharge(save.wallet, nowMs, capacity);
       if (w.energy < input.energyCost) throw new ApiError(409, 'INSUFFICIENT_ENERGY');
       w.energy -= input.energyCost;
@@ -345,12 +352,11 @@ export class DropService {
         ...this.receipt('drop-settle', `settle:${roundId}`, `settle:${roundId}`, save.wallet, result.wallet,
           { round: next, reward: result.reward, configVersions: { collection: collectionConfig.version, journey: journeyConfig.version },
             configHashes: { collection: collectionConfig.contentHash, journey: journeyConfig.contentHash }, journeyAward: result.journeyAward }, hash({ actual: input.actual, physicsVersion: input.physicsVersion }), now)];
-      const eventTypes = result.reward.yallaCompletions
-        ? await this.yallaEventTypes(result.reward.yallaCompletions) : [];
+      const assignments = result.reward.raidTickets ? await this.yallaAssignments(result.reward.raidTickets) : {};
       for (const kind of ['jackpotTickets', 'raidTickets'] as const) if (result.reward[kind])
         writes.push({ sk: `BONUS#${roundId}#${kind}`, value: { schemaVersion: 1, version: 1, updatedAt: now,
           roundId, sessionId, kind: kind === 'jackpotTickets' ? 'Jackpot' : 'Raid', total: result.reward[kind],
-          ...(kind === 'raidTickets' ? { eventTypes } : {}),
+          ...(kind === 'raidTickets' ? assignments : {}),
           completed: 0, totalReward: 0, announced: false, cause: 'round-collection', status: 'PENDING' } });
       const receipt = writes.find(w => w.sk === `ECONOMY#OP#settle:${roundId}`)!;
       receipt.value.configVersion = `${collectionConfig.version}:${journeyConfig.version}`;
@@ -368,10 +374,10 @@ export class DropService {
       return this.round(principal, sessionId, roundId);
     });
   }
-  private async yallaEventTypes(count: number) {
+  private async yallaAssignments(count: number) {
     const { data } = await this.configs.load('raid');
     const attackWeight = data.attackWeight ?? 10000;
-    return Array.from({ length: count }, () => this.rollEvent() < attackWeight ? 'ATTACK' : 'RAID');
+    return createRaidAssignments(count, () => this.rollEvent() < attackWeight ? 'ATTACK' : 'RAID');
   }
   async cancel(principal: Principal, sessionId: string, roundId: string, input: z.infer<typeof cancelSchema>) {
     const player = await this.owner(principal);

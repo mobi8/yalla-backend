@@ -22,6 +22,7 @@ export const collectionConfigSchema = z.strictObject({
   crown: z.strictObject({ required: positive.max(3), rewardType: z.literal('JackpotTicket'), rewardAmount: positive,
     maximumTickets: amount, overflow: z.literal('REJECT') }),
   yalla: z.strictObject({ required: z.strictObject({Y:z.literal(1),A:z.literal(2),L:z.literal(2)}), maximumLetters: letter(5, 10), rewardType: z.literal('RaidTicket'),
+    // The legacy overflow token stays valid in published documents and round snapshots.
     rewardAmount: z.literal(1), maximumTickets: amount, overflow: z.literal('DISCARD_LETTERS') }),
   star: z.strictObject({ required: positive.max(5), rewardType: z.literal('Energy'), rewardAmount: amount }),
   camel: z.strictObject({ required: positive.max(5), rewardType: z.literal('Shield'), rewardAmount: positive.max(3),
@@ -48,8 +49,29 @@ const distanceBoxRuleSchema = z.strictObject({
 });
 export type DistanceBoxRule = z.infer<typeof distanceBoxRuleSchema>;
 export const defaultEnergyCapacity = 30;
+export const supportedDropMultipliers = [1, 2, 3, 5, 10, 20, 50, 100, 200, 500, 1000] as const;
+export const dropMultiplierSchema = z.literal(supportedDropMultipliers);
+const dropMultipliersSchema = z.strictObject({
+  maximum: dropMultiplierSchema,
+  active: z.array(dropMultiplierSchema).min(1).max(supportedDropMultipliers.length),
+}).refine(({ maximum, active }) =>
+  active.includes(1) && new Set(active).size === active.length && active.every(value => value <= maximum),
+  'Active Drop multipliers must be unique, include x1 and stay within the configured maximum');
+export const defaultDropMultipliers = dropMultipliersSchema.parse({ maximum: 3, active: [1, 2, 3] });
+export const defaultJackpotMultipliers = dropMultipliersSchema.parse({ maximum: 1, active: [1] });
+export const defaultAttackWorldReward = { baseBps: 50, blockedBps: 1000, multipliers: defaultJackpotMultipliers };
+const raidBagWeights = z.tuple([amount.max(10000), amount.max(10000), amount.max(10000), amount.max(10000), amount.max(10000)]);
+const raidWorldRewardSchema = z.strictObject({ balanceRateBps: amount.max(10000), bagWeightsBps: raidBagWeights })
+  .refine(({ bagWeightsBps }) => {
+    const total = bagWeightsBps.reduce((sum, value) => sum + value, 0);
+    return total > 0 && total <= 10000;
+  }, 'World Raid bag rates must total between 1 and 10000 BPS');
+export const defaultRaidWorldReward = raidWorldRewardSchema.parse({
+  balanceRateBps: 200, bagWeightsBps: [1000, 2000, 2000, 0, 0],
+});
 const journeyBase = {
   energyCapacity: positive.optional(),
+  dropMultipliers: dropMultipliersSchema.optional(),
   rates: journeyRatesSchema.optional(), distancePerChest: positiveDistance, repeat: z.enum(['REPEATING', 'ONCE']),
   costumeBoxes: z.record(distanceRewardId, distanceBoxSchema).optional(),
   distanceBoxes: z.array(distanceBoxRuleSchema).max(20).optional(),
@@ -77,11 +99,16 @@ export const journeyConfigSchema = z.union([
       rule.repeat === 'ONCE' || Math.ceil(maxMove / Number(rule.distance)) <= 100);
   }, 'Distance box rules can award at most 100 boxes per round.');
 export const jackpotConfigSchema = z.strictObject({ ticketCost: z.literal(1), weights: z.array(amount.max(10000)).length(6),
-  rewards: z.array(amount).length(6), rewardType: z.literal('YallaPoint') })
+  rewards: z.array(amount).length(6), rewardType: z.literal('YallaPoint'), multipliers: dropMultipliersSchema.optional() })
   .refine(v => v.weights.reduce((a,b) => a+b,0) === 10000, 'Jackpot weights must sum to 10000');
 export const defaultCostumeGiftDailyLimit = 5;
 export const raidConfigSchema = z.strictObject({ ticketCost: z.literal(1), multiplier: positive.optional(), shieldMaximum: amount.max(3),
   attackEconomy: attackEconomySchema.optional(),
+  raidMultipliers: dropMultipliersSchema.optional(),
+  raidWorldReward: raidWorldRewardSchema.optional(),
+  attackWorldReward: z.strictObject({
+    baseBps: amount.max(10000), blockedBps: amount.max(10000), multipliers: dropMultipliersSchema.optional(),
+  }).optional(),
   raidEconomy: raidEconomySchema.optional(),
   costumePointPerWin: amount.optional(),
   playerWalletRaid: playerWalletRaidConfigSchema.optional(),

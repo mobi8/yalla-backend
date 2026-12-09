@@ -219,7 +219,7 @@ export class IncomingRaidService {
                 schemaVersion:1, version:1, updatedAt:iso, eventId, eventType:'RAID', actorType:'BOT',
                 actorId:bot.id, targetType:'PLAYER', targetId:player, targetPlayerId:player, occurredAt:iso,
                 result:stolenYP ? 'Success' : 'Miss', outcome:stolenYP ? 'HIT' : 'MISS', shieldConsumed:false,
-                stolenYP, burnedYP:stolenYP, ...raidPlan, protectedBalanceBps, bagWeightsBps,
+                stolenYP, defenderDebitedYP:stolenYP, systemMintedYP:0, attackerCreditedYP:0, burnedYP:stolenYP, ...raidPlan, protectedBalanceBps, bagWeightsBps,
                 balanceBefore:wallet.yallaPoint, balanceAfter,
               }},
             );

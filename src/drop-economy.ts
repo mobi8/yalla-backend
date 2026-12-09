@@ -4,9 +4,11 @@ import { randomInt } from 'node:crypto';
 import { walletSchema, progressSchema, type Wallet, type Progress } from './model.js';
 import { defaultEnergyCapacity, defaultJourneyRates, type ConfigData, type DistanceBoxRule } from './game-config.js';
 import type { Outcome } from './pools.js';
+const letterTotal = z.number().int().min(0).max(2147483647);
 export const collectionSchema = z.strictObject({ schemaVersion: z.literal(1), version: z.number().int().positive(), updatedAt: z.string(),
   crownProgress: z.number().int().min(0).max(2), yallaYCount: z.number().int().min(0).max(5),
   yallaACount: z.number().int().min(0).max(10), yallaLCount: z.number().int().min(0).max(10),
+  yallaLetterTotals: z.strictObject({ Y: letterTotal, A: letterTotal, L: letterTotal }).optional(),
   starProgress: z.number().int().min(0).max(4), camelProgress: z.number().int().min(0).max(4),
   jackpotTickets: z.number().int().min(0).max(2147483647), raidTickets: z.number().int().min(0).max(2147483647), shieldCount: z.number().int().min(0).max(2147483647) });
 export type Collection = z.infer<typeof collectionSchema>;
@@ -44,6 +46,27 @@ export function grantShields(collection: Collection, amount: number, rules: Conf
   collection.shieldCount += shields;
   const overflow = amount - shields;
   return { shields, overflow, energy: overflow * rules.overflowRewardAmount };
+}
+function collectYallaLetters(collection: Collection, symbol: 'Y' | 'A' | 'L', quantity: number,
+  rules: ConfigData['collection']['yalla']) {
+  const totals = collection.yallaLetterTotals ?? {
+    Y: collection.yallaYCount, A: collection.yallaACount, L: collection.yallaLCount,
+  };
+  totals[symbol] += quantity;
+  const { required, maximumLetters } = rules;
+  const sets = Math.min(totals.Y, Math.floor(totals.A / required.A), Math.floor(totals.L / required.L));
+  totals.Y -= sets * required.Y;
+  totals.A -= sets * required.A;
+  totals.L -= sets * required.L;
+
+  // Keep the legacy five-row projection for all client endpoints, including reward claims.
+  collection.yallaYCount = Math.min(totals.Y, maximumLetters.Y);
+  collection.yallaACount = Math.min(totals.A, maximumLetters.A);
+  collection.yallaLCount = Math.min(totals.L, maximumLetters.L);
+  if (totals.Y > collection.yallaYCount || totals.A > collection.yallaACount || totals.L > collection.yallaLCount)
+    collection.yallaLetterTotals = totals;
+  else delete collection.yallaLetterTotals;
+  return sets;
 }
 export function settle(wallet: Wallet, progress: Progress, collection: Collection, actual: Outcome,
   prediction: string, energy: number, now: string, rules: ConfigData['collection'], journey: ConfigData['journey'],
@@ -137,13 +160,10 @@ export function settle(wallet: Wallet, progress: Progress, collection: Collectio
       const granted = grantShields(c, completions, rules.camel);
       shields = granted.shields; overflow = granted.overflow; collectionEnergy = granted.energy; break;
     }
-    default:
-      if (actual.symbol === 'Y') c.yallaYCount = c.yallaYCount + Math.max(0, Math.min(energy, rules.yalla.maximumLetters.Y - c.yallaYCount));
-      if (actual.symbol === 'A') c.yallaACount = c.yallaACount + Math.max(0, Math.min(energy, rules.yalla.maximumLetters.A - c.yallaACount));
-      if (actual.symbol === 'L') c.yallaLCount = c.yallaLCount + Math.max(0, Math.min(energy, rules.yalla.maximumLetters.L - c.yallaLCount));
-      { const sets = Math.min(Math.floor(c.yallaYCount / rules.yalla.required.Y), Math.floor(c.yallaACount / rules.yalla.required.A), Math.floor(c.yallaLCount / rules.yalla.required.L));
-      c.yallaYCount -= sets * rules.yalla.required.Y; c.yallaACount -= sets * rules.yalla.required.A; c.yallaLCount -= sets * rules.yalla.required.L;
-      raid = sets * rules.yalla.rewardAmount; c.raidTickets += raid; }
+    case 'Y': case 'A': case 'L':
+      raid = collectYallaLetters(c, actual.symbol, energy, rules.yalla) * rules.yalla.rewardAmount;
+      c.raidTickets += raid;
+      break;
   }
   if ((c.jackpotTickets > rules.crown.maximumTickets && c.jackpotTickets > collection.jackpotTickets) || (c.raidTickets > rules.yalla.maximumTickets && c.raidTickets > collection.raidTickets)) throw new Error('Collection ticket capacity exceeded');
   w.yallaPoint += yallaPoint + distanceYallaPoint; w.energy += distanceEnergy + collectionEnergy;
