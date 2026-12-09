@@ -37,7 +37,7 @@ const stateSchema = z.object({
 type State = z.infer<typeof stateSchema>;
 type Status = State['state'];
 type List = 'IN' | 'OUT' | 'LIST';
-const codeKey = (SK: string) => ({ PK: 'FRIENDS#CODES', SK });
+export const friendCodeKey = (SK: string) => ({ PK: 'FRIENDS#CODES', SK });
 const ownerCode = (player: string) => playerKey(player, 'FRIENDS#CODE');
 const pairKey = (a: string, b: string) => ({ PK: `FRIENDS#PAIR#${[a,b].sort().join('#')}`, SK: 'STATE' });
 const memberKey = (player: string, list: List, requestId: string) => playerKey(player, `FRIENDS#${list}#${requestId}`);
@@ -61,7 +61,7 @@ export class FriendsService {
       const code = this.mintCode();
       if (await this.store.commit([
         { item: { ...ownerCode(player), code }, expected: null },
-        { item: { ...codeKey(code), player }, expected: null },
+        { item: { ...friendCodeKey(code), player }, expected: null },
       ])) return code;
     }
     return fail(503, 'FRIEND_CODE_RETRY');
@@ -71,7 +71,7 @@ export class FriendsService {
     if (isBot(code)) {
       if ((await this.bots.load()).bots.some(bot => `bot-${bot.id}` === code)) return code;
     } else {
-      const row = await this.store.get(codeKey(code));
+      const row = await this.store.get(friendCodeKey(code));
       if (typeof row?.player === 'string') return row.player;
     }
     return fail(404, 'FRIEND_CODE_NOT_FOUND');

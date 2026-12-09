@@ -212,7 +212,8 @@ routes += [("ShopCatalog", "GET /shop/catalog", "Player"),
            ("ShopPurchaseStatus", "GET /shop/purchase-status", "Player"),
            ("RevenueCatWebhook", "POST /webhooks/revenuecat", "Player"),
            ("DailyGiftsOpen", "POST /daily-gifts/open", "Player"),
-           ("DailyGiftsAck", "POST /daily-gifts/ack", "Player")]
+           ("DailyGiftsAck", "POST /daily-gifts/ack", "Player"),
+           ("RewardDistributionClaim", "POST /players/me/rewards/claim", "Player")]
 routes += [("BingoState", "GET /bingo/state", "Player"), ("BingoClaim", "POST /bingo/claim", "Player"),
            ("BingoAck", "POST /bingo/ack", "Player"), ("BingoChest", "POST /bingo/chest", "Player")]
 routes += [("WorldState", "GET /worlds/state", "Player"), ("WorldUpgrade", "POST /worlds/upgrade", "Player"),

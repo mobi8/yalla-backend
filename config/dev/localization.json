@@ -7304,6 +7304,24 @@
           "ar": "خصم <b><color=#16822B>{percent}%</color></b> على إصلاحك."
         }
       },
+      "activity.reward_energy_amount": {
+        "category": "activity",
+        "copy": {
+          "en": "Energy × {amount}",
+          "ru": "Энергия × {amount}",
+          "pt-BR": "Energia × {amount}",
+          "es-419": "Energía × {amount}",
+          "id": "Energi × {amount}",
+          "tr": "Enerji × {amount}",
+          "ko": "에너지 × {amount}",
+          "ja": "エネルギー × {amount}",
+          "de": "Energie × {amount}",
+          "fr": "Énergie × {amount}",
+          "zh-Hans": "能量 × {amount}",
+          "zh-Hant": "能量 × {amount}",
+          "ar": "الطاقة × {amount}"
+        }
+      },
       "activity.gift_thanks": {
         "category": "activity",
         "copy": {

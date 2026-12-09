@@ -1,3 +1,4 @@
+import { RewardDistribution, rewardId } from './reward-distribution.js';
 import { localeSchema, locales, localizationPack } from "./localization-config.js";
 import { DynamoPurchaseStore, PurchaseService, revenueCatSecret } from './purchases.js';
 import { shopCatalog, shopStoreSchema } from './shop-config.js';
@@ -49,7 +50,7 @@ function body(event: HttpEvent): unknown {
   try { return JSON.parse(event.body ? (event.isBase64Encoded ? Buffer.from(event.body, 'base64').toString('utf8') : event.body) : '{}'); }
   catch { throw new ApiError(400, 'INVALID_JSON'); }
 }
-export function createHandler(service: PlayerService, authenticate: Authenticate = cognitoContext, identity?: GuestIdentity, drops?: DropService, bonuses?: BonusService, worlds?: WorldService, recordActivity?: (principal: Principal) => Promise<void>, journey?: JourneyReadService, devices?: NotificationDevices, friends?: FriendsService, bingo?: BingoService, dailyGifts?: DailyGiftsService, configs?: ConfigSource, purchases?: PurchaseService, purchasePlayer?: (principal: Principal) => Promise<string | undefined>) {
+export function createHandler(service: PlayerService, authenticate: Authenticate = cognitoContext, identity?: GuestIdentity, drops?: DropService, bonuses?: BonusService, worlds?: WorldService, recordActivity?: (principal: Principal) => Promise<void>, journey?: JourneyReadService, devices?: NotificationDevices, friends?: FriendsService, bingo?: BingoService, dailyGifts?: DailyGiftsService, configs?: ConfigSource, purchases?: PurchaseService, resolvePlayerId?: (principal: Principal) => Promise<string | undefined>, rewards?: RewardDistribution) {
   return async (event: HttpEvent) => {
     const response = (statusCode: number, data: unknown) => ({ statusCode,
       headers: { 'content-type': 'application/json', 'cache-control': 'no-store' }, body: JSON.stringify(data) });
@@ -129,6 +130,16 @@ export function createHandler(service: PlayerService, authenticate: Authenticate
         if (!id.success) throw new ApiError(400,'INVALID_DEVICE');
         return response(200,await devices.remove(principal,id.data));
       }
+      if (route === 'POST /players/me/rewards/claim') {
+        const principal = await activePrincipal();
+        const input = z.strictObject({ rewardId }).safeParse(body(event));
+        if (!input.success) throw new ApiError(400, 'INVALID_REQUEST');
+        if (!rewards) throw new ApiError(503, 'REWARD_DISTRIBUTION_UNAVAILABLE');
+        const playerId = await resolvePlayerId?.(principal);
+        if (!playerId) throw new ApiError(404, 'PLAYER_NOT_FOUND');
+        await rewards.claim(playerId, input.data.rewardId);
+        return response(200, { rewardId: input.data.rewardId, save: await service.read(principal) });
+      }
       if (route === 'GET /ranking/distance' || route === 'GET /players/me/activity') {
         const principal = await activePrincipal();
         if (!journey) throw new ApiError(503, 'JOURNEY_READ_NOT_CONFIGURED');
@@ -140,7 +151,10 @@ export function createHandler(service: PlayerService, authenticate: Authenticate
         }
         const input = activityQuery.safeParse(query);
         if (!input.success) throw new ApiError(400, 'INVALID_REQUEST');
-        return response(200, await journey.activity(principal, input.data));
+        const activity = await journey.activity(principal, input.data);
+        if (!rewards || input.data.cursor || input.data.scope === 'sent-gifts') return response(200, activity);
+        const pending = await rewards.pending(activity.playerId);
+        return response(200, { ...activity, events: [...pending, ...activity.events] });
       }
       if (route === 'POST /webhooks/revenuecat') {
         if (!purchases) throw new ApiError(503, 'PURCHASE_WEBHOOK_NOT_CONFIGURED');
@@ -150,8 +164,8 @@ export function createHandler(service: PlayerService, authenticate: Authenticate
       }
       if (route === 'GET /shop/purchase-status') {
         const principal = await authenticate(event);
-        if (!purchases || !purchasePlayer) throw new ApiError(503, 'PURCHASE_NOT_CONFIGURED');
-        const playerId = await purchasePlayer(principal);
+        if (!purchases || !resolvePlayerId) throw new ApiError(503, 'PURCHASE_NOT_CONFIGURED');
+        const playerId = await resolvePlayerId(principal);
         if (!playerId) throw new ApiError(404, 'PLAYER_NOT_FOUND');
         return response(200, await purchases.status(playerId, event.queryStringParameters));
       }
@@ -310,10 +324,15 @@ export function createHandler(service: PlayerService, authenticate: Authenticate
 let configured: ReturnType<typeof createHandler> | undefined;
 const opsNicknameRequest = z.strictObject({ action: z.literal('ensurePlayerNickname'), playerId: z.uuid() });
 
-export async function handler(event: HttpEvent | z.infer<typeof opsNicknameRequest>) {
+export async function handler(event: HttpEvent | { action: string }) {
   if (!process.env.PLAYER_TABLE) return { statusCode: 503, body: JSON.stringify({ error: 'PLAYER_TABLE_NOT_CONFIGURED' }) };
   // Direct IAM-authorized invocation only. API Gateway always supplies requestContext.
   if (!('requestContext' in event)) {
+    if (['lookupRewardPlayer', 'rewardHistory', 'sendReward'].includes(event.action)) {
+      if (process.env.ENVIRONMENT !== 'dev') throw new Error('REWARD_ADMIN_UNAVAILABLE');
+      const client = DynamoDBDocumentClient.from(new DynamoDBClient({}), { unmarshallOptions: playerNumberOptions });
+      return new RewardDistribution(client, process.env.PLAYER_TABLE, new GameConfigs()).administer(event);
+    }
     const input = opsNicknameRequest.parse(event);
     const profile = await createDynamoRepository(process.env.PLAYER_TABLE).ensureProfileNickname(input.playerId);
     if (!profile) throw new Error('Profile not found');
@@ -347,7 +366,7 @@ export async function handler(event: HttpEvent | z.infer<typeof opsNicknameReque
       ? new NotificationDevices(client,table,players) : undefined, friends, new BingoService(players, new DynamoDropStore(client, table), configs),
       new DailyGiftsService(players, new DynamoDropStore(client, table), configs), configs,
       new PurchaseService(new DynamoPurchaseStore(friendsClient, table), configs, process.env.ENVIRONMENT ?? '',
-        revenueCatSecret(process.env.REVENUECAT_WEBHOOK_PARAMETER ?? '')), principal => players.find(principal));
+        revenueCatSecret(process.env.REVENUECAT_WEBHOOK_PARAMETER ?? '')), principal => players.find(principal), new RewardDistribution(friendsClient, table, configs));
   }
   return configured(event);
 }

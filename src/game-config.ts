@@ -49,7 +49,7 @@ const distanceBoxRuleSchema = z.strictObject({
 });
 export type DistanceBoxRule = z.infer<typeof distanceBoxRuleSchema>;
 export const defaultEnergyCapacity = 30;
-export const supportedDropMultipliers = [1, 2, 3, 5, 10, 20, 50, 100, 200, 500, 1000] as const;
+export const supportedDropMultipliers = [1, 2, 3, 5, 10, 20, 30, 50, 100, 200, 300, 500, 1000] as const;
 export const dropMultiplierSchema = z.literal(supportedDropMultipliers);
 const dropMultipliersSchema = z.strictObject({
   maximum: dropMultiplierSchema,
