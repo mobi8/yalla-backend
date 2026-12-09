@@ -1,6 +1,6 @@
-import { costumeEnabled, costumeId, costumeSalePrices, costumeSlot, wearableSlot } from './costume-operations.js';
-import { costumeSlotPrefixes, retiredCostumeIds } from './costume-catalog.js';
-import { changeCostumeQuantity, costumeQuantities, costumeQuantity } from './costume-inventory.js';
+import { costumeEnabled, costumeRemoved, costumeId, costumeSalePrices, costumeSlot, wearableSlot } from './costume-operations.js';
+import { costumeSlotPrefixes } from './costume-catalog.js';
+import { changeCostumeQuantity, costumeEquipment, costumeQuantities, costumeQuantity } from './costume-inventory.js';
 import { activityExpiry, loadActivityPolicy } from './activity-policy.js';
 import { activityPartition } from './journey-read-keys.js';
 import { ACTIVITY_KEY, INACTIVE_AFTER_MS, OFFLINE_AFTER_MS } from './player-activity.js';
@@ -156,7 +156,7 @@ export class BonusService {
       if (walletRaid.length && (await this.db.get(player,'WALLET'))?.version !== drop.save.wallet.version) continue;
       return {...drop,bonus:visibleState,incomingRaid,incomingActivity,bagRaid:publicRaidReceipt(bagRaid)??null,
         giftDaily:dailyGiftStatus(giftCounter,currentRaidConfig.data.costumeGiftDailyLimit??defaultCostumeGiftDailyLimit,this.now()),
-        costume:{ownedIds:costume?.ownedIds??[],quantities:costumeQuantities(costume),equipped:costume?.equipped??{},prices:costumeSalePrices(currentRaidConfig.data),items:Object.fromEntries(Object.entries(currentRaidConfig.data.costumes??{}).filter(([id])=>!retiredCostumeIds.has(id)))},settings:{jackpot:jackpotConfig,raid:raidConfig,
+        costume:{ownedIds:costume?.ownedIds??[],quantities:costumeQuantities(costume),equipped:costumeEquipment(costume,currentRaidConfig.data.costumeRestoreEpochs),prices:costumeSalePrices(currentRaidConfig.data),removedIds:currentRaidConfig.data.removedCostumeIds??[],items:Object.fromEntries(Object.entries(currentRaidConfig.data.costumes??{}).filter(([id])=>!costumeRemoved(currentRaidConfig.data,id)))},settings:{jackpot:jackpotConfig,raid:raidConfig,
         collection:await this.configs.load('collection'),journey:await this.configs.load('journey')}};
     }
     throw new ApiError(409,'STATE_CHANGED_RETRY_SAME_REQUEST');
@@ -782,7 +782,7 @@ export class BonusService {
       return result;
     });
     const [inventory, giftCounter] = await Promise.all([this.db.get(player, 'COSTUME'), this.db.get(player, giftDailyKey)]);
-    return { result, giftDaily: dailyGiftStatus(giftCounter, limit, this.now()), costume: { ownedIds: inventory?.ownedIds ?? [], quantities: costumeQuantities(inventory), equipped: inventory?.equipped ?? {} } };
+    return { result, giftDaily: dailyGiftStatus(giftCounter, limit, this.now()), costume: { ownedIds: inventory?.ownedIds ?? [], quantities: costumeQuantities(inventory), equipped: costumeEquipment(inventory, config.data.costumeRestoreEpochs) } };
   }
   async equipCostume(principal:Principal,input:z.infer<typeof costumeEquipInput>) {
     const player=await this.owner(principal),key=`COSTUME#EQUIP#${input.requestId}`,requestHash=hash(input);
@@ -793,16 +793,23 @@ export class BonusService {
         return previous.result;
       }
       const inventory=await this.db.get(player,'COSTUME'),ownedIds=inventory?.ownedIds??[];
+      let equipEpoch: string | undefined;
       if(input.itemId!==null){
-        if (retiredCostumeIds.has(input.itemId)) throw new ApiError(409, 'COSTUME_RETIRED');
+        const raid = (await this.configs.load('raid')).data;
+        if (costumeRemoved(raid, input.itemId)) throw new ApiError(409, 'COSTUME_RETIRED');
+        equipEpoch = raid.costumeRestoreEpochs?.[input.itemId];
         const registeredSlot = costumeSlot(input.itemId);
         if(registeredSlot ? registeredSlot !== input.slot : !input.itemId.startsWith(costumeSlotPrefixes[input.slot]))throw new ApiError(409,'COSTUME_SLOT_MISMATCH');
         if(!ownedIds.includes(input.itemId))throw new ApiError(409,'COSTUME_NOT_OWNED');
       }
       const now=this.now(),result={slot:input.slot,itemId:input.itemId};
+      const equipEpochs = { ...inventory?.equipEpochs };
+      if (equipEpoch) equipEpochs[input.slot] = equipEpoch;
+      else delete equipEpochs[input.slot];
       await this.db.commit(player,[
         {sk:'COSTUME',expectedVersion:inventory?.version,value:{...inventory,...meta(now,(inventory?.version??0)+1),
-          ownedIds,equipped:{...inventory?.equipped,[input.slot]:input.itemId}}},
+          ownedIds,equipped:{...inventory?.equipped,[input.slot]:input.itemId},
+          ...(Object.keys(equipEpochs).length || inventory?.equipEpochs ? { equipEpochs } : {})}},
         {sk:key,value:{...meta(now),requestHash,result}},
       ]);
       return result;

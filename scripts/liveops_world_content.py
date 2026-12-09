@@ -120,6 +120,10 @@ def status(prefix, version, ids, bundle_prefix=None, proof=None):
         require(check.read_bytes() == marker.read_bytes(), "Catalog changed during status check")
         fingerprints = published_fingerprints(prefix, version, marker.read_text().strip())
         costume_proof = {"costume-" + row["id"]: row for row in ((proof or {}).get("costumes") or [])}
+        result["references"] = sorted({item for item, names in found.items() if names} | {
+            item for item, row in costume_proof.items()
+            if (not ids or item in ids) and row.get("policy") == "BuiltIn"
+        })
         for world, names in found.items():
             row = costume_proof.get(world)
             if world.startswith("costume-"):

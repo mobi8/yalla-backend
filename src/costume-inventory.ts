@@ -10,6 +10,13 @@ export function costumeQuantities(inventory: Inventory | undefined) {
   return Object.fromEntries((inventory?.ownedIds ?? []).map((id: string) => [id, costumeQuantity(inventory, id)]));
 }
 
+export function costumeEquipment(inventory: Inventory | undefined, restoreEpochs?: Record<string, string>) {
+  return Object.fromEntries(Object.entries<string | null>(inventory?.equipped ?? {}).map(([slot, id]) => {
+    const epoch = id && restoreEpochs?.[id];
+    return [slot, epoch && inventory?.equipEpochs?.[slot] !== epoch ? null : id];
+  }));
+}
+
 export function changeCostumeQuantity(inventory: Inventory | undefined, itemId: string, delta: number, now: string): Write {
   const previous = costumeQuantity(inventory, itemId);
   const quantity = previous + delta;

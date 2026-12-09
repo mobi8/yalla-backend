@@ -1,4 +1,4 @@
-import { costumeSettingsById, costumeRewardIssue } from './costume-operations.js';
+import { costumeId, costumeSettingsById, costumeRewardIssue } from './costume-operations.js';
 import { shopConfigSchema } from './shop-config.js';
 import { localizationConfigSchema } from "./localization-config.js";
 import { gameTipsConfigSchema } from './game-tips-config.js';
@@ -92,6 +92,8 @@ export const raidConfigSchema = z.strictObject({ ticketCost: z.literal(1), multi
     .refine(b => b.winners <= b.count && b.picks <= b.count && b.minGold <= b.maxGold, 'Invalid RAID bag rules').optional(),
   costumeGiftDailyLimit: amount.optional(),
   costumes: costumeSettingsById.optional(),
+  removedCostumeIds: z.array(costumeId).optional(),
+  costumeRestoreEpochs: z.record(costumeId, z.string().regex(/^[a-f0-9]{64}$/)).optional(),
   costumePrices: z.record(z.string().regex(/^[a-z0-9_-]{1,100}$/), positive).optional(),
   initialFacilityLevels: z.array(positive.max(5)).length(5).optional(), initialShieldCounts: z.array(amount.max(3)).length(6),
   eligibleUpgradeCost: positive.optional(), levelSource: z.literal('CONFIG_INITIAL').optional(), shieldRule: z.literal('CONSUME_ONE_BLOCK_ALL'),

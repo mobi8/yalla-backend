@@ -30,10 +30,15 @@ export const costumeSettingsById = z.record(costumeId, costumeSettings)
 type Operations = {
   costumes?: z.infer<typeof costumeSettingsById>;
   costumePrices?: Record<string, number>;
+  removedCostumeIds?: readonly string[];
 };
 
+export function costumeRemoved(config: Operations, id: string) {
+  return retiredCostumeIds.has(id) || config.removedCostumeIds?.includes(id) === true;
+}
+
 export function costumeEnabled(config: Operations, id: string) {
-  if (retiredCostumeIds.has(id)) return false;
+  if (costumeRemoved(config, id)) return false;
   const settings: Partial<Record<string, z.infer<typeof costumeSettings>>> = config.costumes ?? {};
   return settings[id]?.enabled ?? !requiresCostumeRegistration(id);
 }
@@ -41,7 +46,7 @@ export function costumeEnabled(config: Operations, id: string) {
 export function costumeSalePrices(config: Operations) {
   const settings: Partial<Record<string, z.infer<typeof costumeSettings>>> = config.costumes ?? {};
   return Object.fromEntries(Object.entries(config.costumePrices ?? {}).filter(([id]) => {
-    if (retiredCostumeIds.has(id)) return false;
+    if (costumeRemoved(config, id)) return false;
     const row = Object.hasOwn(settings, id) ? settings[id] : undefined;
     return row ? row.enabled && row.forSale : !requiresCostumeRegistration(id);
   }));
@@ -52,6 +57,7 @@ export function costumeRewardIssue(config: Operations, pool: readonly { itemId: 
   return pool.find(({ itemId }) => {
     // Previously published pools are migrated separately; keep legacy releases readable.
     if (retiredCostumeIds.has(itemId)) return false;
+    if (config.removedCostumeIds?.includes(itemId)) return true;
     const row = settings[itemId];
     return row ? !row.enabled : requiresCostumeRegistration(itemId);
   })?.itemId;

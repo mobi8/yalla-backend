@@ -990,6 +990,34 @@ it('keeps retired shoe inventory readable while blocking new purchase, gift and 
   expect(f.items.get('COSTUME')).toEqual(inventory);
 });
 
+it('blocks a removed legacy costume while retaining player records for rollback', async () => {
+  const id = 'camel_back_blue_crown';
+  const f = await fixture('Raid', 1, { removedCostumeIds: [id], costumePrices: { [id]: 1 } });
+  f.items.set('COSTUME', { version: 1, schemaVersion: 1, updatedAt: f.save.wallet.updatedAt,
+    ownedIds: [id], equipped: { BODY: id } });
+  expect((await f.bonus.get(p)).costume).toMatchObject({ removedIds: [id], ownedIds: [id], prices: {} });
+  await expect(f.bonus.purchaseCostume(p, { itemId: id, requestId: randomUUID() }))
+    .rejects.toMatchObject({ code: 'COSTUME_NOT_FOR_SALE' });
+  await expect(f.bonus.giftCostume(p, { itemId: id, requestId: randomUUID(), recipientId: randomUUID() }))
+    .rejects.toMatchObject({ code: 'COSTUME_NOT_ACTIVE' });
+  await expect(f.bonus.equipCostume(p, { slot: 'BODY', itemId: id, requestId: randomUUID() }))
+    .rejects.toMatchObject({ code: 'COSTUME_RETIRED' });
+  expect(f.items.get('COSTUME').equipped).toEqual({ BODY: id });
+});
+
+it('retains purchased ownership after restore and requires selecting the equipment again', async () => {
+  const id = 'camel_back_blue_crown';
+  const epoch = 'a'.repeat(64);
+  const f = await fixture('Raid', 1, { costumeRestoreEpochs: { [id]: epoch } });
+  f.items.set('COSTUME', { version: 1, schemaVersion: 1, updatedAt: f.save.wallet.updatedAt,
+    ownedIds: [id], equipped: { BODY: id }, equipEpochs: { BODY: 'b'.repeat(64) } });
+
+  expect((await f.bonus.get(p)).costume).toMatchObject({ ownedIds: [id], equipped: { BODY: null } });
+  await f.bonus.equipCostume(p, { slot: 'BODY', itemId: id, requestId: randomUUID() });
+  expect((await f.bonus.get(p)).costume).toMatchObject({ ownedIds: [id], equipped: { BODY: id } });
+  expect(f.items.get('COSTUME').equipEpochs).toEqual({ BODY: epoch });
+});
+
 it('stores a newly registered shoe as one purchase and one equipment slot', async () => {
   const id = 'camel_shoes_test_single';
   const f = await fixture('Raid', 1, {
