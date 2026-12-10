@@ -382,9 +382,9 @@ describe('shared ordered YALLA tickets', () => {
 
 describe('world Raid accounting', () => {
   const raidWorldReward = { balanceRateBps: 200, bagWeightsBps: [1000, 2000, 2000, 0, 0] as [number, number, number, number, number] };
-  async function setup(multiplier: number, defenderBalance?: number, remainder = 1, automaticBatch?: true) {
+  async function setup(multiplier: number, defenderBalance?: number, remainder = 1, automaticBatch?: true, overrides: Partial<ConfigData['raid']> = {}) {
     const total = multiplier + remainder;
-    const f = await fixture('Raid', total, { raidWorldReward }, true);
+    const f = await fixture('Raid', total, { raidWorldReward, ...overrides }, true);
     f.items.get('BONUS#batch#Raid').eventTypes = ['RAID', ...Array(total - 1).fill('ATTACK')];
     const source = f.configs.load;
     f.configs.load = async name => {
@@ -424,10 +424,12 @@ describe('world Raid accounting', () => {
       await f.bonus.pick(p, f.id, picks[1]!);
       const [paid, replay] = await Promise.all([f.bonus.pick(p, f.id, picks[2]!), f.bonus.pick(p, f.id, picks[2]!)]);
       const credited = 500 * multiplier, debit = Math.min(credited, plannedDebit);
+      const baseCostumePoint = f.bagIds.reduce((sum, bagId) => sum + f.stored.bagCostumePoints[bagId], 0);
       expect(paid.result!.result).toMatchObject({ ticketsUsed: multiplier, attackerCreditedYP: credited,
-        defenderDebitedYP: debit, systemMintedYP: credited - debit, burnedYP: 0, costumePoint: 3 });
+        defenderDebitedYP: debit, systemMintedYP: credited - debit, burnedYP: 0, baseCostumePoint, costumePoint: baseCostumePoint * multiplier });
       expect(replay.result!.result).toEqual(paid.result!.result);
       expect(f.items.get('WALLET').yallaPoint).toBe(credited);
+      expect(f.items.get('WALLET').costumePoint).toBe(baseCostumePoint * multiplier);
       if (balance !== undefined) expect(f.rows.get('WALLET').yallaPoint).toBe(balance - debit);
       expect(f.items.get('COLLECTION').raidTickets).toBe(1);
       const resumed = await f.bonus.get(p);
@@ -447,15 +449,72 @@ describe('world Raid accounting', () => {
     expect(f.items.get('BONUS#batch#Raid')).toMatchObject({ completed: tickets, status: 'DONE', totalReward: 500 * tickets });
   });
 
+  it.each([0, 1, 2])('settles %i selected CP bags independently at x20', async selectedPoints => {
+    const f = await setup(20, undefined, 0, true);
+    const points = f.stored.bagCostumePoints as number[];
+    expect(points.slice().sort()).toEqual([0, 0, 0, 1, 1]);
+    expect((await f.bonus.get(p)).bagRaid).not.toHaveProperty('bagCostumePoints');
+    const selected = points.flatMap((point, bagId) => point ? [bagId] : []).slice(0, selectedPoints)
+      .concat(points.flatMap((point, bagId) => point ? [] : [bagId]).slice(0, 3 - selectedPoints));
+    let settled;
+    for (const bagId of selected) {
+      const request = { requestId: randomUUID(), bagId };
+      settled = await f.bonus.pick(p, f.id, request);
+      expect(settled.selection).toMatchObject({ costumePoint: points[bagId], gold: f.stored.bagGold[bagId] });
+      expect((await f.bonus.pick(p, f.id, request)).selection).toEqual(settled.selection);
+    }
+    const baseYP = selected.reduce((sum, bagId) => sum + f.stored.bagGold[bagId], 0);
+    expect(settled!.result!.result).toMatchObject({ baseCostumePoint: selectedPoints,
+      costumePoint: selectedPoints * 20, rewardAmount: baseYP * 20 });
+    expect(f.items.get('WALLET').costumePoint).toBe(selectedPoints * 20);
+  });
+
+  it('reveals YP-only, CP-only, and combined bags from the same Raid', async () => {
+    const f = await setup(20, undefined, 0, true);
+    const [goldOnly, both] = f.bagIds;
+    const cpOnly = (f.stored.bagGold as number[]).findIndex(gold => gold === 0);
+    f.stored.bagCostumePoints = f.stored.bagGold.map((_: number, index: number) => index === both || index === cpOnly ? 1 : 0);
+    const [first, second, last] = [goldOnly!, cpOnly, both!].map(bagId => ({ requestId: randomUUID(), bagId }));
+    const yp = await f.bonus.pick(p, f.id, first!);
+    const cp = await f.bonus.pick(p, f.id, second!);
+    const combined = await f.bonus.pick(p, f.id, last!);
+    expect(yp.selection).toMatchObject({ outcome: 'GOLD', costumePoint: 0 });
+    expect(cp.selection).toMatchObject({ gold: 0, costumePoint: 1 });
+    expect(combined.selection).toMatchObject({ outcome: 'GOLD', costumePoint: 1 });
+    expect(combined.result!.result.baseCostumePoint).toBe(2);
+    expect(combined.result!.result.costumePoint).toBe(40);
+  });
+
+  it.each([0, 5])('uses the configured CP placement count %i and quantity', async count => {
+    const f = await setup(1, undefined, 0, true, { costumePointBagCount: count, costumePointPerWin: 2 });
+    expect(f.stored.bagCostumePoints).toEqual(Array(5).fill(count ? 2 : 0));
+  });
+
+  it('rejects costume point overflow without debiting Raid tickets or crediting YP', async () => {
+    const f = await setup(20, undefined, 0, true);
+    const points = f.stored.bagCostumePoints as number[];
+    const [first, second, last] = points.flatMap((point, bagId) => point > 0 ? [bagId] : [])
+      .concat(points.findIndex(point => point === 0));
+    await f.bonus.pick(p, f.id, { requestId: randomUUID(), bagId: first! });
+    await f.bonus.pick(p, f.id, { requestId: randomUUID(), bagId: second! });
+    const openingPoints = 2147483647 - 39;
+    f.items.get('WALLET').costumePoint = openingPoints;
+    await expect(f.bonus.pick(p, f.id, { requestId: randomUUID(), bagId: last! }))
+      .rejects.toMatchObject({ code: 'RAID_REWARD_CAPACITY' });
+    expect(f.items.get('WALLET')).toMatchObject({ yallaPoint: 0, costumePoint: openingPoints });
+    expect(f.items.get('COLLECTION').raidTickets).toBe(20);
+  });
+
   it.each([{ balance: 100, debit: 50 }, { balance: 99, debit: 0 }])
     ('pays the world amount when the defender drops to $balance YP after issue', async ({ balance, debit }) => {
       const f = await setup(10, 10000);
       f.rows.get('WALLET').yallaPoint = balance;
+      const baseCostumePoint = f.bagIds.reduce((sum, bagId) => sum + f.stored.bagCostumePoints[bagId], 0);
       let settled;
       for (const bagId of f.bagIds)
         settled = await f.bonus.pick(p, f.id, { requestId: randomUUID(), bagId, multiplier: 10 });
       expect(settled!.result!.result).toMatchObject({ attackerCreditedYP: 5000, defenderDebitedYP: debit,
-        systemMintedYP: 5000 - debit, burnedYP: 0, costumePoint: debit ? 3 : 0 });
+        systemMintedYP: 5000 - debit, burnedYP: 0, baseCostumePoint, costumePoint: baseCostumePoint * 10 });
       expect(f.rows.get('WALLET').yallaPoint).toBe(balance - debit);
     });
 
@@ -560,10 +619,11 @@ describe('atomic bonus lifecycle',()=>{
     expect(a.selection).toEqual(b.selection);
     expect(a.bingo.missions.find(m => m.missionId === 'Raid')?.progress).toBe(1);
     const total=bagIds.reduce((sum,index)=>sum+gold[index]!,0);
+    const costumePoint = bagIds.reduce((sum, bagId) => sum + receipt.bagCostumePoints[bagId], 0);
     expect(total).toBeLessThanOrEqual(900);
-    expect(a.result).toMatchObject({status:'SETTLED',result:{rewardAmount:total,costumePoint:wins}});
+    expect(a.result).toMatchObject({status:'SETTLED',result:{rewardAmount:total,costumePoint}});
     expect((await reader.get(p)).bagRaid!.result).toEqual(a.result!.result);
-    expect(f.items.get('WALLET')).toMatchObject({version:walletBefore+1,yallaPoint:total,costumePoint:wins});
+    expect(f.items.get('WALLET')).toMatchObject({version:walletBefore+1,yallaPoint:total,costumePoint});
     expect(f.items.get('COLLECTION')).toMatchObject({raidTickets:1,shieldCount:3});
     await reader.acknowledge(p,'Raid',id);
     expect((await reader.get(p)).bagRaid).toBeNull();
@@ -597,10 +657,12 @@ describe('atomic bonus lifecycle',()=>{
       if(name==='raid') (config.data as ConfigData['raid']).costumePrices={[itemId]:2};
       return config;
     };
-    for(const [bagId,gold] of (f.items.get(`RAID#${id}`).bagGold as number[]).entries())
+    const opened = f.items.get(`RAID#${id}`);
+    for(const [bagId,gold] of (opened.bagGold as number[]).entries())
       if(gold)await f.bonus.pick(p,id,{requestId:randomUUID(),bagId});
-    expect(f.items.get('WALLET')).toMatchObject({yallaPoint:900,costumePoint:3});
+    expect(f.items.get('WALLET').yallaPoint).toBe(900);
     await f.bonus.acknowledge(p,'Raid',id);
+    f.items.get('WALLET').costumePoint = 3;
     const [a,b]=await Promise.all([f.bonus.purchaseCostume(p,purchase),f.bonus.purchaseCostume(p,purchase)]);
     expect(a.result).toEqual(b.result);
     expect((await f.bonus.get(p)).costume.ownedIds).toEqual([itemId]);
@@ -1280,7 +1342,8 @@ describe('completed-stage ATTACK and shared wallet RAID', () => {
     await f.bonus.pick(p,requestId,picks[1]!);
     const [a,b]=await Promise.all([f.bonus.pick(p,requestId,picks[2]!),f.bonus.pick(p,requestId,picks[2]!)]);
     const reward=realPlayer?50:bags.reduce((sum,gold)=>sum+gold,0);
-    expect(a.result!.result).toMatchObject({rewardAmount:reward,costumePoint:3});
+    const costumePoint = picks.reduce((sum, pick) => sum + stored.bagCostumePoints[pick.bagId], 0);
+    expect(a.result!.result).toMatchObject({rewardAmount:reward,costumePoint});
     expect(b.result!.result).toEqual(a.result!.result);
     expect(f.items.get('WALLET').yallaPoint).toBe(reward);
     expect(f.items.get('COLLECTION').raidTickets).toBe(0);

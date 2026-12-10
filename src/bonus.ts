@@ -42,7 +42,7 @@ export const costumeEquipInput=bonusInput.extend({
   itemId:costumePurchaseInput.shape.itemId.nullable(),
 });
 type Item = Record<string, any>;
-type BagPick = {requestId: string; bagId: number; outcome: 'GOLD'|'MISS'; gold: number; multiplier?: number};
+type BagPick = {requestId: string; bagId: number; outcome: 'GOLD'|'MISS'; gold: number; costumePoint?: number; multiplier?: number};
 const prepaidTicketKey = (kind: 'Jackpot' | 'Raid') => kind === 'Jackpot' ? 'prepaidJackpotTickets' : 'prepaidYallaTickets';
 export interface BonusStore extends DropStore { list(player: string, prefix: string, newestLimit?: number): Promise<Item[]> }
 const hash = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
@@ -50,7 +50,7 @@ const ATTACK_COOLDOWN_MS = 60 * 60_000;
 const meta = (now: string, version = 1) => ({ schemaVersion: 1, version, updatedAt: now });
 function publicRaidReceipt(record: Item|undefined) {
   if (!record) return undefined;
-  const {bagGold, defenderBagGold, virtualWalletYP, ...visible}=record;
+  const {bagGold, bagCostumePoints, defenderBagGold, virtualWalletYP, ...visible}=record;
   return visible;
 }
 function pinnedAttackReward(operation: Item, tickets: number, blocked: boolean): number | undefined {
@@ -592,9 +592,12 @@ export class BonusService {
       const bagGold = pairedBags ? pairedBags.map(bag => bag.gold)
         : startYP !== undefined ? walletRaidBags(startYP,walletPolicy.bagWeightsBps)
         : bags && shuffleRaidBags(Array.from({length:bags.count},(_,i)=>i<bags.winners?randomInt(bags.minGold,bags.maxGold+1):0));
+      const costumePointsPerBag = config.data.costumePointPerWin ?? bags?.costumePointPerWin ?? 1;
+      const bagCostumePoints = bagGold && shuffleRaidBags(
+        bagGold.map((_, index) => index < (config.data.costumePointBagCount ?? 2) ? costumePointsPerBag : 0));
       const defenderBagGold = pairedBags && walletTarget ? pairedBags.map(bag => bag.defenderGold) : undefined;
       await this.write(player,state,{...state,raid:{...state.raid,bots,activeRaid:operation}},ctx,[{sk:`RAID#${id}`,value:{...meta(this.now()),operation,
-        ...(bagGold?{bagGold,picks:[]}:{}),
+        ...(bagGold?{bagGold,bagCostumePoints,picks:[]}:{}),
         ...(defenderBagGold ? { defenderBagGold } : {}),
         ...(virtualWalletYP !== undefined ? {virtualWalletYP} : {}),
         ...(input.replaceRaidId ? {replacedRaidId:input.replaceRaidId} : {}),
@@ -848,7 +851,8 @@ export class BonusService {
         if (scaledPayout(maxSelected) > rewardRoom) throw new ApiError(409, 'RAID_REWARD_CAPACITY');
       }
       const gold=record.bagGold[input.bagId] as number;
-      const pick:BagPick={...input,gold,outcome:gold>0?'GOLD':'MISS'};
+      const pick:BagPick={...input,gold,outcome:gold>0?'GOLD':'MISS',
+        ...(record.bagCostumePoints ? { costumePoint: record.bagCostumePoints[input.bagId] as number } : {})};
       const nextPicks=[...picks,pick],now=this.now();
       const next={...record,...meta(now,record.version+1),ticketsUsed,picks:nextPicks};
       const writes:Write[]=[{sk:key,value:next,expectedVersion:record.version}];
@@ -864,15 +868,21 @@ export class BonusService {
         const rewardAmount = payout ?? defenderDebitedYP;
         if (rewardAmount > rewardRoom)
           throw new ApiError(409, 'RAID_REWARD_CAPACITY');
-        const costumePoint = transfer && !defenderDebitedYP ? 0 :
-          nextPicks.filter(p=>p.outcome==='GOLD').length*(config.data.costumePointPerWin ?? rules.costumePointPerWin);
-        const result={raidId:id,eventType:'RAID',defenderId:op.botId,rewardAmount,costumePoint,ticketsUsed,timestamp:now,
+        // Existing in-flight receipts keep the rules they opened with.
+        const baseCostumePoint = record.bagCostumePoints
+          ? nextPicks.reduce((sum, pick) => sum + (pick.costumePoint ?? 0), 0)
+          : transfer && !defenderDebitedYP ? 0 :
+            nextPicks.filter(p=>p.outcome==='GOLD').length*(config.data.costumePointPerWin ?? rules.costumePointPerWin);
+        const before=ctx.save.wallet;
+        const costumePoint = baseCostumePoint * ticketsUsed;
+        if (costumePoint > 2147483647 - (before.costumePoint ?? 0))
+          throw new ApiError(409, 'RAID_REWARD_CAPACITY');
+        const result={raidId:id,eventType:'RAID',defenderId:op.botId,rewardAmount,baseCostumePoint,costumePoint,ticketsUsed,timestamp:now,
           defenderDebitedYP, systemMintedYP:rewardAmount-defenderDebitedYP, attackerCreditedYP:rewardAmount, burnedYP:0,
           ...(transfer ? {attackerId:player,attackerEntityType:'LocalPlayer',defenderEntityType:'RemotePlayer',
             stolenYP:defenderDebitedYP,outcome:rewardAmount>0?'HIT':'MISS',targetUnavailable:transfer.unavailable} : {})};
         if (transfer) writes.push(...transfer.writes);
         Object.assign(next,{status:'SETTLED',result});
-        const before=ctx.save.wallet;
         const wallet=walletSchema.parse({...before,...meta(now,before.version+1),
           yallaPoint:before.yallaPoint+rewardAmount,costumePoint:(before.costumePoint??0)+costumePoint});
         const collection=collectionSchema.parse({...ctx.collection,...meta(now,ctx.collection.version+1),raidTickets:ctx.collection.raidTickets-ticketsUsed});

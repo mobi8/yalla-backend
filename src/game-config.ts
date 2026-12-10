@@ -121,6 +121,7 @@ export const raidConfigSchema = z.preprocess(input => withoutLegacyBonusFields(i
   })).optional(),
   raidEconomy: raidEconomySchema.optional(),
   costumePointPerWin: amount.optional(),
+  costumePointBagCount: amount.max(5).optional(),
   playerWalletRaid: playerWalletRaidConfigSchema.optional(),
   playerAttackBuildingPriceBps: amount.max(10000).optional(),
   attackWeight: amount.max(10000).optional(),
