@@ -68,6 +68,9 @@ function collectYallaLetters(collection: Collection, symbol: 'Y' | 'A' | 'L', qu
   else delete collection.yallaLetterTotals;
   return sets;
 }
+// The round and its economy receipt store the itemized Journey rewards.
+export const dropJourneyPayloadBudget = 160 * 1024;
+
 export function settle(wallet: Wallet, progress: Progress, collection: Collection, actual: Outcome,
   prediction: string, energy: number, now: string, rules: ConfigData['collection'], journey: ConfigData['journey'],
   checkpoint?: Omit<DistanceChestState, 'version'>, roll: () => number = () => randomInt(10000), welcomeEligible = false,
@@ -91,6 +94,23 @@ export function settle(wallet: Wallet, progress: Progress, collection: Collectio
   const historyStep = scaled(configured?.find(rule => rule.boxId === 'journey' && rule.repeat === 'REPEATING')?.distance ?? journey.distancePerChest);
   const journeyRewards: { milestone: string; rewardType: ReturnType<typeof rollJourneyReward>['rewardType']; rewardAmount: number }[] = [];
   const boxAwards: DistanceBoxRule[] = [];
+  let journeyPayloadBytes = 0;
+  const accountJourneyPayload = (entry: unknown) => {
+    journeyPayloadBytes += Buffer.byteLength(JSON.stringify(entry)) + 1;
+    if (journeyPayloadBytes > dropJourneyPayloadBudget) throw new RangeError('DROP_JOURNEY_PAYLOAD_CAPACITY');
+  };
+  const awardJourney = (milestone: bigint) => {
+    const reward = { milestone: String(milestone), ...rollJourneyReward(journey, roll) };
+    accountJourneyPayload(reward);
+    journeyRewards.push(reward);
+  };
+  const queueBox = (rule: DistanceBoxRule) => {
+    // Reserve room for the pending receipt metadata as well as a configured item ID.
+    accountJourneyPayload({ rule, roundId: '0'.repeat(36), earnedAt: now, index: boxAwards.length,
+      itemId: journey.costumeBoxes?.[rule.boxId]?.pool.reduce((longest, entry) =>
+        entry.itemId.length > longest.length ? entry.itemId : longest, '') });
+    boxAwards.push(rule);
+  };
   const paidRuleIds = new Set(checkpoint?.paidRuleIds);
   const oneTimeProgress = { ...checkpoint?.oneTimeProgress };
   const repeatingProgress = { ...checkpoint?.repeatingProgress };
@@ -111,7 +131,7 @@ export function settle(wallet: Wallet, progress: Progress, collection: Collectio
     first = start / step + 1n;
     let count = end / step >= first ? end / step - first + 1n : 0n;
     if (journey.repeat === 'ONCE') count = claimed > 0n ? 0n : count > 0n ? 1n : 0n;
-    for (let i = 0n; i < count; i++) journeyRewards.push({ milestone: String(first + i), ...rollJourneyReward(journey, roll) });
+    for (let i = 0n; i < count; i++) awardJourney(first + i);
   } else if (!pending && current?.repeat === 'ONCE') {
     chestProgressBefore = scaled(savedDistanceBoxProgress(checkpoint?.oneTimeProgress, current.id));
     if (chestProgressBefore > step) chestProgressBefore = step;
@@ -121,7 +141,7 @@ export function settle(wallet: Wallet, progress: Progress, collection: Collectio
     repeatingDistance ??= decimal(watermark);
     if (progress >= step) {
       paidRuleIds.add(current.id);
-      boxAwards.push(current);
+      queueBox(current);
     }
   } else if (!pending && current?.repeat === 'REPEATING' &&
     !checkpoint?.boxReceipts?.some(box => !box.claimedAt && box.repeat)) {
@@ -137,8 +157,8 @@ export function settle(wallet: Wallet, progress: Progress, collection: Collectio
     chestProgressAfter = chestProgressBefore + movement;
     for (let i = first; i <= end / step; i++) {
       paidRuleIds.add(current.id);
-      if (current.boxId === 'journey') journeyRewards.push({ milestone: String(i), ...rollJourneyReward(journey, roll) });
-      else boxAwards.push(current);
+      if (current.boxId === 'journey') awardJourney(i);
+      else queueBox(current);
     }
   }
   const rewards = journeyRewards;

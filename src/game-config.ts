@@ -12,6 +12,7 @@ import { z } from 'zod';
 import { ApiError } from './repository.js';
 import { costumeBoxPool,worldConfigSchema,worldBuildingsSchema,worldRewardsSchema } from './world-config.js';
 import { dailyGiftsConfigSchema } from './daily-gifts-config.js';
+import { maxYPRewardAmount } from './reward-catalog.js';
 import { bingoConfigSchema } from './bingo-config.js';
 import { decimalString } from './model.js';
 const amount = z.number().int().min(0).max(2147483647), positive = amount.min(1);
@@ -33,7 +34,7 @@ export const defaultJourneyRates = {
   multipliers: { miss: 1, match: 2, gold: 8 },
 };
 const journeyRatesSchema = z.strictObject({
-  yallaPoint: amount.max(10000),
+  yallaPoint: z.number(),
   distance: z.strictObject({ Y: amount.max(1000), A: amount.max(1000), L: amount.max(1000),
     Star: amount.max(1000), Crown: amount.max(1000), Camel: amount.max(1000) }),
   multipliers: z.strictObject({ miss: positive.max(100), match: positive.max(100), gold: positive.max(100) }),
@@ -58,8 +59,7 @@ const dropMultipliersSchema = z.strictObject({
   active.includes(1) && new Set(active).size === active.length && active.every(value => value <= maximum),
   'Active Drop multipliers must be unique, include x1 and stay within the configured maximum');
 export const defaultDropMultipliers = dropMultipliersSchema.parse({ maximum: 3, active: [1, 2, 3] });
-export const defaultJackpotMultipliers = dropMultipliersSchema.parse({ maximum: 1, active: [1] });
-export const defaultAttackWorldReward = { baseBps: 50, blockedBps: 1000, multipliers: defaultJackpotMultipliers };
+export const defaultAttackWorldReward = { baseBps: 50, blockedBps: 1000 };
 const raidBagWeights = z.tuple([amount.max(10000), amount.max(10000), amount.max(10000), amount.max(10000), amount.max(10000)]);
 const raidWorldRewardSchema = z.strictObject({ balanceRateBps: amount.max(10000), bagWeightsBps: raidBagWeights })
   .refine(({ bagWeightsBps }) => {
@@ -69,6 +69,9 @@ const raidWorldRewardSchema = z.strictObject({ balanceRateBps: amount.max(10000)
 export const defaultRaidWorldReward = raidWorldRewardSchema.parse({
   balanceRateBps: 200, bagWeightsBps: [1000, 2000, 2000, 0, 0],
 });
+export function maximumBaseDropYP(active: readonly number[], multipliers: { miss: number; match: number; gold: number }) {
+  return Math.floor(maxYPRewardAmount / (Math.max(...active) * Math.max(...Object.values(multipliers))));
+}
 const journeyBase = {
   energyCapacity: positive.optional(),
   dropMultipliers: dropMultipliersSchema.optional(),
@@ -91,24 +94,31 @@ export const journeyConfigSchema = z.union([
     new Set(rules.filter(rule => rule.repeat === 'ONCE').map(rule => rule.priority)).size ===
       rules.filter(rule => rule.repeat === 'ONCE').length &&
     rules.every(rule => rule.boxId === 'journey' || Object.hasOwn(config.costumeBoxes ?? {}, rule.boxId));
-}, 'Distance box rules need unique IDs, unique one-time priorities, configured boxes, and at most one repeating rule. Welcome is one-time.')
-  .refine(config => {
-    const rates = config.rates ?? defaultJourneyRates;
-    const maxMove = 3 * Math.max(...Object.values(rates.distance)) * Math.max(...Object.values(rates.multipliers));
-    return (config.distanceBoxes ?? []).every(rule =>
-      rule.repeat === 'ONCE' || Math.ceil(maxMove / Number(rule.distance)) <= 100);
-  }, 'Distance box rules can award at most 100 boxes per round.');
-export const jackpotConfigSchema = z.strictObject({ ticketCost: z.literal(1), weights: z.array(amount.max(10000)).length(6),
-  rewards: z.array(amount).length(6), rewardType: z.literal('YallaPoint'), multipliers: dropMultipliersSchema.optional() })
-  .refine(v => v.weights.reduce((a,b) => a+b,0) === 10000, 'Jackpot weights must sum to 10000');
+}, 'Distance box rules need unique IDs, unique one-time priorities, configured boxes, and at most one repeating rule. Welcome is one-time.').superRefine((config, ctx) => {
+  const rates = config.rates ?? defaultJourneyRates;
+  const maximum = maximumBaseDropYP((config.dropMultipliers ?? defaultDropMultipliers).active, rates.multipliers);
+  if (!Number.isSafeInteger(rates.yallaPoint) || rates.yallaPoint < 0 || rates.yallaPoint > maximum)
+    ctx.addIssue({ code: 'custom', path: ['rates', 'yallaPoint'],
+      message: `현재 활성 Drop·결과 배율에서 기본 YP는 0~${maximum.toLocaleString('ko-KR')} 정수여야 합니다.` });
+});
+// Previously saved releases and rollback files can still carry these obsolete settings.
+function withoutLegacyBonusFields(input: unknown, ...keys: string[]) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) return input;
+  const data = { ...input } as Record<string, unknown>;
+  for (const key of keys) delete data[key];
+  return data;
+}
+
+export const jackpotConfigSchema = z.preprocess(input => withoutLegacyBonusFields(input, 'multipliers'), z.strictObject({ ticketCost: z.literal(1), weights: z.array(amount.max(10000)).length(6),
+  rewards: z.array(amount).length(6), rewardType: z.literal('YallaPoint') })
+  .refine(v => v.weights.reduce((a,b) => a+b,0) === 10000, 'Jackpot weights must sum to 10000'));
 export const defaultCostumeGiftDailyLimit = 5;
-export const raidConfigSchema = z.strictObject({ ticketCost: z.literal(1), multiplier: positive.optional(), shieldMaximum: amount.max(3),
+export const raidConfigSchema = z.preprocess(input => withoutLegacyBonusFields(input, 'raidMultipliers'), z.strictObject({ ticketCost: z.literal(1), multiplier: positive.optional(), shieldMaximum: amount.max(3),
   attackEconomy: attackEconomySchema.optional(),
-  raidMultipliers: dropMultipliersSchema.optional(),
   raidWorldReward: raidWorldRewardSchema.optional(),
-  attackWorldReward: z.strictObject({
-    baseBps: amount.max(10000), blockedBps: amount.max(10000), multipliers: dropMultipliersSchema.optional(),
-  }).optional(),
+  attackWorldReward: z.preprocess(input => withoutLegacyBonusFields(input, 'multipliers'), z.strictObject({
+    baseBps: amount.max(10000), blockedBps: amount.max(10000),
+  })).optional(),
   raidEconomy: raidEconomySchema.optional(),
   costumePointPerWin: amount.optional(),
   playerWalletRaid: playerWalletRaidConfigSchema.optional(),
@@ -132,7 +142,7 @@ export const raidConfigSchema = z.strictObject({ ticketCost: z.literal(1), multi
         v.playerAttackBuildingPriceBps,v.playerWalletRaid,v.bags].every(value => value === undefined)
       : v.multiplier !== undefined && v.eligibleUpgradeCost !== undefined && v.initialFacilityLevels !== undefined &&
         v.levelSource !== undefined && v.costumePointPerWin === undefined),
-  'Use one complete ATTACK/RAID economy format');
+  'Use one complete ATTACK/RAID economy format'));
 export const configSchemas = { localization: localizationConfigSchema, shop: shopConfigSchema, 'game-tips': gameTipsConfigSchema, 'referral-rewards': referralConfigSchema, 'daily-gifts': dailyGiftsConfigSchema, bingo: bingoConfigSchema, world:worldConfigSchema, 'world-buildings':worldBuildingsSchema, 'world-rewards':worldRewardsSchema, collection: collectionConfigSchema, journey: journeyConfigSchema, jackpot: jackpotConfigSchema, raid: raidConfigSchema };
 export type ConfigName = keyof typeof configSchemas;
 export type ConfigData = { [K in ConfigName]: z.infer<typeof configSchemas[K]> };

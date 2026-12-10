@@ -139,7 +139,7 @@ it('opens all five box types using their existing rules and atomically grants co
 it('limits box quantity during config validation', async () => {
   const { configs, document } = fixture();
   document.data.defaultDays[0] = amount('JourneyBox', 21);
-  await expect(configs.load('daily-gifts')).rejects.toThrow('Box quantity cannot exceed 20');
+  await expect(configs.load('daily-gifts')).rejects.toThrow('JourneyBox 보상 수량은 1~20');
 });
 
 it('returns the completed board on request after acknowledgement without paying again', async () => {

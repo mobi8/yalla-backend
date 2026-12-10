@@ -118,6 +118,50 @@ describe('drop transaction lifecycle', () => {
     expect(replay.collection).toEqual(result.collection);
   });
 
+  it('settles all 534 Journey Boxes in one x1000 round and safely replays the receipt', async () => {
+    const source: ConfigSource = { load: async name => {
+      const config = await configs.load(name);
+      if (name === 'journey') Object.assign(config.data, {
+        dropMultipliers: { maximum: 1000, active: [1, 1000] },
+        rates: { ...defaultJourneyRates, distance: { ...defaultJourneyRates.distance, Camel: 20 } },
+        rewards: [{ rewardType: 'YallaPoint', rewardAmount: 20000, weight: 10000 }],
+      });
+      return config;
+    } };
+    const f = fixture(undefined, source);
+    const { session } = await f.service.open(principal);
+    const sid = session!.sessionId;
+    f.items.get('WALLET').energy = 1000;
+    f.items.get('PROGRESS').distance = '299';
+    const { round } = await f.service.begin(principal, sid, { ...input(), prediction: 'GOLD', energyCost: 1000 });
+    const command = { requestId: input().requestId, actual: { ...actual, color: 'GOLD' as const, symbol: 'Camel' as const },
+      physicsVersion: assigned.physicsVersion };
+    const settled = await f.service.submit(principal, sid, round.roundId, command);
+    const saved = f.items.get(`ROUND#${round.roundId}`);
+    expect(saved.journeyAward.count).toBe('534');
+    expect(saved.journeyAward.rewards).toHaveLength(534);
+    expect(saved.journeyAward.rewards.at(-1)).toMatchObject({ milestone: '534', rewardAmount: 20000 });
+    expect(settled.round.reward).toMatchObject({ distance: '160000', distanceYallaPoint: 10680000, yallaPoint: 80000 });
+    expect(settled.save.wallet.yallaPoint).toBe(10760000);
+    const replay = await f.service.submit(principal, sid, round.roundId, command);
+    expect(replay.save.wallet).toEqual(settled.save.wallet);
+    expect(replay.round.journeyAward).toEqual(settled.round.journeyAward);
+    expect(Buffer.byteLength(JSON.stringify(settled))).toBeLessThan(64 * 1024);
+    expect(Buffer.byteLength(JSON.stringify(f.items.get(`ECONOMY#OP#settle:${round.roundId}`)))).toBeLessThan(128 * 1024);
+  });
+
+  it('accepts short repeating steps and rejects oversized settlement data without paying a partial result', () => {
+    const config = parseConfig('journey', JSON.stringify({
+      schemaVersion: 1, environment: 'dev', version: 'short-distance',
+      data: { ...journey, distanceBoxes: [{ id: 'journey', distance: '0.001', boxId: 'journey', repeat: 'REPEATING', priority: 0 }] },
+    }), 'dev');
+    const save = newSave();
+    expect(() => settleConfigured(save.wallet, save.progress, newCollection('now'), actual, 'BLUE', 1000,
+      save.wallet.updatedAt, rules, config.data)).toThrow('DROP_JOURNEY_PAYLOAD_CAPACITY');
+    expect(save.progress.distance).toBe('0');
+    expect(save.wallet.energy).toBe(50);
+  });
+
   it('keeps legacy defaults and rejects unsupported, inactive and unaffordable costs', async () => {
     const legacy = fixture();
     const opened = await legacy.service.open(principal);

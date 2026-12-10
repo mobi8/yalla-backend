@@ -240,7 +240,12 @@ export function createHandler(service: PlayerService, authenticate: Authenticate
         if(route==='POST /bonuses/costumes/equip')return response(200,await bonuses.equipCostume(principal,parse(costumeEquipInput)));
         const m=/^\/bonuses\/(jackpot|raids)\/([a-f0-9-]{36})\/(ack|attack|pick|cancel)$/.exec(event.rawPath);
         if(m && event.requestContext.http.method==='POST') {
-          if(m[3]==='ack'){parse(emptyBody);return response(200,await bonuses.acknowledge(principal,m[1]==='jackpot'?'Jackpot':'Raid',m[2]!));}
+          if(m[3]==='ack'){
+            const raid = m[1]==='raids';
+            if (!raid) parse(emptyBody);
+            const deferRemaining = raid ? parse(z.strictObject({deferRemaining:z.boolean().optional()})).deferRemaining : false;
+            return response(200,await bonuses.acknowledge(principal,raid?'Raid':'Jackpot',m[2]!,deferRemaining));
+          }
           if(m[1]==='jackpot' && m[3]==='cancel'){parse(emptyBody);return response(200,await bonuses.cancelSpin(principal,m[2]!));}
           if(m[1]==='raids' && m[3]==='attack')return response(200,await bonuses.attack(principal,m[2]!,parse(attackInput)));
           if(m[1]==='raids' && m[3]==='pick')return response(200,await bonuses.pick(principal,m[2]!,parse(pickInput)));

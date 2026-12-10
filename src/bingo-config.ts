@@ -1,13 +1,15 @@
 import { z } from 'zod';
+import { bingoRewardCurrencyTypes, maxYPRewardAmount, rewardBoxMaximum, validateRewardAmount } from './reward-catalog.js';
 
 export const bingoEvents = ['Play', 'RedMatch', 'BlueMatch', 'Multiplier', 'Attack', 'Upgrade', 'JourneyChest', 'Jackpot', 'Raid'] as const;
 export type BingoEvent = typeof bingoEvents[number];
 export const maximumBingoRewardTiers = 8;
 const count = z.number().int().min(1).max(10000);
 const asset = z.string().regex(/^bingo_ui_icon_[a-z_]+$/);
-const currency = z.enum(['YallaPoint', 'Energy', 'Gold', 'Clover', 'CostumePoint']);
-export const bingoRewardItemSchema = z.strictObject({ rewardType: currency, rewardAmount: count });
-const boxItems = z.array(bingoRewardItemSchema.extend({ weightBps: z.number().int().min(0).max(10000).optional() }))
+const rewardShape = { rewardType: z.enum(bingoRewardCurrencyTypes), rewardAmount: z.number() };
+const boxItems = z.array(z.strictObject({ ...rewardShape,
+  weightBps: z.number().int().min(0).max(10000).optional(),
+}).superRefine(validateRewardAmount))
   .min(1).max(4)
   .refine(items => items.every(item => item.weightBps === undefined) ||
     (items.every(item => item.weightBps !== undefined) &&
@@ -26,11 +28,19 @@ export const bingoConfigSchema = z.strictObject({
     minimumMultiplier: count.optional(),
   })).length(9),
   rewards: z.array(z.discriminatedUnion('presentationType', [
-    z.strictObject({ ...display, presentationType: z.literal('Currency'), ...bingoRewardItemSchema.shape }),
+    z.strictObject({ ...display, presentationType: z.literal('Currency'), ...rewardShape }).superRefine(validateRewardAmount),
     z.strictObject({ ...display, presentationType: z.literal('JourneyChest'),
-      rewardType: z.literal('JourneyChest'), rewardAmount: count.max(20) }),
+      rewardType: z.literal('JourneyChest'), rewardAmount: z.number().int().min(1, '상자 수량은 1~20 정수여야 합니다.').max(rewardBoxMaximum, '상자 수량은 1~20 정수여야 합니다.') }),
     z.strictObject({ ...display, presentationType: z.literal('BingoBox'), rewardType: z.literal('BingoBox'),
-      rewardAmount: count.max(20), rewardItems: boxItems }),
+      rewardAmount: z.number().int().min(1, '상자 수량은 1~20 정수여야 합니다.').max(rewardBoxMaximum, '상자 수량은 1~20 정수여야 합니다.'), rewardItems: boxItems }).superRefine((box, ctx) => {
+        const yp = box.rewardItems.filter(item => item.rewardType === 'YallaPoint' || item.rewardType === 'Gold');
+        const perBox = box.rewardItems[0]?.weightBps === undefined
+          ? yp.reduce((sum, item) => sum + item.rewardAmount, 0)
+          : Math.max(0, ...yp.filter(item => item.weightBps! > 0).map(item => item.rewardAmount));
+        if (Number.isSafeInteger(perBox) && perBox * box.rewardAmount > maxYPRewardAmount)
+          ctx.addIssue({ code: 'custom', path: ['rewardItems'],
+            message: `Bingo Box의 수량 적용 후 최대 YP는 0~${maxYPRewardAmount.toLocaleString('ko-KR')}여야 합니다.` });
+      }),
   ])).min(1).max(maximumBingoRewardTiers),
 }).refine(({ missions, rewards }) => new Set(missions.map(m => m.missionId)).size === 9 &&
   new Set(missions.map(m => m.gridPosition)).size === 9 &&

@@ -319,8 +319,16 @@ export class DropService {
       const welcomeEligible = await this.isWelcomeEligible(player, journeyConfig.data);
       // If first-drop physics diverges, settle with the assigned winning ball and retain the observed result.
       const actual = r.firstDropWin && input.actual.color !== r.prediction ? r.expected : input.actual;
-      const result = settle(recharge(save.wallet, nowMs, capacity), save.progress, oldCollection, actual, r.prediction, r.energyCost, now,
-        collectionConfig.data, { ...journeyConfig.data, rates: r.journeyConfig?.data.rates }, chestState, undefined, welcomeEligible, capacity);
+      const result = (() => {
+        try {
+          return settle(recharge(save.wallet, nowMs, capacity), save.progress, oldCollection, actual, r.prediction, r.energyCost, now,
+            collectionConfig.data, { ...journeyConfig.data, rates: r.journeyConfig?.data.rates }, chestState, undefined, welcomeEligible, capacity);
+        } catch (error) {
+          if (error instanceof RangeError && error.message === 'DROP_JOURNEY_PAYLOAD_CAPACITY')
+            throw new ApiError(409, error.message);
+          throw error;
+        }
+      })();
       const earned = result.boxAwards.map((rule, index) =>
         distanceBoxReceipt(rule, journeyConfig.data, roundId, index, now, () => rollJourneyReward(journeyConfig.data)));
       const cloverWrites: Write[] = [];
