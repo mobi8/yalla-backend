@@ -3380,6 +3380,24 @@
           "ar": "ذهبي"
         }
       },
+      "drop.multiplier_rewards": {
+        "category": "drop",
+        "copy": {
+          "en": "REWARDS",
+          "ru": "Награды",
+          "pt-BR": "Recompensas",
+          "es-419": "Recompensas",
+          "id": "Hadiah",
+          "tr": "Ödüller",
+          "ko": "보상",
+          "ja": "報酬",
+          "de": "Belohnungen",
+          "fr": "Récompenses",
+          "zh-Hans": "奖励",
+          "zh-Hant": "獎勵",
+          "ar": "المكافآت"
+        }
+      },
       "drop.stop": {
         "category": "drop",
         "copy": {

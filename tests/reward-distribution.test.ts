@@ -88,7 +88,7 @@ describe('BO reward distribution', () => {
     expect(wallet()?.energy).toBe(130);
     expect(await service.pending(player)).toEqual([]);
     expect(await service.administer({ action: 'rewardHistory' })).toMatchObject({ items: [
-      { id: requestId, status: 'CLAIMED', sentAt, claimedAt, operator: input.operator },
+      { id: requestId, nickname: 'Camel', status: 'CLAIMED', sentAt, claimedAt, operator: input.operator },
     ] });
   });
 

@@ -57,10 +57,15 @@ export class RewardDistribution {
         ConsistentRead: true, ScanIndexForward: false, Limit: 50,
         ExclusiveStartKey: operation.cursor ? { PK: historyPK, SK: operation.cursor } : undefined,
       }));
-      return { items: (Items ?? []).map(item => {
-        const assignment: Assignment = item.assignment;
-        return { ...assignment, status: status(assignment, now) };
-      }), nextCursor: LastEvaluatedKey?.SK ?? null };
+      const assignments = (Items ?? []).map(item => item.assignment as Assignment);
+      const playerIds = new Set(assignments.map(row => row.target.playerId));
+      const nicknames = new Map(await Promise.all([...playerIds].map(async playerId => {
+        const profile = await this.get(playerKey(playerId, 'PROFILE'));
+        return [playerId, profile?.nickname ?? null] as const;
+      })));
+      return { items: assignments.map(assignment => ({
+        ...assignment, nickname: nicknames.get(assignment.target.playerId) ?? null, status: status(assignment, now),
+      })), nextCursor: LastEvaluatedKey?.SK ?? null };
     }
 
     const { action, requestId, ...payload } = operation;

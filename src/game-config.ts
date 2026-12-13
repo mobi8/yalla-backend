@@ -142,7 +142,7 @@ export const raidConfigSchema = z.preprocess(input => withoutLegacyBonusFields(i
       ? v.costumePointPerWin !== undefined && [v.multiplier,v.eligibleUpgradeCost,v.levelSource,v.initialFacilityLevels,
         v.playerAttackBuildingPriceBps,v.playerWalletRaid,v.bags].every(value => value === undefined)
       : v.multiplier !== undefined && v.eligibleUpgradeCost !== undefined && v.initialFacilityLevels !== undefined &&
-        v.levelSource !== undefined && v.costumePointPerWin === undefined),
+        v.levelSource !== undefined),
   'Use one complete ATTACK/RAID economy format'));
 export const configSchemas = { localization: localizationConfigSchema, shop: shopConfigSchema, 'game-tips': gameTipsConfigSchema, 'referral-rewards': referralConfigSchema, 'daily-gifts': dailyGiftsConfigSchema, bingo: bingoConfigSchema, world:worldConfigSchema, 'world-buildings':worldBuildingsSchema, 'world-rewards':worldRewardsSchema, collection: collectionConfigSchema, journey: journeyConfigSchema, jackpot: jackpotConfigSchema, raid: raidConfigSchema };
 export type ConfigName = keyof typeof configSchemas;
