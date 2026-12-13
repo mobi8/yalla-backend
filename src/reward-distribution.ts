@@ -1,3 +1,4 @@
+import { energyLimit } from './star-rules.js';
 import { friendCode, friendCodeKey } from './friends.js';
 import { GetCommand, QueryCommand, TransactWriteCommand, type DynamoDBDocumentClient } from '@aws-sdk/lib-dynamodb';
 import { z } from 'zod';
@@ -126,7 +127,7 @@ export class RewardDistribution {
   async claim(player: string, id: string) {
     const key = assignmentKey(player, id);
     const walletKey = playerKey(player, 'WALLET');
-    let capacity: number | undefined;
+    let baseCapacity: number | undefined;
     for (let attempt = 0; attempt < 5; attempt++) {
       const row = await this.get(key);
       if (!row) throw new ApiError(404, 'REWARD_NOT_FOUND');
@@ -135,7 +136,8 @@ export class RewardDistribution {
       const storedWallet = await this.get(walletKey);
       if (!storedWallet) throw new ApiError(404, 'PLAYER_NOT_FOUND');
       const before = decodeWallet(storedWallet);
-      capacity ??= await loadEnergyCapacity(this.configs);
+      baseCapacity ??= await loadEnergyCapacity(this.configs);
+      const capacity = energyLimit(baseCapacity,before);
       const time = this.clock();
       const now = new Date(time).toISOString();
       if (assignment.expiresAt <= now) throw new ApiError(409, 'REWARD_EXPIRED');

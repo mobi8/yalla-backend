@@ -1,3 +1,4 @@
+import { starRule } from './star-rules.js';
 import { localeSchema } from "./localization-config.js";
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
@@ -32,6 +33,9 @@ export const progressSchema = z.strictObject({
     buildings: z.partialRecord(z.enum(buildingIds), z.string().regex(/^\d+$/)),
   }).optional(),
   worldCompletionCounts: z.partialRecord(worldIdSchema, int),
+  constructionStarBenefits: z.strictObject({
+    applied: z.array(starRule), shieldFloor: z.number().int().min(0).max(5),
+  }).optional(),
   highestUnlockedWorld: int,
   distance: decimalString, lastDistanceMilestone: longString, constructionStars: longString,
 }).superRefine((p, ctx) => {
@@ -52,6 +56,7 @@ export function currentVillageDamage(p: Progress) {
 }
 export const walletSchema = z.strictObject({ ...state, energy: int, diamond: int, yallaPoint: int,
   costumePoint: int.default(0),
+  starEnergy: z.strictObject({bonus: int, floor: int.max(100)}).optional(),
   energyRechargeAnchor: longString, energyRechargeHighWater: longString });
 export type Wallet = z.infer<typeof walletSchema>;
 export interface Save { profile: Profile; progress: Progress; wallet: Wallet }

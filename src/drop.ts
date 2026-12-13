@@ -1,3 +1,5 @@
+import { benefits, shieldLimit, unlock } from './construction-stars.js';
+import { energyLimit } from './star-rules.js';
 import { distanceChestsKey, distanceBoxReceipt, nextDistanceBox, savedDistanceBoxProgress, welcomeEligibilityKey, welcomeFlowStage, type DistanceChestState } from './distance-boxes.js';
 import { changeCostumeQuantity } from './costume-inventory.js';
 import { grantClover } from './friend-help.js';
@@ -8,7 +10,7 @@ import { createHash, randomInt, randomUUID } from 'node:crypto';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import { DynamoDBDocumentClient, GetCommand, TransactWriteCommand, type TransactWriteCommandInput, QueryCommand, NumberValue } from '@aws-sdk/lib-dynamodb';
 import { z } from 'zod';
-import { defaultDropMultipliers, defaultEnergyCapacity, dropMultiplierSchema, GameConfigs, loadEnergyCapacity, type ConfigData, type ConfigSource, type GameConfig } from './game-config.js';
+import { defaultEnergyCapacity, dropMultiplierSchema, GameConfigs, loadEnergyCapacity, type ConfigData, type ConfigSource, type GameConfig } from './game-config.js';
 import { ApiError, createDynamoRepository, firstDropWinKey, playerKey, type PlayerRepository } from './repository.js';
 import type { Principal, Save, Wallet, Progress } from './model.js';
 import { activityFeedItem, journeyReadKeys, withoutJourneyKeys } from './journey-read-keys.js';
@@ -121,8 +123,6 @@ export class DropService {
       : distance > target ? target : distance), pending: false };
   }
   private async snapshot(player: string, journey: ConfigData['journey']) {
-    const energyCapacity = journey.energyCapacity ?? defaultEnergyCapacity;
-    const dropMultipliers = journey.dropMultipliers ?? defaultDropMultipliers;
     for (let attempt = 0; attempt < 5; attempt++) {
       const s = await this.session(player);
       const save = await this.players.read(player); if (!save) throw new ApiError(404, 'PLAYER_NOT_FOUND');
@@ -136,7 +136,12 @@ export class DropService {
       const after = await this.session(player);
       // Every issue/settle/cancel changes this version. Never pair a stale issued Round with a settled Wallet.
       if (s?.version !== after?.version || s?.sessionId !== after?.sessionId) continue;
-      return { session: s ?? null, round: round ?? null, save, collection: collection ?? null, energyCapacity, dropMultipliers, serverTime: now, bingo: bingo.view(bingoState, now),
+      const shieldBase = journey.constructionStarUpgrades?.length || save.progress.constructionStarBenefits
+        ? (await this.configs.load('collection')).data.camel.maximumShields : 3;
+      const {pending, ...constructionStarBenefits} = benefits(save.progress,save.wallet,journey,shieldBase);
+      const {energyCapacity,dropMultipliers} = constructionStarBenefits;
+      return { ...(save.progress.constructionStarBenefits || journey.constructionStarUpgrades?.some(r=>r.enabled)
+        ? {constructionStarBenefits} : {}), session: s ?? null, round: round ?? null, save, collection: collection ?? null, energyCapacity, dropMultipliers, serverTime: now, bingo: bingo.view(bingoState, now),
         activeDistanceBox,
         welcomeFlow: await welcomeFlowStage(player, chests, this.db,
           async () => (await this.configs.load('journey').catch(() => undefined))?.data),
@@ -150,11 +155,30 @@ export class DropService {
     return this.retry(async () => {
       const save = (await this.players.read(player))!, nowMs = this.clock(), now = new Date(nowMs).toISOString();
       const journey = (await this.configs.load('journey')).data;
-      const capacity = journey.energyCapacity ?? defaultEnergyCapacity;
-      const w = recharge(save.wallet, nowMs, capacity);
-      if (JSON.stringify(w) !== JSON.stringify(save.wallet)) {
+      const writes: Write[] = [];
+      let wallet = save.wallet;
+      const { constructionStars, constructionStarBenefits } = save.progress;
+      const due = journey.constructionStarUpgrades?.some(rule => rule.enabled &&
+        BigInt(rule.requiredStars) <= BigInt(constructionStars) &&
+        !constructionStarBenefits?.applied.some(applied => applied.id === rule.id));
+      if (due) {
+        // Use the same grant path on session refresh and on construction. Only construction presents changes.
+        const progress = structuredClone(save.progress);
+        wallet = structuredClone(save.wallet);
+        const shields = (await this.configs.load('collection')).data.camel.maximumShields;
+        const changes = await unlock(this.db, player, progress, wallet, journey, shields, nowMs, writes);
+        if (changes.length) {
+          progress.version++;
+          progress.updatedAt = now;
+          writes.push({ sk: 'PROGRESS', value: progress, expectedVersion: save.progress.version });
+        }
+      }
+      const capacity = energyLimit(journey.energyCapacity ?? defaultEnergyCapacity, wallet);
+      const w = recharge(wallet, nowMs, capacity);
+      // Fence reward writers that rely on wallet version even for shield-only unlocks.
+      if (writes.length || JSON.stringify(w) !== JSON.stringify(save.wallet)) {
         w.version++; w.updatedAt = now;
-        const writes: Write[] = [{ sk: 'WALLET', value: w, expectedVersion: save.wallet.version }];
+        writes.push({ sk: 'WALLET', value: w, expectedVersion: save.wallet.version });
         if (w.energy !== save.wallet.energy) writes.push(...this.receipt('recharge', `recharge:${w.version}`, `recharge:${w.version}`, save.wallet, w, {}, hash({ now }), now));
         await this.db.commit(player, writes);
       }
@@ -202,8 +226,7 @@ export class DropService {
       if ((await this.db.get(player, 'BONUS#STATE'))?.run) throw new ApiError(409, 'BONUS_ACTIVE');
       const save = (await this.players.read(player))!, nowMs = this.clock(), now = new Date(nowMs).toISOString();
       const journeyConfig = await this.configs.load('journey');
-      const capacity = journeyConfig.data.energyCapacity ?? defaultEnergyCapacity;
-      const { maximum, active } = journeyConfig.data.dropMultipliers ?? defaultDropMultipliers;
+      const {energyCapacity:capacity,dropMultipliers:{maximum,active}} = benefits(save.progress,save.wallet,journeyConfig.data,3);
       if (input.energyCost > maximum || !active.includes(input.energyCost))
         throw new ApiError(400, 'DROP_MULTIPLIER_UNAVAILABLE');
       const w = recharge(save.wallet, nowMs, capacity);
@@ -257,7 +280,7 @@ export class DropService {
           grants.push({ sk, expectedVersion: stored?.version, value: grantClover(stored, Date.parse(now), rewardAmount) });
         } else {
           const before = (await this.players.read(player))!.wallet;
-          const capacity = await loadEnergyCapacity(this.configs);
+          const capacity = energyLimit(await loadEnergyCapacity(this.configs),before);
           const wallet = recharge(before, Date.parse(now), capacity);
           if (rewardType === 'Energy') wallet.energy += rewardAmount;
           if (rewardType === 'YallaPoint') wallet.yallaPoint += rewardAmount;
@@ -313,7 +336,7 @@ export class DropService {
       const oldCollection = collectionSchema.parse(await this.db.get(player, 'COLLECTION'));
       const collectionConfig = r.collectionConfig ?? await this.configs.load('collection');
       const currentJourneyConfig = await this.configs.load('journey');
-      const capacity = currentJourneyConfig.data.energyCapacity ?? defaultEnergyCapacity;
+      const capacity = energyLimit(currentJourneyConfig.data.energyCapacity ?? defaultEnergyCapacity,save.wallet);
       const journeyConfig = r.journeyConfig ?? currentJourneyConfig;
       const chestState = await this.db.get(player, distanceChestsKey) as DistanceChestState | undefined;
       const welcomeEligible = await this.isWelcomeEligible(player, journeyConfig.data);
@@ -322,7 +345,7 @@ export class DropService {
       const result = (() => {
         try {
           return settle(recharge(save.wallet, nowMs, capacity), save.progress, oldCollection, actual, r.prediction, r.energyCost, now,
-            collectionConfig.data, { ...journeyConfig.data, rates: r.journeyConfig?.data.rates }, chestState, undefined, welcomeEligible, capacity);
+            {...collectionConfig.data, camel:{...collectionConfig.data.camel,maximumShields:shieldLimit(collectionConfig.data.camel.maximumShields,save.progress)}}, { ...journeyConfig.data, rates: r.journeyConfig?.data.rates }, chestState, undefined, welcomeEligible, capacity);
         } catch (error) {
           if (error instanceof RangeError && error.message === 'DROP_JOURNEY_PAYLOAD_CAPACITY')
             throw new ApiError(409, error.message);
@@ -396,7 +419,7 @@ export class DropService {
       if (r.status !== 'ISSUED' || s.pendingRoundId !== roundId) throw new ApiError(409, 'ROUND_NOT_CANCELLABLE');
       if (this.clock() < Date.parse(r.cancelAfter)) throw new ApiError(409, 'CANCEL_TOO_EARLY');
       const save = (await this.players.read(player))!, now = new Date(this.clock()).toISOString();
-      const capacity = await loadEnergyCapacity(this.configs);
+      const capacity = energyLimit(await loadEnergyCapacity(this.configs),save.wallet);
       const w = recharge(save.wallet, this.clock(), capacity); w.energy += r.energyCost;
       if (w.energy >= capacity) w.energyRechargeAnchor = '0'; w.version++; w.updatedAt = now;
       await this.db.commit(player, [{ sk: 'WALLET', value: w, expectedVersion: save.wallet.version },

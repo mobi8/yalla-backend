@@ -1,3 +1,5 @@
+import { shieldLimit } from './construction-stars.js';
+import { energyLimit } from './star-rules.js';
 import { loadEnergyCapacity } from './game-config.js';
 import { bingoBoxItems } from './bingo.js';
 import { changeCostumeQuantity } from './costume-inventory.js';
@@ -58,8 +60,8 @@ export async function prepareCatalogRewards(player: string, configured: RewardIt
   }
   const hasBoxes = configured.some(item => (rewardBoxTypes as readonly string[]).includes(item.rewardType));
   const costumes = [...costumeCounts].map(([itemId, quantity]) => ({ itemId, quantity }));
-  const before = (await players.read(player))!.wallet;
-  const capacity = await loadEnergyCapacity(configs);
+  const {wallet:before,progress} = (await players.read(player))!;
+  const capacity = energyLimit(await loadEnergyCapacity(configs),before);
   const wallet = recharge(before, Date.parse(now), capacity);
   const writes: Write[] = [];
   for (const { rewardType, rewardAmount } of items.slice()) {
@@ -67,7 +69,7 @@ export async function prepareCatalogRewards(player: string, configured: RewardIt
       const rules = (await configs.load('collection')).data.camel;
       const stored = await store.get(player, 'COLLECTION');
       const collection = stored ? collectionSchema.parse(stored) : newCollection(now);
-      const grant = grantShields(collection, rewardAmount, rules);
+      const grant = grantShields(collection, rewardAmount, {...rules, maximumShields:shieldLimit(rules.maximumShields,progress)});
       writes.push({ sk: 'COLLECTION', expectedVersion: stored?.version,
         value: { ...collection, version: (stored?.version ?? 0) + 1, updatedAt: now } });
       wallet.energy += grant.energy;

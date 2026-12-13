@@ -13,9 +13,11 @@ describe('localization catalog', () => {
   it('ships complete packs for twelve enabled languages and reserves Arabic and Hindi', () => {
     for (const locale of locales) {
       const pack = localizationPack(config, locale);
+      expect(Object.keys(pack.strings).filter(key=>key.startsWith('star_progress.'))).toHaveLength(10);
       if (locale === 'ar' || locale === 'hi') {
         expect(config.languages[locale].enabled).toBe(false);
-        expect(Object.keys(pack.strings)).toHaveLength(locale === 'ar' ? Object.keys(config.entries).length : 0);
+        if (locale === 'ar') expect(Object.keys(pack.strings)).toHaveLength(Object.keys(config.entries).length);
+        else expect(Object.keys(pack.strings).every(key => key.startsWith('star_progress.'))).toBe(true);
       } else {
         expect(config.languages[locale].enabled).toBe(true);
         expect(Object.keys(pack.strings)).toHaveLength(Object.keys(config.entries).length);

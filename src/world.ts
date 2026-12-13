@@ -1,3 +1,5 @@
+import { unlock as unlockStars } from './construction-stars.js';
+import { energyLimit } from './star-rules.js';
 import { drawCostume } from './distance-boxes.js';
 import { BotsConfigs, type BotsSource } from './bots-config.js';
 import { newBonusState, syncRaidBots } from './raid-bots.js';
@@ -151,6 +153,7 @@ export class WorldService {
    if((p.worldCompletionCounts[input.worldId]??0)>0)return {...await this.state(principal),result:{type,worldId:input.worldId,completionRewards:[],legacyAlreadyCompleted:true},replayed:true};
   }
   const intent=await this.prepare(player,type,input);
+  let committed=false;
   await this.retry(async()=>{
    receipt=await this.replay(player,input.requestId,requestHash);if(receipt)return;
    if(type==='complete'){
@@ -171,6 +174,12 @@ export class WorldService {
     if(p.facilityLevels[index]!==command.expectedLevel)throw new ApiError(409,'STALE_BUILDING_LEVEL');
     if(w.yallaPoint<intent.cost)throw new ApiError(409,'INSUFFICIENT_YALLA_POINT');
     w.yallaPoint-=intent.cost;p.facilityLevels[index]!++;p.constructionStars=String(BigInt(p.constructionStars)+1n);
+    const journey = (await this.configs.load('journey')).data;
+    if (journey.constructionStarUpgrades?.some(rule=>rule.enabled)) {
+      const changes = await unlockStars(this.db,player,p,w,journey,(await this.configs.load('collection')).data.camel.maximumShields,Date.parse(now),extras);
+      const newlyUnlocked = changes.filter(change=>BigInt(change.requiredStars)===BigInt(p.constructionStars));
+      if (newlyUnlocked.length) result.newlyUnlocked = newlyUnlocked;
+    }
     result={...result,buildingId:command.buildingId,fromLevel:command.expectedLevel,toLevel:command.expectedLevel+1,cost:intent.cost};
     extras.push({sk:`WORLD#${p.worldId}`,value:{...current.value,...meta(now,(current.stored?.version??0)+1),levels:[...p.facilityLevels]},expectedVersion:current.stored?.version});
    }else if(type==='repair'){
@@ -213,7 +222,7 @@ export class WorldService {
      else if(reward.type==='DIAMOND')w.diamond+=reward.amount!; // Prepared legacy reward.
      else throw new ApiError(409,'WORLD_REWARD_UNSUPPORTED');
     }
-    if(w.energy>=await loadEnergyCapacity(this.configs))w.energyRechargeAnchor='0';
+    if(w.energy>=energyLimit(await loadEnergyCapacity(this.configs),w))w.energyRechargeAnchor='0';
     p.worldRunComplete=true;p.worldCompletionCounts[p.worldId]=1;
     const unlocked=[...unlock.value.worldIds];if(def.nextWorldId&&!unlocked.includes(def.nextWorldId))unlocked.push(def.nextWorldId);
     if(def.nextWorldId)p.highestUnlockedWorld=Math.max(p.highestUnlockedWorld,worldIndex(def.nextWorldId));
@@ -251,8 +260,9 @@ export class WorldService {
     deltas:{energy:w.energy-before.wallet.energy,yallaPoint:w.yallaPoint-before.wallet.yallaPoint,diamond:w.diamond-before.wallet.diamond,costumePoint:w.costumePoint-before.wallet.costumePoint},balancesBefore:before.wallet,balancesAfter:w,walletVersionAfter:w.version,result,committedAt:now};
    await this.db.commit(player,[this.lock(ctx.session),{sk:'PROGRESS',value:p,expectedVersion:before.progress.version},{sk:'WALLET',value:w,expectedVersion:before.wallet.version},...extras,
     {sk:`ECONOMY#OP#${operationId}`,value:receipt},{sk:`ECONOMY#CAUSE#${causeKey}`,value:{operationId,requestHash}}]);
+   committed=true;
   });
-  return {...await this.state(principal),result:receipt!.result,replayed:false};
+  return {...await this.state(principal),result:receipt!.result,replayed:!committed};
  }
 }
 

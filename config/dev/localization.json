@@ -104,6 +104,196 @@
       }
     },
     "entries": {
+      "star_progress.next": {
+        "category": "shelter",
+        "copy": {
+          "en": "NEXT UPGRADE",
+          "ru": "СЛЕД. УЛУЧШЕНИЕ",
+          "pt-BR": "PRÓXIMA MELHORIA",
+          "es-419": "SIGUIENTE MEJORA",
+          "id": "PENINGKATAN BERIKUTNYA",
+          "tr": "SONRAKİ YÜKSELTME",
+          "ko": "다음 성장",
+          "ja": "次の強化",
+          "de": "NÄCHSTES UPGRADE",
+          "fr": "PROCHAINE AMÉLIORATION",
+          "ar": "الترقية التالية",
+          "hi": "अगला अपग्रेड",
+          "zh-Hans": "下一项升级",
+          "zh-Hant": "下一項升級"
+        }
+      },
+      "star_progress.energy": {
+        "category": "shelter",
+        "copy": {
+          "en": "MAX ENERGY",
+          "ru": "МАКС. ЭНЕРГИЯ",
+          "pt-BR": "ENERGIA MÁX.",
+          "es-419": "ENERGÍA MÁX.",
+          "id": "ENERGI MAKS.",
+          "tr": "MAKS. ENERJİ",
+          "ko": "최대 에너지",
+          "ja": "エネルギー上限",
+          "de": "MAX. ENERGIE",
+          "fr": "ÉNERGIE MAX.",
+          "ar": "حد الطاقة",
+          "hi": "अधिकतम ऊर्जा",
+          "zh-Hans": "能量上限",
+          "zh-Hant": "能量上限"
+        }
+      },
+      "star_progress.shield": {
+        "category": "shelter",
+        "copy": {
+          "en": "MAX SHIELDS",
+          "ru": "МАКС. ЩИТОВ",
+          "pt-BR": "ESCUDOS MÁX.",
+          "es-419": "ESCUDOS MÁX.",
+          "id": "PERISAI MAKS.",
+          "tr": "MAKS. KALKAN",
+          "ko": "최대 방패",
+          "ja": "シールド上限",
+          "de": "MAX. SCHILDE",
+          "fr": "BOUCLIERS MAX.",
+          "ar": "حد الدروع",
+          "hi": "अधिकतम ढालें",
+          "zh-Hans": "护盾上限",
+          "zh-Hant": "護盾上限"
+        }
+      },
+      "star_progress.clover": {
+        "category": "shelter",
+        "copy": {
+          "en": "MAX CLOVERS",
+          "ru": "МАКС. КЛЕВЕРА",
+          "pt-BR": "TREVOS MÁX.",
+          "es-419": "TRÉBOLES MÁX.",
+          "id": "SEMANGGI MAKS.",
+          "tr": "MAKS. YONCA",
+          "ko": "최대 클로버",
+          "ja": "クローバー上限",
+          "de": "MAX. KLEEBLÄTTER",
+          "fr": "TRÈFLES MAX.",
+          "ar": "حد البرسيم",
+          "hi": "अधिकतम क्लोवर",
+          "zh-Hans": "三叶草上限",
+          "zh-Hant": "三葉草上限"
+        }
+      },
+      "star_progress.multiplier": {
+        "category": "shelter",
+        "copy": {
+          "en": "MAX MULTIPLIER",
+          "ru": "МАКС. МНОЖИТЕЛЬ",
+          "pt-BR": "MULTIPLICADOR MÁX.",
+          "es-419": "MULTIPLICADOR MÁX.",
+          "id": "PENGALI MAKS.",
+          "tr": "MAKS. ÇARPAN",
+          "ko": "최대 배수",
+          "ja": "最大倍率",
+          "de": "MAX. MULTIPLIKATOR",
+          "fr": "MULTIPLICATEUR MAX.",
+          "ar": "أقصى مضاعف",
+          "hi": "अधिकतम गुणक",
+          "zh-Hans": "最高倍率",
+          "zh-Hant": "最高倍率"
+        }
+      },
+      "star_progress.complete": {
+        "category": "shelter",
+        "copy": {
+          "en": "ALL UPGRADES UNLOCKED",
+          "ru": "ВСЕ УЛУЧШЕНИЯ ОТКРЫТЫ",
+          "pt-BR": "TODAS AS MELHORIAS LIBERADAS",
+          "es-419": "TODAS LAS MEJORAS DESBLOQUEADAS",
+          "id": "SEMUA PENINGKATAN TERBUKA",
+          "tr": "TÜM YÜKSELTMELER AÇILDI",
+          "ko": "모든 성장 완료",
+          "ja": "すべての強化を解放",
+          "de": "ALLE UPGRADES FREIGESCHALTET",
+          "fr": "TOUTES LES AMÉLIORATIONS DÉBLOQUÉES",
+          "ar": "تم فتح كل الترقيات",
+          "hi": "सभी अपग्रेड अनलॉक हुए",
+          "zh-Hans": "已解锁全部升级",
+          "zh-Hant": "已解鎖全部升級"
+        }
+      },
+      "star_progress.energy_up": {
+        "category": "shelter",
+        "copy": {
+          "en": "ENERGY CAPACITY UP!",
+          "ru": "БОЛЬШЕ ЭНЕРГИИ!",
+          "pt-BR": "LIMITE DE ENERGIA MAIOR!",
+          "es-419": "¡MÁS CAPACIDAD DE ENERGÍA!",
+          "id": "KAPASITAS ENERGI NAIK!",
+          "tr": "ENERJİ SINIRI ARTTI!",
+          "ko": "최대 에너지 증가!",
+          "ja": "エネルギー上限アップ！",
+          "de": "ENERGIELIMIT ERHÖHT!",
+          "fr": "LIMITE D’ÉNERGIE AUGMENTÉE !",
+          "ar": "زاد حد الطاقة!",
+          "hi": "ऊर्जा की सीमा बढ़ी!",
+          "zh-Hans": "能量上限提升！",
+          "zh-Hant": "能量上限提升！"
+        }
+      },
+      "star_progress.shield_up": {
+        "category": "shelter",
+        "copy": {
+          "en": "SHIELD CAPACITY UP!",
+          "ru": "БОЛЬШЕ ЩИТОВ!",
+          "pt-BR": "LIMITE DE ESCUDOS MAIOR!",
+          "es-419": "¡MÁS CAPACIDAD DE ESCUDOS!",
+          "id": "KAPASITAS PERISAI NAIK!",
+          "tr": "KALKAN SINIRI ARTTI!",
+          "ko": "최대 방패 증가!",
+          "ja": "シールド上限アップ！",
+          "de": "SCHILDLIMIT ERHÖHT!",
+          "fr": "LIMITE DE BOUCLIERS AUGMENTÉE !",
+          "ar": "زاد حد الدروع!",
+          "hi": "ढालों की सीमा बढ़ी!",
+          "zh-Hans": "护盾上限提升！",
+          "zh-Hant": "護盾上限提升！"
+        }
+      },
+      "star_progress.clover_up": {
+        "category": "shelter",
+        "copy": {
+          "en": "CLOVER CAPACITY UP!",
+          "ru": "БОЛЬШЕ КЛЕВЕРА!",
+          "pt-BR": "LIMITE DE TREVOS MAIOR!",
+          "es-419": "¡MÁS CAPACIDAD DE TRÉBOLES!",
+          "id": "KAPASITAS SEMANGGI NAIK!",
+          "tr": "YONCA SINIRI ARTTI!",
+          "ko": "최대 클로버 증가!",
+          "ja": "クローバー上限アップ！",
+          "de": "KLEEBLATTLIMIT ERHÖHT!",
+          "fr": "LIMITE DE TRÈFLES AUGMENTÉE !",
+          "ar": "زاد حد البرسيم!",
+          "hi": "क्लोवर की सीमा बढ़ी!",
+          "zh-Hans": "三叶草上限提升！",
+          "zh-Hant": "三葉草上限提升！"
+        }
+      },
+      "star_progress.multiplier_up": {
+        "category": "shelter",
+        "copy": {
+          "en": "NEW MULTIPLIER!",
+          "ru": "НОВЫЙ МНОЖИТЕЛЬ!",
+          "pt-BR": "NOVO MULTIPLICADOR!",
+          "es-419": "¡NUEVO MULTIPLICADOR!",
+          "id": "PENGALI BARU!",
+          "tr": "YENİ ÇARPAN!",
+          "ko": "새 배수 해금!",
+          "ja": "新しい倍率を解放！",
+          "de": "NEUER MULTIPLIKATOR!",
+          "fr": "NOUVEAU MULTIPLICATEUR !",
+          "ar": "مضاعف جديد!",
+          "hi": "नया गुणक!",
+          "zh-Hans": "新倍率已解锁！",
+          "zh-Hant": "新倍率已解鎖！"
+        }
+      },
       "settings.title": {
         "category": "settings",
         "copy": {

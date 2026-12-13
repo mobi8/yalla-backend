@@ -1,3 +1,4 @@
+import { energyLimit } from './star-rules.js';
 import { loadEnergyCapacity } from './game-config.js';
 import { recordReferralBingoLines } from './referral-qualification.js';
 import { randomInt } from 'node:crypto';
@@ -170,7 +171,7 @@ export class BingoService extends BingoMission {
       const reward = await this.store.get(player, sk) as Entitlement | undefined;
       if (!reward) throw new ApiError(409, 'BINGO_REWARD_NOT_EARNED');
       const before = (await this.players.read(player))!.wallet;
-      const capacity = await loadEnergyCapacity(this.configs);
+      const capacity = energyLimit(await loadEnergyCapacity(this.configs),before);
       const wallet = recharge(before, Date.parse(now), capacity);
       const items: Item[] = reward.presentationType === 'JourneyChest'
         ? Array.from({ length: reward.rewardAmount }, () => rollJourneyReward(reward.journey!))

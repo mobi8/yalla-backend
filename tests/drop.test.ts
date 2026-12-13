@@ -755,3 +755,119 @@ describe('sequential distance boxes', () => {
     expect((await play(f, session, 4)).snapshot.pendingDistanceBoxes).toMatchObject([{ id: 'welcome' }]);
   });
 });
+
+it('gates Drop by permanent stars separately from x1000 affordability, including lazy backfill', async()=>{
+  const source:ConfigSource={load:async name=>{
+    const config=await configs.load(name);
+    if(name==='journey') Object.assign(config.data,{dropMultipliers:{maximum:1000,active:[1,3,1000]},
+      constructionStarUpgrades:[{id:'top',type:'MULTIPLIER',requiredStars:20,value:1000,enabled:true}]});
+    return config;
+  }};
+  const f=fixture(undefined,source);
+  const sid=(await f.service.open(principal)).session!.sessionId;
+  const play=()=>f.service.begin(principal,sid,{...input(),energyCost:1000});
+  await expect(play()).rejects.toMatchObject({code:'DROP_MULTIPLIER_UNAVAILABLE'});
+  f.items.get('PROGRESS').constructionStars='20';
+  await f.service.active(principal);
+  expect((await f.service.active(principal)).save.progress.constructionStarBenefits?.applied).toHaveLength(1);
+  await expect(play()).rejects.toMatchObject({code:'INSUFFICIENT_ENERGY'});
+  f.items.get('WALLET').energy=1000;
+  expect((await play()).save.wallet.energy).toBe(0);
+});
+
+it('restarts idle timers only on unlock and keeps overflow rules for all three capacities',async()=>{
+  const rows=['ENERGY_CAPACITY','CLOVER_CAPACITY','SHIELD_CAPACITY'].map((type,i)=>({
+    id:'star'+i,type,requiredStars:20,value:i===0?5:1,enabled:true}));
+  const source:ConfigSource={load:async name=>{
+    const config=await configs.load(name);
+    if(name==='journey') Object.assign(config.data,{constructionStarUpgrades:rows});
+    return config;
+  }};
+  const {cloverState,grantClover}=await import('../src/friend-help.js');
+  const {shieldLimit}=await import('../src/construction-stars.js');
+  const {grantShields}=await import('../src/drop-economy.js');
+  const f=fixture(undefined,source);
+  f.items.get('WALLET').energy=30;
+  f.items.get('PROGRESS').constructionStars='20';
+  f.advance(86400000);
+  const states=await Promise.all([f.service.active(principal),f.service.active(principal)]);
+  for(const state of states){
+    expect(state.save.progress.constructionStarBenefits?.applied).toHaveLength(3);
+    expect(state.save.wallet.energy).toBe(30);
+  }
+  const now=Date.parse(states[0].serverTime);
+  const clover=f.items.get('FRIEND_HELP_CLOVER');
+  expect(cloverState(clover,now+14399999).remaining).toBe(5);
+  expect(cloverState(clover,now+14400000).remaining).toBe(6);
+  expect(cloverState(grantClover(clover,now,5),now+86400000)).toMatchObject({remaining:10,capacity:6,nextAt:null});
+  f.advance(719999);
+  expect((await f.service.active(principal)).save.wallet.energy).toBe(30);
+  f.advance(1);
+  expect((await f.service.active(principal)).save.wallet.energy).toBe(31);
+  const collection={...newCollection(states[0].serverTime),shieldCount:3};
+  expect(grantShields(collection,2,{...rules.camel,maximumShields:shieldLimit(3,states[0].save.progress)}))
+    .toEqual({shields:1,overflow:1,energy:3});
+  const legacy=fixture(undefined,source);
+  legacy.items.get('WALLET').energy=1200;
+  legacy.items.set('FRIEND_HELP_CLOVER',{remaining:8,anchor:null,version:1});
+  legacy.items.get('PROGRESS').constructionStars='999';
+  expect((await legacy.service.active(principal)).save.wallet.energy).toBe(1200);
+  expect(legacy.items.get('FRIEND_HELP_CLOVER')).toMatchObject({remaining:8,capacity:6,anchor:null});
+});
+
+it('applies the same gate to every account, even after previous use, and retains earned tiers across global suspension', async()=>{
+  const gate={id:'m20',type:'MULTIPLIER',requiredStars:20,value:20,enabled:false};
+  let active=[...supportedDropMultipliers];
+  const source:ConfigSource={load:async name=>{
+    const config=await configs.load(name);
+    if(name==='journey') Object.assign(config.data,{dropMultipliers:{maximum:1000,active},constructionStarUpgrades:[{...gate}]});
+    return config;
+  }};
+  const f=fixture(undefined,source);
+  const opened=await f.service.open(principal);
+  expect(opened.dropMultipliers.active).toEqual(supportedDropMultipliers);
+  gate.enabled=true;
+  const locked=await f.service.active(principal);
+  expect(locked.constructionStarBenefits?.baseMultipliers).toEqual(active.filter(m=>m!==20));
+  expect(locked.dropMultipliers.active).toContain(1000);
+  await expect(f.service.begin(principal,opened.session!.sessionId,{...input(),energyCost:20}))
+    .rejects.toMatchObject({code:'DROP_MULTIPLIER_UNAVAILABLE'});
+  f.items.get('PROGRESS').constructionStars='20';
+  const earned=await f.service.active(principal);
+  expect(earned.constructionStarBenefits?.unlockedMultipliers).toEqual([20]);
+  gate.enabled=false;
+  active=active.filter(m=>m!==20);
+  const suspended=await f.service.active(principal);
+  expect(suspended.dropMultipliers.active).not.toContain(20);
+  expect(suspended.constructionStarBenefits?.unlockedMultipliers).toEqual([20]);
+  gate.requiredStars=6000;
+  gate.enabled=true;
+  active=[...supportedDropMultipliers];
+  expect((await f.service.active(principal)).dropMultipliers.active).toContain(20);
+  const other=fixture(undefined,source);
+  expect((await other.service.open(principal)).dropMultipliers.active).not.toContain(20);
+});
+
+it('keeps a granted ID at its original tier after EDIT while new accounts use the edited tier', async()=>{
+  const rule={id:'tier',type:'MULTIPLIER',value:5,requiredStars:20,enabled:true};
+  const source:ConfigSource={load:async name=>{
+    const config=await configs.load(name);
+    if(name==='journey') Object.assign(config.data,{dropMultipliers:{maximum:10,active:[1,2,3,5,10]},
+      constructionStarUpgrades:[{...rule}]});
+    return config;
+  }};
+  const first=fixture(undefined,source);
+  first.items.get('PROGRESS').constructionStars='20';
+  await first.service.open(principal);
+  rule.value=10;
+  rule.requiredStars=41;
+  first.items.get('PROGRESS').constructionStars='41';
+  const previous=await first.service.active(principal);
+  expect(previous.save.progress.constructionStarBenefits?.applied).toMatchObject([{id:'tier',value:5,requiredStars:20}]);
+  expect(previous.constructionStarBenefits?.unlockedMultipliers).toEqual([5]);
+  const second=fixture(undefined,source);
+  second.items.get('PROGRESS').constructionStars='40';
+  expect((await second.service.open(principal)).dropMultipliers.active).toEqual([1,2,3,5]);
+  second.items.get('PROGRESS').constructionStars='41';
+  expect((await second.service.active(principal)).constructionStarBenefits?.unlockedMultipliers).toEqual([10]);
+});

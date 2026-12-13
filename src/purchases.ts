@@ -1,3 +1,4 @@
+import { energyLimit } from './star-rules.js';
 import { loadEnergyCapacity } from './game-config.js';
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { GetParameterCommand, SSMClient } from '@aws-sdk/client-ssm';
@@ -160,7 +161,7 @@ export class PurchaseService {
       }
 
       const now = this.clock();
-      const capacity = await loadEnergyCapacity(this.configs);
+      const capacity = energyLimit(await loadEnergyCapacity(this.configs),before);
       const after = recharge(before, now, capacity);
       const reward = previous.rewardAmount;
       if (!reward || !previous.rewardType) throw new Error('Incomplete purchase reservation');

@@ -440,3 +440,30 @@ describe('World economy and one-way progress',()=>{
  });
 
 });
+
+it('commits simultaneous star grants once across competing upgrades and preserves snapshots after rollback',async()=>{
+ const f=await fixture(), journey=f.live.get('journey').data;
+ const rows=['ENERGY_CAPACITY','SHIELD_CAPACITY','CLOVER_CAPACITY'].map((type,i)=>({
+  type,id:'b'+i,requiredStars:1,value:i===0?5:1,enabled:true}));
+ journey.constructionStarUpgrades=rows;
+ f.items.get('WALLET').energy=30;
+ const cmd={...await f.cmd(),buildingId:'building-1' as const,expectedLevel:1};
+ expect((await f.service.state(principal)).constructionStarBenefits?.nextUpgrade?.id).toBe('b0');
+ const commands=[cmd,{...cmd,requestId:randomUUID()}];
+ const results=await Promise.allSettled(commands.map(input=>f.service.execute(principal,'upgrade',input)));
+ const success=results.find(r=>r.status==='fulfilled')!;
+ expect(success.status).toBe('fulfilled');
+ if(success.status!=='fulfilled') throw new Error();
+ expect(success.value.result.newlyUnlocked).toHaveLength(3);
+ expect((await f.service.execute(principal,'upgrade',commands[results.indexOf(success)]!)).replayed).toBe(true);
+ expect(f.items.get('PROGRESS').constructionStars).toBe('1');
+ expect(f.items.get('WALLET')).toMatchObject({energy:30,yallaPoint:990});
+ expect(f.items.get('WALLET').energyRechargeAnchor).not.toBe('0');
+ expect(f.items.get('FRIEND_HELP_CLOVER')).toMatchObject({remaining:5,capacity:6});
+ for (const config of [rows.map(row=>({...row,value:1,enabled:false})),undefined]){
+  journey.constructionStarUpgrades=config;
+  const state=await f.service.state(principal);
+  expect(state.constructionStarBenefits).toMatchObject({energyCapacity:35,shieldCapacity:4,cloverCapacity:6,nextUpgrade:null});
+  expect(state.save.progress.constructionStarBenefits?.applied).toHaveLength(3);
+ }
+});

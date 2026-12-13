@@ -1,3 +1,4 @@
+import { energyLimit } from './star-rules.js';
 import { loadEnergyCapacity } from './game-config.js';
 import { repairDiscountBands, repairDiscountWeight } from './friend-repair-config.js';
 import { activityExpiry, activityDisplayUntil, loadActivityPolicy, type ActivityPolicy } from './activity-policy.js';
@@ -23,7 +24,7 @@ export const helperBotTarget = {
 const visitInput = z.strictObject({ targetId: z.union([z.uuid(), z.string().regex(friendBotIdPattern)]) });
 const helpInput = visitInput.extend({ requestId: z.uuid() });
 const interval = 4 * 60 * 60 * 1000;
-const capacity = 5;
+
 export const helpPrefix = 'FRIEND_HELP#';
 const thanksPrefix = 'FRIEND_HELP_THANKS#';
 const unreadPrefix = 'FRIEND_HELP_UNREAD#';
@@ -40,7 +41,8 @@ export function rollRepairDiscount(roll: (max: number) => number = randomInt, we
 }
 
 export function cloverState(row: Record<string, unknown> | undefined, now: number) {
-  const previous = Number(row?.remaining ?? capacity);
+  const capacity = Number(row?.capacity ?? 5);
+  const previous = Number(row?.remaining ?? 5);
   const anchor = typeof row?.anchor === 'number' ? row.anchor : now;
   const charges = Math.max(0, Math.floor((now - anchor) / interval));
   const remaining = previous >= capacity ? previous : Math.min(capacity, previous + charges);
@@ -52,7 +54,7 @@ export function grantClover(row: Record<string, unknown> | undefined, now: numbe
   const current = cloverState(row, now);
   const remaining = current.remaining + amount;
   if (!Number.isSafeInteger(remaining)) throw new ApiError(409, 'CLOVER_BALANCE_OVERFLOW');
-  return { remaining, anchor: remaining >= current.capacity ? null : current.anchor,
+  return { ...(row?.capacity ? {capacity:current.capacity} : {}), remaining, anchor: remaining >= current.capacity ? null : current.anchor,
     version: Number(row?.version ?? 0) + 1 };
 }
 
@@ -197,14 +199,15 @@ export class FriendHelpService {
         const { data } = await this.configs.load('collection');
         percent = rollRepairDiscount(this.roll, data.friendRepairWeightsBps);
       }
-      const capacity = await loadEnergyCapacity(this.configs);
-      const wallet = recharge(decodeWallet(storedWallet), now, capacity);
+      const before = decodeWallet(storedWallet);
+      const capacity = energyLimit(await loadEnergyCapacity(this.configs),before);
+      const wallet = recharge(before, now, capacity);
       const walletVersion = wallet.version++;
       wallet.energy += percent;
       if (wallet.energy >= capacity) wallet.energyRechargeAnchor = '0';
       wallet.updatedAt = occurredAt;
       const savedYP = Math.min(selected.cost, Math.max(1, Math.floor(selected.cost * percent / 100)));
-      const clover = cloverState({ ...cloverKey, remaining: current.remaining - 1, anchor: current.anchor ?? now }, now);
+      const clover = cloverState({ ...cloverKey, capacity:current.capacity, remaining: current.remaining - 1, anchor: current.anchor ?? now }, now);
       const event = { eventId: randomUUID(), type: 'FRIEND_HELP_REPAIR', occurredAt, sender, recipientId: targetId,
         buildingId: selected.buildingId, attackId: selected.attackId, worldRunId: village.worldRunId, buildingName: selected.name, worldId: village.world.id, percent, savedYP,
         remainingCost: selected.cost - savedYP, thanked: false };
@@ -233,7 +236,7 @@ export class FriendHelpService {
       }
       if (await this.store.commit([
         ...recipientWrites,
-        { item: { ...cloverKey, remaining: clover.remaining, anchor: clover.anchor, version: Number(row?.version ?? 0) + 1 },
+        { item: { ...cloverKey, ...(row?.capacity ? {capacity:current.capacity} : {}), remaining: clover.remaining, anchor: clover.anchor, version: Number(row?.version ?? 0) + 1 },
           expected: row ? Number(row.version) : null },
         { item: { ...walletKey, ...encodeWallet(wallet) }, expected: walletVersion },
         { item: { ...receiptKey, targetId, result }, expected: null },

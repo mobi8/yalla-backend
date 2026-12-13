@@ -1,3 +1,4 @@
+import { starRule } from './star-rules.js';
 import { costumeId, costumeSettingsById, costumeRewardIssue } from './costume-operations.js';
 import { shopConfigSchema } from './shop-config.js';
 import { localizationConfigSchema } from "./localization-config.js";
@@ -73,6 +74,8 @@ export function maximumBaseDropYP(active: readonly number[], multipliers: { miss
   return Math.floor(maxYPRewardAmount / (Math.max(...active) * Math.max(...Object.values(multipliers))));
 }
 const journeyBase = {
+  retiredConstructionStarIds: z.array(starRule.shape.id).max(2000).optional(),
+  constructionStarUpgrades: z.array(starRule).max(100).optional(),
   energyCapacity: positive.optional(),
   dropMultipliers: dropMultipliersSchema.optional(),
   rates: journeyRatesSchema.optional(), distancePerChest: positiveDistance, repeat: z.enum(['REPEATING', 'ONCE']),
@@ -95,6 +98,26 @@ export const journeyConfigSchema = z.union([
       rules.filter(rule => rule.repeat === 'ONCE').length &&
     rules.every(rule => rule.boxId === 'journey' || Object.hasOwn(config.costumeBoxes ?? {}, rule.boxId));
 }, 'Distance box rules need unique IDs, unique one-time priorities, configured boxes, and at most one repeating rule. Welcome is one-time.').superRefine((config, ctx) => {
+  const rows = config.constructionStarUpgrades ?? [];
+  const ids = new Set<string>(), gates = new Set<number>();
+  const limits = { ENERGY_CAPACITY: 100, SHIELD_CAPACITY: 5, CLOVER_CAPACITY: 8 };
+  const base = { ENERGY_CAPACITY: config.energyCapacity ?? defaultEnergyCapacity, SHIELD_CAPACITY: 3, CLOVER_CAPACITY: 5 };
+  const totals = {...base};
+  for (const [index, row] of rows.entries()) {
+    const fail = (message: string) => ctx.addIssue({code:'custom',path:['constructionStarUpgrades',index],message});
+    if (ids.has(row.id)) fail('Duplicate upgrade ID');
+    ids.add(row.id);
+    if (row.type === 'MULTIPLIER') {
+      const parsed = dropMultiplierSchema.safeParse(row.value);
+      if (!parsed.success || row.value === 1 || gates.has(row.value)) fail('Invalid or duplicate Drop multiplier');
+      else if (row.enabled && !(config.dropMultipliers ?? defaultDropMultipliers).active.includes(parsed.data))
+        fail('Enable the Drop multiplier or disable its unlock rule');
+      gates.add(row.value);
+    } else {
+      if (row.enabled) totals[row.type] += row.value;
+      if (totals[row.type] > limits[row.type] || row.value > limits[row.type] - base[row.type]) fail('Star capacity limit exceeded');
+    }
+  }
   const rates = config.rates ?? defaultJourneyRates;
   const maximum = maximumBaseDropYP((config.dropMultipliers ?? defaultDropMultipliers).active, rates.multipliers);
   if (!Number.isSafeInteger(rates.yallaPoint) || rates.yallaPoint < 0 || rates.yallaPoint > maximum)
