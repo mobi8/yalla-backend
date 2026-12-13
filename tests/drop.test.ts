@@ -6,7 +6,7 @@ import { describe, it, expect } from 'vitest';
 import { beginSchema, DropService, type DropStore, type Write, type Session } from '../src/drop.js';
 import { newSave, type Principal, type Save } from '../src/model.js';
 import { recharge, settle as settleConfigured, newCollection } from '../src/drop-economy.js';
-import { ResultPools, validatePool } from '../src/pools.js';
+import { ResultPools, validatePool, type PoolSource } from '../src/pools.js';
 import { firstDropWinKey, type PlayerRepository } from '../src/repository.js';
 import { publicRaidAssignments } from '../src/raid-assignments.js';
 import type { S3Client } from '@aws-sdk/client-s3';
@@ -21,7 +21,7 @@ const input = (id = '11111111-1111-4111-8111-111111111111') => ({ requestId: id,
 const actual = { ball: 'Ball010', color: 'BLUE' as const, symbol: 'A' as const };
 const poolText = JSON.stringify(Array.from({ length: 1_000 }, (_, i) => ({ ...actual, setId: i + 1, order: Array.from({ length: 25 }, (_, j) => j) })));
 const assigned = validatePool(poolText, 'result-pools/v1/result_pool_1000.json')[0]!;
-function fixture(rollEvent?: () => number, source = configs) {
+function fixture(rollEvent?: () => number, source = configs, pools?: PoolSource) {
   let time = Date.parse('2026-11-17T00:00:00Z');
   const save = newSave(new Date(time).toISOString()), player = save.profile.playerId;
   const items = new Map<string, any>([['PROFILE', save.profile], ['PROGRESS', save.progress], ['WALLET', save.wallet]]);
@@ -38,7 +38,7 @@ function fixture(rollEvent?: () => number, source = configs) {
   const players: PlayerRepository = { find: async p => p.subject === 'p' ? player : undefined,
     read: async () => structuredClone({ profile: items.get('PROFILE'), progress: items.get('PROGRESS'), wallet: items.get('WALLET') }) as Save,
     create: async () => {} };
-  const service = new DropService(players, db, { pick: async expectedColor => structuredClone(expectedColor
+  const service = new DropService(players, db, pools ?? { pick: async expectedColor => structuredClone(expectedColor
     ? { ...assigned, expected: { ball: 'Ball001', color: expectedColor, symbol: 'Y' } } : assigned) },
     () => time, undefined, source, rollEvent);
   return { service, items, db, advance: (ms: number) => { time += ms; } };
@@ -488,6 +488,105 @@ describe('drop transaction lifecycle', () => {
     expect(f.items.get('WALLET').energy).toBe(50);
     await expect(f.service.submit(principal, sid, rid, { requestId: input().requestId, actual, physicsVersion: assigned.physicsVersion })).rejects.toMatchObject({ code: 'ROUND_CANCELLED' });
   });
+  it('preserves a confirmed result if timeout cancellation arrives after settlement', async () => {
+    const f = fixture(), sid = (await f.service.open(principal)).session!.sessionId;
+    const rid = (await f.service.begin(principal, sid, input())).round!.roundId;
+    f.advance(120000);
+    const settled = await f.service.submit(principal, sid, rid, {
+      requestId: input().requestId, actual, physicsVersion: assigned.physicsVersion
+    });
+    await expect(f.service.cancel(principal, sid, rid, {
+      requestId: input().requestId, reason: 'PHYSICS_TIMEOUT'
+    })).rejects.toMatchObject({ code: 'ROUND_NOT_CANCELLABLE' });
+    const recovered = await f.service.round(principal, sid, rid);
+    expect(recovered.round).toEqual(settled.round);
+    expect(recovered.save.wallet).toEqual(settled.save.wallet);
+    expect(recovered.session!.pendingRoundId).toBeNull();
+  });
+  it('replaces a legacy 270 once even after a lost response, and rewards only the new natural result', async () => {
+    const f = fixture(), sid = (await f.service.open(principal)).session!.sessionId;
+    const initial = await f.service.begin(principal, sid, input());
+    const rid = initial.round!.roundId;
+    const record = f.items.get('ROUND#' + rid);
+    record.setId = 270;
+    record.setKey = record.poolFileId + ':270';
+    const pending = { setId: 270, status: 'ISSUED', physicsExcluded: true, roundId: rid };
+    expect((await f.service.active(principal)).round).toMatchObject(pending);
+    expect((await f.service.round(principal, sid, rid)).round).toMatchObject(pending);
+    expect((await f.service.begin(principal, sid, input())).round).toMatchObject(pending);
+    expect(record.physicsExcluded).toBeUndefined();
+    const before = structuredClone(f.items.get('WALLET'));
+    const commit = f.db.commit;
+    f.db.commit = async (p, writes) => {
+      await commit(p, writes);
+      throw new Error('lost replay response');
+    };
+    const replay = { requestId: input().requestId, reason: 'PHYSICS_TIMEOUT' as const, autoReplay: true as const };
+    await expect(f.service.cancel(principal, sid, rid, replay)).rejects.toThrow('lost replay response');
+    f.db.commit = commit;
+    const recovered = await f.service.cancel(principal, sid, rid, { ...replay, requestId: '22222222-2222-4222-8222-222222222222' });
+    const replacementId = recovered.round.replacementRoundId;
+    expect(recovered.round).toMatchObject({ setId: 270, status: 'CANCELLED' });
+    expect(recovered.round.reward).toBeUndefined();
+    expect(recovered.round.physicsExcluded).toBeUndefined();
+    expect(recovered.save.wallet).toMatchObject({ energy: before.energy, yallaPoint: before.yallaPoint });
+    expect(recovered.session).toMatchObject({ pendingRoundId: replacementId, completedRounds: 0, nextRound: 1 });
+    const next = (await f.service.active(principal)).round!;
+    expect(next).toMatchObject({ roundId: replacementId, status: 'ISSUED', prediction: 'RED', energyCost: 3,
+      roundNumber: 1, failedSetIds: [270], replacesRoundId: rid, journeyConfig: record.journeyConfig });
+    expect(next.setId).not.toBe(270);
+    expect(f.items.get('ECONOMY#OP#cancel:' + rid).deltas.energy).toBe(3);
+    expect(f.items.get('ECONOMY#OP#start:' + replacementId).deltas.energy).toBe(-3);
+    const result = { requestId: input().requestId, actual, physicsVersion: assigned.physicsVersion };
+    await expect(f.service.submit(principal, sid, rid, result)).rejects.toMatchObject({ code: 'ROUND_CANCELLED' });
+    const settled = await f.service.submit(principal, sid, replacementId, result);
+    expect(settled.session).toMatchObject({ pendingRoundId: null, completedRounds: 1, nextRound: 2 });
+    expect(settled.save.wallet.energy).toBe(47);
+    expect((await f.service.submit(principal, sid, replacementId, result)).save.wallet).toEqual(settled.save.wallet);
+    expect((await f.service.cancel(principal, sid, replacementId, replay)).round).toEqual(settled.round);
+    expect((await f.service.cancel(principal, sid, rid, replay)).session!.pendingRoundId).toBeNull();
+  });
+  it('keeps first-win color and skips all stalled sets across concurrent and repeated retries', async () => {
+    const f = fixture(undefined, configs, { pick: async (color, skip) => {
+      const setId = [1, 2, 3].find(id => !skip?.has(id));
+      if (!setId) throw new Error('no candidates');
+      return { ...assigned, setId, setKey: assigned.poolFileId + ':' + setId, expected: { ...actual, color: color! } };
+    } });
+    f.items.set(firstDropWinKey, { version: 1 });
+    const sid = (await f.service.open(principal)).session!.sessionId;
+    let r = (await f.service.begin(principal, sid, { ...input(), prediction: 'GOLD' })).round!;
+    const replay = { requestId: input().requestId, reason: 'PHYSICS_TIMEOUT' as const, autoReplay: true as const };
+    for (const id of [1, 2]) {
+      f.advance(59999);
+      await expect(f.service.cancel(principal, sid, r.roundId, replay)).rejects.toMatchObject({ code: 'CANCEL_TOO_EARLY' });
+      f.advance(1);
+      const both = await Promise.all([1, 2].map(() => f.service.cancel(principal, sid, r.roundId, replay)));
+      expect(both[0]!.round.replacementRoundId).toBe(both[1]!.round.replacementRoundId);
+      r = (await f.service.active(principal)).round!;
+      expect(r).toMatchObject({ setId: id + 1, firstDropWin: true, prediction: 'GOLD', expected: { color: 'GOLD' } });
+      expect(f.items.get('WALLET').energy).toBe(47);
+      expect(f.items.has(firstDropWinKey)).toBe(true);
+    }
+    f.advance(60000);
+    await expect(f.service.cancel(principal, sid, r.roundId, replay)).rejects.toThrow('no candidates');
+    expect((await f.service.active(principal)).round!.roundId).toBe(r.roundId);
+    expect(f.items.get('WALLET').energy).toBe(47);
+  });
+  it('can replay with no spare energy, preserving the recharge timer and the original wager', async () => {
+    const f = fixture(undefined, configs, { pick: async (_, skip) => skip?.has(1)
+      ? { ...assigned, setId: 2, setKey: assigned.poolFileId + ':2' } : assigned });
+    f.items.get('WALLET').energy = 3;
+    const sid = (await f.service.open(principal)).session!.sessionId;
+    const issued = await f.service.begin(principal, sid, input());
+    expect(issued.save.wallet.energy).toBe(0);
+    f.advance(60000);
+    const recovered = await f.service.cancel(principal, sid, issued.round!.roundId, {
+      requestId: input().requestId, reason: 'PHYSICS_TIMEOUT', autoReplay: true
+    });
+    expect(recovered.save.wallet.energy).toBe(0);
+    expect(recovered.save.wallet.energyRechargeAnchor).toBe(issued.save.wallet.energyRechargeAnchor);
+    expect((await f.service.active(principal)).round).toMatchObject({ energyCost: 3, prediction: 'RED', setId: 2 });
+  });
   it('recovers ambiguous commits with the original request', async () => {
     const f = fixture(), sid = (await f.service.open(principal)).session!.sessionId;
     const commit = f.db.commit; let fail = true;
@@ -597,6 +696,31 @@ describe('result pool validation and cache', () => {
     expect(() => validatePool('[]', 'x')).toThrow(); const rows = JSON.parse(poolText); rows[1].setId = 1;
     expect(() => validatePool(JSON.stringify(rows), 'x')).toThrow(); rows[1].setId = 2; rows[1].order[0] = 1;
     expect(() => validatePool(JSON.stringify(rows), 'x')).toThrow();
+  });
+  it('excludes by original ID before both regular and first-win draws without rewriting the pool', async () => {
+    const key = 'v1/result_pool_1000.json';
+    const rows = JSON.parse(poolText);
+    // Move 270 away from its usual index and make it the only RED candidate.
+    [rows[0], rows[269]] = [rows[269], rows[0]];
+    Object.assign(rows[0], { ball: 'Ball001', color: 'RED' });
+    const text = JSON.stringify(rows);
+    const original = validatePool(text, key);
+    expect(original).toHaveLength(1000);
+    const s3 = { send: async (cmd: any) => cmd.constructor.name === 'ListObjectsV2Command'
+      ? { Contents: [{ Key: key, Size: text.length }] }
+      : { Body: { transformToString: async () => text } } } as unknown as S3Client;
+    const pools = new ResultPools(s3, 'bucket', 'v1/');
+    await expect(pools.pick('RED')).rejects.toMatchObject({ code: 'RESULT_POOL_UNAVAILABLE' });
+    // Check the complete sampling population deterministically, including order, seed and pool hash.
+    expect(pools['cached']).toHaveLength(999);
+    expect(pools['cached']).toEqual(original.slice(1));
+    const skip = new Set(original.slice(1, -1).map(row => row.setId));
+    expect(await pools.pick(undefined, skip)).toEqual(original.at(-1));
+    expect(await pools.pick('BLUE', skip)).toEqual(original.at(-1));
+    skip.add(original.at(-1)!.setId);
+    await expect(pools.pick(undefined, skip)).rejects.toMatchObject({ code: 'RESULT_POOL_UNAVAILABLE' });
+    expect((await pools.pick()).setId).not.toBe(270);
+    expect((await pools.pick('BLUE')).expected.color).toBe('BLUE');
   });
   it('loads only the 1,000-set file and refreshes after the TTL', async () => {
     let now = 0, listings = 0;

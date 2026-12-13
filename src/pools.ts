@@ -23,17 +23,24 @@ export function validatePool(text: string, file: string): AssignedSet[] {
       physicsVersion: process.env.PHYSICS_VERSION ?? 'fixed-fresh-round-v1', order, expected };
   });
 }
-export interface PoolSource { pick(expectedColor?: Outcome['color']): Promise<AssignedSet> }
+// Mirrors Unity Assets/YallaBall/FiftyFifty/Resources/result_pool_exclusions.json.
+// Set 270 stalled in fixed simulation. IDs refer to the original pool, not array offsets.
+const excludedSetIds = new Set([270]);
+export const isExcludedSet = (setId: number) => excludedSetIds.has(setId);
+
+export interface PoolSource { pick(expectedColor?: Outcome['color'], skipIds?: ReadonlySet<number>): Promise<AssignedSet> }
 export class ResultPools implements PoolSource {
   private cached: AssignedSet[] = []; private expires = 0; private loading?: Promise<void>;
   constructor(private s3 = new S3Client({}), private bucket = process.env.RESULT_POOL_BUCKET ?? '',
     private prefix = process.env.RESULT_POOL_PREFIX ?? 'result-pools/v1/', private clock = Date.now) {}
-  async pick(expectedColor?: Outcome['color']): Promise<AssignedSet> {
+  async pick(expectedColor?: Outcome['color'], skipIds?: ReadonlySet<number>): Promise<AssignedSet> {
     if (this.clock() >= this.expires) {
       this.loading ??= this.refresh().finally(() => { this.loading = undefined; });
       await this.loading;
     }
-    const eligible = expectedColor ? this.cached.filter(set => set.expected.color === expectedColor) : this.cached;
+    const eligible = expectedColor || skipIds?.size
+      ? this.cached.filter(set => !skipIds?.has(set.setId) && (!expectedColor || set.expected.color === expectedColor))
+      : this.cached;
     if (!eligible.length) throw new ApiError(503, 'RESULT_POOL_UNAVAILABLE');
     return structuredClone(eligible[randomInt(eligible.length)]!);
   }
@@ -54,6 +61,8 @@ export class ResultPools implements PoolSource {
       }
       token = page.IsTruncated ? page.NextContinuationToken : undefined;
     } while (token);
-    this.cached = sets; this.expires = this.clock() + 60_000;
+    // Validate and hash the full source first. Both regular and first-win draws use this cache.
+    this.cached = sets.filter(set => !isExcludedSet(set.setId));
+    this.expires = this.clock() + 60_000;
   }
 }

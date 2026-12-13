@@ -14,21 +14,29 @@ import { defaultEnergyCapacity, dropMultiplierSchema, GameConfigs, loadEnergyCap
 import { ApiError, createDynamoRepository, firstDropWinKey, playerKey, type PlayerRepository } from './repository.js';
 import type { Principal, Save, Wallet, Progress } from './model.js';
 import { activityFeedItem, journeyReadKeys, withoutJourneyKeys } from './journey-read-keys.js';
-import { ResultPools, color, outcomeSchema, type AssignedSet, type Outcome, type PoolSource } from './pools.js';
+import { ResultPools, isExcludedSet, color, outcomeSchema, type AssignedSet, type Outcome, type PoolSource } from './pools.js';
 import { collectionSchema, newCollection, recharge, settle, multiplier, decimal, scaled, rollJourneyReward, type Collection } from './drop-economy.js';
 import { createRaidAssignments } from './raid-assignments.js';
 export const requestId = z.string().uuid();
 export const beginSchema = z.strictObject({ requestId, prediction: color, energyCost: dropMultiplierSchema });
 export const resultSchema = z.strictObject({ requestId, actual: outcomeSchema, physicsVersion: z.string().min(1).max(128) });
-export const cancelSchema = z.strictObject({ requestId, reason: z.literal('PHYSICS_TIMEOUT') });
+export const cancelSchema = z.strictObject({ requestId, reason: z.literal('PHYSICS_TIMEOUT'),
+  autoReplay: z.literal(true).optional(), appVersion: z.string().max(100).optional(),
+  physicsEnvironment: z.string().max(512).optional() });
 export interface Session { schemaVersion: 1; version: number; updatedAt: string; sessionId: string; mode: 'ENERGY_DROP';
   status: 'ACTIVE'; nextRound: number; completedRounds: number; pendingRoundId: string | null; recentConfirmedResults?: { round: number; color: string; symbol: string }[] }
 export interface Round extends AssignedSet { schemaVersion: 1; version: number; updatedAt: string; sessionId: string; roundId: string;
   roundNumber: number; status: 'ISSUED' | 'SETTLED' | 'CANCELLED'; prediction: z.infer<typeof color>; energyCost: number;
   multiplier: number; collectionConfig?: GameConfig<'collection'>; journeyConfig?: GameConfig<'journey'>; issuedAt: string; cancelAfter: string; policy: 'PERMISSIVE';
+  failedSetIds?: number[]; replacementRoundId?: string; replacesRoundId?: string;
   firstDropWin?: true; actual?: Outcome; observedActual?: Outcome; actualPhysicsVersion?: string;
   matchStatus?: string; reward?: ReturnType<typeof settle>['reward']; settledAt?: string }
 type Item = Record<string, any>;
+// Legacy reservations retain their original identity. This hint is response-only.
+function roundView(round: Item): Item {
+  return round.status === 'ISSUED' && isExcludedSet(round.setId)
+    ? { ...round, physicsExcluded: true } : round;
+}
 export interface Write { sk: string; value: Item; expectedVersion?: number; delete?: true; owner?: string; check?: { key: { PK: string; SK: string }; field: string; value: string | number | null } }
 export interface DropStore { get(player: string, sk: string, rawPartition?: boolean): Promise<Item | undefined>; commit(player: string, writes: Write[]): Promise<void> }
 export class DynamoDropStore implements DropStore {
@@ -141,7 +149,7 @@ export class DropService {
       const {pending, ...constructionStarBenefits} = benefits(save.progress,save.wallet,journey,shieldBase);
       const {energyCapacity,dropMultipliers} = constructionStarBenefits;
       return { ...(save.progress.constructionStarBenefits || journey.constructionStarUpgrades?.some(r=>r.enabled)
-        ? {constructionStarBenefits} : {}), session: s ?? null, round: round ?? null, save, collection: collection ?? null, energyCapacity, dropMultipliers, serverTime: now, bingo: bingo.view(bingoState, now),
+        ? {constructionStarBenefits} : {}), session: s ?? null, round: round ? roundView(round) : null, save, collection: collection ?? null, energyCapacity, dropMultipliers, serverTime: now, bingo: bingo.view(bingoState, now),
         activeDistanceBox,
         welcomeFlow: await welcomeFlowStage(player, chests, this.db,
           async () => (await this.configs.load('journey').catch(() => undefined))?.data),
@@ -207,7 +215,7 @@ export class DropService {
       if (!round || round.sessionId !== sessionId) throw new ApiError(404, 'ROUND_NOT_FOUND');
       const after = await this.session(player, sessionId);
       if (after?.version !== snapshot.session?.version) continue;
-      return { ...snapshot, round };
+      return { ...snapshot, round: roundView(round) };
     }
     throw new ApiError(409, 'STATE_CHANGED_RETRY_SAME_REQUEST');
   }
@@ -238,6 +246,8 @@ export class DropService {
       const [assigned, collectionConfig] = await Promise.all([
         this.pools.pick(firstDropWin ? input.prediction : undefined), this.configs.load('collection'),
       ]);
+      if (isExcludedSet(assigned.setId))
+        throw new ApiError(503, 'RESULT_POOL_UNAVAILABLE');
       if (firstDropWin && assigned.expected.color !== input.prediction) throw new ApiError(503, 'RESULT_POOL_UNAVAILABLE');
       const roundId = this.uuid();
       const r: Round = { ...assigned, collectionConfig, journeyConfig, schemaVersion: 1, version: 1, updatedAt: now, sessionId, roundId, roundNumber: s.nextRound,
@@ -410,13 +420,58 @@ export class DropService {
     const attackWeight = data.attackWeight ?? 10000;
     return createRaidAssignments(count, () => this.rollEvent() < attackWeight ? 'ATTACK' : 'RAID');
   }
+  // Replace a stalled reservation as one transaction, without another bet or reward.
+  private async replay(player: string, s: Session, r: Round, input: z.infer<typeof cancelSchema>) {
+    if (process.env.ENVIRONMENT !== 'dev' || process.env.RESULT_POLICY !== 'PERMISSIVE')
+      throw new ApiError(503, 'RESULT_POLICY_DISABLED');
+    const nowMs = this.clock(), now = new Date(nowMs).toISOString();
+    if (!isExcludedSet(r.setId) && (!Number.isFinite(Date.parse(r.issuedAt)) || nowMs < Date.parse(r.issuedAt) + 60_000))
+      throw new ApiError(409, 'CANCEL_TOO_EARLY');
+    const failed = new Set([...(r.failedSetIds ?? []), r.setId]);
+    const assigned = await this.pools.pick(r.firstDropWin ? r.prediction : undefined, failed);
+    if (failed.has(assigned.setId) || isExcludedSet(assigned.setId) || (r.firstDropWin && assigned.expected.color !== r.prediction))
+      throw new ApiError(503, 'RESULT_POOL_UNAVAILABLE');
+
+    const roundId = this.uuid();
+    const replacement: Round = { ...r, ...assigned, roundId, replacesRoundId: r.roundId,
+      failedSetIds: [...failed], version: 1, issuedAt: now, updatedAt: now,
+      cancelAfter: new Date(nowMs + 120_000).toISOString(),
+      multiplier: multiplier(r.prediction, assigned.expected.color, r.journeyConfig?.data.rates?.multipliers) };
+    const save = (await this.players.read(player))!;
+    const capacity = energyLimit(await loadEnergyCapacity(this.configs), save.wallet);
+    // The refund and identical debit share one wallet write. Do not reset the recharge clock.
+    const wallet = recharge(save.wallet, nowMs, capacity);
+    const refunded = { ...save.wallet, energy: save.wallet.energy + r.energyCost };
+    wallet.version++; wallet.updatedAt = now;
+    const requestHash = hash(input);
+    await this.db.commit(player, [
+      { sk: 'WALLET', value: wallet, expectedVersion: save.wallet.version },
+      { sk: 'ROUND#' + r.roundId, expectedVersion: r.version, value: { ...r, status: 'CANCELLED',
+        replacementRoundId: roundId, version: r.version + 1, updatedAt: now } },
+      { sk: 'ROUND#' + roundId, value: replacement },
+      { sk: 'SESSION#' + s.sessionId, expectedVersion: s.version,
+        value: { ...s, pendingRoundId: roundId, version: s.version + 1, updatedAt: now } },
+      ...this.receipt('drop-cancel', 'cancel:' + r.roundId, 'cancel:' + r.roundId, save.wallet, refunded,
+        { roundId: r.roundId, replacementRoundId: roundId, refundedEnergy: r.energyCost }, requestHash, now),
+      ...this.receipt('drop-start', 'start:' + roundId, 'start:' + roundId, refunded, wallet,
+        { roundId, replacesRoundId: r.roundId, energyCost: r.energyCost, rechargeEnergy: wallet.energy - save.wallet.energy }, requestHash, now)
+    ]);
+    console.warn(JSON.stringify({ event: 'DROP_PHYSICS_REPLAY', sessionId: s.sessionId, roundId: r.roundId,
+      replacementRoundId: roundId, setId: r.setId, seed: r.seed, physicsVersion: r.physicsVersion,
+      poolVersion: r.poolVersion, appVersion: input.appVersion, physicsEnvironment: input.physicsEnvironment }));
+  }
   async cancel(principal: Principal, sessionId: string, roundId: string, input: z.infer<typeof cancelSchema>) {
     const player = await this.owner(principal);
     return this.retry(async () => {
       const s = (await this.session(player, sessionId))!, r = await this.db.get(player, `ROUND#${roundId}`) as Round | undefined;
       if (!r || r.sessionId !== sessionId) throw new ApiError(404, 'ROUND_NOT_FOUND');
+      if (input.autoReplay && r.status === 'SETTLED') return this.round(principal, sessionId, roundId);
       if (r.status === 'CANCELLED') return this.round(principal, sessionId, roundId);
       if (r.status !== 'ISSUED' || s.pendingRoundId !== roundId) throw new ApiError(409, 'ROUND_NOT_CANCELLABLE');
+      if (input.autoReplay) {
+        await this.replay(player, s, r, input);
+        return this.round(principal, sessionId, roundId);
+      }
       if (this.clock() < Date.parse(r.cancelAfter)) throw new ApiError(409, 'CANCEL_TOO_EARLY');
       const save = (await this.players.read(player))!, now = new Date(this.clock()).toISOString();
       const capacity = energyLimit(await loadEnergyCapacity(this.configs),save.wallet);
