@@ -76,7 +76,8 @@ export const playerNumberOptions = {
 };
 
 const nicknameCounterKey = { PK: 'SYSTEM#PLAYER_NICKNAME', SK: 'COUNTER' };
-const guestNicknamePrefixes = ['Habibi', 'Sunny', 'Goldie', 'Sultan', 'NomNom', 'Oasis', 'Momo', 'Lucky', 'Yalla'] as const;
+const guestNicknamePrefixes = ['Habibi', 'Sunny', 'Goldie', 'Sultan', 'NomNom', 'Oasis', 'Momo', 'Lucky', 'Yalla',
+  'Ziggy', 'Sandy', 'Coco', 'Zuzu', 'Dune', 'Lulu'] as const;
 const needsNickname = (value: unknown) =>
   value == null || (typeof value === 'string' && ['', 'YOU'].includes(value.trim()));
 

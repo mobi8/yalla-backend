@@ -253,7 +253,7 @@ describe('Persistent default nickname assignment', () => {
     const guests = Array.from({ length: 8 }, (_, i) => ({ ...principal, subject: `guest-${i}` }));
     const results = await Promise.all(guests.map(guest => service.createGuest(guest)));
     for (const { save: { profile } } of results) {
-      expect(profile.nickname).toMatch(/^(Habibi|Sunny|Goldie|Sultan|NomNom|Oasis|Momo|Lucky|Yalla) [0-9]{4}$/);
+      expect(profile.nickname).toMatch(/^(Habibi|Sunny|Goldie|Sultan|NomNom|Oasis|Momo|Lucky|Yalla|Ziggy|Sandy|Coco|Zuzu|Dune|Lulu) [0-9]{4}$/);
       expect(playerAvatarIds).toContain(profile.avatarId);
     }
     expect(results.map(r => r.save.profile.nickname.split(' ')[1]).sort()).toEqual(guests.map((_, i) => `000${i + 1}`));
