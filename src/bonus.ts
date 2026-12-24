@@ -42,6 +42,7 @@ export const costumeEquipInput=bonusInput.extend({
   itemId:costumePurchaseInput.shape.itemId.nullable(),
 });
 type Item = Record<string, any>;
+const raidPickLimit = 2;
 type BagPick = {requestId: string; bagId: number; outcome: 'GOLD'|'MISS'; gold: number; costumePoint?: number; multiplier?: number};
 const prepaidTicketKey = (kind: 'Jackpot' | 'Raid') => kind === 'Jackpot' ? 'prepaidJackpotTickets' : 'prepaidYallaTickets';
 export interface BonusStore extends DropStore { list(player: string, prefix: string, newestLimit?: number): Promise<Item[]> }
@@ -583,7 +584,7 @@ export class BonusService {
         ...(playerTarget ? {playerTarget} : {}),
         ...(eventType==='ATTACK' && attackEconomy ? {usesCompletedStagePricing:true} : {}),
         ...(eventType==='ATTACK' && attackEconomy && target ? {stagePrices} : {}),
-        ...(raidRewardBasis || virtualWalletYP !== undefined || walletTarget ? {bagCount:5,pickLimit:3,walletPolicy} : bags ? {bagCount:bags.count,pickLimit:bags.picks} : {})};
+        ...(raidRewardBasis || virtualWalletYP !== undefined || walletTarget ? {bagCount:5,pickLimit:raidPickLimit,walletPolicy} : bags ? {bagCount:bags.count,pickLimit:Math.min(raidPickLimit, bags.picks)} : {})};
       const startYP=walletTarget ? walletTarget.wallet.yallaPoint : virtualWalletYP;
       const pairedBags = raidRewardBasis ? shuffleRaidBags((raidRewardBasis.bagWeightsBps as number[]).map((weight, index) => ({
         gold: rateAmount(raidRewardBasis.referenceBalance, weight),
@@ -835,13 +836,13 @@ export class BonusService {
       const ctx=await this.context(player),p=ctx.save.progress;
       if(!op.playerTarget && (p.worldId!==op.worldId || p.village!==op.village))throw new ApiError(409,'PROGRESS_CHANGED');
       const ticketsUsed = record.ticketsUsed ?? op.automaticTicketsUsed ?? (picks.length ? op.ticketCost : input.multiplier ?? op.ticketCost);
-      const legacyBatchAllowed = op.raidRewardBasis || (!op.playerTarget && (op.pickLimit ?? rules.picks) === 3);
+      const pickLimit: number = op.pickLimit ?? rules.picks;
+      const legacyBatchAllowed = op.raidRewardBasis || (!op.playerTarget && (pickLimit === raidPickLimit || pickLimit === 3));
       if ((op.automaticTicketsUsed === undefined && (op.raidMultipliers && !op.raidMultipliers.includes(ticketsUsed) ||
           !legacyBatchAllowed && ticketsUsed !== 1)) ||
         (input.multiplier !== undefined && input.multiplier !== ticketsUsed))
         throw new ApiError(400, 'RAID_MULTIPLIER_UNAVAILABLE');
       if(ctx.collection.raidTickets<ticketsUsed)throw new ApiError(409,'INSUFFICIENT_RAID_TICKETS');
-      const pickLimit: number = op.pickLimit ?? rules.picks;
       const worldPayout = !!op.raidRewardBasis;
       const scaledPayout = (gold: number) => (worldPayout || config.data.raidEconomy ? gold : Math.min(rules.goldCap, gold)) * ticketsUsed;
       const rewardRoom = 2147483647 - Math.max(ctx.save.wallet.yallaPoint, state.run.totalReward);

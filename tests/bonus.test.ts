@@ -321,7 +321,7 @@ describe('shared ordered YALLA tickets', () => {
     }
   });
 
-  it.each([3, 1000] as const)('locks bot Raid x%i on the first bag and consumes a mixed prefix after three picks', async multiplier => {
+  it.each([3, 1000] as const)('locks bot Raid x%i on the first bag and consumes a mixed prefix after two picks', async multiplier => {
     const total = multiplier + 2;
     const f = await fixture('Raid', total);
     let event = 0;
@@ -345,14 +345,15 @@ describe('shared ordered YALLA tickets', () => {
     await expect(f.bonus.cancelRaid(p, id)).rejects.toMatchObject({ code: 'RAID_ALREADY_STARTED' });
     await expect(f.bonus.pick(p, id, { requestId: randomUUID(), bagId: 1, multiplier: 5 }))
       .rejects.toMatchObject({ code: 'RAID_MULTIPLIER_UNAVAILABLE' });
-    await f.bonus.pick(p, id, { requestId: randomUUID(), bagId: 1 });
-    const last = { requestId: randomUUID(), bagId: 2 };
+    const last = { requestId: randomUUID(), bagId: 1 };
     const [paid, replay] = await Promise.all([f.bonus.pick(p, id, last), f.bonus.pick(p, id, last)]);
-    const base = (f.items.get(`RAID#${id}`).bagGold as number[]).slice(0, 3).reduce((sum, gold) => sum + gold, 0);
-    expect(paid.result).toMatchObject({ picks: [{ bagId: 0 }, { bagId: 1 }, { bagId: 2 }],
+    const base = (f.items.get(`RAID#${id}`).bagGold as number[]).slice(0, 2).reduce((sum, gold) => sum + gold, 0);
+    expect(paid.result).toMatchObject({ picks: [{ bagId: 0 }, { bagId: 1 }],
       result: { ticketsUsed: multiplier, rewardAmount: multiplier * base } });
     expect(replay.result!.result).toEqual(paid.result!.result);
     expect(paid.collection!.raidTickets).toBe(2);
+    await expect(f.bonus.pick(p, id, { requestId: randomUUID(), bagId: 2 }))
+      .rejects.toMatchObject({ code: 'RAID_ALREADY_SETTLED' });
     const ack = await f.bonus.acknowledge(p, 'Raid', id);
     expect(ack.bonus.run.eventTypes.slice(ack.bonus.run.completed)).toEqual(['ATTACK', 'RAID']);
   });
@@ -410,7 +411,8 @@ describe('world Raid accounting', () => {
     expect(opened.result!.operation.raidRewardBasis).toMatchObject({ totalCost: 50000, referenceBalance: 1000, worldId: 'dunes' });
     expect(JSON.stringify(opened)).not.toMatch(/defenderBagGold|bagGold/);
     const stored = f.items.get(`RAID#${id}`);
-    const bagIds = (stored.bagGold as number[]).flatMap((gold, index) => gold > 0 ? [index] : []);
+    const bagIds = (stored.bagGold as number[]).flatMap((gold, index) => gold > 0 ? [index] : [])
+      .sort((a, b) => stored.bagGold[b] - stored.bagGold[a]).slice(0, 2);
     return { ...f, rows, id, bagIds, stored };
   }
 
@@ -421,9 +423,8 @@ describe('world Raid accounting', () => {
         f.bagIds.reduce((sum, index) => sum + f.stored.defenderBagGold[index], 0);
       const picks = f.bagIds.map(bagId => ({ requestId: randomUUID(), bagId }));
       await f.bonus.pick(p, f.id, { ...picks[0]!, multiplier });
-      await f.bonus.pick(p, f.id, picks[1]!);
-      const [paid, replay] = await Promise.all([f.bonus.pick(p, f.id, picks[2]!), f.bonus.pick(p, f.id, picks[2]!)]);
-      const credited = 500 * multiplier, debit = Math.min(credited, plannedDebit);
+      const [paid, replay] = await Promise.all([f.bonus.pick(p, f.id, picks[1]!), f.bonus.pick(p, f.id, picks[1]!)]);
+      const credited = 400 * multiplier, debit = Math.min(credited, plannedDebit);
       const baseCostumePoint = f.bagIds.reduce((sum, bagId) => sum + f.stored.bagCostumePoints[bagId], 0);
       expect(paid.result!.result).toMatchObject({ ticketsUsed: multiplier, attackerCreditedYP: credited,
         defenderDebitedYP: debit, systemMintedYP: credited - debit, burnedYP: 0, baseCostumePoint, costumePoint: baseCostumePoint * multiplier });
@@ -437,7 +438,7 @@ describe('world Raid accounting', () => {
       expect(JSON.stringify(resumed)).not.toContain('defenderBagGold');
     });
 
-  it.each([1, 10, 50, 100, 125])('ends one x%i Raid after three picks and marks the fully consumed batch done', async tickets => {
+  it.each([1, 10, 50, 100, 125])('ends one x%i Raid after two picks and marks the fully consumed batch done', async tickets => {
     const f = await setup(tickets, undefined, 0, true);
     for (const bagId of f.bagIds)
       await f.bonus.pick(p, f.id, { requestId: randomUUID(), bagId });
@@ -446,7 +447,7 @@ describe('world Raid accounting', () => {
     expect(ack.bonus.queue).toEqual([]);
     expect(ack.bonus.raid.activeRaid).toBeNull();
     expect(ack.collection!.raidTickets).toBe(0);
-    expect(f.items.get('BONUS#batch#Raid')).toMatchObject({ completed: tickets, status: 'DONE', totalReward: 500 * tickets });
+    expect(f.items.get('BONUS#batch#Raid')).toMatchObject({ completed: tickets, status: 'DONE', totalReward: 400 * tickets });
   });
 
   it.each([0, 1, 2])('settles %i selected CP bags independently at x20', async selectedPoints => {
@@ -455,7 +456,7 @@ describe('world Raid accounting', () => {
     expect(points.slice().sort()).toEqual([0, 0, 0, 1, 1]);
     expect((await f.bonus.get(p)).bagRaid).not.toHaveProperty('bagCostumePoints');
     const selected = points.flatMap((point, bagId) => point ? [bagId] : []).slice(0, selectedPoints)
-      .concat(points.flatMap((point, bagId) => point ? [] : [bagId]).slice(0, 3 - selectedPoints));
+      .concat(points.flatMap((point, bagId) => point ? [] : [bagId]).slice(0, 2 - selectedPoints));
     let settled;
     for (const bagId of selected) {
       const request = { requestId: randomUUID(), bagId };
@@ -469,8 +470,9 @@ describe('world Raid accounting', () => {
     expect(f.items.get('WALLET').costumePoint).toBe(selectedPoints * 20);
   });
 
-  it('reveals YP-only, CP-only, and combined bags from the same Raid', async () => {
+  it('reveals YP-only, CP-only, and combined bags from a previously issued three-pick Raid', async () => {
     const f = await setup(20, undefined, 0, true);
+    f.stored.operation.pickLimit = 3;
     const [goldOnly, both] = f.bagIds;
     const cpOnly = (f.stored.bagGold as number[]).findIndex(gold => gold === 0);
     f.stored.bagCostumePoints = f.stored.bagGold.map((_: number, index: number) => index === both || index === cpOnly ? 1 : 0);
@@ -493,10 +495,8 @@ describe('world Raid accounting', () => {
   it('rejects costume point overflow without debiting Raid tickets or crediting YP', async () => {
     const f = await setup(20, undefined, 0, true);
     const points = f.stored.bagCostumePoints as number[];
-    const [first, second, last] = points.flatMap((point, bagId) => point > 0 ? [bagId] : [])
-      .concat(points.findIndex(point => point === 0));
+    const [first, last] = points.flatMap((point, bagId) => point > 0 ? [bagId] : []);
     await f.bonus.pick(p, f.id, { requestId: randomUUID(), bagId: first! });
-    await f.bonus.pick(p, f.id, { requestId: randomUUID(), bagId: second! });
     const openingPoints = 2147483647 - 39;
     f.items.get('WALLET').costumePoint = openingPoints;
     await expect(f.bonus.pick(p, f.id, { requestId: randomUUID(), bagId: last! }))
@@ -513,14 +513,14 @@ describe('world Raid accounting', () => {
       let settled;
       for (const bagId of f.bagIds)
         settled = await f.bonus.pick(p, f.id, { requestId: randomUUID(), bagId, multiplier: 10 });
-      expect(settled!.result!.result).toMatchObject({ attackerCreditedYP: 5000, defenderDebitedYP: debit,
-        systemMintedYP: 5000 - debit, burnedYP: 0, baseCostumePoint, costumePoint: baseCostumePoint * 10 });
+      expect(settled!.result!.result).toMatchObject({ attackerCreditedYP: 4000, defenderDebitedYP: debit,
+        systemMintedYP: 4000 - debit, burnedYP: 0, baseCostumePoint, costumePoint: baseCostumePoint * 10 });
       expect(f.rows.get('WALLET').yallaPoint).toBe(balance - debit);
     });
 
   it.each([undefined, 10000])('blocks an overflowing world Raid before any pick, defender balance %s', async balance => {
     const f = await setup(1000, balance);
-    f.items.get('WALLET').yallaPoint = 2147483647 - 500000 + 1;
+    f.items.get('WALLET').yallaPoint = 2147483647 - 400000 + 1;
     await expect(f.bonus.pick(p, f.id, { requestId: randomUUID(), bagId: f.bagIds[0]!, multiplier: 1000 }))
       .rejects.toMatchObject({ code: 'RAID_REWARD_CAPACITY' });
     expect(f.items.get(`RAID#${f.id}`).picks).toEqual([]);
@@ -569,7 +569,7 @@ describe('config-driven Collection and Journey',()=>{
   });
 });
 describe('atomic bonus lifecycle',()=>{
-  it.each([3,2,1,0])('settles %i winning bags once and restores every stage without leaking unrevealed bags', async wins => {
+  it.each([2,1,0])('settles %i winning bags once and restores every stage without leaking unrevealed bags', async wins => {
     const f=await fixture('Raid',2);
     f.items.get('BONUS#batch#Raid').eventTypes=['RAID','ATTACK'];
     f.items.get('COLLECTION').shieldCount=3;
@@ -585,11 +585,11 @@ describe('atomic bonus lifecycle',()=>{
     expect(gold).toHaveLength(5);
     expect(gold.filter(v=>v>0)).toHaveLength(wins===0?2:3);
     expect(gold.every(v=>v===0 || (v>=100 && v<=300))).toBe(true);
-    expect(start.result!.operation).toMatchObject({bagCount:5,pickLimit:3});
+    expect(start.result!.operation).toMatchObject({bagCount:5,pickLimit:2});
     expect(JSON.stringify(start)).not.toContain('bagGold');
     expect(start.result!.picks).toEqual([]);
     const bagIds=[...gold.map((v,i)=>v>0?i:-1).filter(i=>i>=0).slice(0,wins),
-      ...gold.map((v,i)=>v===0?i:-1).filter(i=>i>=0).slice(0,3-wins)];
+      ...gold.map((v,i)=>v===0?i:-1).filter(i=>i>=0).slice(0,2-wins)];
     // Change the live rules after issuance. Picks and settlement keep the original snapshot.
     f.configs.load=async name=>{
       const config=await loadCurrent(name);
@@ -598,7 +598,7 @@ describe('atomic bonus lifecycle',()=>{
     };
     const reader=new BonusService(f.players,f.db,f.drops,f.configs,()=>Date.parse(f.save.wallet.updatedAt),undefined,{load:async()=>f.botSettings});
     const commands=bagIds.map(bagId=>({requestId:randomUUID(),bagId}));
-    for(const [i,command] of commands.slice(0,2).entries()){
+    for(const [i,command] of commands.slice(0,1).entries()){
       const response=await reader.pick(p,id,command);
       expect(response.selection).toMatchObject({bagId:command.bagId,gold:gold[command.bagId]});
       expect(JSON.stringify(response)).not.toContain('bagGold');
@@ -614,7 +614,7 @@ describe('atomic bonus lifecycle',()=>{
     await expect(reader.pick(p,id,{...commands[0]!,bagId:commands[1]!.bagId})).rejects.toMatchObject({code:'IDEMPOTENCY_CONFLICT'});
     await expect(reader.acknowledge(p,'Raid',id)).rejects.toMatchObject({code:'BONUS_RECEIPT_CONFLICT'});
     const walletBefore=f.items.get('WALLET').version;
-    const last=commands[2]!;
+    const last=commands[1]!;
     const [a,b]=await Promise.all([reader.pick(p,id,last),f.bonus.pick(p,id,last)]);
     expect(a.selection).toEqual(b.selection);
     expect(a.bingo.missions.find(m => m.missionId === 'Raid')?.progress).toBe(1);
@@ -639,7 +639,7 @@ describe('atomic bonus lifecycle',()=>{
       const config=await fromDisk(name);
       if(name==='raid'){
         const data=(config as ReturnType<typeof load<'raid'>>).data;
-        Object.assign(data.bags!,{minGold:400,maxGold:400});
+        Object.assign(data.bags!,{minGold:500,maxGold:500});
         data.costumePrices={[itemId]:2};
       }
       return config;
@@ -658,8 +658,9 @@ describe('atomic bonus lifecycle',()=>{
       return config;
     };
     const opened = f.items.get(`RAID#${id}`);
-    for(const [bagId,gold] of (opened.bagGold as number[]).entries())
-      if(gold)await f.bonus.pick(p,id,{requestId:randomUUID(),bagId});
+    const winners = (opened.bagGold as number[]).flatMap((gold, index) => gold ? [index] : []);
+    for(const bagId of winners.slice(0,2))
+      await f.bonus.pick(p,id,{requestId:randomUUID(),bagId});
     expect(f.items.get('WALLET').yallaPoint).toBe(900);
     await f.bonus.acknowledge(p,'Raid',id);
     f.items.get('WALLET').costumePoint = 3;
@@ -1189,15 +1190,14 @@ describe('player wallet RAID', () => {
     const id = input.requestId;
     const values = f.items.get(`RAID#${id}`).bagGold as number[];
     expect([...values].sort((a,b)=>a-b)).toEqual([0,0,0,100,firstBag]);
-    const ids = [values.indexOf(100),values.indexOf(firstBag),values.indexOf(0)];
+    const ids = [values.indexOf(100),values.indexOf(firstBag)];
     const pick = (bagId: number) => f.bonus.pick(p,id,{requestId:randomUUID(),bagId});
     await pick(ids[0]!);
     expect(rows.get('WALLET').yallaPoint).toBe(1000);
     await expect(f.bonus.beginRaid(p,{requestId:randomUUID(),replaceRaidId:id,targetPlayerId:targetId}))
       .rejects.toMatchObject({code:'RAID_ALREADY_STARTED'});
-    await pick(ids[1]!);
     const before = f.items.get('WALLET').yallaPoint;
-    const command = {requestId:randomUUID(),bagId:ids[2]!};
+    const command = {requestId:randomUUID(),bagId:ids[1]!};
     const [settled,replay] = await Promise.all([f.bonus.pick(p,id,command),f.bonus.pick(p,id,command)]);
     expect(settled.result!.result).toMatchObject({rewardAmount:reward,outcome:'HIT'});
     expect(replay.result!.result).toEqual(settled.result!.result);
@@ -1216,7 +1216,7 @@ describe('player wallet RAID', () => {
     if (configured) rows.set('WALLET',{...rows.get('WALLET'),yallaPoint:1000});
     await f.bonus.beginRaid(p,second);
     rows.set('ACTIVITY',{lastActiveAt:new Date(Date.parse(f.save.wallet.updatedAt)+66*60_000).toISOString()});
-    for (const bagId of [0,1,2]) await f.bonus.pick(p,second.requestId,{requestId:randomUUID(),bagId});
+    for (const bagId of [0,1]) await f.bonus.pick(p,second.requestId,{requestId:randomUUID(),bagId});
     expect(f.items.get(`RAID#${second.requestId}`).result).toMatchObject({rewardAmount:0,targetUnavailable:true});
     expect(rows.get('WALLET').yallaPoint).toBe(configured ? 1000 : 1000 - reward);
     expect(rows.get('PLAYER_RAID#COOLDOWN').version).toBe(1);
@@ -1328,7 +1328,7 @@ describe('completed-stage ATTACK and shared wallet RAID', () => {
     if(!realPlayer) {expect(balance).toBeGreaterThanOrEqual(20);expect(balance).toBeLessThanOrEqual(40);}
     const bags=stored.bagGold as number[];
     expect(bags.slice().sort((a,b)=>a-b)).toEqual([0,0,rateAmount(balance,1000),rateAmount(balance,2000),rateAmount(balance,2000)]);
-    expect(opened.result!.operation).toMatchObject({bagCount:5,pickLimit:3});
+    expect(opened.result!.operation).toMatchObject({bagCount:5,pickLimit:2});
     expect(opened.result).not.toHaveProperty('virtualWalletYP');
     const fromDisk=f.configs.load;
     f.configs.load=async name=>{
@@ -1337,11 +1337,10 @@ describe('completed-stage ATTACK and shared wallet RAID', () => {
       return config;
     };
     if(realPlayer) rows.set('WALLET',{...remote.wallet,yallaPoint:100});
-    const picks=bags.flatMap((gold,bagId)=>gold>0?[{bagId,requestId:randomUUID()}]:[]);
+    const picks=bags.flatMap((gold,bagId)=>gold>0?[{bagId,requestId:randomUUID()}]:[]).slice(0,2);
     await f.bonus.pick(p,requestId,picks[0]!);
-    await f.bonus.pick(p,requestId,picks[1]!);
-    const [a,b]=await Promise.all([f.bonus.pick(p,requestId,picks[2]!),f.bonus.pick(p,requestId,picks[2]!)]);
-    const reward=realPlayer?50:bags.reduce((sum,gold)=>sum+gold,0);
+    const [a,b]=await Promise.all([f.bonus.pick(p,requestId,picks[1]!),f.bonus.pick(p,requestId,picks[1]!)]);
+    const reward=realPlayer?50:picks.reduce((sum,pick)=>sum+bags[pick.bagId]!,0);
     const costumePoint = picks.reduce((sum, pick) => sum + stored.bagCostumePoints[pick.bagId], 0);
     expect(a.result!.result).toMatchObject({rewardAmount:reward,costumePoint});
     expect(b.result!.result).toEqual(a.result!.result);
