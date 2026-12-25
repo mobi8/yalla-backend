@@ -1,3 +1,7 @@
+import { creditStickerRewards, prepareStickerGrant } from './sticker-service.js';
+import { loadEnergyCapacity } from './game-config.js';
+import { energyLimit } from './star-rules.js';
+import { rewardStickers } from './sticker-source.js';
 import { distanceChestsKey, welcomeFlowStage, type DistanceChestState } from './distance-boxes.js';
 import { prepareCatalogRewards, type PaidItems } from './catalog-rewards.js';
 import type { DropStore } from './drop.js';
@@ -7,7 +11,7 @@ import type { ConfigData, ConfigSource } from './game-config.js';
 import { walletSchema, type Principal } from './model.js';
 import { ApiError, type PlayerRepository } from './repository.js';
 
-type Items = ConfigData['daily-gifts']['defaultDays'][number];
+type Items = ConfigData['daily-gifts']['defaultDays'][number] | PaidItems;
 type Receipt = { date: string; day: number; setId: string; items: PaidItems; cards: Items[];
   costumes?: { itemId: string; quantity: number }[] };
 type State = { version: number; lastDate: string; day: number; completed: Items[] };
@@ -38,7 +42,7 @@ export class DailyGiftsService {
     throw new ApiError(409, 'STATE_CHANGED_RETRY_SAME_REQUEST');
   }
 
-  async open(principal: Principal, includeBoard = false) {
+  async open(principal: Principal, includeBoard = false, _stickerSupport = false) {
     const player = await this.owner(principal);
     const outcome = await this.retry(async () => {
       const chests = await this.store.get(player, distanceChestsKey) as DistanceChestState | undefined;
@@ -68,6 +72,13 @@ export class DailyGiftsService {
       const cards = set.days.map((row, index) => completed[index] ?? row);
       const receipt: Receipt = { date, day, setId: set.id, items, cards, ...(costumes.length && { costumes }) };
       const operationId = `daily-gifts:${date}`;
+      const frozen = await rewardStickers(this.configs, items);
+      if (frozen) {
+        const prepared = await prepareStickerGrant(this.store, player, operationId, frozen, now);
+        writes.push(...prepared.writes);
+        creditStickerRewards(wallet, prepared.receipt);
+        if (wallet.energy >= energyLimit(await loadEnergyCapacity(this.configs), wallet)) wallet.energyRechargeAnchor = '0';
+      }
       await this.store.commit(player, [...writes,
         { sk: 'WALLET', expectedVersion: before.version, value: walletSchema.parse(wallet) },
         { sk: stateKey, expectedVersion: previous?.version, value: {

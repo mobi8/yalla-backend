@@ -1,3 +1,5 @@
+import { catalogId } from './sticker-catalog.js';
+import { StickerService } from './sticker-service.js';
 import { RewardDistribution, rewardId } from './reward-distribution.js';
 import { localeSchema, locales, localizationPack } from "./localization-config.js";
 import { DynamoPurchaseStore, PurchaseService, revenueCatSecret } from './purchases.js';
@@ -50,7 +52,7 @@ function body(event: HttpEvent): unknown {
   try { return JSON.parse(event.body ? (event.isBase64Encoded ? Buffer.from(event.body, 'base64').toString('utf8') : event.body) : '{}'); }
   catch { throw new ApiError(400, 'INVALID_JSON'); }
 }
-export function createHandler(service: PlayerService, authenticate: Authenticate = cognitoContext, identity?: GuestIdentity, drops?: DropService, bonuses?: BonusService, worlds?: WorldService, recordActivity?: (principal: Principal) => Promise<void>, journey?: JourneyReadService, devices?: NotificationDevices, friends?: FriendsService, bingo?: BingoService, dailyGifts?: DailyGiftsService, configs?: ConfigSource, purchases?: PurchaseService, resolvePlayerId?: (principal: Principal) => Promise<string | undefined>, rewards?: RewardDistribution) {
+export function createHandler(service: PlayerService, authenticate: Authenticate = cognitoContext, identity?: GuestIdentity, drops?: DropService, bonuses?: BonusService, worlds?: WorldService, recordActivity?: (principal: Principal) => Promise<void>, journey?: JourneyReadService, devices?: NotificationDevices, friends?: FriendsService, bingo?: BingoService, dailyGifts?: DailyGiftsService, configs?: ConfigSource, purchases?: PurchaseService, resolvePlayerId?: (principal: Principal) => Promise<string | undefined>, rewards?: RewardDistribution, stickers?: StickerService) {
   return async (event: HttpEvent) => {
     const response = (statusCode: number, data: unknown) => ({ statusCode,
       headers: { 'content-type': 'application/json', 'cache-control': 'no-store' }, body: JSON.stringify(data) });
@@ -61,6 +63,8 @@ export function createHandler(service: PlayerService, authenticate: Authenticate
     };
     try {
       const route = `${event.requestContext.http.method} ${event.rawPath}`;
+      const stickerSupport = Object.entries(event.headers ?? {}).some(([name, value]) =>
+        name.toLowerCase() === 'x-yalla-sticker-album' && value === '1');
       if (['POST /auth/guest', 'POST /auth/refresh', 'POST /auth/logout'].includes(route)) {
         if (!identity) throw new ApiError(503, 'AUTH_NOT_CONFIGURED');
         if (route === 'POST /auth/guest') {
@@ -183,7 +187,7 @@ export function createHandler(service: PlayerService, authenticate: Authenticate
         if (route.endsWith('/open')) {
           const input = z.strictObject({ includeBoard: z.boolean().optional() }).safeParse(body(event));
           if (!input.success) throw new ApiError(400, 'INVALID_REQUEST');
-          return response(200, await dailyGifts.open(principal, input.data.includeBoard));
+          return response(200, await dailyGifts.open(principal, input.data.includeBoard, stickerSupport));
         }
         const input = z.strictObject({ date: z.iso.date() }).safeParse(body(event));
         if (!input.success) throw new ApiError(400, 'INVALID_REQUEST');
@@ -197,13 +201,13 @@ export function createHandler(service: PlayerService, authenticate: Authenticate
           const input = z.strictObject({ bingoPeriodId: z.iso.date(), rewardId: z.string().regex(/^[a-z][a-z0-9-]{0,39}$/) }).safeParse(body(event));
           if (!input.success) throw new ApiError(400, 'INVALID_REQUEST');
           const { bingoPeriodId, rewardId } = input.data;
-          return response(200, route.endsWith('/claim') ? await bingo.claim(principal, bingoPeriodId, rewardId) :
+          return response(200, route.endsWith('/claim') ? await bingo.claim(principal, bingoPeriodId, rewardId, stickerSupport) :
             await bingo.acknowledgeReward(principal, bingoPeriodId, rewardId));
         }
         if (route === 'POST /bingo/chest') {
           const input = z.strictObject({ roundId: z.uuid() }).safeParse(body(event));
           if (!input.success) throw new ApiError(400, 'INVALID_REQUEST');
-          return response(200, await bingo.acknowledgeChest(principal, input.data.roundId));
+          return response(200, await bingo.acknowledgeChest(principal, input.data.roundId, stickerSupport));
         }
         throw new ApiError(404, 'ROUTE_NOT_FOUND');
       }
@@ -215,7 +219,7 @@ export function createHandler(service: PlayerService, authenticate: Authenticate
         if(event.requestContext.http.method==='POST' && (action==='upgrade'||action==='repair'||action==='complete'||action==='select')){
           const input=(action==='upgrade'?upgradeCommand:action==='repair'?repairCommand:worldCommand).safeParse(body(event));
           if(!input.success)throw new ApiError(400,'INVALID_REQUEST');
-          return response(200,await worlds.execute(principal,action,input.data));
+          return response(200,await worlds.execute(principal,action,input.data,stickerSupport));
         }
         throw new ApiError(404,'ROUTE_NOT_FOUND');
       }
@@ -253,6 +257,30 @@ export function createHandler(service: PlayerService, authenticate: Authenticate
         }
         throw new ApiError(404,'ROUTE_NOT_FOUND');
       }
+      if (event.rawPath.startsWith('/companions') || event.rawPath.startsWith('/sticker-album')) {
+        const principal = await activePrincipal();
+        if (!stickers) throw new ApiError(503, 'STICKER_ALBUM_NOT_CONFIGURED');
+        const parse = <T>(schema: z.ZodType<T>): T => {
+          const input = schema.safeParse(body(event));
+          if (!input.success) throw new ApiError(400, 'INVALID_REQUEST');
+          return input.data;
+        };
+        if (route === 'GET /companions') return response(200, await stickers.companions(principal));
+        if (route === 'POST /companions/select')
+          return response(200, await stickers.select(principal, parse(z.strictObject({ id: catalogId })).id));
+        if (route === 'GET /sticker-album') return response(200, await stickers.album(principal));
+        const set = /^GET \/sticker-album\/sets\/([a-z][a-z0-9-]{0,47})$/.exec(route);
+        if (set) return response(200, await stickers.album(principal, set[1]!));
+        if (route === 'POST /sticker-album/seen') {
+          const { setId, stickerIds } = parse(z.strictObject({ setId: catalogId, stickerIds: z.array(catalogId).min(1).max(9) }));
+          return response(200, await stickers.seen(principal, setId, stickerIds));
+        }
+        if (route === 'GET /sticker-album/receipts') return response(200, await stickers.pending(principal));
+        if (route === 'POST /sticker-album/receipts/ack')
+          return response(200, await stickers.acknowledge(principal,
+            parse(z.strictObject({ sourceId: z.string().min(1).max(128) })).sourceId));
+        throw new ApiError(404, 'ROUTE_NOT_FOUND');
+      }
       if (event.rawPath.startsWith('/drop/')) {
         if (!drops) throw new ApiError(503, 'DROP_NOT_CONFIGURED');
         const principal = await activePrincipal();
@@ -264,10 +292,14 @@ export function createHandler(service: PlayerService, authenticate: Authenticate
         if (route === 'POST /drop/chests/claim') {
           const input = parse(z.union([
             z.strictObject({ id: z.string().regex(/^[a-z][a-z0-9-]{0,47}(?::[a-f0-9-]{36}:\d{1,3})?$/) }),
-            z.strictObject({ action: z.literal('welcome-costume-closed') }),
+            z.strictObject({ action: z.enum(['welcome-costume-closed', 'welcome-companions-ready']) }),
           ]));
-          return response(200, 'id' in input ? await drops.claimDistanceBox(principal, input.id)
-            : await drops.closeWelcomeCostume(principal));
+          if ('id' in input) return response(200, await drops.claimDistanceBox(principal, input.id, stickerSupport));
+          if (input.action === 'welcome-companions-ready') {
+            if (!stickerSupport) throw new ApiError(400, 'STICKER_ALBUM_CAPABILITY_REQUIRED');
+            return response(200, await drops.closeWelcomeCompanions(principal));
+          }
+          return response(200, await drops.closeWelcomeCostume(principal));
         }
         if (route === 'GET /drop/sessions/active') return response(200, await drops.active(principal));
         const match = /^\/drop\/sessions\/([a-f0-9-]{36})\/rounds(?:\/([a-f0-9-]{36})(?:\/(result|cancel))?)?$/.exec(event.rawPath);
@@ -278,7 +310,7 @@ export function createHandler(service: PlayerService, authenticate: Authenticate
         if (roundId && !action && event.requestContext.http.method === 'GET')
           return response(200, await drops.round(principal, sessionId!, roundId));
         if (roundId && action && event.requestContext.http.method === 'POST')
-          return response(200, action === 'result' ? await drops.submit(principal, sessionId!, roundId, parse(resultSchema)) :
+          return response(200, action === 'result' ? await drops.submit(principal, sessionId!, roundId, parse(resultSchema), stickerSupport) :
             await drops.cancel(principal, sessionId!, roundId, parse(cancelSchema)));
         throw new ApiError(404, 'ROUTE_NOT_FOUND');
       }
@@ -371,7 +403,8 @@ export async function handler(event: HttpEvent | { action: string }) {
       ? new NotificationDevices(client,table,players) : undefined, friends, new BingoService(players, new DynamoDropStore(client, table), configs),
       new DailyGiftsService(players, new DynamoDropStore(client, table), configs), configs,
       new PurchaseService(new DynamoPurchaseStore(friendsClient, table), configs, process.env.ENVIRONMENT ?? '',
-        revenueCatSecret(process.env.REVENUECAT_WEBHOOK_PARAMETER ?? '')), principal => players.find(principal), new RewardDistribution(friendsClient, table, configs));
+        revenueCatSecret(process.env.REVENUECAT_WEBHOOK_PARAMETER ?? '')), principal => players.find(principal), new RewardDistribution(friendsClient, table, configs),
+      new StickerService(players, new DynamoDropStore(client, table), configs));
   }
   return configured(event);
 }

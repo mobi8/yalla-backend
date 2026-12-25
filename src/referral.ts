@@ -1,5 +1,7 @@
 import { randomInt } from 'node:crypto';
 import { z } from 'zod';
+import { rewardStickers } from './sticker-source.js';
+import { creditStickerRewards, prepareStickerGrant } from './sticker-service.js';
 import { prepareCatalogRewards } from './catalog-rewards.js';
 import type { DynamoDropStore } from './drop.js';
 import type { ConfigSource, GameConfig } from './game-config.js';
@@ -60,6 +62,12 @@ export class ReferralService {
       const { items, costumes, before, wallet, writes } = await prepareCatalogRewards(player, tier.rewards,
         now, this.players, this.store, this.configs, this.roll, 'REFERRAL');
       const operationId = 'referral:' + tier.id;
+      const frozen = await rewardStickers(this.configs, items);
+      if (frozen) {
+        const prepared = await prepareStickerGrant(this.store, player, operationId, frozen, now);
+        writes.push(...prepared.writes);
+        creditStickerRewards(wallet, prepared.receipt);
+      }
       const receipt = { tierId, requiredInvites: tier.requiredInvites, rewards: tier.rewards, items, costumes,
         configVersion, configHash: config.contentHash, claimedAt: now };
       try {

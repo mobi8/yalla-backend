@@ -13,11 +13,13 @@ describe('localization catalog', () => {
   it('ships complete packs for twelve enabled languages and reserves Arabic and Hindi', () => {
     for (const locale of locales) {
       const pack = localizationPack(config, locale);
-      expect(Object.keys(pack.strings).filter(key=>key.startsWith('star_progress.'))).toHaveLength(10);
+      expect(Object.keys(pack.strings).filter(key => key.startsWith('star_progress.'))).toHaveLength(10);
+      expect(Object.keys(pack.strings).filter(key => /^sticker-album\.set-\d{2}\.name$/.test(key))).toHaveLength(21);
+      expect(Object.keys(pack.strings).filter(key => /^sticker-album\.sticker-0[1-3]-0[1-9]\.name$/.test(key))).toHaveLength(27);
       if (locale === 'ar' || locale === 'hi') {
         expect(config.languages[locale].enabled).toBe(false);
         if (locale === 'ar') expect(Object.keys(pack.strings)).toHaveLength(Object.keys(config.entries).length);
-        else expect(Object.keys(pack.strings).every(key => key.startsWith('star_progress.'))).toBe(true);
+        else expect(Object.keys(pack.strings).every(key => key.startsWith('star_progress.') || key.startsWith('sticker-album.'))).toBe(true);
       } else {
         expect(config.languages[locale].enabled).toBe(true);
         expect(Object.keys(pack.strings)).toHaveLength(Object.keys(config.entries).length);

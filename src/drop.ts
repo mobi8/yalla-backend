@@ -1,3 +1,6 @@
+import { isStickerPackReward } from './reward-catalog.js';
+import { creditStickerRewards, prepareStickerGrant } from './sticker-service.js';
+import { rewardStickers } from './sticker-source.js';
 import { benefits, shieldLimit, unlock } from './construction-stars.js';
 import { energyLimit } from './star-rules.js';
 import { distanceChestsKey, distanceBoxReceipt, nextDistanceBox, savedDistanceBoxProgress, welcomeEligibilityKey, welcomeFlowStage, type DistanceChestState } from './distance-boxes.js';
@@ -17,6 +20,8 @@ import { activityFeedItem, journeyReadKeys, withoutJourneyKeys } from './journey
 import { ResultPools, isExcludedSet, color, outcomeSchema, type AssignedSet, type Outcome, type PoolSource } from './pools.js';
 import { collectionSchema, newCollection, recharge, settle, multiplier, decimal, scaled, rollJourneyReward, type Collection } from './drop-economy.js';
 import { createRaidAssignments } from './raid-assignments.js';
+import { journeyStickerPrefix, type ConfirmedStickers } from './sticker-draw.js';
+
 export const requestId = z.string().uuid();
 export const beginSchema = z.strictObject({ requestId, prediction: color, energyCost: dropMultiplierSchema });
 export const resultSchema = z.strictObject({ requestId, actual: outcomeSchema, physicsVersion: z.string().min(1).max(128) });
@@ -207,7 +212,7 @@ export class DropService {
     });
     return this.active(principal);
   }
-  async round(principal: Principal, sessionId: string, roundId: string) {
+  async round(principal: Principal, sessionId: string, roundId: string, stickerSupport = false) {
     const player = await this.owner(principal); await this.session(player, sessionId);
     for (let attempt = 0; attempt < 5; attempt++) {
       const snapshot = await this.snapshot(player, (await this.configs.load('journey')).data);
@@ -215,7 +220,12 @@ export class DropService {
       if (!round || round.sessionId !== sessionId) throw new ApiError(404, 'ROUND_NOT_FOUND');
       const after = await this.session(player, sessionId);
       if (after?.version !== snapshot.session?.version) continue;
-      return { ...snapshot, round: roundView(round) };
+      const batch = stickerSupport && round.status === 'SETTLED' && !round.journeyPresented
+        ? await this.db.get(player, journeyStickerPrefix + roundId) : undefined;
+      const packs = (batch?.result as ConfirmedStickers | undefined)?.packs;
+      return { ...snapshot, round: roundView(round), ...(packs && { journeyStickerPacks: packs.map(pack => ({
+        packId: pack.packId, revision: pack.revision, boxIndex: pack.boxIndex, cardCount: pack.stickerIds.length,
+      })) }) };
     }
     throw new ApiError(409, 'STATE_CHANGED_RETRY_SAME_REQUEST');
   }
@@ -263,8 +273,9 @@ export class DropService {
       return this.round(principal, sessionId, roundId);
     });
   }
-  async claimDistanceBox(principal: Principal, id: string) {
+  async claimDistanceBox(principal: Principal, id: string, stickerSupport = false) {
     const player = await this.owner(principal);
+    const stickerConfig = stickerSupport && id === 'welcome' ? await this.stickerCatalog() : undefined;
     const receipt = await this.retry(async () => {
       const state = await this.db.get(player, distanceChestsKey) as DistanceChestState | undefined;
       const receipt = state?.boxReceipts?.find(box => box.id === id);
@@ -292,6 +303,12 @@ export class DropService {
           const before = (await this.players.read(player))!.wallet;
           const capacity = energyLimit(await loadEnergyCapacity(this.configs),before);
           const wallet = recharge(before, Date.parse(now), capacity);
+          const sticker = isStickerPackReward(receipt.reward) ? await rewardStickers(this.configs, [receipt.reward]) : undefined;
+          if (sticker) {
+            const prepared = await prepareStickerGrant(this.db, player, `distance-box:${id}`, sticker, now);
+            grants.push(...prepared.writes);
+            creditStickerRewards(wallet, prepared.receipt);
+          }
           if (rewardType === 'Energy') wallet.energy += rewardAmount;
           if (rewardType === 'YallaPoint') wallet.yallaPoint += rewardAmount;
           if (rewardType === 'CostumePoint') wallet.costumePoint += rewardAmount;
@@ -305,7 +322,7 @@ export class DropService {
       const writes: Write[] = [...grants, {
         sk: distanceChestsKey, expectedVersion: state.version,
         value: { ...state, version: state.version + 1, updatedAt: now,
-          ...(receipt.boxId === 'welcome' ? { welcomeClaimed: true, welcomeFlow: 'COSTUME' } : {}),
+          ...(receipt.boxId === 'welcome' ? { welcomeClaimed: true, welcomeFlow: stickerConfig?.data.skipWelcomeCostume ? 'DAILY_GIFTS' : 'COSTUME' } : {}),
           boxReceipts: receipt.repeat ? state.boxReceipts!.filter(box => box.id !== id)
             : state.boxReceipts!.map(box => box.id === id ? claimed : box) },
       }];
@@ -318,6 +335,20 @@ export class DropService {
     return { ...receipt, ...(state?.welcomeFlow ? { welcomeFlow: state.welcomeFlow } : {}), activeDistanceBox: await this.distanceBoxProgress(player, save!.progress, state as DistanceChestState),
       pendingDistanceBoxes: ((state as DistanceChestState | undefined)?.boxReceipts ?? []).filter(box => !box.claimedAt) };
   }
+  private async stickerCatalog() {
+    const catalog = await this.configs.load('sticker-catalog').catch(error => {
+      if (error instanceof ApiError && error.code === 'GAME_CONFIG_UNAVAILABLE') return undefined;
+      throw error;
+    });
+    return catalog?.data.enabled ? catalog : undefined;
+  }
+
+  async closeWelcomeCompanions(principal: Principal) {
+    if (!(await this.stickerCatalog())?.data.skipWelcomeCostume)
+      throw new ApiError(409, 'WELCOME_COMPANIONS_DISABLED');
+    return this.closeWelcomeCostume(principal);
+  }
+
   async closeWelcomeCostume(principal: Principal) {
     const player = await this.owner(principal);
     return this.retry(async () => {
@@ -330,7 +361,7 @@ export class DropService {
       return { welcomeFlow: 'DAILY_GIFTS' };
     });
   }
-  async submit(principal: Principal, sessionId: string, roundId: string, input: z.infer<typeof resultSchema>) {
+  async submit(principal: Principal, sessionId: string, roundId: string, input: z.infer<typeof resultSchema>, stickerSupport = false) {
     if (process.env.ENVIRONMENT !== 'dev' || process.env.RESULT_POLICY !== 'PERMISSIVE') throw new ApiError(503, 'RESULT_POLICY_DISABLED');
     const player = await this.owner(principal);
     return this.retry(async () => {
@@ -339,7 +370,7 @@ export class DropService {
       if (r.status === 'CANCELLED') throw new ApiError(409, 'ROUND_CANCELLED');
       if (r.status === 'SETTLED') {
         if (!sameOutcome(r.observedActual ?? r.actual, input.actual) || r.actualPhysicsVersion !== input.physicsVersion) throw new ApiError(409, 'RESULT_CONFLICT');
-        return this.round(principal, sessionId, roundId);
+        return this.round(principal, sessionId, roundId, stickerSupport);
       }
       if (s.pendingRoundId !== roundId) throw new ApiError(409, 'ROUND_NOT_PENDING');
       const save = (await this.players.read(player))!, nowMs = this.clock(), now = new Date(nowMs).toISOString();
@@ -364,6 +395,7 @@ export class DropService {
       })();
       const earned = result.boxAwards.map((rule, index) =>
         distanceBoxReceipt(rule, journeyConfig.data, roundId, index, now, () => rollJourneyReward(journeyConfig.data)));
+      const stickerResult = await rewardStickers(this.configs, result.journeyAward.rewards);
       const cloverWrites: Write[] = [];
       if (result.reward.distanceClover !== undefined) {
         const sk = 'FRIEND_HELP_CLOVER';
@@ -393,6 +425,12 @@ export class DropService {
         ...this.receipt('drop-settle', `settle:${roundId}`, `settle:${roundId}`, save.wallet, result.wallet,
           { round: next, reward: result.reward, configVersions: { collection: collectionConfig.version, journey: journeyConfig.version },
             configHashes: { collection: collectionConfig.contentHash, journey: journeyConfig.contentHash }, journeyAward: result.journeyAward }, hash({ actual: input.actual, physicsVersion: input.physicsVersion }), now)];
+      if (stickerResult) {
+        const value = { version: 1, roundId, result: stickerResult };
+        if (Buffer.byteLength(JSON.stringify(value)) > 80_000)
+          throw new ApiError(409, 'DROP_JOURNEY_STICKER_PAYLOAD_CAPACITY');
+        writes.push({ sk: journeyStickerPrefix + roundId, value });
+      }
       const assignments = result.reward.raidTickets ? await this.yallaAssignments(result.reward.raidTickets) : {};
       for (const kind of ['jackpotTickets', 'raidTickets'] as const) if (result.reward[kind])
         writes.push({ sk: `BONUS#${roundId}#${kind}`, value: { schemaVersion: 1, version: 1, updatedAt: now,
@@ -412,7 +450,7 @@ export class DropService {
       await this.db.commit(player, writes);
       console.info(JSON.stringify({ event: 'DROP_SETTLED', playerId: player, sessionId, roundId, poolFileId: r.poolFileId,
         setId: r.setId, seed: r.seed, expected: r.expected, actual: input.actual, matchStatus, physicsVersion: input.physicsVersion }));
-      return this.round(principal, sessionId, roundId);
+      return this.round(principal, sessionId, roundId, stickerSupport);
     });
   }
   private async yallaAssignments(count: number) {

@@ -1,3 +1,7 @@
+import { isStickerPackReward, type StickerPackReward } from './reward-catalog.js';
+import { rewardStickers } from './sticker-source.js';
+import { journeyStickerPrefix, type ConfirmedStickers } from './sticker-draw.js';
+import { creditStickerRewards, prepareStickerGrant, stickerReceiptKey, type StickerReceipt } from './sticker-service.js';
 import { energyLimit } from './star-rules.js';
 import { loadEnergyCapacity } from './game-config.js';
 import { recordReferralBingoLines } from './referral-qualification.js';
@@ -12,7 +16,7 @@ import { ApiError, type PlayerRepository } from './repository.js';
 
 type Rules = ConfigData['bingo'];
 type Reward = Rules['rewards'][number];
-type Item = { rewardType: 'YallaPoint' | 'Gold' | 'Energy' | 'Clover' | 'CostumePoint'; rewardAmount: number };
+type Item = { rewardType: 'YallaPoint' | 'Gold' | 'Energy' | 'Clover' | 'CostumePoint' | StickerPackReward['rewardType']; rewardAmount: number };
 type Event = { type: BingoEvent; count?: number; multiplier?: number };
 type Entitlement = Reward & { version: number; bingoPeriodId: string; configVersion: string; configHash: string;
   journey?: ConfigData['journey']; paidItems?: Item[] };
@@ -158,7 +162,7 @@ export class BingoService extends BingoMission {
     throw new ApiError(409, 'STATE_CHANGED_RETRY_SAME_REQUEST');
   }
 
-  async claim(principal: Principal, period: string, id: string) {
+  async claim(principal: Principal, period: string, id: string, _stickerSupport = false) {
     const player = await this.owner(principal);
     const operationId = `bingo:${period}:${id}`;
     const receiptKey = `ECONOMY#OP#${operationId}`;
@@ -184,12 +188,18 @@ export class BingoService extends BingoMission {
         extras.push({ sk, expectedVersion: stored?.version, value: grantClover(stored, Date.parse(now), cloverAmount) });
       }
       reward.paidItems = items.map(({ rewardType, rewardAmount }) => {
-        if (rewardType === 'Clover') return { rewardType, rewardAmount };
+        if (rewardType === 'Clover' || isStickerPackReward({ rewardType, rewardAmount })) return { rewardType, rewardAmount };
         if (rewardType === 'Energy') wallet.energy += rewardAmount;
         else if (rewardType === 'CostumePoint') wallet.costumePoint += rewardAmount;
         else wallet.yallaPoint += rewardAmount;
         return { rewardType, rewardAmount };
       });
+      const frozen = await rewardStickers(this.configs, items);
+      if (frozen) {
+        const prepared = await prepareStickerGrant(this.store, player, operationId, frozen, now);
+        extras.push(...prepared.writes);
+        creditStickerRewards(wallet, prepared.receipt);
+      }
       if (wallet.energy >= capacity) wallet.energyRechargeAnchor = '0';
       wallet.version++;
       wallet.updatedAt = now;
@@ -234,19 +244,38 @@ export class BingoService extends BingoMission {
     return this.get(principal);
   }
 
-  async acknowledgeChest(principal: Principal, roundId: string) {
+  async acknowledgeChest(principal: Principal, roundId: string, stickerSupport = false) {
     const player = await this.owner(principal);
-    await this.retry(async () => {
+    const sourceId = `journey:${roundId}`;
+    const stickerReward = await this.retry(async (): Promise<StickerReceipt | undefined> => {
       const sk = `ROUND#${roundId}`;
       const round = await this.store.get(player, sk);
       if (round?.status !== 'SETTLED' || !round.journeyAward?.rewards?.length)
         throw new ApiError(409, 'JOURNEY_CHEST_NOT_AWARDED');
-      if (round.journeyPresented) return;
+      if (round.journeyPresented)
+        return stickerSupport ? (await this.store.get(player, stickerReceiptKey(sourceId)))?.receipt : undefined;
       const now = this.now();
       const progress = await this.record(player, now, [{ type: 'JourneyChest', count: round.journeyAward.rewards.length }]);
+      const batchKey = journeyStickerPrefix + roundId;
+      const batch = await this.store.get(player, batchKey);
+      const prepared = batch && await prepareStickerGrant(this.store, player, sourceId, batch.result as ConfirmedStickers, now);
+      const walletWrites: Write[] = [];
+      if (prepared?.receipt.completions.some(row => row.reward) || prepared?.receipt.albumCompletions?.length) {
+        const save = (await this.players.read(player))!;
+        const before = save.wallet;
+        const capacity = energyLimit(await loadEnergyCapacity(this.configs), before);
+        const wallet = recharge(before, Date.parse(now), capacity);
+        creditStickerRewards(wallet, prepared.receipt);
+        if (wallet.energy >= capacity) wallet.energyRechargeAnchor = '0';
+        wallet.version++;
+        wallet.updatedAt = now;
+        walletWrites.push({ sk: 'WALLET', expectedVersion: before.version, value: walletSchema.parse(wallet) });
+      }
       await this.store.commit(player, [{ sk, expectedVersion: round.version,
-        value: { ...round, journeyPresented: true, version: round.version + 1, updatedAt: now } }, ...progress]);
+        value: { ...round, journeyPresented: true, version: round.version + 1, updatedAt: now } }, ...progress, ...walletWrites,
+        ...(prepared ? [...prepared.writes, { sk: batchKey, expectedVersion: batch!.version, delete: true as const, value: {} }] : [])]);
+      return prepared?.receipt;
     });
-    return this.get(principal);
+    return { ...await this.get(principal), ...(stickerSupport && stickerReward && { stickerReward, save: await this.players.read(player) }) };
   }
 }

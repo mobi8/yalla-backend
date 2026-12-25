@@ -1,3 +1,6 @@
+import { creditStickerRewards, prepareStickerGrant } from './sticker-service.js';
+import type { StickerPackReward } from './reward-catalog.js';
+import { rewardStickers } from './sticker-source.js';
 import { unlock as unlockStars } from './construction-stars.js';
 import { energyLimit } from './star-rules.js';
 import { drawCostume } from './distance-boxes.js';
@@ -102,7 +105,7 @@ export class WorldService {
   const ctx=await this.context(player),p=ctx.save.progress;
   const w=catalog.worlds.find(w=>w.id===input.worldId);if(!w)throw new ApiError(409,'WORLD_CONTENT_NOT_READY');this.playable(w);
   const current=await this.current(player,p);
-  let costumeReward: {boxId: string; itemId: string; completionRewards: {type: string; amount: number}[]} | undefined;
+  let costumeReward: {boxId: string; itemId?: string; stickerPack?: StickerPackReward; completionRewards: {type: string; amount: number}[]} | undefined;
   let cost=0;
   if(type==='upgrade'){
    this.checkCurrent(p,input.worldId);
@@ -127,7 +130,7 @@ export class WorldService {
    const box = w.boxId && catalog.boxes?.[w.boxId];
    if (!w.boxId || !box) throw new ApiError(503,'WORLD_COSTUME_BOX_NOT_CONFIGURED');
    const prize = drawCostume(box.pool, this.roll());
-   costumeReward = {boxId:w.boxId,itemId:prize.itemId,completionRewards:[
+   costumeReward = {boxId:w.boxId,...('itemId' in prize ? {itemId:prize.itemId} : {stickerPack:{rewardType:prize.rewardType,rewardAmount:prize.rewardAmount}}),completionRewards:[
     {type:'ENERGY',amount:box.energy},{type:'COSTUME_POINT',amount:box.costumePoint},{type:'YALLA_POINT',amount:box.yallaPoint},
    ]};
   }else{
@@ -135,13 +138,14 @@ export class WorldService {
    this.checkUndamaged(p);
    if(this.successor(catalog,p)?.id!==input.worldId)throw new ApiError(409,'WORLD_SELECTION_FORBIDDEN');
   }
-  const intent={...meta(this.now()),requestHash,type,input,cost,...(costumeReward?{costumeReward}:{}),definition:w,fromWorldId:p.worldId,fromWorldRunId:p.worldRunId,fromVillage:p.village,
+  const stickerResult = await rewardStickers(this.configs, [costumeReward?.stickerPack]);
+  const intent={...meta(this.now()),...(stickerResult && {stickerResult}),requestHash,type,input,cost,...(costumeReward?{costumeReward}:{}),definition:w,fromWorldId:p.worldId,fromWorldRunId:p.worldRunId,fromVillage:p.village,
    configVersions:catalog.versions,configHashes:catalog.hashes,catalogRevision:catalog.revision,catalogLength:catalog.worlds.length};
   // Accepted commands retain the exact price/rewards across retries and config updates. No currency mutation yet.
   try{await this.db.commit(player,[{sk:key,value:intent}]);}catch(e){const winner=await this.db.get(player,key);if(!winner)throw e;if((type!=='complete'||winner.input.requestId===input.requestId)&&winner.requestHash!==requestHash)throw new ApiError(409,'IDEMPOTENCY_CONFLICT');return winner;}
   return intent;
  }
- async execute(principal:Principal,type:WorldAction,input:z.infer<typeof worldCommand>|z.infer<typeof upgradeCommand>|z.infer<typeof repairCommand>){
+ async execute(principal:Principal,type:WorldAction,input:z.infer<typeof worldCommand>|z.infer<typeof upgradeCommand>|z.infer<typeof repairCommand>,_stickerSupport=false){
   const player=await this.owner(principal),requestHash=hash({type,...input});
   let receipt=await this.replay(player,input.requestId,requestHash);
   if(receipt)return {...await this.state(principal),result:receipt.result,replayed:true};
@@ -210,8 +214,8 @@ export class WorldService {
     if(p.worldRunComplete||(p.worldCompletionCounts[p.worldId]??0)>0)throw new ApiError(409,'WORLD_ALREADY_COMPLETE');
     const frozen = intent.costumeReward;
     const completionRewards = frozen?.completionRewards ?? def.completionRewards;
-    const prize = frozen ? {boxId:frozen.boxId,costumeId:frozen.itemId} : {};
-    if (frozen) {
+    const prize = frozen ? {boxId:frozen.boxId,...(frozen.itemId && {costumeId:frozen.itemId})} : {};
+    if (frozen?.itemId) {
      const inventory = await this.db.get(player,'COSTUME');
      extras.push(changeCostumeQuantity(inventory,frozen.itemId,1,now));
     }
@@ -221,6 +225,11 @@ export class WorldService {
      else if(reward.type==='COSTUME_POINT')w.costumePoint+=reward.amount!;
      else if(reward.type==='DIAMOND')w.diamond+=reward.amount!; // Prepared legacy reward.
      else throw new ApiError(409,'WORLD_REWARD_UNSUPPORTED');
+    }
+    if (intent.stickerResult) {
+     const prepared = await prepareStickerGrant(this.db, player, `world-complete:${input.worldId}`, intent.stickerResult, now);
+     extras.push(...prepared.writes);
+     creditStickerRewards(w, prepared.receipt);
     }
     if(w.energy>=energyLimit(await loadEnergyCapacity(this.configs),w))w.energyRechargeAnchor='0';
     p.worldRunComplete=true;p.worldCompletionCounts[p.worldId]=1;

@@ -3,7 +3,7 @@ import { energyLimit } from './star-rules.js';
 import { loadEnergyCapacity } from './game-config.js';
 import { bingoBoxItems } from './bingo.js';
 import { changeCostumeQuantity } from './costume-inventory.js';
-import { rewardBoxTypes, costumeRewardBoxes, type rewardCurrencyTypes, type rewardCatalogItemSchema } from './reward-catalog.js';
+import { rewardBoxTypes, costumeRewardBoxes, isStickerPackReward, type StickerPackReward, type rewardCurrencyTypes, type rewardCatalogItemSchema } from './reward-catalog.js';
 import { collectionSchema, grantShields, newCollection, recharge, rollJourneyReward } from './drop-economy.js';
 import type { DropStore, Write } from './drop.js';
 import { grantClover } from './friend-help.js';
@@ -12,7 +12,7 @@ import { ApiError, type PlayerRepository } from './repository.js';
 import type { z } from 'zod';
 
 export type RewardItem = z.infer<typeof rewardCatalogItemSchema>;
-export type PaidItems = { rewardType: typeof rewardCurrencyTypes[number]; rewardAmount: number }[];
+export type PaidItems = { rewardType: typeof rewardCurrencyTypes[number] | StickerPackReward['rewardType']; rewardAmount: number }[];
 
 export async function prepareCatalogRewards(player: string, configured: RewardItem[], now: string,
   players: Pick<PlayerRepository, 'read'>, store: DropStore, configs: ConfigSource, roll: () => number, errorPrefix: string) {
@@ -50,8 +50,9 @@ export async function prepareCatalogRewards(player: string, configured: RewardIt
         add('YallaPoint', box.yallaPoint * rewardAmount);
         for (let i = 0; i < rewardAmount; i++) {
           let ticket = roll();
-          const { itemId } = box.pool.find(entry => (ticket -= entry.weight) < 0)!;
-          costumeCounts.set(itemId, (costumeCounts.get(itemId) ?? 0) + 1);
+          const prize = box.pool.find(entry => (ticket -= entry.weight) < 0)!;
+          if ('itemId' in prize) costumeCounts.set(prize.itemId, (costumeCounts.get(prize.itemId) ?? 0) + 1);
+          else add(prize.rewardType, prize.rewardAmount);
         }
         break;
       }
@@ -65,6 +66,7 @@ export async function prepareCatalogRewards(player: string, configured: RewardIt
   const wallet = recharge(before, Date.parse(now), capacity);
   const writes: Write[] = [];
   for (const { rewardType, rewardAmount } of items.slice()) {
+    if (isStickerPackReward({ rewardType, rewardAmount })) continue;
     if (rewardType === 'Shield') {
       const rules = (await configs.load('collection')).data.camel;
       const stored = await store.get(player, 'COLLECTION');

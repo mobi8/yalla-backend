@@ -1,3 +1,5 @@
+import { stickerPackTypes, isStickerPackReward, rewardBoxMaximum } from './reward-catalog.js';
+import { stickerCatalogSchema, withoutStickerAddons } from './sticker-catalog.js';
 import { starRule } from './star-rules.js';
 import { costumeId, costumeSettingsById, costumeRewardIssue } from './costume-operations.js';
 import { shopConfigSchema } from './shop-config.js';
@@ -82,7 +84,7 @@ const journeyBase = {
   costumeBoxes: z.record(distanceRewardId, distanceBoxSchema).optional(),
   distanceBoxes: z.array(distanceBoxRuleSchema).max(20).optional(),
 };
-const journeyRewardType = z.enum(['Energy', 'YallaPoint', 'Clover', 'CostumePoint']);
+const journeyRewardType = z.enum(['Energy', 'YallaPoint', 'Clover', 'CostumePoint', ...stickerPackTypes]);
 export const journeyConfigSchema = z.union([
   z.strictObject({ ...journeyBase, rewardType: journeyRewardType, rewardAmount: amount }),
   z.strictObject({ ...journeyBase, rewards: z.array(z.strictObject({ rewardType: journeyRewardType,
@@ -98,6 +100,14 @@ export const journeyConfigSchema = z.union([
       rules.filter(rule => rule.repeat === 'ONCE').length &&
     rules.every(rule => rule.boxId === 'journey' || Object.hasOwn(config.costumeBoxes ?? {}, rule.boxId));
 }, 'Distance box rules need unique IDs, unique one-time priorities, configured boxes, and at most one repeating rule. Welcome is one-time.').superRefine((config, ctx) => {
+  const rewards = 'rewards' in config ? config.rewards : [config];
+  for (const [index, reward] of rewards.entries()) {
+    if (isStickerPackReward(reward) && (reward.rewardAmount < 1 || reward.rewardAmount > rewardBoxMaximum))
+      ctx.addIssue({ code: 'custom', path: 'rewards' in config ? ['rewards', index, 'rewardAmount'] : ['rewardAmount'],
+        message: `Sticker pack quantity must be 1–${rewardBoxMaximum}` });
+  }
+  if (config.costumeBoxes?.welcome?.pool.some(entry => !('itemId' in entry)))
+    ctx.addIssue({ code: 'custom', path: ['costumeBoxes', 'welcome'], message: 'Welcome Box only supports costumes' });
   const rows = config.constructionStarUpgrades ?? [];
   const ids = new Set<string>(), gates = new Set<number>();
   const limits = { ENERGY_CAPACITY: 100, SHIELD_CAPACITY: 5, CLOVER_CAPACITY: 8 };
@@ -167,7 +177,7 @@ export const raidConfigSchema = z.preprocess(input => withoutLegacyBonusFields(i
       : v.multiplier !== undefined && v.eligibleUpgradeCost !== undefined && v.initialFacilityLevels !== undefined &&
         v.levelSource !== undefined),
   'Use one complete ATTACK/RAID economy format'));
-export const configSchemas = { localization: localizationConfigSchema, shop: shopConfigSchema, 'game-tips': gameTipsConfigSchema, 'referral-rewards': referralConfigSchema, 'daily-gifts': dailyGiftsConfigSchema, bingo: bingoConfigSchema, world:worldConfigSchema, 'world-buildings':worldBuildingsSchema, 'world-rewards':worldRewardsSchema, collection: collectionConfigSchema, journey: journeyConfigSchema, jackpot: jackpotConfigSchema, raid: raidConfigSchema };
+export const configSchemas = { 'sticker-catalog': stickerCatalogSchema, localization: localizationConfigSchema, shop: shopConfigSchema, 'game-tips': gameTipsConfigSchema, 'referral-rewards': referralConfigSchema, 'daily-gifts': dailyGiftsConfigSchema, bingo: bingoConfigSchema, world:worldConfigSchema, 'world-buildings':worldBuildingsSchema, 'world-rewards':worldRewardsSchema, collection: collectionConfigSchema, journey: journeyConfigSchema, jackpot: jackpotConfigSchema, raid: raidConfigSchema };
 export type ConfigName = keyof typeof configSchemas;
 export type ConfigData = { [K in ConfigName]: z.infer<typeof configSchemas[K]> };
 export interface GameConfig<K extends ConfigName> { schemaVersion: 1; environment: string; version: string; contentHash: string; data: ConfigData[K] }
@@ -194,8 +204,11 @@ export function parseConfig<K extends ConfigName>(name: K, text: string, environ
       path: ['languages', 'ar', 'enabled'], message: 'Arabic can currently be enabled only in DEV.',
     })
     : configSchemas[name];
+  const raw = JSON.parse(text);
+  if (name === 'sticker-catalog' && raw && typeof raw === 'object' && !Array.isArray(raw))
+    raw.data = withoutStickerAddons(raw.data);
   const parsed = z.strictObject({ schemaVersion: z.literal(1), environment: z.literal(environment),
-    version: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$/), data: dataSchema }).parse(JSON.parse(text));
+    version: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._-]{0,95}$/), data: dataSchema }).parse(raw);
   return { ...parsed, contentHash: createHash('sha256').update(text).digest('hex') } as GameConfig<K>;
 }
 export function parseEconomyRelease(text: string, environment: string) {
@@ -217,7 +230,7 @@ export function economyCostumeRewardIssue(configs: EconomyDocuments) {
     ...Object.values(configs['world-rewards'].data.boxes ?? {}),
     ...Object.values(configs.journey.data.costumeBoxes ?? {}).filter(box => box.enabled !== false),
   ];
-  return pools.map(box => costumeRewardIssue(configs.raid.data, box.pool)).find(Boolean);
+  return pools.map(box => costumeRewardIssue(configs.raid.data, box.pool.flatMap(entry => 'itemId' in entry ? [entry] : []))).find(Boolean);
 }
 
 export class GameConfigs implements ConfigSource {

@@ -1,3 +1,4 @@
+import { initialCompanions, companionKey } from './sticker-catalog.js';
 import { createHash } from 'node:crypto';
 import { NumberValue } from '@aws-sdk/lib-dynamodb';
 import type { Principal, Save } from './model.js';
@@ -21,5 +22,6 @@ export function starterItems(save: Save, principal: Principal) {
       causeKey, configVersion: 'starter-v1', deltas: balancesAfter, balancesBefore, balancesAfter,
       walletVersionAfter: 1, result: { playerId: profile.playerId, balances: balancesAfter }, committedAt: profile.createdAt },
     { PK, SK: `ECONOMY#CAUSE#${causeKey}`, ...metadata, operationId, requestHash },
+    { PK, SK: companionKey, ...metadata, ...initialCompanions(profile.createdAt) },
   ] as const;
 }

@@ -1,3 +1,5 @@
+import { BingoService } from '../src/bingo.js';
+import { journeyStickerPrefix } from '../src/sticker-draw.js';
 import { readFileSync } from 'node:fs';
 import { once } from 'node:events';
 import { createServer } from 'node:http';
@@ -994,4 +996,103 @@ it('keeps a granted ID at its original tier after EDIT while new accounts use th
   expect((await second.service.open(principal)).dropMultipliers.active).toEqual([1,2,3,5]);
   second.items.get('PROGRESS').constructionStars='41';
   expect((await second.service.active(principal)).constructionStarBenefits?.unlockedMultipliers).toEqual([10]);
+});
+
+describe('Journey sticker packs', () => {
+  it('does not create packs for currency-only Journey rewards even with legacy settings', async () => {
+    const catalog = await configs.load('sticker-catalog');
+    catalog.data.enabled = true;
+    catalog.data.packs[0]!.setIds = ['set-01'];
+    catalog.data.packs[0]!.rarityWeights = [1, 0, 0, 0, 0, 0];
+    Object.assign(catalog.data, { journeyPacks: [{ packId: 'bronze', quantity: 2, chanceBps: 10000 }] });
+    const source: ConfigSource = { load: async name => name === 'sticker-catalog'
+      ? structuredClone(catalog) as Awaited<ReturnType<typeof configs.load<typeof name>>>
+      : configs.load(name) };
+    const f = fixture(undefined, source);
+    const session = (await f.service.open(principal)).session!.sessionId;
+    const bet = { ...input(), prediction: 'GOLD' as const };
+    const round = (await f.service.begin(principal, session, bet)).round!;
+    const result = { requestId: bet.requestId, actual: { ...actual, color: 'GOLD' as const, symbol: 'Camel' as const },
+      physicsVersion: assigned.physicsVersion };
+    const settled = await f.service.submit(principal, session, round.roundId, result, true);
+    expect(settled.round.journeyAward.rewards).toHaveLength(2);
+    expect(settled.journeyStickerPacks).toBeUndefined();
+    expect(f.items.has(journeyStickerPrefix + round.roundId)).toBe(false);
+  });
+
+  it('keeps legacy Welcome and lets a capable client advance an existing COSTUME step', async () => {
+    const catalog = await configs.load('sticker-catalog');
+    catalog.data.enabled = true;
+    catalog.data.skipWelcomeCostume = true;
+    const source: ConfigSource = { load: async name => name === 'sticker-catalog'
+      ? structuredClone(catalog) as Awaited<ReturnType<typeof configs.load<typeof name>>>
+      : configs.load(name) };
+    for (const capable of [false, true]) {
+      const f = fixture(undefined, source);
+      f.items.set('JOURNEY#WELCOME_ELIGIBLE', { version: 1 });
+      const session = (await f.service.open(principal)).session!.sessionId;
+      const round = (await f.service.begin(principal, session, input())).round!;
+      await f.service.submit(principal, session, round.roundId,
+        { requestId: input().requestId, actual, physicsVersion: assigned.physicsVersion }, capable);
+      const claim = await f.service.claimDistanceBox(principal, 'welcome', capable);
+      expect(claim.welcomeFlow).toBe(capable ? 'DAILY_GIFTS' : 'COSTUME');
+      expect(f.items.get('COSTUME').ownedIds).toEqual(['camel_glasses_gold']);
+      expect(await f.service.closeWelcomeCompanions(principal)).toEqual({ welcomeFlow: 'DAILY_GIFTS' });
+    }
+  });
+});
+
+it('freezes packs from the Journey reward table even when the box pays no currency', async () => {
+  const catalog = await configs.load('sticker-catalog');
+  catalog.data.enabled = true;
+  const journey = await configs.load('journey');
+  const { rewards: _, ...rules } = journey.data as Extract<typeof journey.data, { rewards: unknown }>;
+  const configured = { ...journey, data: { ...rules, rewardType: 'GoldStickerPack', rewardAmount: 1 } };
+  const source: ConfigSource = { load: async name => {
+    const override = name === 'sticker-catalog' ? catalog : name === 'journey' ? configured : undefined;
+    if (!override) return configs.load(name);
+    const { contentHash: _hash, ...document } = override;
+    return parseConfig(name, JSON.stringify(document), 'dev');
+  } };
+  const f = fixture(undefined, source);
+  const session = (await f.service.open(principal)).session!.sessionId;
+  const bet = { ...input(), prediction: 'GOLD' as const };
+  const round = (await f.service.begin(principal, session, bet)).round!;
+  const settled = await f.service.submit(principal, session, round.roundId, {
+    requestId: bet.requestId, actual: { ...actual, color: 'GOLD', symbol: 'Camel' },
+    physicsVersion: assigned.physicsVersion,
+  });
+  const awards = settled.round.journeyAward.rewards;
+  expect(awards).toHaveLength(2);
+  expect(settled.round.reward.distanceEnergy).toBe(0);
+  expect(settled.round.reward.distanceYallaPoint).toBe(0);
+  expect(f.items.get(journeyStickerPrefix + round.roundId).result.packs.map((pack: {grade: string}) => pack.grade))
+    .toEqual(['GOLD', 'GOLD']);
+});
+
+it('claims a configured Special Box pack once through the existing distance box endpoint', async () => {
+  const source: ConfigSource = { load: async name => {
+    const document = await configs.load(name);
+    if (name === 'sticker-catalog') (document.data as Awaited<ReturnType<typeof configs.load<'sticker-catalog'>>>['data']).enabled = true;
+    if (name === 'journey') {
+      const data = document.data as Awaited<ReturnType<typeof configs.load<'journey'>>>['data'];
+      data.costumeBoxes!.special = { enabled: true, pool: [{ rewardType: 'BronzeStickerPack', rewardAmount: 1, weight: 10000 }] };
+      data.distanceBoxes!.push({ id: 'special', boxId: 'special', distance: '1', repeat: 'ONCE', priority: 0 });
+    }
+    return document;
+  } };
+  const f = fixture(undefined, source);
+  const session = (await f.service.open(principal)).session!.sessionId;
+  const round = (await f.service.begin(principal, session, input())).round!;
+  await f.service.submit(principal, session, round.roundId,
+    { requestId: input().requestId, actual, physicsVersion: assigned.physicsVersion }, true);
+  const claims = await Promise.all([
+    f.service.claimDistanceBox(principal, 'special', true),
+    f.service.claimDistanceBox(principal, 'special', true),
+  ]);
+  expect(claims[0].receipt).toEqual(claims[1].receipt);
+  expect(claims[0].receipt.reward).toEqual({ rewardType: 'BronzeStickerPack', rewardAmount: 1 });
+  const { packs } = f.items.get('STICKER_PENDING#distance-box:special').receipt;
+  expect(packs).toHaveLength(1);
+  expect(packs[0].stickerIds).toHaveLength(5);
 });

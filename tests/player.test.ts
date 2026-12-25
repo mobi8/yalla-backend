@@ -186,7 +186,10 @@ describe('DynamoDB contracts (mocked SDK, no AWS calls)', () => {
     expect(send).toHaveBeenCalledTimes(1);
     const command = send.mock.calls[0]![0] as TransactWriteCommand;
     expect(command).toBeInstanceOf(TransactWriteCommand);
-    expect(command.input.TransactItems).toHaveLength(10);
+    expect(command.input.TransactItems).toHaveLength(11);
+    expect(command.input.TransactItems?.find(write => write.Put?.Item?.SK === 'COMPANIONS')?.Put)
+      .toMatchObject({ ConditionExpression: 'attribute_not_exists(PK)',
+        Item: { ownedIds: ['camel'], selectedId: 'camel', version: 1 } });
     expect(command.input.TransactItems?.some(write => write.Put?.Item?.SK === 'DROP#FIRST_WIN')).toBe(true);
     expect(command.input.TransactItems?.find(write => write.Put?.Item?.SK === 'JOURNEY#WELCOME_ELIGIBLE')?.Put?.Item)
       .toMatchObject({ version: 1, updatedAt: s.profile.createdAt });

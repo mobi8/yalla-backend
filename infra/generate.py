@@ -219,6 +219,10 @@ routes += [("BingoState", "GET /bingo/state", "Player"), ("BingoClaim", "POST /b
 routes += [("WorldState", "GET /worlds/state", "Player"), ("WorldUpgrade", "POST /worlds/upgrade", "Player"),
            ("WorldRepair", "POST /worlds/repair", "Player"),
            ("WorldComplete", "POST /worlds/complete", "Player"), ("WorldSelect", "POST /worlds/select", "Player")]
+routes += [("Companions", "GET /companions", "Player"), ("CompanionSelect", "POST /companions/select", "Player"),
+           ("StickerAlbum", "GET /sticker-album", "Player"), ("StickerSet", "GET /sticker-album/sets/{setId}", "Player"),
+           ("StickerSeen", "POST /sticker-album/seen", "Player"), ("StickerReceipts", "GET /sticker-album/receipts", "Player"),
+           ("StickerReceiptAck", "POST /sticker-album/receipts/ack", "Player")]
 for name, route, prefix in routes:
     properties = {"ApiId": ref("Api"), "RouteKey": route, "Target": {"Fn::Join": ["/", ["integrations", ref(prefix + "Integration")]]}, "AuthorizationType": "NONE"}
     if prefix == "Player" and name != "RevenueCatWebhook":

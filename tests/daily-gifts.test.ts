@@ -190,3 +190,24 @@ it('keeps ordinary attendance for an account that already received the earlier W
   expect((await service.open(principal)).pending).toMatchObject({ day: 1 });
   expect(rows.get('JOURNEY#CHESTS')?.welcomeFlow).toBeUndefined();
 });
+
+it('credits only the configured Daily Gift packs and retains the paid receipt under concurrent opens', async () => {
+  const { service, rows, document, overrides } = fixture();
+  const stickers = parseConfig('sticker-catalog', file('sticker-catalog'), 'dev');
+  stickers.data.enabled = true;
+  overrides.set('sticker-catalog', stickers);
+  const journey = JSON.parse(file('journey'));
+  delete journey.data.rewards;
+  Object.assign(journey.data, { rewardType: 'BronzeStickerPack', rewardAmount: 1 });
+  overrides.set('journey', parseConfig('journey', JSON.stringify(journey), 'dev'));
+  document.data.defaultDays[0] = [...amount('JourneyBox', 2), ...amount('CostumePoint', 3)];
+  const [a, b] = await Promise.all([service.open(principal, false, true), service.open(principal, false, true)]);
+  expect(a.pending).toEqual(b.pending);
+  expect(a.pending?.items).toEqual(expect.arrayContaining(amount('CostumePoint', 3)));
+  expect(rows.get('WALLET')?.costumePoint).toBe(3);
+  const receipt = rows.get('STICKER_PENDING#daily-gifts:2026-12-01')?.receipt;
+  expect(receipt.packs).toHaveLength(2);
+  expect(receipt.stickers.reduce((sum: number, row: { added: number }) => sum + row.added, 0)).toBe(10);
+  await service.acknowledge(principal, '2026-12-01');
+  expect(rows.get('STICKER_PENDING#daily-gifts:2026-12-01')?.receipt).toEqual(receipt);
+});

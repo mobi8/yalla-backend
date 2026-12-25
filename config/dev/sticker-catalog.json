@@ -1,0 +1,2395 @@
+{
+  "schemaVersion": 1,
+  "environment": "dev",
+  "version": "sticker-catalog-dev-2",
+  "data": {
+    "enabled": false,
+    "skipWelcomeCostume": false,
+    "companions": [
+      {
+        "id": "camel",
+        "name": "Camel",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.camel.name",
+        "active": true
+      },
+      {
+        "id": "companion-01",
+        "name": "Companion 01",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.companion-01.name",
+        "active": true
+      },
+      {
+        "id": "companion-02",
+        "name": "Companion 02",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.companion-02.name",
+        "active": true
+      },
+      {
+        "id": "companion-03",
+        "name": "Companion 03",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.companion-03.name",
+        "active": true
+      },
+      {
+        "id": "companion-04",
+        "name": "Companion 04",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.companion-04.name",
+        "active": true
+      },
+      {
+        "id": "companion-05",
+        "name": "Companion 05",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.companion-05.name",
+        "active": true
+      },
+      {
+        "id": "companion-06",
+        "name": "Companion 06",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.companion-06.name",
+        "active": true
+      },
+      {
+        "id": "companion-07",
+        "name": "Companion 07",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.companion-07.name",
+        "active": true
+      },
+      {
+        "id": "companion-08",
+        "name": "Companion 08",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.companion-08.name",
+        "active": true
+      },
+      {
+        "id": "companion-09",
+        "name": "Companion 09",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.companion-09.name",
+        "active": true
+      },
+      {
+        "id": "companion-10",
+        "name": "Companion 10",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.companion-10.name",
+        "active": true
+      },
+      {
+        "id": "companion-11",
+        "name": "Companion 11",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.companion-11.name",
+        "active": true
+      },
+      {
+        "id": "companion-12",
+        "name": "Companion 12",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.companion-12.name",
+        "active": true
+      },
+      {
+        "id": "companion-13",
+        "name": "Companion 13",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.companion-13.name",
+        "active": true
+      },
+      {
+        "id": "companion-14",
+        "name": "Companion 14",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.companion-14.name",
+        "active": true
+      },
+      {
+        "id": "companion-15",
+        "name": "Companion 15",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.companion-15.name",
+        "active": true
+      },
+      {
+        "id": "companion-16",
+        "name": "Companion 16",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.companion-16.name",
+        "active": true
+      },
+      {
+        "id": "companion-17",
+        "name": "Companion 17",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.companion-17.name",
+        "active": true
+      },
+      {
+        "id": "companion-18",
+        "name": "Companion 18",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.companion-18.name",
+        "active": true
+      },
+      {
+        "id": "companion-19",
+        "name": "Companion 19",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.companion-19.name",
+        "active": true
+      },
+      {
+        "id": "companion-20",
+        "name": "Companion 20",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.companion-20.name",
+        "active": true
+      },
+      {
+        "id": "companion-21",
+        "name": "Companion 21",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.companion-21.name",
+        "active": true
+      },
+      {
+        "id": "companion-22",
+        "name": "Companion 22",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.companion-22.name",
+        "active": true
+      }
+    ],
+    "albums": [
+      {
+        "id": "evergreen",
+        "name": "Yalla Collection",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.evergreen.name",
+        "public": true,
+        "reward": {
+          "energy": 10,
+          "yallaPoint": 0
+        }
+      }
+    ],
+    "sets": [
+      {
+        "id": "set-01",
+        "name": "YALLA!",
+        "artKey": "card_album_set1",
+        "localizationKey": "sticker-album.set-01.name",
+        "albumId": "evergreen",
+        "companionId": "companion-01",
+        "order": 1,
+        "public": true,
+        "supplyEnabled": true,
+        "reward": {
+          "energy": 1,
+          "yallaPoint": 0
+        }
+      },
+      {
+        "id": "set-02",
+        "name": "HABIBI",
+        "artKey": "card_album_set2",
+        "localizationKey": "sticker-album.set-02.name",
+        "albumId": "evergreen",
+        "companionId": "companion-02",
+        "order": 2,
+        "public": true,
+        "supplyEnabled": true,
+        "reward": {
+          "energy": 1,
+          "yallaPoint": 0
+        }
+      },
+      {
+        "id": "set-03",
+        "name": "TOO COOL",
+        "artKey": "card_album_set3",
+        "localizationKey": "sticker-album.set-03.name",
+        "albumId": "evergreen",
+        "companionId": "companion-03",
+        "order": 3,
+        "public": true,
+        "supplyEnabled": true,
+        "reward": {
+          "energy": 1,
+          "yallaPoint": 0
+        }
+      },
+      {
+        "id": "set-04",
+        "name": "SO HOT!",
+        "artKey": "card_album_set4",
+        "localizationKey": "sticker-album.set-04.name",
+        "albumId": "evergreen",
+        "companionId": "companion-04",
+        "order": 4,
+        "public": true,
+        "supplyEnabled": true,
+        "reward": {
+          "energy": 1,
+          "yallaPoint": 0
+        }
+      },
+      {
+        "id": "set-05",
+        "name": "YUMMY",
+        "artKey": "card_album_set5",
+        "localizationKey": "sticker-album.set-05.name",
+        "albumId": "evergreen",
+        "companionId": "companion-05",
+        "order": 5,
+        "public": true,
+        "supplyEnabled": true,
+        "reward": {
+          "energy": 1,
+          "yallaPoint": 0
+        }
+      },
+      {
+        "id": "set-06",
+        "name": "COFFEE",
+        "artKey": "card_album_set6",
+        "localizationKey": "sticker-album.set-06.name",
+        "albumId": "evergreen",
+        "companionId": "companion-06",
+        "order": 6,
+        "public": true,
+        "supplyEnabled": true,
+        "reward": {
+          "energy": 1,
+          "yallaPoint": 0
+        }
+      },
+      {
+        "id": "set-07",
+        "name": "SWEETIES",
+        "artKey": "card_album_set7",
+        "localizationKey": "sticker-album.set-07.name",
+        "albumId": "evergreen",
+        "companionId": "companion-07",
+        "order": 7,
+        "public": true,
+        "supplyEnabled": true,
+        "reward": {
+          "energy": 1,
+          "yallaPoint": 0
+        }
+      },
+      {
+        "id": "set-08",
+        "name": "NO PLANS",
+        "artKey": "card_album_set8",
+        "localizationKey": "sticker-album.set-08.name",
+        "albumId": "evergreen",
+        "companionId": "companion-08",
+        "order": 8,
+        "public": true,
+        "supplyEnabled": true,
+        "reward": {
+          "energy": 1,
+          "yallaPoint": 0
+        }
+      },
+      {
+        "id": "set-09",
+        "name": "SOUK",
+        "artKey": "card_album_set9",
+        "localizationKey": "sticker-album.set-09.name",
+        "albumId": "evergreen",
+        "companionId": "companion-09",
+        "order": 9,
+        "public": true,
+        "supplyEnabled": true,
+        "reward": {
+          "energy": 1,
+          "yallaPoint": 0
+        }
+      },
+      {
+        "id": "set-10",
+        "name": "GAME ON",
+        "artKey": "card_album_set10",
+        "localizationKey": "sticker-album.set-10.name",
+        "albumId": "evergreen",
+        "companionId": "companion-10",
+        "order": 10,
+        "public": true,
+        "supplyEnabled": true,
+        "reward": {
+          "energy": 1,
+          "yallaPoint": 0
+        }
+      },
+      {
+        "id": "set-11",
+        "name": "OH CHEF!",
+        "artKey": "card_album_set11",
+        "localizationKey": "sticker-album.set-11.name",
+        "albumId": "evergreen",
+        "companionId": "companion-11",
+        "order": 11,
+        "public": true,
+        "supplyEnabled": true,
+        "reward": {
+          "energy": 1,
+          "yallaPoint": 0
+        }
+      },
+      {
+        "id": "set-12",
+        "name": "SPLASH!",
+        "artKey": "card_album_set12",
+        "localizationKey": "sticker-album.set-12.name",
+        "albumId": "evergreen",
+        "companionId": "companion-12",
+        "order": 12,
+        "public": true,
+        "supplyEnabled": true,
+        "reward": {
+          "energy": 1,
+          "yallaPoint": 0
+        }
+      },
+      {
+        "id": "set-13",
+        "name": "YALLA GO",
+        "artKey": "card_album_set13",
+        "localizationKey": "sticker-album.set-13.name",
+        "albumId": "evergreen",
+        "companionId": "companion-13",
+        "order": 13,
+        "public": true,
+        "supplyEnabled": true,
+        "reward": {
+          "energy": 1,
+          "yallaPoint": 0
+        }
+      },
+      {
+        "id": "set-14",
+        "name": "SAND FUN",
+        "artKey": "card_album_set14",
+        "localizationKey": "sticker-album.set-14.name",
+        "albumId": "evergreen",
+        "companionId": "companion-14",
+        "order": 14,
+        "public": true,
+        "supplyEnabled": true,
+        "reward": {
+          "energy": 1,
+          "yallaPoint": 0
+        }
+      },
+      {
+        "id": "set-15",
+        "name": "CAMP OUT",
+        "artKey": "card_album_set15",
+        "localizationKey": "sticker-album.set-15.name",
+        "albumId": "evergreen",
+        "companionId": "companion-15",
+        "order": 15,
+        "public": true,
+        "supplyEnabled": true,
+        "reward": {
+          "energy": 1,
+          "yallaPoint": 0
+        }
+      },
+      {
+        "id": "set-16",
+        "name": "BEACHY",
+        "artKey": "card_album_set16",
+        "localizationKey": "sticker-album.set-16.name",
+        "albumId": "evergreen",
+        "companionId": "companion-16",
+        "order": 16,
+        "public": true,
+        "supplyEnabled": true,
+        "reward": {
+          "energy": 1,
+          "yallaPoint": 0
+        }
+      },
+      {
+        "id": "set-17",
+        "name": "NO PAIN",
+        "artKey": "card_album_set17",
+        "localizationKey": "sticker-album.set-17.name",
+        "albumId": "evergreen",
+        "companionId": "companion-17",
+        "order": 17,
+        "public": true,
+        "supplyEnabled": true,
+        "reward": {
+          "energy": 1,
+          "yallaPoint": 0
+        }
+      },
+      {
+        "id": "set-18",
+        "name": "MOVIE",
+        "artKey": "card_album_set18",
+        "localizationKey": "sticker-album.set-18.name",
+        "albumId": "evergreen",
+        "companionId": "companion-18",
+        "order": 18,
+        "public": true,
+        "supplyEnabled": true,
+        "reward": {
+          "energy": 1,
+          "yallaPoint": 0
+        }
+      },
+      {
+        "id": "set-19",
+        "name": "BIG LOVE",
+        "artKey": "card_album_set19",
+        "localizationKey": "sticker-album.set-19.name",
+        "albumId": "evergreen",
+        "companionId": "companion-19",
+        "order": 19,
+        "public": true,
+        "supplyEnabled": true,
+        "reward": {
+          "energy": 1,
+          "yallaPoint": 0
+        }
+      },
+      {
+        "id": "set-20",
+        "name": "BIG BOSS",
+        "artKey": "card_album_set20",
+        "localizationKey": "sticker-album.set-20.name",
+        "albumId": "evergreen",
+        "companionId": "companion-20",
+        "order": 20,
+        "public": true,
+        "supplyEnabled": true,
+        "reward": {
+          "energy": 1,
+          "yallaPoint": 0
+        }
+      },
+      {
+        "id": "set-21",
+        "name": "YALLA PARTY",
+        "artKey": "card_album_set21",
+        "localizationKey": "sticker-album.set-21.name",
+        "albumId": "evergreen",
+        "companionId": "companion-21",
+        "order": 21,
+        "public": true,
+        "supplyEnabled": true,
+        "reward": {
+          "energy": 1,
+          "yallaPoint": 0
+        }
+      }
+    ],
+    "stickers": [
+      {
+        "id": "sticker-01-01",
+        "name": "COOL CAMEL",
+        "artKey": "card_set01_01_cool_camel",
+        "localizationKey": "sticker-album.sticker-01-01.name",
+        "setId": "set-01",
+        "rarity": 1,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-01-02",
+        "name": "DESERT FOX",
+        "artKey": "card_set01_02_desert_fox",
+        "localizationKey": "sticker-album.sticker-01-02.name",
+        "setId": "set-01",
+        "rarity": 1,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-01-03",
+        "name": "ARABIC COFFEE",
+        "artKey": "card_set01_03_arabic_coffee",
+        "localizationKey": "sticker-album.sticker-01-03.name",
+        "setId": "set-01",
+        "rarity": 1,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-01-04",
+        "name": "RAINBOW ICE",
+        "artKey": "card_set01_04_rainbow_ice",
+        "localizationKey": "sticker-album.sticker-01-04.name",
+        "setId": "set-01",
+        "rarity": 1,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-01-05",
+        "name": "RED RACER",
+        "artKey": "card_set01_05_red_racer",
+        "localizationKey": "sticker-album.sticker-01-05.name",
+        "setId": "set-01",
+        "rarity": 1,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-01-06",
+        "name": "PALM TREE",
+        "artKey": "card_set01_06_palm_tree",
+        "localizationKey": "sticker-album.sticker-01-06.name",
+        "setId": "set-01",
+        "rarity": 1,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-01-07",
+        "name": "GOLDEN SLIPPERS",
+        "artKey": "card_set01_07_golden_slippers",
+        "localizationKey": "sticker-album.sticker-01-07.name",
+        "setId": "set-01",
+        "rarity": 1,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-01-08",
+        "name": "COOL FALCON",
+        "artKey": "card_set01_08_cool_falcon",
+        "localizationKey": "sticker-album.sticker-01-08.name",
+        "setId": "set-01",
+        "rarity": 1,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-01-09",
+        "name": "SAY CHEESE!",
+        "artKey": "card_set01_09_say_cheese",
+        "localizationKey": "sticker-album.sticker-01-09.name",
+        "setId": "set-01",
+        "rarity": 1,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-02-01",
+        "name": "FOXY",
+        "artKey": "card_set02_01_foxy",
+        "localizationKey": "sticker-album.sticker-02-01.name",
+        "setId": "set-02",
+        "rarity": 1,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-02-02",
+        "name": "MR. GRUMPY",
+        "artKey": "card_set02_02_mr_grumpy",
+        "localizationKey": "sticker-album.sticker-02-02.name",
+        "setId": "set-02",
+        "rarity": 1,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-02-03",
+        "name": "ROYAL ORYX",
+        "artKey": "card_set02_03_royal_oryx",
+        "localizationKey": "sticker-album.sticker-02-03.name",
+        "setId": "set-02",
+        "rarity": 1,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-02-04",
+        "name": "SKY BOSS",
+        "artKey": "card_set02_04_sky_boss",
+        "localizationKey": "sticker-album.sticker-02-04.name",
+        "setId": "set-02",
+        "rarity": 1,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-02-05",
+        "name": "CHUBBY",
+        "artKey": "card_set02_05_chubby",
+        "localizationKey": "sticker-album.sticker-02-05.name",
+        "setId": "set-02",
+        "rarity": 1,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-02-06",
+        "name": "CHILL DUDE",
+        "artKey": "card_set02_06_chill_dude",
+        "localizationKey": "sticker-album.sticker-02-06.name",
+        "setId": "set-02",
+        "rarity": 1,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-02-07",
+        "name": "CHEEKY GECKO",
+        "artKey": "card_set02_07_cheeky_gecko",
+        "localizationKey": "sticker-album.sticker-02-07.name",
+        "setId": "set-02",
+        "rarity": 1,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-02-08",
+        "name": "BIG HUG",
+        "artKey": "card_set02_08_big_hug",
+        "localizationKey": "sticker-album.sticker-02-08.name",
+        "setId": "set-02",
+        "rarity": 1,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-02-09",
+        "name": "BESTIES",
+        "artKey": "card_set02_09_besties",
+        "localizationKey": "sticker-album.sticker-02-09.name",
+        "setId": "set-02",
+        "rarity": 1,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-03-01",
+        "name": "RETRO SHADES",
+        "artKey": "card_set03_01_retro_shades",
+        "localizationKey": "sticker-album.sticker-03-01.name",
+        "setId": "set-03",
+        "rarity": 1,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-03-02",
+        "name": "KEFFIYEH",
+        "artKey": "card_set03_02_keffiyeh",
+        "localizationKey": "sticker-album.sticker-03-02.name",
+        "setId": "set-03",
+        "rarity": 1,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-03-03",
+        "name": "GOLDEN OUD",
+        "artKey": "card_set03_03_golden_oud",
+        "localizationKey": "sticker-album.sticker-03-03.name",
+        "setId": "set-03",
+        "rarity": 1,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-03-04",
+        "name": "FANCY STEPS",
+        "artKey": "card_set03_04_fancy_steps",
+        "localizationKey": "sticker-album.sticker-03-04.name",
+        "setId": "set-03",
+        "rarity": 1,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-03-05",
+        "name": "BUCKET HAT",
+        "artKey": "card_set03_05_bucket_hat",
+        "localizationKey": "sticker-album.sticker-03-05.name",
+        "setId": "set-03",
+        "rarity": 1,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-03-06",
+        "name": "GOLD CHAIN",
+        "artKey": "card_set03_06_gold_chain",
+        "localizationKey": "sticker-album.sticker-03-06.name",
+        "setId": "set-03",
+        "rarity": 1,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-03-07",
+        "name": "SELFIE TIME",
+        "artKey": "card_set03_07_selfie_time",
+        "localizationKey": "sticker-album.sticker-03-07.name",
+        "setId": "set-03",
+        "rarity": 1,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-03-08",
+        "name": "SPIKY STYLE",
+        "artKey": "card_set03_08_spiky_style",
+        "localizationKey": "sticker-album.sticker-03-08.name",
+        "setId": "set-03",
+        "rarity": 2,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-03-09",
+        "name": "TOO FABULOUS",
+        "artKey": "card_set03_09_too_fabulous",
+        "localizationKey": "sticker-album.sticker-03-09.name",
+        "setId": "set-03",
+        "rarity": 2,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-04-01",
+        "name": "4-1",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-04-01.name",
+        "setId": "set-04",
+        "rarity": 1,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-04-02",
+        "name": "4-2",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-04-02.name",
+        "setId": "set-04",
+        "rarity": 1,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-04-03",
+        "name": "4-3",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-04-03.name",
+        "setId": "set-04",
+        "rarity": 1,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-04-04",
+        "name": "4-4",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-04-04.name",
+        "setId": "set-04",
+        "rarity": 1,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-04-05",
+        "name": "4-5",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-04-05.name",
+        "setId": "set-04",
+        "rarity": 1,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-04-06",
+        "name": "4-6",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-04-06.name",
+        "setId": "set-04",
+        "rarity": 2,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-04-07",
+        "name": "4-7",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-04-07.name",
+        "setId": "set-04",
+        "rarity": 2,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-04-08",
+        "name": "4-8",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-04-08.name",
+        "setId": "set-04",
+        "rarity": 2,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-04-09",
+        "name": "4-9",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-04-09.name",
+        "setId": "set-04",
+        "rarity": 2,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-05-01",
+        "name": "5-1",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-05-01.name",
+        "setId": "set-05",
+        "rarity": 1,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-05-02",
+        "name": "5-2",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-05-02.name",
+        "setId": "set-05",
+        "rarity": 1,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-05-03",
+        "name": "5-3",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-05-03.name",
+        "setId": "set-05",
+        "rarity": 1,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-05-04",
+        "name": "5-4",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-05-04.name",
+        "setId": "set-05",
+        "rarity": 2,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-05-05",
+        "name": "5-5",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-05-05.name",
+        "setId": "set-05",
+        "rarity": 2,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-05-06",
+        "name": "5-6",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-05-06.name",
+        "setId": "set-05",
+        "rarity": 2,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-05-07",
+        "name": "5-7",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-05-07.name",
+        "setId": "set-05",
+        "rarity": 2,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-05-08",
+        "name": "5-8",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-05-08.name",
+        "setId": "set-05",
+        "rarity": 2,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-05-09",
+        "name": "5-9",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-05-09.name",
+        "setId": "set-05",
+        "rarity": 2,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-06-01",
+        "name": "6-1",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-06-01.name",
+        "setId": "set-06",
+        "rarity": 1,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-06-02",
+        "name": "6-2",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-06-02.name",
+        "setId": "set-06",
+        "rarity": 2,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-06-03",
+        "name": "6-3",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-06-03.name",
+        "setId": "set-06",
+        "rarity": 2,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-06-04",
+        "name": "6-4",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-06-04.name",
+        "setId": "set-06",
+        "rarity": 2,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-06-05",
+        "name": "6-5",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-06-05.name",
+        "setId": "set-06",
+        "rarity": 2,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-06-06",
+        "name": "6-6",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-06-06.name",
+        "setId": "set-06",
+        "rarity": 2,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-06-07",
+        "name": "6-7",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-06-07.name",
+        "setId": "set-06",
+        "rarity": 2,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-06-08",
+        "name": "6-8",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-06-08.name",
+        "setId": "set-06",
+        "rarity": 2,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-06-09",
+        "name": "6-9",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-06-09.name",
+        "setId": "set-06",
+        "rarity": 3,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-07-01",
+        "name": "7-1",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-07-01.name",
+        "setId": "set-07",
+        "rarity": 2,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-07-02",
+        "name": "7-2",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-07-02.name",
+        "setId": "set-07",
+        "rarity": 2,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-07-03",
+        "name": "7-3",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-07-03.name",
+        "setId": "set-07",
+        "rarity": 2,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-07-04",
+        "name": "7-4",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-07-04.name",
+        "setId": "set-07",
+        "rarity": 2,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-07-05",
+        "name": "7-5",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-07-05.name",
+        "setId": "set-07",
+        "rarity": 2,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-07-06",
+        "name": "7-6",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-07-06.name",
+        "setId": "set-07",
+        "rarity": 2,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-07-07",
+        "name": "7-7",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-07-07.name",
+        "setId": "set-07",
+        "rarity": 2,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-07-08",
+        "name": "7-8",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-07-08.name",
+        "setId": "set-07",
+        "rarity": 3,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-07-09",
+        "name": "7-9",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-07-09.name",
+        "setId": "set-07",
+        "rarity": 3,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-08-01",
+        "name": "8-1",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-08-01.name",
+        "setId": "set-08",
+        "rarity": 2,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-08-02",
+        "name": "8-2",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-08-02.name",
+        "setId": "set-08",
+        "rarity": 2,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-08-03",
+        "name": "8-3",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-08-03.name",
+        "setId": "set-08",
+        "rarity": 2,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-08-04",
+        "name": "8-4",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-08-04.name",
+        "setId": "set-08",
+        "rarity": 2,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-08-05",
+        "name": "8-5",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-08-05.name",
+        "setId": "set-08",
+        "rarity": 2,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-08-06",
+        "name": "8-6",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-08-06.name",
+        "setId": "set-08",
+        "rarity": 3,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-08-07",
+        "name": "8-7",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-08-07.name",
+        "setId": "set-08",
+        "rarity": 3,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-08-08",
+        "name": "8-8",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-08-08.name",
+        "setId": "set-08",
+        "rarity": 3,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-08-09",
+        "name": "8-9",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-08-09.name",
+        "setId": "set-08",
+        "rarity": 3,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-09-01",
+        "name": "9-1",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-09-01.name",
+        "setId": "set-09",
+        "rarity": 2,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-09-02",
+        "name": "9-2",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-09-02.name",
+        "setId": "set-09",
+        "rarity": 2,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-09-03",
+        "name": "9-3",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-09-03.name",
+        "setId": "set-09",
+        "rarity": 2,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-09-04",
+        "name": "9-4",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-09-04.name",
+        "setId": "set-09",
+        "rarity": 3,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-09-05",
+        "name": "9-5",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-09-05.name",
+        "setId": "set-09",
+        "rarity": 3,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-09-06",
+        "name": "9-6",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-09-06.name",
+        "setId": "set-09",
+        "rarity": 3,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-09-07",
+        "name": "9-7",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-09-07.name",
+        "setId": "set-09",
+        "rarity": 3,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-09-08",
+        "name": "9-8",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-09-08.name",
+        "setId": "set-09",
+        "rarity": 3,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-09-09",
+        "name": "9-9",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-09-09.name",
+        "setId": "set-09",
+        "rarity": 3,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-10-01",
+        "name": "10-1",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-10-01.name",
+        "setId": "set-10",
+        "rarity": 2,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-10-02",
+        "name": "10-2",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-10-02.name",
+        "setId": "set-10",
+        "rarity": 3,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-10-03",
+        "name": "10-3",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-10-03.name",
+        "setId": "set-10",
+        "rarity": 3,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-10-04",
+        "name": "10-4",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-10-04.name",
+        "setId": "set-10",
+        "rarity": 3,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-10-05",
+        "name": "10-5",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-10-05.name",
+        "setId": "set-10",
+        "rarity": 3,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-10-06",
+        "name": "10-6",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-10-06.name",
+        "setId": "set-10",
+        "rarity": 3,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-10-07",
+        "name": "10-7",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-10-07.name",
+        "setId": "set-10",
+        "rarity": 3,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-10-08",
+        "name": "10-8",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-10-08.name",
+        "setId": "set-10",
+        "rarity": 3,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-10-09",
+        "name": "10-9",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-10-09.name",
+        "setId": "set-10",
+        "rarity": 3,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-11-01",
+        "name": "11-1",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-11-01.name",
+        "setId": "set-11",
+        "rarity": 3,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-11-02",
+        "name": "11-2",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-11-02.name",
+        "setId": "set-11",
+        "rarity": 3,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-11-03",
+        "name": "11-3",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-11-03.name",
+        "setId": "set-11",
+        "rarity": 3,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-11-04",
+        "name": "11-4",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-11-04.name",
+        "setId": "set-11",
+        "rarity": 3,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-11-05",
+        "name": "11-5",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-11-05.name",
+        "setId": "set-11",
+        "rarity": 3,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-11-06",
+        "name": "11-6",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-11-06.name",
+        "setId": "set-11",
+        "rarity": 3,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-11-07",
+        "name": "11-7",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-11-07.name",
+        "setId": "set-11",
+        "rarity": 3,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-11-08",
+        "name": "11-8",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-11-08.name",
+        "setId": "set-11",
+        "rarity": 3,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-11-09",
+        "name": "11-9",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-11-09.name",
+        "setId": "set-11",
+        "rarity": 4,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-12-01",
+        "name": "12-1",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-12-01.name",
+        "setId": "set-12",
+        "rarity": 3,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-12-02",
+        "name": "12-2",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-12-02.name",
+        "setId": "set-12",
+        "rarity": 3,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-12-03",
+        "name": "12-3",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-12-03.name",
+        "setId": "set-12",
+        "rarity": 3,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-12-04",
+        "name": "12-4",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-12-04.name",
+        "setId": "set-12",
+        "rarity": 3,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-12-05",
+        "name": "12-5",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-12-05.name",
+        "setId": "set-12",
+        "rarity": 3,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-12-06",
+        "name": "12-6",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-12-06.name",
+        "setId": "set-12",
+        "rarity": 3,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-12-07",
+        "name": "12-7",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-12-07.name",
+        "setId": "set-12",
+        "rarity": 3,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-12-08",
+        "name": "12-8",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-12-08.name",
+        "setId": "set-12",
+        "rarity": 4,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-12-09",
+        "name": "12-9",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-12-09.name",
+        "setId": "set-12",
+        "rarity": 4,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-13-01",
+        "name": "13-1",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-13-01.name",
+        "setId": "set-13",
+        "rarity": 3,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-13-02",
+        "name": "13-2",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-13-02.name",
+        "setId": "set-13",
+        "rarity": 3,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-13-03",
+        "name": "13-3",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-13-03.name",
+        "setId": "set-13",
+        "rarity": 3,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-13-04",
+        "name": "13-4",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-13-04.name",
+        "setId": "set-13",
+        "rarity": 3,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-13-05",
+        "name": "13-5",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-13-05.name",
+        "setId": "set-13",
+        "rarity": 3,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-13-06",
+        "name": "13-6",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-13-06.name",
+        "setId": "set-13",
+        "rarity": 4,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-13-07",
+        "name": "13-7",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-13-07.name",
+        "setId": "set-13",
+        "rarity": 4,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-13-08",
+        "name": "13-8",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-13-08.name",
+        "setId": "set-13",
+        "rarity": 4,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-13-09",
+        "name": "13-9",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-13-09.name",
+        "setId": "set-13",
+        "rarity": 4,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-14-01",
+        "name": "14-1",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-14-01.name",
+        "setId": "set-14",
+        "rarity": 3,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-14-02",
+        "name": "14-2",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-14-02.name",
+        "setId": "set-14",
+        "rarity": 3,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-14-03",
+        "name": "14-3",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-14-03.name",
+        "setId": "set-14",
+        "rarity": 3,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-14-04",
+        "name": "14-4",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-14-04.name",
+        "setId": "set-14",
+        "rarity": 4,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-14-05",
+        "name": "14-5",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-14-05.name",
+        "setId": "set-14",
+        "rarity": 4,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-14-06",
+        "name": "14-6",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-14-06.name",
+        "setId": "set-14",
+        "rarity": 4,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-14-07",
+        "name": "14-7",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-14-07.name",
+        "setId": "set-14",
+        "rarity": 4,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-14-08",
+        "name": "14-8",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-14-08.name",
+        "setId": "set-14",
+        "rarity": 4,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-14-09",
+        "name": "14-9",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-14-09.name",
+        "setId": "set-14",
+        "rarity": 4,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-15-01",
+        "name": "15-1",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-15-01.name",
+        "setId": "set-15",
+        "rarity": 3,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-15-02",
+        "name": "15-2",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-15-02.name",
+        "setId": "set-15",
+        "rarity": 3,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-15-03",
+        "name": "15-3",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-15-03.name",
+        "setId": "set-15",
+        "rarity": 4,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-15-04",
+        "name": "15-4",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-15-04.name",
+        "setId": "set-15",
+        "rarity": 4,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-15-05",
+        "name": "15-5",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-15-05.name",
+        "setId": "set-15",
+        "rarity": 4,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-15-06",
+        "name": "15-6",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-15-06.name",
+        "setId": "set-15",
+        "rarity": 4,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-15-07",
+        "name": "15-7",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-15-07.name",
+        "setId": "set-15",
+        "rarity": 4,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-15-08",
+        "name": "15-8",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-15-08.name",
+        "setId": "set-15",
+        "rarity": 4,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-15-09",
+        "name": "15-9",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-15-09.name",
+        "setId": "set-15",
+        "rarity": 5,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-16-01",
+        "name": "16-1",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-16-01.name",
+        "setId": "set-16",
+        "rarity": 3,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-16-02",
+        "name": "16-2",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-16-02.name",
+        "setId": "set-16",
+        "rarity": 4,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-16-03",
+        "name": "16-3",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-16-03.name",
+        "setId": "set-16",
+        "rarity": 4,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-16-04",
+        "name": "16-4",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-16-04.name",
+        "setId": "set-16",
+        "rarity": 4,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-16-05",
+        "name": "16-5",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-16-05.name",
+        "setId": "set-16",
+        "rarity": 4,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-16-06",
+        "name": "16-6",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-16-06.name",
+        "setId": "set-16",
+        "rarity": 4,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-16-07",
+        "name": "16-7",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-16-07.name",
+        "setId": "set-16",
+        "rarity": 4,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-16-08",
+        "name": "16-8",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-16-08.name",
+        "setId": "set-16",
+        "rarity": 5,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-16-09",
+        "name": "16-9",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-16-09.name",
+        "setId": "set-16",
+        "rarity": 5,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-17-01",
+        "name": "17-1",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-17-01.name",
+        "setId": "set-17",
+        "rarity": 4,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-17-02",
+        "name": "17-2",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-17-02.name",
+        "setId": "set-17",
+        "rarity": 4,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-17-03",
+        "name": "17-3",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-17-03.name",
+        "setId": "set-17",
+        "rarity": 4,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-17-04",
+        "name": "17-4",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-17-04.name",
+        "setId": "set-17",
+        "rarity": 4,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-17-05",
+        "name": "17-5",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-17-05.name",
+        "setId": "set-17",
+        "rarity": 4,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-17-06",
+        "name": "17-6",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-17-06.name",
+        "setId": "set-17",
+        "rarity": 4,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-17-07",
+        "name": "17-7",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-17-07.name",
+        "setId": "set-17",
+        "rarity": 5,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-17-08",
+        "name": "17-8",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-17-08.name",
+        "setId": "set-17",
+        "rarity": 5,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-17-09",
+        "name": "17-9",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-17-09.name",
+        "setId": "set-17",
+        "rarity": 5,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-18-01",
+        "name": "18-1",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-18-01.name",
+        "setId": "set-18",
+        "rarity": 4,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-18-02",
+        "name": "18-2",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-18-02.name",
+        "setId": "set-18",
+        "rarity": 4,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-18-03",
+        "name": "18-3",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-18-03.name",
+        "setId": "set-18",
+        "rarity": 4,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-18-04",
+        "name": "18-4",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-18-04.name",
+        "setId": "set-18",
+        "rarity": 4,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-18-05",
+        "name": "18-5",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-18-05.name",
+        "setId": "set-18",
+        "rarity": 4,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-18-06",
+        "name": "18-6",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-18-06.name",
+        "setId": "set-18",
+        "rarity": 5,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-18-07",
+        "name": "18-7",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-18-07.name",
+        "setId": "set-18",
+        "rarity": 5,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-18-08",
+        "name": "18-8",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-18-08.name",
+        "setId": "set-18",
+        "rarity": 5,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-18-09",
+        "name": "18-9",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-18-09.name",
+        "setId": "set-18",
+        "rarity": 5,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-19-01",
+        "name": "19-1",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-19-01.name",
+        "setId": "set-19",
+        "rarity": 4,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-19-02",
+        "name": "19-2",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-19-02.name",
+        "setId": "set-19",
+        "rarity": 4,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-19-03",
+        "name": "19-3",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-19-03.name",
+        "setId": "set-19",
+        "rarity": 4,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-19-04",
+        "name": "19-4",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-19-04.name",
+        "setId": "set-19",
+        "rarity": 4,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-19-05",
+        "name": "19-5",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-19-05.name",
+        "setId": "set-19",
+        "rarity": 5,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-19-06",
+        "name": "19-6",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-19-06.name",
+        "setId": "set-19",
+        "rarity": 5,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-19-07",
+        "name": "19-7",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-19-07.name",
+        "setId": "set-19",
+        "rarity": 5,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-19-08",
+        "name": "19-8",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-19-08.name",
+        "setId": "set-19",
+        "rarity": 5,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-19-09",
+        "name": "19-9",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-19-09.name",
+        "setId": "set-19",
+        "rarity": 5,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-20-01",
+        "name": "20-1",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-20-01.name",
+        "setId": "set-20",
+        "rarity": 4,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-20-02",
+        "name": "20-2",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-20-02.name",
+        "setId": "set-20",
+        "rarity": 4,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-20-03",
+        "name": "20-3",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-20-03.name",
+        "setId": "set-20",
+        "rarity": 4,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-20-04",
+        "name": "20-4",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-20-04.name",
+        "setId": "set-20",
+        "rarity": 5,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-20-05",
+        "name": "20-5",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-20-05.name",
+        "setId": "set-20",
+        "rarity": 5,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-20-06",
+        "name": "20-6",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-20-06.name",
+        "setId": "set-20",
+        "rarity": 5,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-20-07",
+        "name": "20-7",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-20-07.name",
+        "setId": "set-20",
+        "rarity": 5,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-20-08",
+        "name": "20-8",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-20-08.name",
+        "setId": "set-20",
+        "rarity": 5,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-20-09",
+        "name": "20-9",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-20-09.name",
+        "setId": "set-20",
+        "rarity": 6,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-21-01",
+        "name": "21-1",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-21-01.name",
+        "setId": "set-21",
+        "rarity": 4,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-21-02",
+        "name": "21-2",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-21-02.name",
+        "setId": "set-21",
+        "rarity": 4,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-21-03",
+        "name": "21-3",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-21-03.name",
+        "setId": "set-21",
+        "rarity": 5,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-21-04",
+        "name": "21-4",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-21-04.name",
+        "setId": "set-21",
+        "rarity": 5,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-21-05",
+        "name": "21-5",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-21-05.name",
+        "setId": "set-21",
+        "rarity": 5,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-21-06",
+        "name": "21-6",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-21-06.name",
+        "setId": "set-21",
+        "rarity": 5,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-21-07",
+        "name": "21-7",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-21-07.name",
+        "setId": "set-21",
+        "rarity": 5,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-21-08",
+        "name": "21-8",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-21-08.name",
+        "setId": "set-21",
+        "rarity": 5,
+        "requiredQuantity": 1
+      },
+      {
+        "id": "sticker-21-09",
+        "name": "21-9",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.sticker-21-09.name",
+        "setId": "set-21",
+        "rarity": 6,
+        "requiredQuantity": 1
+      }
+    ],
+    "packs": [
+      {
+        "id": "bronze",
+        "name": "BRONZE",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.bronze.name",
+        "grade": "BRONZE",
+        "revision": "dev-bronze-1",
+        "active": true,
+        "cardCount": 5,
+        "rarityWeights": [
+          50,
+          27,
+          15,
+          6,
+          2,
+          1
+        ],
+        "guaranteedSlots": 1,
+        "minimumRarity": 1,
+        "setIds": [
+          "set-01",
+          "set-02",
+          "set-03",
+          "set-04",
+          "set-05",
+          "set-06",
+          "set-07",
+          "set-08",
+          "set-09",
+          "set-10",
+          "set-11",
+          "set-12",
+          "set-13",
+          "set-14",
+          "set-15",
+          "set-16",
+          "set-17",
+          "set-18",
+          "set-19",
+          "set-20",
+          "set-21"
+        ],
+        "stickerIds": [],
+        "introductory": false,
+        "allowDuplicates": true,
+        "cardWeights": {}
+      },
+      {
+        "id": "silver",
+        "name": "SILVER",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.silver.name",
+        "grade": "SILVER",
+        "revision": "dev-silver-1",
+        "active": true,
+        "cardCount": 8,
+        "rarityWeights": [
+          45,
+          27,
+          17,
+          8,
+          3,
+          1
+        ],
+        "guaranteedSlots": 1,
+        "minimumRarity": 2,
+        "setIds": [
+          "set-01",
+          "set-02",
+          "set-03",
+          "set-04",
+          "set-05",
+          "set-06",
+          "set-07",
+          "set-08",
+          "set-09",
+          "set-10",
+          "set-11",
+          "set-12",
+          "set-13",
+          "set-14",
+          "set-15",
+          "set-16",
+          "set-17",
+          "set-18",
+          "set-19",
+          "set-20",
+          "set-21"
+        ],
+        "stickerIds": [],
+        "introductory": false,
+        "allowDuplicates": true,
+        "cardWeights": {}
+      },
+      {
+        "id": "gold",
+        "name": "GOLD",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.gold.name",
+        "grade": "GOLD",
+        "revision": "dev-gold-1",
+        "active": true,
+        "cardCount": 12,
+        "rarityWeights": [
+          40,
+          27,
+          19,
+          10,
+          4,
+          1
+        ],
+        "guaranteedSlots": 1,
+        "minimumRarity": 3,
+        "setIds": [
+          "set-01",
+          "set-02",
+          "set-03",
+          "set-04",
+          "set-05",
+          "set-06",
+          "set-07",
+          "set-08",
+          "set-09",
+          "set-10",
+          "set-11",
+          "set-12",
+          "set-13",
+          "set-14",
+          "set-15",
+          "set-16",
+          "set-17",
+          "set-18",
+          "set-19",
+          "set-20",
+          "set-21"
+        ],
+        "stickerIds": [],
+        "introductory": false,
+        "allowDuplicates": true,
+        "cardWeights": {}
+      },
+      {
+        "id": "platinum",
+        "name": "PLATINUM",
+        "artKey": "camel-placeholder",
+        "localizationKey": "sticker-album.platinum.name",
+        "grade": "PLATINUM",
+        "revision": "dev-platinum-1",
+        "active": true,
+        "cardCount": 16,
+        "rarityWeights": [
+          35,
+          27,
+          21,
+          12,
+          5,
+          1
+        ],
+        "guaranteedSlots": 1,
+        "minimumRarity": 4,
+        "setIds": [
+          "set-01",
+          "set-02",
+          "set-03",
+          "set-04",
+          "set-05",
+          "set-06",
+          "set-07",
+          "set-08",
+          "set-09",
+          "set-10",
+          "set-11",
+          "set-12",
+          "set-13",
+          "set-14",
+          "set-15",
+          "set-16",
+          "set-17",
+          "set-18",
+          "set-19",
+          "set-20",
+          "set-21"
+        ],
+        "stickerIds": [],
+        "introductory": false,
+        "allowDuplicates": true,
+        "cardWeights": {}
+      }
+    ],
+    "independent": true  }
+}

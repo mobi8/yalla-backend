@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { bingoRewardCurrencyTypes, maxYPRewardAmount, rewardBoxMaximum, validateRewardAmount } from './reward-catalog.js';
+import { bingoRewardCurrencyTypes, isStickerPackReward, stickerPackTypes, maxYPRewardAmount, rewardBoxMaximum, validateRewardAmount } from './reward-catalog.js';
 
 export const bingoEvents = ['Play', 'RedMatch', 'BlueMatch', 'Multiplier', 'Attack', 'Upgrade', 'JourneyChest', 'Jackpot', 'Raid'] as const;
 export type BingoEvent = typeof bingoEvents[number];
@@ -7,10 +7,11 @@ export const maximumBingoRewardTiers = 8;
 const count = z.number().int().min(1).max(10000);
 const asset = z.string().regex(/^bingo_ui_icon_[a-z_]+$/);
 const rewardShape = { rewardType: z.enum(bingoRewardCurrencyTypes), rewardAmount: z.number() };
-const boxItems = z.array(z.strictObject({ ...rewardShape,
+const boxItems = z.array(z.strictObject({ ...rewardShape, rewardType: z.enum([...bingoRewardCurrencyTypes, ...stickerPackTypes]),
   weightBps: z.number().int().min(0).max(10000).optional(),
 }).superRefine(validateRewardAmount))
-  .min(1).max(4)
+  .min(1).max(8)
+  .refine(items => items.filter(item => !isStickerPackReward(item)).length <= 4, 'Bingo Box supports at most four currency items')
   .refine(items => items.every(item => item.weightBps === undefined) ||
     (items.every(item => item.weightBps !== undefined) &&
       items.reduce((sum, item) => sum + (item.weightBps ?? 0), 0) === 10000),

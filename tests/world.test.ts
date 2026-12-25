@@ -467,3 +467,38 @@ it('commits simultaneous star grants once across competing upgrades and preserve
   expect(state.save.progress.constructionStarBenefits?.applied).toHaveLength(3);
  }
 });
+
+it('keeps a Costume result without a separate sticker grant', async () => {
+ const f = await fixture();
+ f.items.get('PROGRESS').facilityLevels = [5,5,5,5,5];
+ const config = f.live.get('sticker-catalog').data;
+ config.enabled = true;
+ const command = await f.cmd();
+ const first = await f.service.execute(principal, 'complete', command, true);
+ config.enabled = false;
+ const second = await f.service.execute(principal, 'complete', command, true);
+ expect(first.result).toEqual(second.result);
+ expect(f.items.get('WALLET').yallaPoint).toBe(1100);
+ expect(f.items.get('COSTUME').ownedIds).toEqual(['camel_hat_star_cap']);
+ expect(f.items.has('STICKER_PENDING#world-complete:dunes')).toBe(false);
+});
+
+it('can draw a Platinum Sticker Pack from the Bronze Chest without changing its currency payout', async () => {
+ const f = await fixture();
+ f.items.get('PROGRESS').facilityLevels = [5,5,5,5,5];
+ f.live.get('sticker-catalog').data.enabled = true;
+ const rewards = f.live.get('world-rewards').data;
+ rewards.boxes.bronze.pool = [{rewardType:'PlatinumStickerPack',rewardAmount:1,weight:10000}];
+ worldRewardsSchema.parse(rewards);
+ const command = await f.cmd();
+ const first = await f.service.execute(principal, 'complete', command);
+ const replay = await f.service.execute(principal, 'complete', command);
+ expect(first.result).toMatchObject({ boxId: 'bronze' });
+ expect(first.result).not.toHaveProperty('costumeId');
+ expect(replay.result).toEqual(first.result);
+ expect(f.items.get('WALLET').yallaPoint).toBe(1100);
+ const receipt = f.items.get('STICKER_PENDING#world-complete:dunes').receipt;
+ expect(receipt.packs).toHaveLength(1);
+ expect(receipt.packs[0].grade).toBe('PLATINUM');
+ expect(receipt.packs[0].stickerIds).toHaveLength(16);
+});

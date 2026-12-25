@@ -108,7 +108,7 @@ export function settle(wallet: Wallet, progress: Progress, collection: Collectio
     // Reserve room for the pending receipt metadata as well as a configured item ID.
     accountJourneyPayload({ rule, roundId: '0'.repeat(36), earnedAt: now, index: boxAwards.length,
       itemId: journey.costumeBoxes?.[rule.boxId]?.pool.reduce((longest, entry) =>
-        entry.itemId.length > longest.length ? entry.itemId : longest, '') });
+        'itemId' in entry && entry.itemId.length > longest.length ? entry.itemId : longest, '') });
     boxAwards.push(rule);
   };
   const paidRuleIds = new Set(checkpoint?.paidRuleIds);
@@ -202,7 +202,7 @@ export function settle(wallet: Wallet, progress: Progress, collection: Collectio
       after: decimal(chestProgressAfter), repeat: pending ? 'ONCE' : current?.repeat ?? journey.repeat,
     } : undefined,
     journeyAward: { count: String(count), firstMilestone: String(first), distancePerChest: chestStep,
-      ...('rewardType' in journey ? { rewardType: journey.rewardType, rewardAmount: journey.rewardAmount, total: distanceEnergy + distanceYallaPoint + distanceClover + distanceCostumePoint } : {}), rewards },
+      ...('rewardType' in journey ? { rewardType: journey.rewardType, rewardAmount: journey.rewardAmount, total: rewards.reduce((sum, reward) => sum + reward.rewardAmount, 0) } : {}), rewards },
     reward: { yallaPoint, distanceYallaPoint, distance: String(distance), distanceEnergy, ...(distanceClover > 0 ? { distanceClover } : {}), distanceCostumePoint, collectionEnergy, jackpotTickets: jackpot,
       raidTickets: raid, shields, overflowShields: overflow, multiplier: m, crownCompletions: jackpot / rules.crown.rewardAmount, yallaCompletions: raid / rules.yalla.rewardAmount, starCompletions, camelCompletions } };
 }

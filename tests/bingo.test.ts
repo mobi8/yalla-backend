@@ -13,13 +13,20 @@ const secondDay = '2026-11-25';
 const principal: Principal = { provider: 'guest', subject: 'account' };
 const configFile = (name: ConfigName) => new URL(`../config/dev/${name}.json`, import.meta.url);
 
-function fixture() {
+function stickerBoxConfig() {
+  const document = JSON.parse(readFileSync(configFile('sticker-catalog'), 'utf8'));
+  document.data.enabled = true;
+  return document;
+}
+
+function fixture(withStickers = false) {
   let time = Date.parse(firstDay + 'T23:59:59Z');
   let bingo = JSON.parse(readFileSync(configFile('bingo'), 'utf8'));
   const configs: ConfigSource = { load: async <K extends ConfigName>(name: K) =>
     parseConfig(name, name === 'bingo' ? JSON.stringify(bingo) : name === 'journey'
       ? JSON.stringify({ schemaVersion: 1, environment: 'dev', version: 'test',
         data: { distancePerChest: '300', repeat: 'REPEATING', rewardType: 'YallaPoint', rewardAmount: 250 } })
+      : name === 'sticker-catalog' && withStickers ? JSON.stringify(stickerBoxConfig())
       : readFileSync(configFile(name), 'utf8'), 'dev') };
   const save = newSave(new Date(time).toISOString());
   const player = save.profile.playerId;
@@ -233,4 +240,32 @@ describe('daily Bingo Mission', () => {
     expect((await service.get(principal)).bingo.missions[6]).toMatchObject({ progress: 1, completed: false });
     expect(items.get('ROUND#' + roundId)).toMatchObject({ version: 3, journeyPresented: true });
   });
+});
+
+it('replays currency-only Bingo Box claims without a sticker payout', async () => {
+  const { service, record, all, items } = fixture(true);
+  await record(...all);
+  const [a, b] = await Promise.all([
+    service.claim(principal, firstDay, 'lines-8', true), service.claim(principal, firstDay, 'lines-8', true),
+  ]);
+  expect(a.result).toEqual(b.result);
+  expect(a.result.items).toEqual(expect.arrayContaining([expect.objectContaining({ rewardType: 'CostumePoint' })]));
+  expect(items.has(`STICKER_PENDING#bingo:${firstDay}:lines-8`)).toBe(false);
+});
+
+it('rolls a configured Bingo Box pack and credits it only once across concurrent claims', async () => {
+  const { service, record, all, items, config } = fixture(true);
+  const box = config().data.rewards.find((row: { presentationType: string }) => row.presentationType === 'BingoBox');
+  box.rewardItems = [
+    { rewardType: 'Energy', rewardAmount: 10, weightBps: 0 },
+    { rewardType: 'SilverStickerPack', rewardAmount: 2, weightBps: 10000 },
+  ];
+  await record(...all);
+  const results = await Promise.all([
+    service.claim(principal, firstDay, 'lines-8'), service.claim(principal, firstDay, 'lines-8'),
+  ]);
+  expect(results[0].result.items).toEqual([{ rewardType: 'SilverStickerPack', rewardAmount: 2 }]);
+  expect(results[1].result).toEqual(results[0].result);
+  const packs = items.get(`STICKER_PENDING#bingo:${firstDay}:lines-8`).receipt.packs;
+  expect(packs.map((pack: { grade: string }) => pack.grade)).toEqual(['SILVER', 'SILVER']);
 });

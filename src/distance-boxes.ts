@@ -62,11 +62,12 @@ export function drawCostume<T extends { weight: number }>(pool: readonly T[], ro
 export function distanceBoxReceipt(rule: DistanceBoxRule, config: ConfigData['journey'],
   roundId: string, index: number, now: string, rollJourney: () => ReturnType<typeof rollJourneyReward>): DistanceBoxReceipt {
   const repeat = rule.repeat === 'REPEATING';
-  const prize = rule.boxId === 'journey'
-    ? { reward: rollJourney() }
-    : { itemId: drawCostume(config.costumeBoxes![rule.boxId]!.pool).itemId };
-  return {
+  const receipt: DistanceBoxReceipt = {
     id: repeat ? `${rule.id}:${roundId}:${index}` : rule.id,
-    boxId: rule.boxId, distance: rule.distance, ...prize, earnedAt: now, ...(repeat ? { repeat: true } : {}),
+    boxId: rule.boxId, distance: rule.distance, earnedAt: now, ...(repeat ? { repeat: true } : {}),
   };
+  if (rule.boxId === 'journey') return { ...receipt, reward: rollJourney() };
+  const prize = drawCostume(config.costumeBoxes![rule.boxId]!.pool);
+  return 'itemId' in prize ? { ...receipt, itemId: prize.itemId }
+    : { ...receipt, reward: { rewardType: prize.rewardType, rewardAmount: prize.rewardAmount } };
 }
