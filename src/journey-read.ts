@@ -283,8 +283,8 @@ export class JourneyReadService {
       }
       const event: ReturnType<typeof privateActivity> = row.SK.startsWith('ACTIVITY_FEED#')
         ? item.event : privateActivity(player, row.SK, item);
-      if (item.event?.type === 'COSTUME_GIFT' || item.event?.type === 'COSTUME_GIFT_SENT') {
-        const owner = item.event.type === 'COSTUME_GIFT_SENT' ? item.event.senderId : item.event.recipientId;
+      if (['COSTUME_GIFT', 'COSTUME_GIFT_SENT', 'STICKER_GIFT', 'STICKER_GIFT_SENT'].includes(item.event?.type)) {
+        const owner = item.event.type.endsWith('_SENT') ? item.event.senderId : item.event.recipientId;
         if (owner !== player) return;
         const until = displayUntil(item.event.occurredAt);
         if (until > now) return { event: item.event, until, social: true as const };
@@ -296,7 +296,7 @@ export class JourneyReadService {
     }));
     const visible = batch.filter(record => record !== undefined);
     const senderSchema = z.object({ id: z.uuid(), type: z.literal('PLAYER') }).passthrough();
-    const senders = visible.map(record => record.social ? senderSchema.safeParse(record.event.type === 'COSTUME_GIFT_SENT' ? record.event.recipient : record.event.sender).data : undefined);
+    const senders = visible.map(record => record.social ? senderSchema.safeParse(record.event.type.endsWith('_GIFT_SENT') ? record.event.recipient : record.event.sender).data : undefined);
     const participants = visible.flatMap(record => record.social ? [] :
       [record.event.attacker, record.event.defender].filter(party => party.type === 'PLAYER').map(party => party.id));
     const profiles = await this.profiles([...participants, ...senders.flatMap(sender => sender ? [sender.id] : [])]);
@@ -316,7 +316,7 @@ export class JourneyReadService {
       return profile ? {
         ...event,
         displayUntil,
-        [event.type === 'COSTUME_GIFT_SENT' ? 'recipient' : 'sender']:
+        [event.type.endsWith('_GIFT_SENT') ? 'recipient' : 'sender']:
           { ...sender, nickname: profile.nickname ?? sender.nickname, avatarId: profile.avatarId ?? sender.avatarId },
       } : { ...event, displayUntil };
     });

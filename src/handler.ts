@@ -20,7 +20,7 @@ import { PlayerActivity } from './player-activity.js';
 import { z } from 'zod';
 import { createWorldService,worldCommand,upgradeCommand,repairCommand,type WorldService } from './world.js';
 import { GameConfigs, type ConfigSource } from './game-config.js';
-import { createBonusService, jackpotSpinInput, kindInput, raidBeginInput, attackInput, pickInput, costumePurchaseInput, costumeEquipInput, costumeGiftInput, type BonusService } from './bonus.js';
+import { createBonusService, jackpotSpinInput, kindInput, raidBeginInput, attackInput, pickInput, costumePurchaseInput, costumeEquipInput, costumeGiftInput, stickerGiftInput, type BonusService } from './bonus.js';
 import { DynamoDropStore, createDropService, beginSchema, resultSchema, cancelSchema, type DropService } from './drop.js';
 import { playerAvatarIds, type Principal } from './model.js';
 import { ApiError, createDynamoRepository, playerNumberOptions } from './repository.js';
@@ -241,6 +241,8 @@ export function createHandler(service: PlayerService, authenticate: Authenticate
         if(route==='POST /bonuses/raids')return response(200,await bonuses.beginRaid(principal,parse(raidBeginInput)));
         if(route==='POST /bonuses/costumes/purchase')return response(200,await bonuses.purchaseCostume(principal,parse(costumePurchaseInput)));
         if(route==='POST /bonuses/costumes/gift')return response(200,await bonuses.giftCostume(principal,parse(costumeGiftInput)));
+        if(route==='GET /bonuses/stickers/gift')return response(200,await bonuses.stickerGiftStatus(principal));
+        if(route==='POST /bonuses/stickers/gift')return response(200,await bonuses.giftSticker(principal,parse(stickerGiftInput)));
         if(route==='POST /bonuses/costumes/equip')return response(200,await bonuses.equipCostume(principal,parse(costumeEquipInput)));
         const m=/^\/bonuses\/(jackpot|raids)\/([a-f0-9-]{36})\/(ack|attack|pick|cancel)$/.exec(event.rawPath);
         if(m && event.requestContext.http.method==='POST') {
@@ -268,12 +270,16 @@ export function createHandler(service: PlayerService, authenticate: Authenticate
         if (route === 'GET /companions') return response(200, await stickers.companions(principal));
         if (route === 'POST /companions/select')
           return response(200, await stickers.select(principal, parse(z.strictObject({ id: catalogId })).id));
-        if (route === 'GET /sticker-album') return response(200, await stickers.album(principal));
+        if (route === 'GET /sticker-album')
+          return response(200, await stickers.album(principal, undefined, event.queryStringParameters?.includeCards === '1'));
         const set = /^GET \/sticker-album\/sets\/([a-z][a-z0-9-]{0,47})$/.exec(route);
         if (set) return response(200, await stickers.album(principal, set[1]!));
         if (route === 'POST /sticker-album/seen') {
-          const { setId, stickerIds } = parse(z.strictObject({ setId: catalogId, stickerIds: z.array(catalogId).min(1).max(9) }));
-          return response(200, await stickers.seen(principal, setId, stickerIds));
+          const { setId, stickerIds, scope } = parse(z.strictObject({
+            setId: catalogId, stickerIds: z.array(catalogId).min(1).max(9),
+            scope: z.strictObject({ seasonId: catalogId.nullable(), prestige: z.number().int().nonnegative() }).optional(),
+          }));
+          return response(200, await stickers.seen(principal, setId, stickerIds, scope));
         }
         if (route === 'GET /sticker-album/receipts') return response(200, await stickers.pending(principal));
         if (route === 'POST /sticker-album/receipts/ack')
@@ -369,6 +375,19 @@ export async function handler(event: HttpEvent | { action: string }) {
       if (process.env.ENVIRONMENT !== 'dev') throw new Error('REWARD_ADMIN_UNAVAILABLE');
       const client = DynamoDBDocumentClient.from(new DynamoDBClient({}), { unmarshallOptions: playerNumberOptions });
       return new RewardDistribution(client, process.env.PLAYER_TABLE, new GameConfigs()).administer(event);
+    }
+    if (event.action === 'itemGiftHistory') {
+      if (process.env.ENVIRONMENT !== 'dev') throw new Error('GIFT_ADMIN_UNAVAILABLE');
+      const { playerId } = z.strictObject({ action: z.literal('itemGiftHistory'), playerId: z.uuid() }).parse(event);
+      const client = DynamoDBDocumentClient.from(new DynamoDBClient({}), { unmarshallOptions: playerNumberOptions });
+      const store = new DynamoDropStore(client, process.env.PLAYER_TABLE);
+      const rows = await Promise.all((['COSTUME', 'STICKER'] as const).map(async itemType => {
+        const items = await store.list(playerId, `ECONOMY#OP#${itemType.toLowerCase()}-gift:`);
+        return items.map(({ result }) => ({
+          itemType, itemId: result.itemId, recipientId: result.recipientId, sentAt: result.sentAt,
+        }));
+      }));
+      return { events: rows.flat().sort((a, b) => b.sentAt.localeCompare(a.sentAt)).slice(0, 100) };
     }
     const input = opsNicknameRequest.parse(event);
     const profile = await createDynamoRepository(process.env.PLAYER_TABLE).ensureProfileNickname(input.playerId);

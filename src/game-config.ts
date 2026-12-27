@@ -162,6 +162,7 @@ export const raidConfigSchema = z.preprocess(input => withoutLegacyBonusFields(i
     minGold: positive, maxGold: positive, goldCap: positive, costumePointPerWin: amount})
     .refine(b => b.winners <= b.count && b.picks <= b.count && b.minGold <= b.maxGold, 'Invalid RAID bag rules').optional(),
   costumeGiftDailyLimit: amount.optional(),
+  stickerGiftDailyLimit: amount.optional(),
   costumes: costumeSettingsById.optional(),
   removedCostumeIds: z.array(costumeId).optional(),
   costumeRestoreEpochs: z.record(costumeId, z.string().regex(/^[a-f0-9]{64}$/)).optional(),

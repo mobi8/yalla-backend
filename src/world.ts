@@ -227,7 +227,7 @@ export class WorldService {
      else throw new ApiError(409,'WORLD_REWARD_UNSUPPORTED');
     }
     if (intent.stickerResult) {
-     const prepared = await prepareStickerGrant(this.db, player, `world-complete:${input.worldId}`, intent.stickerResult, now);
+     const prepared = await prepareStickerGrant(this.db, player, `world-complete:${input.worldId}`, intent.stickerResult, now, false, this.configs);
      extras.push(...prepared.writes);
      creditStickerRewards(w, prepared.receipt);
     }

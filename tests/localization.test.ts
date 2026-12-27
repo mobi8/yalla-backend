@@ -15,7 +15,7 @@ describe('localization catalog', () => {
       const pack = localizationPack(config, locale);
       expect(Object.keys(pack.strings).filter(key => key.startsWith('star_progress.'))).toHaveLength(10);
       expect(Object.keys(pack.strings).filter(key => /^sticker-album\.set-\d{2}\.name$/.test(key))).toHaveLength(21);
-      expect(Object.keys(pack.strings).filter(key => /^sticker-album\.sticker-0[1-3]-0[1-9]\.name$/.test(key))).toHaveLength(27);
+      expect(Object.keys(pack.strings).filter(key => /^sticker-album\.sticker-0[1-6]-0[1-9]\.name$/.test(key))).toHaveLength(54);
       if (locale === 'ar' || locale === 'hi') {
         expect(config.languages[locale].enabled).toBe(false);
         if (locale === 'ar') expect(Object.keys(pack.strings)).toHaveLength(Object.keys(config.entries).length);

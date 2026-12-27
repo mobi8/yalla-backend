@@ -64,7 +64,7 @@ export class ReferralService {
       const operationId = 'referral:' + tier.id;
       const frozen = await rewardStickers(this.configs, items);
       if (frozen) {
-        const prepared = await prepareStickerGrant(this.store, player, operationId, frozen, now);
+        const prepared = await prepareStickerGrant(this.store, player, operationId, frozen, now, false, this.configs);
         writes.push(...prepared.writes);
         creditStickerRewards(wallet, prepared.receipt);
       }

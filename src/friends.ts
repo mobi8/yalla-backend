@@ -39,7 +39,7 @@ type Status = State['state'];
 type List = 'IN' | 'OUT' | 'LIST';
 export const friendCodeKey = (SK: string) => ({ PK: 'FRIENDS#CODES', SK });
 const ownerCode = (player: string) => playerKey(player, 'FRIENDS#CODE');
-const pairKey = (a: string, b: string) => ({ PK: `FRIENDS#PAIR#${[a,b].sort().join('#')}`, SK: 'STATE' });
+export const pairKey = (a: string, b: string) => ({ PK: `FRIENDS#PAIR#${[a,b].sort().join('#')}`, SK: 'STATE' });
 const memberKey = (player: string, list: List, requestId: string) => playerKey(player, `FRIENDS#${list}#${requestId}`);
 const isBot = (id: string) => botPattern.test(id);
 const fail = (status: number, code: string): never => { throw new ApiError(status, code); };

@@ -207,6 +207,8 @@ routes += [("BonusGet", "GET /bonuses", "Player"), ("BonusEnsure", "POST /bonuse
            ("RaidPick", "POST /bonuses/raids/{operationId}/pick", "Player"), ("CostumePurchase", "POST /bonuses/costumes/purchase", "Player"),
            ("CostumeEquip", "POST /bonuses/costumes/equip", "Player"),
            ("CostumeGift", "POST /bonuses/costumes/gift", "Player"),
+           ("StickerGiftStatus", "GET /bonuses/stickers/gift", "Player"),
+           ("StickerGift", "POST /bonuses/stickers/gift", "Player"),
            ("RaidAck", "POST /bonuses/raids/{operationId}/ack", "Player"), ("RaidCancel", "POST /bonuses/raids/{operationId}/cancel", "Player")]
 routes += [("ShopCatalog", "GET /shop/catalog", "Player"),
            ("ShopPurchaseStatus", "GET /shop/purchase-status", "Player"),

@@ -1,3 +1,5 @@
+import { pairKey } from '../src/friends.js';
+import { setDefinition } from '../src/sticker-draw.js';
 import { describe,it,expect } from 'vitest';
 import { DEFAULT_BOTS, inactiveBotRoles } from '../src/bots-config.js';
 import { IncomingRaidService, newIncomingSchedule } from '../src/incoming-raid.js';
@@ -1354,6 +1356,58 @@ describe('completed-stage ATTACK and shared wallet RAID', () => {
     expect(raidEconomySchema.safeParse({...defaultRaidEconomy,maxLootBps:4999}).success).toBe(false);
     expect(raidEconomySchema.safeParse({...defaultRaidEconomy,maxLootBps:5001}).success).toBe(false);
   });
+});
+
+it('gifts one spare sticker to a friend, credits completion once, and keeps costume quota separate', async () => {
+  const f = await fixture('Jackpot', 2, { stickerGiftDailyLimit: 1 });
+  const loadConfig = f.configs.load.bind(f.configs);
+  f.configs.load = async name => {
+    const config = await loadConfig(name);
+    if (name === 'sticker-catalog') {
+      const data = config.data as ConfigData['sticker-catalog'];
+      data.enabled = true;
+      data.seasons = [];
+    }
+    return config;
+  };
+  const { data } = await f.configs.load('sticker-catalog');
+  const set = data.sets[0]!;
+  const definition = setDefinition(data, set);
+  const itemId = data.stickers[0]!.id;
+  const recipient = newSave(f.save.profile.createdAt);
+  const target = f.partition(recipient.profile.playerId);
+  target.set('PROFILE', recipient.profile);
+  target.set('WALLET', recipient.wallet);
+  const firstAcquiredAt = f.save.profile.createdAt;
+  const inventoryKey = `STICKER_SET#${set.id}`;
+  target.set(inventoryKey, { version: 1, definition, cards: Object.fromEntries(
+    Object.keys(definition.required).filter(id => id !== itemId).map(id => [id, { quantity: 1, firstAcquiredAt }])) });
+  f.items.set(inventoryKey, { version: 1, definition, cards: { [itemId]: { quantity: 3, firstAcquiredAt } } });
+  const input = { itemId, recipientId: recipient.profile.playerId, requestId: randomUUID() };
+  await expect(f.bonus.giftSticker(p, input)).rejects.toMatchObject({ code: 'STICKER_GIFT_NOT_FRIEND' });
+  const pair = pairKey(f.save.profile.playerId, input.recipientId);
+  f.partition(pair.PK).set(pair.SK, { state: 'ACCEPTED', revision: randomUUID() });
+
+  const [sent, retried] = await Promise.all([f.bonus.giftSticker(p, input), f.bonus.giftSticker(p, input)]);
+  expect(sent.result).toMatchObject({ itemType: 'STICKER', quantity: 2 });
+  expect(retried.result).toEqual(sent.result);
+  expect(sent.giftDaily).toMatchObject({ used: 1, remaining: 0 });
+  expect(f.items.get('COSTUME#GIFT_DAILY')).toBeUndefined();
+  expect(f.items.get(inventoryKey).cards[itemId].quantity).toBe(2);
+  expect(target.get(inventoryKey).cards[itemId].quantity).toBe(1);
+  expect(target.get(`STICKER_SET_REWARD#${set.id}`)).toMatchObject({ setId: set.id });
+  expect(target.get('WALLET').energy).toBe(recipient.wallet.energy + (set.reward?.energy ?? 0));
+  expect([...target.values()].filter(row => row.event?.type === 'STICKER_GIFT')).toHaveLength(1);
+  await expect(f.bonus.giftSticker(p, { ...input, requestId: randomUUID() }))
+    .rejects.toMatchObject({ code: 'STICKER_GIFT_DAILY_LIMIT' });
+  f.advance(86_400_000);
+  const lastSpare = await f.bonus.giftSticker(p, { ...input, requestId: randomUUID() });
+  expect(lastSpare.result.quantity).toBe(1);
+  expect(target.get('WALLET').energy).toBe(recipient.wallet.energy + (set.reward?.energy ?? 0));
+  f.advance(86_400_000);
+  await expect(f.bonus.giftSticker(p, { ...input, requestId: randomUUID() }))
+    .rejects.toMatchObject({ code: 'STICKER_GIFT_NO_DUPLICATE' });
+  expect(f.items.get(inventoryKey).cards[itemId].quantity).toBe(1);
 });
 
 describe('costume gift settlement', () => {

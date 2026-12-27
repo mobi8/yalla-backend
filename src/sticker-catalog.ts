@@ -29,7 +29,14 @@ const completionReward = z.strictObject({
   yallaPoint: z.number().int().min(0).max(10000000),
 });
 export type StickerCompletionReward = z.infer<typeof completionReward>;
+const seasonSchema = z.strictObject({
+  id: catalogId, startsAt: z.iso.datetime(), endsAt: z.iso.datetime(),
+  refundEnergyByRarity: z.array(z.number().int().min(0).max(10000)).length(6),
+});
+export type StickerSeason = z.infer<typeof seasonSchema>;
+
 const catalogSchema = z.strictObject({
+  seasons: z.array(seasonSchema).max(24).optional(),
   independent: z.boolean().optional(), customRequirements: z.boolean().optional(),
   enabled: z.boolean(), skipWelcomeCostume: z.boolean(),
   companions: z.array(z.strictObject({ ...artwork, id: catalogId, active: z.boolean() })).max(101),
@@ -58,6 +65,17 @@ export function eligibleCards(catalog: StickerCatalog, pack: StickerPack) {
 
 export const stickerCatalogSchema = catalogSchema.superRefine((catalog, ctx) => {
   const issue = (path: string, message: string) => ctx.addIssue({ code: 'custom', path: [path], message });
+  const seasons = [...catalog.seasons ?? []].sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
+  if (seasons.length && (!catalog.independent || catalog.customRequirements ||
+      catalog.albums.filter(album => album.public).length !== 1 ||
+      catalog.sets.length !== 21 || catalog.sets.some(set => !set.public ||
+        !catalog.albums.some(album => album.public && album.id === set.albumId))))
+    issue('seasons', 'Sticker seasons require one public independent album with 21 public single-copy sets');
+  if (new Set(seasons.map(season => season.id)).size !== seasons.length ||
+      seasons.some((season, i) => Date.parse(season.startsAt) >= Date.parse(season.endsAt) ||
+        (i > 0 && Date.parse(seasons[i - 1]!.endsAt) > Date.parse(season.startsAt))))
+    issue('seasons', 'Sticker seasons need unique IDs and non-overlapping UTC periods');
+
   for (const key of ['companions', 'albums', 'sets', 'stickers', 'packs'] as const) {
     const rows = catalog[key];
     if (new Set(rows.map(row => row.id)).size !== rows.length) issue(key, 'Duplicate ID');

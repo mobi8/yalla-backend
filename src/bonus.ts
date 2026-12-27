@@ -1,3 +1,6 @@
+import { pairKey } from './friends.js';
+import { prepareStickerGift } from './sticker-service.js';
+import { hasStartedSeason } from './sticker-season.js';
 import { costumeEnabled, costumeRemoved, costumeId, costumeSalePrices, costumeSlot, wearableSlot } from './costume-operations.js';
 import { costumeSlotPrefixes } from './costume-catalog.js';
 import { changeCostumeQuantity, costumeEquipment, costumeQuantities, costumeQuantity } from './costume-inventory.js';
@@ -37,6 +40,7 @@ export const costumePurchaseInput = bonusInput.extend({
   expectedPrice: z.number().int().positive().max(2147483647).optional(),
 });
 export const costumeGiftInput = bonusInput.extend({ recipientId: z.uuid().transform(id => id.toLowerCase()), itemId: costumeId });
+export const stickerGiftInput = costumeGiftInput.extend({ itemId: z.string().regex(/^sticker-\d{2}-\d{2}$/) });
 export const costumeEquipInput=bonusInput.extend({
   slot:wearableSlot,
   itemId:costumePurchaseInput.shape.itemId.nullable(),
@@ -68,6 +72,7 @@ export function jackpotSegment(weights: number[], roll: number) {
   throw new Error('Invalid probability table');
 }
 const giftDailyKey = 'COSTUME#GIFT_DAILY';
+const stickerGiftDailyKey = 'STICKER#GIFT_DAILY';
 function dailyGiftStatus(counter: Item | undefined, limit: number, now: string) {
   const day = now.slice(0, 10);
   const used = counter?.day === day ? counter.count as number : 0;
@@ -923,9 +928,56 @@ export class BonusService {
   }
   async giftCostume(principal: Principal, input: z.infer<typeof costumeGiftInput>) {
     const player = await this.owner(principal);
+    const config = await this.configs.load('raid');
+    const limit = config.data.costumeGiftDailyLimit ?? defaultCostumeGiftDailyLimit;
+    const result = await this.sendGift(player, input, 'COSTUME', limit, giftDailyKey, async now => {
+      const [inventory, targetInventory] = await Promise.all([
+        this.db.get(player, 'COSTUME'), this.db.get(input.recipientId, 'COSTUME'),
+      ]);
+      if (costumeQuantity(inventory, input.itemId) < 2) throw new ApiError(409, 'COSTUME_GIFT_NO_DUPLICATE');
+      return { writes: [changeCostumeQuantity(inventory, input.itemId, -1, now),
+        { ...changeCostumeQuantity(targetInventory, input.itemId, 1, now), owner: input.recipientId }] };
+    }, () => {
+      if (!costumeEnabled(config.data, input.itemId)) throw new ApiError(409, 'COSTUME_NOT_ACTIVE');
+    });
+    const [inventory, giftCounter] = await Promise.all([this.db.get(player, 'COSTUME'), this.db.get(player, giftDailyKey)]);
+    return { result, giftDaily: dailyGiftStatus(giftCounter, limit, this.now()), costume: { ownedIds: inventory?.ownedIds ?? [], quantities: costumeQuantities(inventory), equipped: costumeEquipment(inventory, config.data.costumeRestoreEpochs) } };
+  }
+
+  async stickerGiftStatus(principal: Principal) {
+    const player = await this.owner(principal);
+    const [raid, catalog, counter] = await Promise.all([
+      this.configs.load('raid'), this.configs.load('sticker-catalog'), this.db.get(player, stickerGiftDailyKey),
+    ]);
+    const now = this.now();
+    const time = Date.parse(now);
+    const inSeason = catalog.data.seasons?.some(season => Date.parse(season.startsAt) <= time && time < Date.parse(season.endsAt));
+    return {
+      available: catalog.data.enabled && catalog.data.independent === true && (!hasStartedSeason(catalog.data, time) || !!inSeason),
+      giftDaily: dailyGiftStatus(counter, raid.data.stickerGiftDailyLimit ?? 5, now),
+    };
+  }
+
+  async giftSticker(principal: Principal, input: z.infer<typeof stickerGiftInput>) {
+    const player = await this.owner(principal);
+    const config = await this.configs.load('raid');
+    const result = await this.sendGift(player, input, 'STICKER', config.data.stickerGiftDailyLimit ?? 5, stickerGiftDailyKey, async now => {
+      const relation = pairKey(player, input.recipientId);
+      const friend = await this.db.get(relation.PK, relation.SK, true);
+      if (friend?.state !== 'ACCEPTED') throw new ApiError(409, 'STICKER_GIFT_NOT_FRIEND');
+      const prepared = await prepareStickerGift(this.db, this.configs, player, input.recipientId, input.itemId,
+        `sticker-gift:${player}:${input.requestId}`, now);
+      return { ...prepared, writes: [...prepared.writes,
+        { sk: relation.SK, value: {}, check: { key: relation, field: 'revision', value: friend.revision } }] };
+    });
+    return { result, ...await this.stickerGiftStatus(principal) };
+  }
+
+  private async sendGift(player: string, input: z.infer<typeof costumeGiftInput>, itemType: 'COSTUME' | 'STICKER',
+    limit: number, counterKey: string, prepare: (now: string) => Promise<{ writes: Write[]; quantity?: number; setId?: string }>, validateItem?: () => void) {
     const { recipientId, itemId, requestId } = input;
-    if (recipientId === player) throw new ApiError(409, 'COSTUME_GIFT_SELF');
-    const operationId = `costume-gift:${requestId}`;
+    if (recipientId === player) throw new ApiError(409, `${itemType}_GIFT_SELF`);
+    const operationId = `${itemType.toLowerCase()}-gift:${requestId}`;
     const key = `ECONOMY#OP#${operationId}`;
     const requestHash = hash(input);
     const replay = async () => {
@@ -933,58 +985,51 @@ export class BonusService {
       if (receipt && receipt.requestHash !== requestHash) throw new ApiError(409, 'IDEMPOTENCY_CONFLICT');
       return receipt?.result;
     };
-    const config = await this.configs.load('raid');
-    const limit = config.data.costumeGiftDailyLimit ?? defaultCostumeGiftDailyLimit;
-    const result = await this.retry(async () => {
+    return this.retry(async () => {
       const previous = await replay();
       if (previous) return previous;
-      if (!costumeEnabled(config.data, itemId)) throw new ApiError(409, 'COSTUME_NOT_ACTIVE');
-      // Only real accounts have a canonical UUID and a matching persisted PROFILE.
-      const [recipient, inventory, targetInventory, giftCounter] = await Promise.all([
-        this.db.get(recipientId, 'PROFILE'), this.db.get(player, 'COSTUME'),
-        this.db.get(recipientId, 'COSTUME'), this.db.get(player, giftDailyKey),
+      validateItem?.();
+      const [recipient, giftCounter] = await Promise.all([
+        this.db.get(recipientId, 'PROFILE'), this.db.get(player, counterKey),
       ]);
       if (recipient?.playerId !== recipientId || recipient.accountType !== 'guest')
         throw new ApiError(404, 'PLAYER_NOT_FOUND');
-      if (costumeQuantity(inventory, itemId) < 2) {
-        const concurrent = await replay();
-        if (concurrent) return concurrent;
-        throw new ApiError(409, 'COSTUME_GIFT_NO_DUPLICATE');
-      }
       const now = this.now();
       const daily = dailyGiftStatus(giftCounter, limit, now);
-      if (daily.remaining === 0) {
+      let prepared: Awaited<ReturnType<typeof prepare>>;
+      try {
+        if (itemType === 'STICKER' && daily.remaining === 0) throw new ApiError(409, 'STICKER_GIFT_DAILY_LIMIT');
+        prepared = await prepare(now);
+        if (daily.remaining === 0) throw new ApiError(409, 'COSTUME_GIFT_DAILY_LIMIT');
+      } catch (error) {
         const concurrent = await replay();
         if (concurrent) return concurrent;
-        throw new ApiError(409, 'COSTUME_GIFT_DAILY_LIMIT');
+        throw error;
       }
-      const result = { itemId, recipientId, sentAt: now };
-      const eventId = `COSTUME_GIFT:${player}:${requestId}`;
+      const result = { itemId, recipientId, sentAt: now, ...(itemType === 'STICKER' && { itemType, quantity: prepared.quantity, setId: prepared.setId }) };
+      const eventId = `${itemType}_GIFT:${player}:${requestId}`;
       const sk = `ACTIVITY_FEED#${eventId}`;
       const giftActivity = {
         journeySK: `${now}#${eventId}#${sk}`,
         activityExpiresAt: activityExpiry(now, loadActivityPolicy()),
       };
       await this.db.commit(player, [
-        changeCostumeQuantity(inventory, itemId, -1, now),
-        { sk: giftDailyKey, expectedVersion: giftCounter?.version,
+        ...prepared.writes,
+        { sk: counterKey, expectedVersion: giftCounter?.version,
           value: { ...meta(now, (giftCounter?.version ?? 0) + 1), day: daily.day, count: daily.used + 1 } },
-        { ...changeCostumeQuantity(targetInventory, itemId, 1, now), owner: recipientId },
-        { sk: key, value: { ...meta(now), operationId, operationType: 'costume-gift', requestHash, result, committedAt: now } },
+        { sk: key, value: { ...meta(now), operationId, operationType: `${itemType.toLowerCase()}-gift`, requestHash, result, committedAt: now } },
         { sk, owner: recipientId, value: {
-          event: { eventId, type: 'COSTUME_GIFT', occurredAt: now, sender: { id: player, type: 'PLAYER' }, recipientId, itemId },
+          event: { eventId, type: `${itemType}_GIFT`, itemType, occurredAt: now, sender: { id: player, type: 'PLAYER' }, recipientId, itemId },
           ...giftActivity, journeyPK: activityPartition(recipientId),
         } },
         { sk, value: {
-          event: { eventId, type: 'COSTUME_GIFT_SENT', occurredAt: now, senderId: player,
+          event: { eventId, type: `${itemType}_GIFT_SENT`, itemType, occurredAt: now, senderId: player,
             recipient: { id: recipientId, type: 'PLAYER' }, itemId },
           ...giftActivity, journeyPK: activityPartition(player),
         } },
       ]);
       return result;
     });
-    const [inventory, giftCounter] = await Promise.all([this.db.get(player, 'COSTUME'), this.db.get(player, giftDailyKey)]);
-    return { result, giftDaily: dailyGiftStatus(giftCounter, limit, this.now()), costume: { ownedIds: inventory?.ownedIds ?? [], quantities: costumeQuantities(inventory), equipped: costumeEquipment(inventory, config.data.costumeRestoreEpochs) } };
   }
   async equipCostume(principal:Principal,input:z.infer<typeof costumeEquipInput>) {
     const player=await this.owner(principal),key=`COSTUME#EQUIP#${input.requestId}`,requestHash=hash(input);

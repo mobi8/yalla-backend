@@ -74,7 +74,7 @@ export class DailyGiftsService {
       const operationId = `daily-gifts:${date}`;
       const frozen = await rewardStickers(this.configs, items);
       if (frozen) {
-        const prepared = await prepareStickerGrant(this.store, player, operationId, frozen, now);
+        const prepared = await prepareStickerGrant(this.store, player, operationId, frozen, now, false, this.configs);
         writes.push(...prepared.writes);
         creditStickerRewards(wallet, prepared.receipt);
         if (wallet.energy >= energyLimit(await loadEnergyCapacity(this.configs), wallet)) wallet.energyRechargeAnchor = '0';

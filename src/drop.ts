@@ -305,7 +305,7 @@ export class DropService {
           const wallet = recharge(before, Date.parse(now), capacity);
           const sticker = isStickerPackReward(receipt.reward) ? await rewardStickers(this.configs, [receipt.reward]) : undefined;
           if (sticker) {
-            const prepared = await prepareStickerGrant(this.db, player, `distance-box:${id}`, sticker, now);
+            const prepared = await prepareStickerGrant(this.db, player, `distance-box:${id}`, sticker, now, false, this.configs);
             grants.push(...prepared.writes);
             creditStickerRewards(wallet, prepared.receipt);
           }

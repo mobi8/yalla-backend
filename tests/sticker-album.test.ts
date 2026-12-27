@@ -56,13 +56,25 @@ describe('sticker catalog and pure draw', () => {
   it('has the requested independent IDs, display labels, rarity totals and DEV supply gate', () => {
     const { data } = document();
     expect([data.companions.length, data.albums.length, data.sets.length, data.stickers.length]).toEqual([23, 1, 21, 189]);
-    expect(data.stickers.slice(27).map(card => card.name)).toEqual(
-      Array.from({ length: 162 }, (_, i) => `${Math.floor(i / 9) + 4}-${i % 9 + 1}`));
-    expect(data.stickers.slice(0, 27).every(card => /^card_set0[1-3]_0[1-9]_/.test(card.artKey))).toBe(true);
+    const expectedIds = Array.from({ length: 189 }, (_, i) =>
+      `sticker-${String(Math.floor(i / 9) + 1).padStart(2, '0')}-${String(i % 9 + 1).padStart(2, '0')}`);
+    expect(data.stickers.map(card => card.id)).toEqual(expectedIds);
+    expect(new Set(data.stickers.map(card => card.artKey)).size).toBe(189);
+    for (const card of data.stickers) {
+      const position = card.id.slice('sticker-'.length);
+      const artPrefix = `card_set${position.replace('-', '_')}_`;
+      expect(card.setId).toBe(`set-${position.slice(0, 2)}`);
+      expect(card.artKey).toMatch(new RegExp(`^${artPrefix}[a-z0-9_]+$`));
+      expect(card.name.trim()).not.toBe('');
+      expect(card.name).not.toMatch(/^(?:sticker[- ]\d+[- ]\d+|\d+-\d+)$/i);
+    }
     expect(data.stickers[0]).toMatchObject({ id: 'sticker-01-01', name: 'COOL CAMEL' });
     expect(data.stickers[26]).toMatchObject({ id: 'sticker-03-09', name: 'TOO FABULOUS' });
-    expect(data.stickers.every(card => card.requiredQuantity === 1) &&
-      data.stickers.slice(27).every(card => card.artKey === data.companions[0]!.artKey)).toBe(true);
+    expect(data.stickers[54]).toMatchObject({ id: 'sticker-07-01', name: 'RAINBOW DONUT' });
+    expect(data.stickers[89]).toMatchObject({ id: 'sticker-10-09', name: 'SNEAKY CAMEL' });
+    expect(data.stickers[90]).toMatchObject({ id: 'sticker-11-01', name: 'CHEF HAT' });
+    expect(data.stickers[188]).toMatchObject({ id: 'sticker-21-09', name: 'PARTY TIME' });
+    expect(data.stickers.every(card => card.requiredQuantity === 1)).toBe(true);
     expect([1, 2, 3, 4, 5, 6].map(rarity => data.stickers.filter(card => card.rarity === rarity).length)).toEqual([34, 35, 47, 45, 26, 2]);
     expect(data.sets.filter(set => set.supplyEnabled).map(set => set.id)).toEqual(['set-01']);
     expect(data.packs.map(pack => pack.cardCount)).toEqual([5, 8, 12, 16]);
@@ -104,6 +116,27 @@ describe('sticker catalog and pure draw', () => {
 });
 
 describe('sticker inventory and Companion ownership', () => {
+  it('returns all card details and ownership in the opt-in album response', async () => {
+    const { config, db, service } = fixture();
+    const first = config.data.stickers[0]!.id;
+    const definition = setDefinition(config.data, config.data.sets[0]!);
+    const grant = await prepareStickerGrant(db, 'p', 'album-preload', {
+      packs: [{ packId: 'bronze', revision: 'frozen', stickerIds: [first, first] }],
+      sets: [definition],
+    }, now);
+    await db.commit('p', grant.writes);
+
+    const summary = await service.album(principal);
+    expect(summary.sets).toHaveLength(21);
+    expect(summary.sets.every(set => !set.stickers)).toBe(true);
+    const bulk = await service.album(principal, undefined, true);
+    expect(bulk.sets.flatMap(set => set.stickers ?? [])).toHaveLength(189);
+    expect(bulk.sets[0]).toEqual((await service.album(principal, 'set-01')).sets[0]);
+    expect(bulk.sets[0]?.stickers?.find(card => card.id === first)).toMatchObject({
+      quantity: 2, requiredQuantity: 1, new: true, complete: true,
+    });
+  });
+
   it('initializes Camel in the starter and initializes an existing account once under contention', async () => {
     expect(starterItems(newSave(now), principal)).toContainEqual(expect.objectContaining({
       SK: 'COMPANIONS', version: 1, ownedIds: ['camel'], selectedId: 'camel',
@@ -236,4 +269,47 @@ describe('Phase 3 independent album', () => {
     expect(later.receipt.albumCompletions).toEqual([]);
     expect(later.receipt.stickers[0]).toMatchObject({ quantity: 4, duplicates: 3 });
   });
+});
+
+it('repeats a seasonal album and refunds duplicates and remaining copies once at the UTC end', async () => {
+  const { config, db, store } = fixture();
+  const end = '2026-12-25T10:00:00.000Z';
+  config.data.independent = true;
+  config.data.seasons = [{ id: 'december', startsAt: now, endsAt: end, refundEnergyByRarity: [2, 3, 4, 5, 6, 7] }];
+  const configs = { load: async () => structuredClone(config) } as ConfigSource;
+  let clock = Date.parse(now);
+  const svc = new StickerService({ find: async () => 'p' }, db, configs, () => clock);
+  store.set('WALLET', newSave(now).wallet);
+  const album = config.data.albums[0]!;
+  const sets = config.data.sets.map(set => setDefinition(config.data, set));
+  const first = config.data.stickers[0]!;
+  store.set('STICKER_SET#set-01', { version: 1, definition: sets[0], cards: { [first.id]: { quantity: 99 } } });
+  store.set('STICKER_SET_REWARD#set-01', { version: 1, setId: 'set-01', sourceId: 'legacy', completedAt: now });
+  expect((await svc.album(principal)).sets[0]).toMatchObject({ collected: 0, required: 9, complete: false, completion: null });
+
+  const ids = [first.id, ...config.data.stickers.map(card => card.id), first.id];
+  const result: ConfirmedStickers = {
+    packs: Array.from({ length: Math.ceil(ids.length / 16) }, (_, i) => ({
+      packId: 'bronze', revision: 'test', stickerIds: ids.slice(i * 16, (i + 1) * 16),
+    })),
+    sets, independent: true,
+    albums: [{ id: album.id, sets, reward: { energy: 0, yallaPoint: 0 } }],
+  };
+  const grant = await prepareStickerGrant(db, 'p', 'complete-season', result, now, false, configs);
+  await db.commit('p', grant.writes);
+  expect(grant.receipt.completions).toHaveLength(21);
+  expect(grant.receipt.albumCompletions).toHaveLength(1);
+  expect((await prepareStickerGrant(db, 'p', 'complete-season', result, now, false, configs)).writes).toEqual([]);
+  const next = await svc.album(principal, undefined, true);
+  expect(next.prestige).toBe(1);
+  expect(next.sets[0]).toMatchObject({ collected: 1, required: 9, complete: false, completion: null });
+  expect(next.sets[0]?.stickers?.find(card => card.id === first.id)?.quantity).toBe(1);
+
+  clock = Date.parse(end);
+  const [a, b] = await Promise.all([svc.album(principal), svc.album(principal)]);
+  expect(a.season).toBeNull();
+  expect(b.prestige).toBe(0);
+  expect(store.get('WALLET')?.energy).toBe(50 + 2 * config.data.seasons[0]!.refundEnergyByRarity[first.rarity - 1]!);
+  expect((await svc.pending(principal)).receipts.flatMap(row => row.seasonSettlements ?? []).filter(row => row.seasonId === 'december')).toHaveLength(1);
+  expect(store.get('STICKER_SET#set-01')?.cards[first.id].quantity).toBe(99);
 });

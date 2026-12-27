@@ -196,7 +196,7 @@ export class BingoService extends BingoMission {
       });
       const frozen = await rewardStickers(this.configs, items);
       if (frozen) {
-        const prepared = await prepareStickerGrant(this.store, player, operationId, frozen, now);
+        const prepared = await prepareStickerGrant(this.store, player, operationId, frozen, now, false, this.configs);
         extras.push(...prepared.writes);
         creditStickerRewards(wallet, prepared.receipt);
       }
@@ -258,9 +258,9 @@ export class BingoService extends BingoMission {
       const progress = await this.record(player, now, [{ type: 'JourneyChest', count: round.journeyAward.rewards.length }]);
       const batchKey = journeyStickerPrefix + roundId;
       const batch = await this.store.get(player, batchKey);
-      const prepared = batch && await prepareStickerGrant(this.store, player, sourceId, batch.result as ConfirmedStickers, now);
+      const prepared = batch && await prepareStickerGrant(this.store, player, sourceId, batch.result as ConfirmedStickers, now, false, this.configs);
       const walletWrites: Write[] = [];
-      if (prepared?.receipt.completions.some(row => row.reward) || prepared?.receipt.albumCompletions?.length) {
+      if (prepared?.receipt.completions.some(row => row.reward) || prepared?.receipt.albumCompletions?.length || prepared?.receipt.seasonSettlements?.length) {
         const save = (await this.players.read(player))!;
         const before = save.wallet;
         const capacity = energyLimit(await loadEnergyCapacity(this.configs), before);
