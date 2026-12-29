@@ -3,6 +3,7 @@ import { z } from 'zod';
 export const catalogId = z.string().regex(/^[a-z][a-z0-9-]{0,47}$/);
 const label = z.string().min(1).max(128);
 const weight = z.number().int().min(0).max(10000);
+export const stickerRarityWeightTotal = 1_000_000;
 const rarity = z.number().int().min(1).max(6);
 export const requiredStickerCopies = 1;
 export const defaultCompanionId = 'camel';
@@ -20,13 +21,16 @@ export const stickerCompletionCurrencies = ['YallaPoint', 'Energy'] as const;
 const packSchema = z.strictObject({
   ...artwork, id: catalogId, grade: z.enum(['BRONZE', 'SILVER', 'GOLD', 'PLATINUM']),
   revision: label, active: z.boolean(), cardCount: z.number().int().min(1).max(32),
-  rarityWeights: z.array(weight).length(6), guaranteedSlots: z.number().int().min(0).max(32),
+  rarityWeights: z.array(z.number().int().min(0).max(stickerRarityWeightTotal)).length(6), guaranteedSlots: z.number().int().min(0).max(32),
   minimumRarity: rarity, setIds: ids, stickerIds: ids, introductory: z.boolean(),
   allowDuplicates: z.boolean(), setWeights: z.record(catalogId, weight).optional(), cardWeights: z.record(catalogId, weight),
 });
 const completionReward = z.strictObject({
   energy: z.number().int().min(0).max(100000),
   yallaPoint: z.number().int().min(0).max(10000000),
+});
+const albumCompletionReward = completionReward.extend({
+  yallaPoint: z.number().int().min(0).max(2_147_483_647),
 });
 export type StickerCompletionReward = z.infer<typeof completionReward>;
 const seasonSchema = z.strictObject({
@@ -40,7 +44,7 @@ const catalogSchema = z.strictObject({
   independent: z.boolean().optional(), customRequirements: z.boolean().optional(),
   enabled: z.boolean(), skipWelcomeCostume: z.boolean(),
   companions: z.array(z.strictObject({ ...artwork, id: catalogId, active: z.boolean() })).max(101),
-  albums: z.array(z.strictObject({ ...artwork, id: catalogId, public: z.boolean(), reward: completionReward.optional() })).max(20),
+  albums: z.array(z.strictObject({ ...artwork, id: catalogId, public: z.boolean(), reward: albumCompletionReward.optional() })).max(20),
   sets: z.array(z.strictObject({
     ...artwork, id: catalogId, albumId: catalogId, companionId: catalogId,
     order: z.number().int().positive(), reward: completionReward.optional(), public: z.boolean(), supplyEnabled: z.boolean(),

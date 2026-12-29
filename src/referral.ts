@@ -17,7 +17,7 @@ const claimInput = z.strictObject({ tierId: referralTierId, configVersion: z.str
 export class ReferralService {
   constructor(private players: Pick<PlayerRepository, 'read'>,
     private store: Pick<DynamoDropStore, 'get' | 'list' | 'commit'>, private configs: ConfigSource,
-    private clock = Date.now, private roll = () => randomInt(10000)) {}
+    private clock = Date.now, private roll: (max: number) => number = randomInt) {}
 
   private async progress(player: string, config: GameConfig<'referral-rewards'>) {
     if (!config.data.enabled) return disabledReferral;

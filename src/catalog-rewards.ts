@@ -11,11 +11,11 @@ import type { ConfigSource } from './game-config.js';
 import { ApiError, type PlayerRepository } from './repository.js';
 import type { z } from 'zod';
 
-export type RewardItem = z.infer<typeof rewardCatalogItemSchema>;
+export type RewardItem = z.infer<typeof rewardCatalogItemSchema> | StickerPackReward;
 export type PaidItems = { rewardType: typeof rewardCurrencyTypes[number] | StickerPackReward['rewardType']; rewardAmount: number }[];
 
 export async function prepareCatalogRewards(player: string, configured: RewardItem[], now: string,
-  players: Pick<PlayerRepository, 'read'>, store: DropStore, configs: ConfigSource, roll: () => number, errorPrefix: string) {
+  players: Pick<PlayerRepository, 'read'>, store: DropStore, configs: ConfigSource, roll: (max: number) => number, errorPrefix: string) {
   const items: PaidItems = [];
   const add = (rewardType: PaidItems[number]['rewardType'], rewardAmount: number) => {
     if (!rewardAmount) return;
@@ -37,7 +37,7 @@ export async function prepareCatalogRewards(player: string, configured: RewardIt
       case 'BingoBox': {
         const box = (await configs.load('bingo')).data.rewards.find(reward => reward.presentationType === 'BingoBox');
         if (!box) throw new ApiError(503, errorPrefix + '_BINGO_BOX_NOT_CONFIGURED');
-        for (const item of bingoBoxItems({ ...box, rewardAmount }, roll)) add(item.rewardType, item.rewardAmount);
+        for (const item of bingoBoxItems({ ...box, rewardAmount }, () => roll(10000))) add(item.rewardType, item.rewardAmount);
         break;
       }
       case 'CostumeBoxBronze':
@@ -48,8 +48,9 @@ export async function prepareCatalogRewards(player: string, configured: RewardIt
         add('Energy', box.energy * rewardAmount);
         add('CostumePoint', box.costumePoint * rewardAmount);
         add('YallaPoint', box.yallaPoint * rewardAmount);
+        for (const pack of box.guaranteedStickerPacks ?? []) add(pack.rewardType, pack.rewardAmount * rewardAmount);
         for (let i = 0; i < rewardAmount; i++) {
-          let ticket = roll();
+          let ticket = roll(10000);
           const prize = box.pool.find(entry => (ticket -= entry.weight) < 0)!;
           if ('itemId' in prize) costumeCounts.set(prize.itemId, (costumeCounts.get(prize.itemId) ?? 0) + 1);
           else add(prize.rewardType, prize.rewardAmount);

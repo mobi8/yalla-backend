@@ -23,7 +23,7 @@ const pendingPrefix = 'DAILY_GIFTS#PENDING#';
 
 export class DailyGiftsService {
   constructor(private players: PlayerRepository, private store: DailyGiftStore, private configs: ConfigSource,
-    private clock = Date.now, private roll = () => randomInt(10000)) {}
+    private clock = Date.now, private roll: (max: number) => number = randomInt) {}
 
   private async owner(principal: Principal) {
     const id = await this.players.find(principal);

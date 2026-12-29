@@ -3,7 +3,7 @@ import { isDeepStrictEqual } from 'node:util';
 import type { DropStore, Write } from './drop.js';
 import { loadEnergyCapacity, type ConfigSource } from './game-config.js';
 import { walletSchema, type Principal, type Wallet } from './model.js';
-import { ApiError, type PlayerRepository } from './repository.js';
+import { ApiError, decodeWallet, type PlayerRepository } from './repository.js';
 import { recharge } from './drop-economy.js';
 import { energyLimit } from './star-rules.js';
 import { requiredStickerCopies, companionKey, initialCompanions, type CompanionState, type StickerCompletionReward, type StickerCatalog } from './sticker-catalog.js';
@@ -16,6 +16,12 @@ const pendingPrefix = 'STICKER_PENDING#';
 type CardState = { quantity: number; firstAcquiredAt: string; seenAt?: string };
 type Inventory = { definition: SetDefinition; cards: Record<string, CardState>; version: number };
 type Completion = { setId: string; companionId?: string; reward?: StickerCompletionReward; sourceId: string; completedAt: string };
+
+async function readStickerWallet(store: DropStore, player: string): Promise<Wallet> {
+  const stored = await store.get(player, 'WALLET');
+  if (!stored) throw new ApiError(404, 'PLAYER_NOT_FOUND');
+  return decodeWallet(stored);
+}
 
 function requiredCopies(definition: SetDefinition, id: string) {
   return definition.customRequirements ? definition.required[id] ?? requiredStickerCopies : requiredStickerCopies;
@@ -134,7 +140,7 @@ export class StickerService {
         const now = new Date(this.clock()).toISOString();
         const prepared = await prepareStickerGrant(this.store, player, 'collection-single-copy:' + version, result, now, true);
         if (!prepared.writes.length) return;
-        const before = walletSchema.parse(await this.store.get(player, 'WALLET'));
+        const before = await readStickerWallet(this.store, player);
         const capacity = energyLimit(await loadEnergyCapacity(this.configs), before);
         const wallet = recharge(before, Date.parse(now), capacity);
         creditStickerRewards(wallet, prepared.receipt);
@@ -161,7 +167,7 @@ export class StickerService {
       awardSeasonCards(prepared, data, receipt, now);
       writes.push(prepared.save());
       if (settlements.length || receipt.completions.length || receipt.albumCompletions?.length) {
-        const before = walletSchema.parse(await this.store.get(player, 'WALLET'));
+        const before = await readStickerWallet(this.store, player);
         const capacity = energyLimit(await loadEnergyCapacity(this.configs), before);
         const wallet = recharge(before, Date.parse(now), capacity);
         creditStickerRewards(wallet, receipt);
@@ -377,7 +383,7 @@ export async function prepareStickerGift(
   const writes = grant.writes.map(write => ({ ...write, owner: recipient }));
   if ([...grant.receipt.completions, ...(grant.receipt.albumCompletions ?? []), ...(grant.receipt.seasonSettlements ?? [])]
     .some(row => row.reward && (row.reward.energy > 0 || row.reward.yallaPoint > 0))) {
-    const before = walletSchema.parse(await store.get(recipient, 'WALLET'));
+    const before = await readStickerWallet(store, recipient);
     const capacity = energyLimit(await loadEnergyCapacity(configs), before);
     const wallet = recharge(before, Date.parse(now), capacity);
     creditStickerRewards(wallet, grant.receipt);

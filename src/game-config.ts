@@ -84,12 +84,15 @@ const journeyBase = {
   costumeBoxes: z.record(distanceRewardId, distanceBoxSchema).optional(),
   distanceBoxes: z.array(distanceBoxRuleSchema).max(20).optional(),
 };
+export const journeyRewardWeightTotal = 1_000_000;
+export const legacyJourneyRewardWeightTotal = 10_000;
 const journeyRewardType = z.enum(['Energy', 'YallaPoint', 'Clover', 'CostumePoint', ...stickerPackTypes]);
 export const journeyConfigSchema = z.union([
   z.strictObject({ ...journeyBase, rewardType: journeyRewardType, rewardAmount: amount }),
   z.strictObject({ ...journeyBase, rewards: z.array(z.strictObject({ rewardType: journeyRewardType,
-    rewardAmount: positive, weight: positive.max(10000) })).min(1).max(100) })
-    .refine(v => v.rewards.reduce((sum, reward) => sum + reward.weight, 0) === 10000, 'Journey weights must sum to 10000'),
+    rewardAmount: positive, weight: positive.max(journeyRewardWeightTotal) })).min(1).max(100) })
+    .refine(v => [legacyJourneyRewardWeightTotal, journeyRewardWeightTotal].includes(
+      v.rewards.reduce((sum, reward) => sum + reward.weight, 0)), 'Journey weights must sum to 10000 or 1000000'),
 ]).refine(config => {
   const rules = config.distanceBoxes ?? [];
   return new Set(rules.map(rule => rule.id)).size === rules.length &&

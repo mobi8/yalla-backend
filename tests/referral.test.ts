@@ -6,16 +6,21 @@ import { parseConfig, type ConfigSource } from '../src/game-config.js';
 import { newSave, walletSchema } from '../src/model.js';
 import { ReferralService } from '../src/referral.js';
 
-it('grants multiple rewards once, retains progress while disabled and preserves receipts across tier edits', async () => {
+it.each(['currency', 'mixed', 'pack-only'])('grants Referral rewards only once (%s)', async mode => {
   const now = '2026-11-30T12:00:00Z';
   const save = newSave(now);
   const player = save.profile.playerId;
   const tier = { id: randomUUID(), requiredInvites: 1, rewards: [
-    { rewardType: 'Energy', rewardAmount: 4 }, { rewardType: 'Clover', rewardAmount: 3 },
+    ...(mode === 'pack-only' ? [] : [{ rewardType: 'Energy', rewardAmount: 4 }, { rewardType: 'Clover', rewardAmount: 3 }]),
+    ...(mode === 'currency' ? [] : [{ rewardType: 'BronzeStickerPack', rewardAmount: 2 }]),
+    ...(mode === 'mixed' ? [{ rewardType: 'PlatinumStickerPack', rewardAmount: 1 }] : []),
   ] };
   const document = { data: { enabled: true, tiers: [tier] }, environment: 'dev', schemaVersion: 1, version: 'one' };
   const journey = readFileSync(new URL('../config/dev/journey.json', import.meta.url), 'utf8');
-  const configs: ConfigSource = { load: async name => parseConfig(name, name === 'journey' ? journey : JSON.stringify(document), 'dev') };
+  const stickers = JSON.parse(readFileSync(new URL('../config/dev/sticker-catalog.json', import.meta.url), 'utf8'));
+  stickers.data.enabled = true;
+  const configs: ConfigSource = { load: async name => parseConfig(name, name === 'journey' ? journey :
+    JSON.stringify(name === 'sticker-catalog' ? stickers : document), 'dev') };
   const credit = { _key: 'REFERRAL#QUALIFIED#existing' };
   const rows = new Map<string, Record<string, unknown>>([['WALLET', save.wallet]]);
   const store: Pick<DynamoDropStore, 'get' | 'list' | 'commit'> = {
@@ -43,8 +48,13 @@ it('grants multiple rewards once, retains progress while disabled and preserves 
 
   rows.set(credit._key, credit);
   await Promise.all([service.claim(player, request), service.claim(player, request)]);
-  expect(rows.get('WALLET')?.energy).toBe(54);
-  expect(rows.get('FRIEND_HELP_CLOVER')?.remaining).toBe(8);
+  expect(rows.get('WALLET')?.energy).toBe(mode === 'pack-only' ? 50 : 54);
+  expect(rows.get('FRIEND_HELP_CLOVER')?.remaining).toBe(mode === 'pack-only' ? undefined : 8);
+  const stickerKey = 'STICKER_PENDING#referral:' + tier.id;
+  const pending = rows.get(stickerKey);
+  if (mode === 'currency') expect(pending).toBeUndefined();
+  else expect(pending).toMatchObject({ receipt: { packs: (mode === 'mixed'
+    ? ['BRONZE', 'BRONZE', 'PLATINUM'] : ['BRONZE', 'BRONZE']).map(grade => ({ grade })) } });
   expect(rows.get('REFERRAL#PAID#' + tier.id)).toMatchObject({ rewards: tier.rewards, requiredInvites: 1 });
 
   document.version = 'two';
@@ -58,5 +68,6 @@ it('grants multiple rewards once, retains progress while disabled and preserves 
   ] });
   await service.claim(player, { tierId: newTier.id, configVersion: document.version });
   await service.claim(player, request);
-  expect(rows.get('WALLET')?.energy).toBe(54);
+  expect(rows.get(stickerKey)).toEqual(pending);
+  expect(rows.get('WALLET')?.energy).toBe(mode === 'pack-only' ? 50 : 54);
 });

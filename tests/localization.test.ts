@@ -19,7 +19,27 @@ describe('localization catalog', () => {
       if (locale === 'ar' || locale === 'hi') {
         expect(config.languages[locale].enabled).toBe(false);
         if (locale === 'ar') expect(Object.keys(pack.strings)).toHaveLength(Object.keys(config.entries).length);
-        else expect(Object.keys(pack.strings).every(key => key.startsWith('star_progress.') || key.startsWith('sticker-album.'))).toBe(true);
+        else expect(Object.keys(pack.strings).filter(key =>
+          !key.startsWith('star_progress.') && !key.startsWith('sticker-album.')).sort()).toEqual([
+          'activity.empty',
+          'activity.gift',
+          'activity.gift_item',
+          'activity.gift_thanks',
+          'activity.help',
+          'activity.help_thanks',
+          'activity.hit_in',
+          'activity.hit_out',
+          'activity.loading',
+          'activity.raid_in',
+          'activity.raid_out',
+          'activity.retry',
+          'activity.shield_in',
+          'activity.shield_out',
+          'time.days',
+          'time.hours',
+          'time.minutes',
+          'time.now',
+        ]);
       } else {
         expect(config.languages[locale].enabled).toBe(true);
         expect(Object.keys(pack.strings)).toHaveLength(Object.keys(config.entries).length);

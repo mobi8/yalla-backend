@@ -53,6 +53,19 @@ function fixture() {
 }
 
 describe('sticker catalog and pure draw', () => {
+  it('accepts album completion YP above the set limit', () => {
+    const { data } = currentDocument();
+    data.albums[0]!.reward = { energy: 3000, yallaPoint: 20_000_000 };
+    expect(stickerCatalogSchema.safeParse(data).success).toBe(true);
+
+    data.sets[0]!.reward = { energy: 1000, yallaPoint: 20_000_000 };
+    expect(stickerCatalogSchema.safeParse(data).success).toBe(false);
+
+    data.sets[0]!.reward.yallaPoint = 10_000_000;
+    data.albums[0]!.reward.yallaPoint = 2_147_483_648;
+    expect(stickerCatalogSchema.safeParse(data).success).toBe(false);
+  });
+
   it('has the requested independent IDs, display labels, rarity totals and DEV supply gate', () => {
     const { data } = document();
     expect([data.companions.length, data.albums.length, data.sets.length, data.stickers.length]).toEqual([23, 1, 21, 189]);
@@ -312,4 +325,37 @@ it('repeats a seasonal album and refunds duplicates and remaining copies once at
   expect(store.get('WALLET')?.energy).toBe(50 + 2 * config.data.seasons[0]!.refundEnergyByRarity[first.rarity - 1]!);
   expect((await svc.pending(principal)).receipts.flatMap(row => row.seasonSettlements ?? []).filter(row => row.seasonId === 'december')).toHaveLength(1);
   expect(store.get('STICKER_SET#set-01')?.cards[first.id].quantity).toBe(99);
+});
+
+it.each(['album', 'receipts'] as const)('settles a DEV-format wallet through %s and credits the refund once', async endpoint => {
+  const { config, db, store } = fixture();
+  const end = '2026-12-25T10:00:00.000Z';
+  const season = { id: 'december', startsAt: now, endsAt: end, refundEnergyByRarity: [2, 3, 4, 5, 6, 7] };
+  config.data.independent = true;
+  config.data.seasons = [season];
+  const configs = { load: async () => structuredClone(config) } as ConfigSource;
+  const service = new StickerService({ find: async () => 'p' }, db, configs, () => Date.parse(end));
+  const currentWallet = newSave(now).wallet;
+  // DynamoDropStore returns DynamoDB Number attributes as numbers for these timestamps.
+  store.set('WALLET', { ...currentWallet, energyRechargeAnchor: 0,
+    energyRechargeHighWater: Number(currentWallet.energyRechargeHighWater) });
+  const first = config.data.stickers[0]!;
+  store.set('STICKER_SEASON_STATE', { version: 1, season, prestige: 0, completed: {},
+    cards: { [first.id]: { quantity: 3, rarity: first.rarity, firstAcquiredAt: now } },
+    duplicates: [1, 0, 0, 0, 0, 0] });
+  const legacy = { version: 1, cards: { [first.id]: { quantity: 4, firstAcquiredAt: now } } };
+  store.set('STICKER_SET#set-01', legacy);
+
+  if (endpoint === 'album') await service.album(principal, undefined, true);
+  else await service.pending(principal);
+
+  const [album, pending] = await Promise.all([service.album(principal), service.pending(principal)]);
+  const expectedEnergy = 3 * season.refundEnergyByRarity[first.rarity - 1]! + season.refundEnergyByRarity[0]!;
+  expect(album.season).toBeNull();
+  expect(pending.receipts.flatMap(row => row.seasonSettlements ?? [])).toEqual([
+    expect.objectContaining({ seasonId: 'december', reward: { energy: expectedEnergy, yallaPoint: 0 } }),
+  ]);
+  expect(store.get('WALLET')).toMatchObject({ energy: currentWallet.energy + expectedEnergy, version: 2,
+    energyRechargeAnchor: '0', energyRechargeHighWater: String(Date.parse(end) / 1000) });
+  expect(store.get('STICKER_SET#set-01')).toEqual(legacy);
 });

@@ -1,7 +1,8 @@
 import { z } from 'zod';
-import { rewardCatalogItemSchema } from './reward-catalog.js';
+import { rewardCatalogItemSchema, directStickerPackRewardSchema, stickerPackTypes, rewardCatalogTypes } from './reward-catalog.js';
 
-const days = z.array(z.array(rewardCatalogItemSchema).min(1).max(4)
+export const dailyGiftRewardTypes = [...rewardCatalogTypes, ...stickerPackTypes] as const;
+const days = z.array(z.array(z.union([rewardCatalogItemSchema, directStickerPackRewardSchema])).min(1).max(4)
   .refine(items => new Set(items.map(item => item.rewardType)).size === items.length, 'Duplicate reward type')).length(7);
 const special = z.strictObject({
   id: z.string().regex(/^[a-z][a-z0-9-]{0,39}$/).refine(id => id !== 'default'),

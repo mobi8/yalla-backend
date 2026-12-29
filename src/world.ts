@@ -73,7 +73,14 @@ export class WorldService {
     return attackId?[{buildingId:building.id,attackId,cost:villageRepairCost(p,building)}]:[];
    });
    const box = definition.boxId && catalog.boxes?.[definition.boxId];
-   const costumeBoxPreview = box ? {energy: box.energy, costumePoint: box.costumePoint, yallaPoint: box.yallaPoint} : undefined;
+   const costumeBoxPreview = box ? {
+     energy: box.energy, costumePoint: box.costumePoint, yallaPoint: box.yallaPoint,
+     hasCostume: box.pool.some(entry => 'itemId' in entry),
+     costumeIds: box.pool.flatMap(entry => 'itemId' in entry ? [entry.itemId] : []),
+     ...(box.guaranteedStickerPacks?.length && {guaranteedStickerPacks: box.guaranteedStickerPacks}),
+     stickerPacks: box.pool.flatMap(entry => 'rewardType' in entry
+      ? [{rewardType: entry.rewardType, rewardAmount: entry.rewardAmount}] : []),
+   } : undefined;
    return {...drop,worldState:{...current.value,levels:current.value.levels,worldRunId:p.worldRunId,village:p.village,repairs},unlockedWorldIds,
     currentWorld:{...definition,...(costumeBoxPreview ? {costumeBoxPreview} : {})},catalog:{releaseId:catalog.releaseId,revision:catalog.revision,versions:catalog.versions,hashes:catalog.hashes,worlds:catalog.worlds.map(({buildings,...w})=>w)}};
   }
@@ -105,7 +112,7 @@ export class WorldService {
   const ctx=await this.context(player),p=ctx.save.progress;
   const w=catalog.worlds.find(w=>w.id===input.worldId);if(!w)throw new ApiError(409,'WORLD_CONTENT_NOT_READY');this.playable(w);
   const current=await this.current(player,p);
-  let costumeReward: {boxId: string; itemId?: string; stickerPack?: StickerPackReward; completionRewards: {type: string; amount: number}[]} | undefined;
+  let costumeReward: {boxId: string; itemId?: string; stickerPack?: StickerPackReward; guaranteedStickerPacks?: StickerPackReward[]; completionRewards: {type: string; amount: number}[]} | undefined;
   let cost=0;
   if(type==='upgrade'){
    this.checkCurrent(p,input.worldId);
@@ -130,7 +137,9 @@ export class WorldService {
    const box = w.boxId && catalog.boxes?.[w.boxId];
    if (!w.boxId || !box) throw new ApiError(503,'WORLD_COSTUME_BOX_NOT_CONFIGURED');
    const prize = drawCostume(box.pool, this.roll());
-   costumeReward = {boxId:w.boxId,...('itemId' in prize ? {itemId:prize.itemId} : {stickerPack:{rewardType:prize.rewardType,rewardAmount:prize.rewardAmount}}),completionRewards:[
+   costumeReward = {boxId:w.boxId,
+    ...(box.guaranteedStickerPacks?.length && {guaranteedStickerPacks:box.guaranteedStickerPacks}),
+    ...('itemId' in prize ? {itemId:prize.itemId} : {stickerPack:{rewardType:prize.rewardType,rewardAmount:prize.rewardAmount}}),completionRewards:[
     {type:'ENERGY',amount:box.energy},{type:'COSTUME_POINT',amount:box.costumePoint},{type:'YALLA_POINT',amount:box.yallaPoint},
    ]};
   }else{
@@ -138,7 +147,7 @@ export class WorldService {
    this.checkUndamaged(p);
    if(this.successor(catalog,p)?.id!==input.worldId)throw new ApiError(409,'WORLD_SELECTION_FORBIDDEN');
   }
-  const stickerResult = await rewardStickers(this.configs, [costumeReward?.stickerPack]);
+  const stickerResult = await rewardStickers(this.configs, [...(costumeReward?.guaranteedStickerPacks ?? []), costumeReward?.stickerPack]);
   const intent={...meta(this.now()),...(stickerResult && {stickerResult}),requestHash,type,input,cost,...(costumeReward?{costumeReward}:{}),definition:w,fromWorldId:p.worldId,fromWorldRunId:p.worldRunId,fromVillage:p.village,
    configVersions:catalog.versions,configHashes:catalog.hashes,catalogRevision:catalog.revision,catalogLength:catalog.worlds.length};
   // Accepted commands retain the exact price/rewards across retries and config updates. No currency mutation yet.
@@ -214,7 +223,9 @@ export class WorldService {
     if(p.worldRunComplete||(p.worldCompletionCounts[p.worldId]??0)>0)throw new ApiError(409,'WORLD_ALREADY_COMPLETE');
     const frozen = intent.costumeReward;
     const completionRewards = frozen?.completionRewards ?? def.completionRewards;
-    const prize = frozen ? {boxId:frozen.boxId,...(frozen.itemId && {costumeId:frozen.itemId})} : {};
+    const prize = frozen ? {boxId:frozen.boxId,...(frozen.itemId && {costumeId:frozen.itemId}),
+     ...(frozen.stickerPack && {stickerPack:frozen.stickerPack}),
+     ...(frozen.guaranteedStickerPacks?.length && {guaranteedStickerPacks:frozen.guaranteedStickerPacks})} : {};
     if (frozen?.itemId) {
      const inventory = await this.db.get(player,'COSTUME');
      extras.push(changeCostumeQuantity(inventory,frozen.itemId,1,now));

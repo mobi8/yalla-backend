@@ -211,3 +211,44 @@ it('credits only the configured Daily Gift packs and retains the paid receipt un
   await service.acknowledge(principal, '2026-12-01');
   expect(rows.get('STICKER_PENDING#daily-gifts:2026-12-01')?.receipt).toEqual(receipt);
 });
+
+
+it.each([false, true])('grants direct Daily Gift packs once (mixed rewards: %s)', async mixed => {
+  const { service, rows, document, overrides } = fixture();
+  const stickers = parseConfig('sticker-catalog', file('sticker-catalog'), 'dev');
+  stickers.data.enabled = true;
+  overrides.set('sticker-catalog', stickers);
+  document.data.defaultDays[0] = [
+    ...amount('BronzeStickerPack', 2),
+    ...(mixed ? [...amount('GoldStickerPack', 1), ...amount('Energy', 3)] : []),
+  ];
+  const [first, replay] = await Promise.all([service.open(principal), service.open(principal)]);
+  expect(first.pending).toEqual(replay.pending);
+  expect(first.pending?.items).toEqual(document.data.defaultDays[0]);
+  const pending = rows.get('STICKER_PENDING#daily-gifts:2026-12-01')?.receipt;
+  expect(pending.packs.map((pack: { grade: string }) => pack.grade)).toEqual(
+    mixed ? ['BRONZE', 'BRONZE', 'GOLD'] : ['BRONZE', 'BRONZE']);
+  await service.acknowledge(principal, '2026-12-01');
+  expect((await service.open(principal)).pending).toBeNull();
+  expect(rows.get('STICKER_PENDING#daily-gifts:2026-12-01')?.receipt).toEqual(pending);
+});
+
+
+it('grants the configured World Box fixed packs per box through the existing attendance receipt', async () => {
+  const { service, rows, document, overrides } = fixture();
+  const stickers = parseConfig('sticker-catalog', file('sticker-catalog'), 'dev');
+  stickers.data.enabled = true;
+  overrides.set('sticker-catalog', stickers);
+  const worlds = JSON.parse(file('world-rewards'));
+  const box = { energy: 1, costumePoint: 0, yallaPoint: 0,
+    pool: [{ itemId: 'camel_hat_star_cap', weight: 10000 }],
+    guaranteedStickerPacks: [{ rewardType: 'BronzeStickerPack', rewardAmount: 1 }] };
+  worlds.data.boxes = { bronze: box, silver: box, gold: box };
+  worlds.data.worlds = worlds.data.worlds.map(({ worldId }: { worldId: string }) => ({ worldId }));
+  overrides.set('world-rewards', parseConfig('world-rewards', JSON.stringify(worlds), 'dev'));
+  document.data.defaultDays[0] = amount('CostumeBoxBronze', 2);
+  const { pending } = await service.open(principal);
+  expect(pending?.items).toEqual(expect.arrayContaining(amount('BronzeStickerPack', 2)));
+  expect(pending?.costumes).toEqual([{ itemId: 'camel_hat_star_cap', quantity: 2 }]);
+  expect(rows.get('STICKER_PENDING#daily-gifts:2026-12-01')?.receipt.packs).toHaveLength(2);
+});

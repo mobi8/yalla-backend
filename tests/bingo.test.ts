@@ -253,13 +253,13 @@ it('replays currency-only Bingo Box claims without a sticker payout', async () =
   expect(items.has(`STICKER_PENDING#bingo:${firstDay}:lines-8`)).toBe(false);
 });
 
-it('rolls a configured Bingo Box pack and credits it only once across concurrent claims', async () => {
+it.each([false, true])('credits configured Bingo Box packs only once (weighted: %s)', async weighted => {
   const { service, record, all, items, config } = fixture(true);
   const box = config().data.rewards.find((row: { presentationType: string }) => row.presentationType === 'BingoBox');
-  box.rewardItems = [
+  box.rewardItems = weighted ? [
     { rewardType: 'Energy', rewardAmount: 10, weightBps: 0 },
     { rewardType: 'SilverStickerPack', rewardAmount: 2, weightBps: 10000 },
-  ];
+  ] : [{ rewardType: 'SilverStickerPack', rewardAmount: 2 }];
   await record(...all);
   const results = await Promise.all([
     service.claim(principal, firstDay, 'lines-8'), service.claim(principal, firstDay, 'lines-8'),
@@ -268,4 +268,21 @@ it('rolls a configured Bingo Box pack and credits it only once across concurrent
   expect(results[1].result).toEqual(results[0].result);
   const packs = items.get(`STICKER_PENDING#bingo:${firstDay}:lines-8`).receipt.packs;
   expect(packs.map((pack: { grade: string }) => pack.grade)).toEqual(['SILVER', 'SILVER']);
+});
+
+
+it('claims a direct pack-only line reward once and preserves its presentation receipt', async () => {
+  const { service, record, all, items, config } = fixture(true);
+  Object.assign(config().data.rewards[0], { rewardType: 'PlatinumStickerPack', rewardAmount: 2 });
+  await record(...all);
+  const [first, replay] = await Promise.all([
+    service.claim(principal, firstDay, 'lines-1'), service.claim(principal, firstDay, 'lines-1'),
+  ]);
+  expect(first.result.items).toEqual([{ rewardType: 'PlatinumStickerPack', rewardAmount: 2 }]);
+  expect(replay.result).toEqual(first.result);
+  const key = `STICKER_PENDING#bingo:${firstDay}:lines-1`;
+  const pending = items.get(key).receipt;
+  expect(pending.packs.map((pack: { grade: string }) => pack.grade)).toEqual(['PLATINUM', 'PLATINUM']);
+  await service.acknowledgeReward(principal, firstDay, 'lines-1');
+  expect(items.get(key).receipt).toEqual(pending);
 });

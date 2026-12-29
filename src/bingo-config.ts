@@ -29,7 +29,8 @@ export const bingoConfigSchema = z.strictObject({
     minimumMultiplier: count.optional(),
   })).length(9),
   rewards: z.array(z.discriminatedUnion('presentationType', [
-    z.strictObject({ ...display, presentationType: z.literal('Currency'), ...rewardShape }).superRefine(validateRewardAmount),
+    z.strictObject({ ...display, presentationType: z.literal('Currency'), ...rewardShape,
+      rewardType: z.enum([...bingoRewardCurrencyTypes, ...stickerPackTypes]) }).superRefine(validateRewardAmount),
     z.strictObject({ ...display, presentationType: z.literal('JourneyChest'),
       rewardType: z.literal('JourneyChest'), rewardAmount: z.number().int().min(1, '상자 수량은 1~20 정수여야 합니다.').max(rewardBoxMaximum, '상자 수량은 1~20 정수여야 합니다.') }),
     z.strictObject({ ...display, presentationType: z.literal('BingoBox'), rewardType: z.literal('BingoBox'),

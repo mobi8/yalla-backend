@@ -32,3 +32,8 @@ export function validateRewardAmount(item: { rewardType: keyof typeof rewardAmou
 export const rewardCatalogItemSchema = z.strictObject({
   rewardType: z.enum(rewardCatalogTypes), rewardAmount: z.number(),
 }).superRefine(validateRewardAmount);
+
+
+export const directStickerPackRewardSchema = z.strictObject({
+  rewardType: stickerPackType, rewardAmount: z.number(),
+}).superRefine(validateRewardAmount);

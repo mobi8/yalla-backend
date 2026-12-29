@@ -2870,6 +2870,44 @@
           "ar": "طلبات الصداقة ({count})"
         }
       },
+      "activity.loading": {
+        "category": "activity",
+        "copy": {
+          "en": "Loading…",
+          "ru": "Загрузка…",
+          "pt-BR": "Carregando…",
+          "es-419": "Cargando…",
+          "id": "Memuat…",
+          "tr": "Yükleniyor…",
+          "ko": "불러오는 중…",
+          "ja": "読み込み中…",
+          "de": "Wird geladen…",
+          "fr": "Chargement…",
+          "zh-Hans": "加载中…",
+          "zh-Hant": "載入中…",
+          "ar": "جارٍ التحميل…",
+          "hi": "लोड हो रहा है…"
+        }
+      },
+      "activity.retry": {
+        "category": "activity",
+        "copy": {
+          "en": "Tap to retry",
+          "ru": "Нажми для повтора",
+          "pt-BR": "Toque para tentar de novo",
+          "es-419": "Toca para reintentar",
+          "id": "Ketuk untuk coba lagi",
+          "tr": "Tekrar denemek için dokun",
+          "ko": "탭해서 다시 시도",
+          "ja": "タップして再試行",
+          "de": "Tippen zum Wiederholen",
+          "fr": "Touche pour réessayer",
+          "zh-Hans": "点击重试",
+          "zh-Hant": "點一下重試",
+          "ar": "اضغط لإعادة المحاولة",
+          "hi": "फिर से कोशिश करने के लिए टैप करें"
+        }
+      },
       "activity.empty": {
         "category": "activity",
         "copy": {
@@ -2885,7 +2923,8 @@
           "fr": "Aucune activité pour l’instant",
           "zh-Hans": "暂无动态",
           "zh-Hant": "暫無動態",
-          "ar": "لا نشاط بعد"
+          "ar": "لا نشاط بعد",
+          "hi": "अभी कोई गतिविधि नहीं"
         }
       },
       "common.sending": {
@@ -7280,6 +7319,294 @@
           "ar": "العالم التالي"
         }
       },
+      "world.box.title": {
+        "category": "world",
+        "copy": {
+          "en": "WORLD BOX",
+          "ru": "СУНДУК МИРА",
+          "pt-BR": "CAIXA DO MUNDO",
+          "es-419": "CAJA DEL MUNDO",
+          "id": "KOTAK DUNIA",
+          "tr": "DÜNYA KUTUSU",
+          "ko": "월드 상자",
+          "ja": "ワールドボックス",
+          "de": "WELTKISTE",
+          "fr": "COFFRE DU MONDE",
+          "zh-Hans": "世界宝箱",
+          "zh-Hant": "世界寶箱",
+          "ar": "صندوق العالم"
+        }
+      },
+      "world.box.bronze": {
+        "category": "world",
+        "copy": {
+          "en": "BRONZE WORLD BOX",
+          "ru": "БРОНЗОВЫЙ СУНДУК МИРА",
+          "pt-BR": "CAIXA DO MUNDO DE BRONZE",
+          "es-419": "CAJA DEL MUNDO DE BRONCE",
+          "id": "KOTAK DUNIA PERUNGGU",
+          "tr": "BRONZ DÜNYA KUTUSU",
+          "ko": "브론즈 월드 상자",
+          "ja": "ブロンズワールドボックス",
+          "de": "BRONZE-WELTKISTE",
+          "fr": "COFFRE DU MONDE EN BRONZE",
+          "zh-Hans": "青铜世界宝箱",
+          "zh-Hant": "青銅世界寶箱",
+          "ar": "صندوق العالم البرونزي"
+        }
+      },
+      "world.box.silver": {
+        "category": "world",
+        "copy": {
+          "en": "SILVER WORLD BOX",
+          "ru": "СЕРЕБРЯНЫЙ СУНДУК МИРА",
+          "pt-BR": "CAIXA DO MUNDO DE PRATA",
+          "es-419": "CAJA DEL MUNDO DE PLATA",
+          "id": "KOTAK DUNIA PERAK",
+          "tr": "GÜMÜŞ DÜNYA KUTUSU",
+          "ko": "실버 월드 상자",
+          "ja": "シルバーワールドボックス",
+          "de": "SILBER-WELTKISTE",
+          "fr": "COFFRE DU MONDE EN ARGENT",
+          "zh-Hans": "白银世界宝箱",
+          "zh-Hant": "白銀世界寶箱",
+          "ar": "صندوق العالم الفضي"
+        }
+      },
+      "world.box.platinum": {
+        "category": "world",
+        "copy": {
+          "en": "PLATINUM WORLD BOX",
+          "ru": "ПЛАТИНОВЫЙ СУНДУК МИРА",
+          "pt-BR": "CAIXA DO MUNDO DE PLATINA",
+          "es-419": "CAJA DEL MUNDO DE PLATINO",
+          "id": "KOTAK DUNIA PLATINUM",
+          "tr": "PLATİN DÜNYA KUTUSU",
+          "ko": "플래티넘 월드 상자",
+          "ja": "プラチナワールドボックス",
+          "de": "PLATIN-WELTKISTE",
+          "fr": "COFFRE DU MONDE EN PLATINE",
+          "zh-Hans": "铂金世界宝箱",
+          "zh-Hant": "鉑金世界寶箱",
+          "ar": "صندوق العالم البلاتيني"
+        }
+      },
+      "world.box.gold": {
+        "category": "world",
+        "copy": {
+          "en": "GOLD WORLD BOX",
+          "ru": "ЗОЛОТОЙ СУНДУК МИРА",
+          "pt-BR": "CAIXA DO MUNDO DE OURO",
+          "es-419": "CAJA DEL MUNDO DE ORO",
+          "id": "KOTAK DUNIA EMAS",
+          "tr": "ALTIN DÜNYA KUTUSU",
+          "ko": "골드 월드 상자",
+          "ja": "ゴールドワールドボックス",
+          "de": "GOLD-WELTKISTE",
+          "fr": "COFFRE DU MONDE EN OR",
+          "zh-Hans": "黄金世界宝箱",
+          "zh-Hant": "黃金世界寶箱",
+          "ar": "صندوق العالم الذهبي"
+        }
+      },
+      "world.box.draw": {
+        "category": "world",
+        "copy": {
+          "en": "ONE RANDOM REWARD",
+          "ru": "ОДНА СЛУЧАЙНАЯ НАГРАДА",
+          "pt-BR": "UMA RECOMPENSA ALEATÓRIA",
+          "es-419": "UNA RECOMPENSA AL AZAR",
+          "id": "SATU HADIAH ACAK",
+          "tr": "BİR RASTGELE ÖDÜL",
+          "ko": "추첨 보상 1종",
+          "ja": "ランダム報酬1種",
+          "de": "EINE ZUFALLSBELOHNUNG",
+          "fr": "UNE RÉCOMPENSE ALÉATOIRE",
+          "zh-Hans": "随机奖励一项",
+          "zh-Hant": "隨機獎勵一項",
+          "ar": "مكافأة عشوائية واحدة"
+        }
+      },
+      "world.box.drawn": {
+        "category": "world",
+        "copy": {
+          "en": "DRAW RESULT",
+          "ru": "РЕЗУЛЬТАТ РОЗЫГРЫША",
+          "pt-BR": "RESULTADO DO SORTEIO",
+          "es-419": "RESULTADO DEL SORTEO",
+          "id": "HASIL UNDIAN",
+          "tr": "ÇEKİLİŞ SONUCU",
+          "ko": "추첨 결과",
+          "ja": "抽選結果",
+          "de": "ZIEHUNGSERGEBNIS",
+          "fr": "RÉSULTAT DU TIRAGE",
+          "zh-Hans": "抽取结果",
+          "zh-Hant": "抽取結果",
+          "ar": "نتيجة السحب"
+        }
+      },
+      "world.box.fixed": {
+        "category": "world",
+        "copy": {
+          "en": "GUARANTEED REWARDS",
+          "ru": "ГАРАНТИРОВАННЫЕ НАГРАДЫ",
+          "pt-BR": "RECOMPENSAS GARANTIDAS",
+          "es-419": "RECOMPENSAS GARANTIZADAS",
+          "id": "HADIAH TERJAMIN",
+          "tr": "GARANTİLİ ÖDÜLLER",
+          "ko": "확정 보상",
+          "ja": "確定報酬",
+          "de": "GARANTIERTE BELOHNUNGEN",
+          "fr": "RÉCOMPENSES GARANTIES",
+          "zh-Hans": "必得奖励",
+          "zh-Hant": "必得獎勵",
+          "ar": "مكافآت مضمونة"
+        }
+      },
+      "world.box.random_costume": {
+        "category": "world",
+        "copy": {
+          "en": "RANDOM COSTUME",
+          "ru": "СЛУЧАЙНЫЙ КОСТЮМ",
+          "pt-BR": "TRAJE ALEATÓRIO",
+          "es-419": "DISFRAZ AL AZAR",
+          "id": "KOSTUM ACAK",
+          "tr": "RASTGELE KOSTÜM",
+          "ko": "랜덤 코스튬",
+          "ja": "ランダム衣装",
+          "de": "ZUFÄLLIGES KOSTÜM",
+          "fr": "COSTUME ALÉATOIRE",
+          "zh-Hans": "随机装扮",
+          "zh-Hant": "隨機裝扮",
+          "ar": "زي عشوائي"
+        }
+      },
+      "world.box.energy": {
+        "category": "world",
+        "copy": {
+          "en": "Energy",
+          "ru": "Энергия",
+          "pt-BR": "Energia",
+          "es-419": "Energía",
+          "id": "Energi",
+          "tr": "Enerji",
+          "ko": "에너지",
+          "ja": "エネルギー",
+          "de": "Energie",
+          "fr": "Énergie",
+          "zh-Hans": "能量",
+          "zh-Hant": "能量",
+          "ar": "طاقة"
+        }
+      },
+      "world.box.pack_bronze": {
+        "category": "world",
+        "copy": {
+          "en": "Bronze Sticker Pack",
+          "ru": "Бронзовый набор наклеек",
+          "pt-BR": "Pacote de figurinhas de bronze",
+          "es-419": "Paquete de estampas de bronce",
+          "id": "Paket Stiker Perunggu",
+          "tr": "Bronz Çıkartma Paketi",
+          "ko": "브론즈 스티커팩",
+          "ja": "ブロンズステッカーパック",
+          "de": "Bronze-Stickerpack",
+          "fr": "Pack de stickers bronze",
+          "zh-Hans": "青铜贴纸包",
+          "zh-Hant": "青銅貼紙包",
+          "ar": "حزمة ملصقات برونزية"
+        }
+      },
+      "world.box.pack_silver": {
+        "category": "world",
+        "copy": {
+          "en": "Silver Sticker Pack",
+          "ru": "Серебряный набор наклеек",
+          "pt-BR": "Pacote de figurinhas de prata",
+          "es-419": "Paquete de estampas de plata",
+          "id": "Paket Stiker Perak",
+          "tr": "Gümüş Çıkartma Paketi",
+          "ko": "실버 스티커팩",
+          "ja": "シルバーステッカーパック",
+          "de": "Silber-Stickerpack",
+          "fr": "Pack de stickers argent",
+          "zh-Hans": "白银贴纸包",
+          "zh-Hant": "白銀貼紙包",
+          "ar": "حزمة ملصقات فضية"
+        }
+      },
+      "world.box.pack_gold": {
+        "category": "world",
+        "copy": {
+          "en": "Gold Sticker Pack",
+          "ru": "Золотой набор наклеек",
+          "pt-BR": "Pacote de figurinhas de ouro",
+          "es-419": "Paquete de estampas de oro",
+          "id": "Paket Stiker Emas",
+          "tr": "Altın Çıkartma Paketi",
+          "ko": "골드 스티커팩",
+          "ja": "ゴールドステッカーパック",
+          "de": "Gold-Stickerpack",
+          "fr": "Pack de stickers or",
+          "zh-Hans": "黄金贴纸包",
+          "zh-Hant": "黃金貼紙包",
+          "ar": "حزمة ملصقات ذهبية"
+        }
+      },
+      "world.box.pack_platinum": {
+        "category": "world",
+        "copy": {
+          "en": "Platinum Sticker Pack",
+          "ru": "Платиновый набор наклеек",
+          "pt-BR": "Pacote de figurinhas de platina",
+          "es-419": "Paquete de estampas de platino",
+          "id": "Paket Stiker Platinum",
+          "tr": "Platin Çıkartma Paketi",
+          "ko": "플래티넘 스티커팩",
+          "ja": "プラチナステッカーパック",
+          "de": "Platin-Stickerpack",
+          "fr": "Pack de stickers platine",
+          "zh-Hans": "铂金贴纸包",
+          "zh-Hant": "鉑金貼紙包",
+          "ar": "حزمة ملصقات بلاتينية"
+        }
+      },
+      "world.box.costume_point": {
+        "category": "world",
+        "copy": {
+          "en": "CP",
+          "ru": "CP",
+          "pt-BR": "CP",
+          "es-419": "CP",
+          "id": "CP",
+          "tr": "CP",
+          "ko": "CP",
+          "ja": "CP",
+          "de": "CP",
+          "fr": "CP",
+          "zh-Hans": "CP",
+          "zh-Hant": "CP",
+          "ar": "CP"
+        }
+      },
+      "world.box.yalla_point": {
+        "category": "world",
+        "copy": {
+          "en": "YP",
+          "ru": "YP",
+          "pt-BR": "YP",
+          "es-419": "YP",
+          "id": "YP",
+          "tr": "YP",
+          "ko": "YP",
+          "ja": "YP",
+          "de": "YP",
+          "fr": "YP",
+          "zh-Hans": "YP",
+          "zh-Hant": "YP",
+          "ar": "YP"
+        }
+      },
       "world.all_complete": {
         "category": "world",
         "copy": {
@@ -7619,7 +7946,8 @@
           "fr": "À l’instant",
           "zh-Hans": "刚刚",
           "zh-Hant": "剛剛",
-          "ar": "الآن"
+          "ar": "الآن",
+          "hi": "अभी-अभी"
         }
       },
       "time.minutes": {
@@ -7637,7 +7965,8 @@
           "fr": "Il y a {count} min",
           "zh-Hans": "{count} 分钟前",
           "zh-Hant": "{count} 分鐘前",
-          "ar": "قبل {count} د"
+          "ar": "قبل {count} د",
+          "hi": "{count} मि. पहले"
         }
       },
       "time.hours": {
@@ -7655,7 +7984,8 @@
           "fr": "Il y a {count} h",
           "zh-Hans": "{count} 小时前",
           "zh-Hant": "{count} 小時前",
-          "ar": "قبل {count} س"
+          "ar": "قبل {count} س",
+          "hi": "{count} घं. पहले"
         }
       },
       "time.days": {
@@ -7673,7 +8003,8 @@
           "fr": "Il y a {count} j",
           "zh-Hans": "{count} 天前",
           "zh-Hant": "{count} 天前",
-          "ar": "قبل {count} يوم"
+          "ar": "قبل {count} يوم",
+          "hi": "{count} दिन पहले"
         }
       },
       "activity.gift": {
@@ -7691,43 +8022,46 @@
           "fr": "T’a envoyé un cadeau !",
           "zh-Hans": "送了你一份礼物！",
           "zh-Hant": "送了你一份禮物！",
-          "ar": "أرسل لك هدية!"
+          "ar": "أرسل لك هدية!",
+          "hi": "आपको एक उपहार भेजा!"
         }
       },
       "activity.gift_item": {
         "category": "activity",
         "copy": {
-          "en": "Sent you a gift! <b><color=#16822B>{item}</color></b>",
+          "en": "Sent you <b><color=#16822B>{item}</color></b>!",
           "ru": "Подарок для тебя: <b><color=#16822B>{item}</color></b>!",
-          "pt-BR": "Enviou um presente: <b><color=#16822B>{item}</color></b>!",
+          "pt-BR": "Te deu <b><color=#16822B>{item}</color></b>!",
           "es-419": "¡Te regaló <b><color=#16822B>{item}</color></b>!",
-          "id": "Mengirim hadiah <b><color=#16822B>{item}</color></b>!",
+          "id": "Menghadiahimu <b><color=#16822B>{item}</color></b>!",
           "tr": "Sana <b><color=#16822B>{item}</color></b> hediye etti!",
-          "ko": "<b><color=#16822B>{item}</color></b> 선물을 보냈어요!",
+          "ko": "<b><color=#16822B>{item}</color></b>을(를) 선물로 보냈어요!",
           "ja": "<b><color=#16822B>{item}</color></b>を贈ってくれた！",
-          "de": "Hat dir <b><color=#16822B>{item}</color></b> geschenkt!",
+          "de": "Schenkt dir <b><color=#16822B>{item}</color></b>!",
           "fr": "T’a offert <b><color=#16822B>{item}</color></b> !",
-          "zh-Hans": "送了你一份礼物！<b><color=#16822B>{item}</color></b>",
-          "zh-Hant": "送了你一份禮物！<b><color=#16822B>{item}</color></b>",
-          "ar": "أرسل لك هدية! <b><color=#16822B>{item}</color></b>"
+          "zh-Hans": "送了你一份礼物：<b><color=#16822B>{item}</color></b>！",
+          "zh-Hant": "送了你一份禮物：<b><color=#16822B>{item}</color></b>！",
+          "ar": "أهدى إليك <b><color=#16822B>{item}</color></b>!",
+          "hi": "आपको <b><color=#16822B>{item}</color></b> उपहार में भेजा!"
         }
       },
       "activity.help": {
         "category": "activity",
         "copy": {
-          "en": "<b><color=#16822B>{percent}%</color></b> off your repair.",
-          "ru": "Скидка на ремонт: <b><color=#16822B>{percent}%</color></b>.",
-          "pt-BR": "<b><color=#16822B>{percent}%</color></b> de desconto no seu reparo.",
-          "es-419": "<b><color=#16822B>{percent}%</color></b> de descuento en tu reparación.",
-          "id": "Diskon perbaikan <b><color=#16822B>{percent}%</color></b>.",
-          "tr": "Onarımına <b><color=#16822B>%{percent}</color></b> indirim.",
-          "ko": "수리비 <b><color=#16822B>{percent}%</color></b> 할인.",
-          "ja": "修理費が<b><color=#16822B>{percent}%</color></b>オフ。",
-          "de": "<b><color=#16822B>{percent}%</color></b> Rabatt auf deine Reparatur.",
-          "fr": "<b><color=#16822B>{percent} %</color></b> de réduction sur ta réparation.",
-          "zh-Hans": "你的修理费用减免了 <b><color=#16822B>{percent}%</color></b>。",
-          "zh-Hant": "你的修繕費用減免了 <b><color=#16822B>{percent}%</color></b>。",
-          "ar": "خصم <b><color=#16822B>{percent}%</color></b> على إصلاحك."
+          "en": "Helped with your repair (<b><color=#16822B>{percent}%</color></b> off)",
+          "ru": "Помог с ремонтом (скидка <b><color=#16822B>{percent}%</color></b>)",
+          "pt-BR": "Ajudou no seu reparo (<b><color=#16822B>{percent}%</color></b> de desconto)",
+          "es-419": "Ayudó con tu reparación (<b><color=#16822B>{percent}%</color></b> de descuento)",
+          "id": "Membantu perbaikanmu (diskon <b><color=#16822B>{percent}%</color></b>)",
+          "tr": "Onarımına yardım etti (<b><color=#16822B>%{percent}</color></b> indirim)",
+          "ko": "수리를 도와줬어요 (<b><color=#16822B>{percent}%</color></b> 할인)",
+          "ja": "修理を手伝ってくれた（<b><color=#16822B>{percent}%</color></b>オフ）",
+          "de": "Hilft bei deiner Reparatur (<b><color=#16822B>{percent}%</color></b> Rabatt)",
+          "fr": "T’a aidé à réparer (<b><color=#16822B>{percent} %</color></b> de réduction)",
+          "zh-Hans": "帮你修理（减免 <b><color=#16822B>{percent}%</color></b>）",
+          "zh-Hant": "幫你修繕（減免 <b><color=#16822B>{percent}%</color></b>）",
+          "ar": "ساعدك في الإصلاح (خصم <b><color=#16822B>{percent}٪</color></b>)",
+          "hi": "आपकी मरम्मत में मदद की (<b><color=#16822B>{percent}%</color></b> छूट)"
         }
       },
       "activity.reward_energy_amount": {
@@ -7751,145 +8085,153 @@
       "activity.gift_thanks": {
         "category": "activity",
         "copy": {
-          "en": "<b><color=#16822B>Thanked you</color></b> for the costume gift!",
-          "ru": "<b><color=#16822B>Спасибо</color></b> за костюм!",
-          "pt-BR": "<b><color=#16822B>Agradeceu</color></b> pelo traje!",
-          "es-419": "¡<b><color=#16822B>Te agradeció</color></b> por el disfraz!",
-          "id": "<b><color=#16822B>Berterima kasih</color></b> atas kostumnya!",
-          "tr": "Kostüm hediyesi için <b><color=#16822B>teşekkür etti</color></b>!",
-          "ko": "코스튬 선물에 <b><color=#16822B>감사 인사</color></b>를 보냈어요!",
-          "ja": "コスチュームギフトの<b><color=#16822B>お礼</color></b>が届いた！",
-          "de": "Hat dir für das Kostüm <b><color=#16822B>gedankt</color></b>!",
-          "fr": "T’a <b><color=#16822B>remercié</color></b> pour le costume !",
-          "zh-Hans": "<b><color=#16822B>感谢你</color></b>赠送的装扮！",
-          "zh-Hant": "<b><color=#16822B>感謝你</color></b>贈送的裝扮！",
-          "ar": "<b><color=#16822B>شكرك</color></b> على هدية الزي!"
+          "en": "Thanks for the gift!",
+          "ru": "Спасибо за подарок!",
+          "pt-BR": "Valeu pelo presente!",
+          "es-419": "¡Gracias por el regalo!",
+          "id": "Terima kasih atas hadiahnya!",
+          "tr": "Hediye için teşekkürler!",
+          "ko": "선물 고마워요!",
+          "ja": "プレゼントありがとう！",
+          "de": "Danke für das Geschenk!",
+          "fr": "Merci pour le cadeau !",
+          "zh-Hans": "谢谢你的礼物！",
+          "zh-Hant": "謝謝你的禮物！",
+          "ar": "شكرًا على الهدية!",
+          "hi": "उपहार के लिए शुक्रिया!"
         }
       },
       "activity.help_thanks": {
         "category": "activity",
         "copy": {
-          "en": "<b><color=#16822B>Thanked you</color></b> for helping!",
-          "ru": "<b><color=#16822B>Спасибо</color></b> за помощь!",
-          "pt-BR": "<b><color=#16822B>Agradeceu</color></b> pela ajuda!",
-          "es-419": "¡<b><color=#16822B>Te agradeció</color></b> por ayudar!",
-          "id": "<b><color=#16822B>Berterima kasih</color></b> atas bantuanmu!",
-          "tr": "Yardımın için <b><color=#16822B>teşekkür etti</color></b>!",
-          "ko": "도움에 <b><color=#16822B>감사 인사</color></b>를 보냈어요!",
-          "ja": "お手伝いの<b><color=#16822B>お礼</color></b>が届いた！",
-          "de": "Hat dir für deine Hilfe <b><color=#16822B>gedankt</color></b>!",
-          "fr": "T’a <b><color=#16822B>remercié</color></b> pour ton aide !",
-          "zh-Hans": "<b><color=#16822B>感谢你</color></b>提供帮助！",
-          "zh-Hant": "<b><color=#16822B>感謝你</color></b>提供幫助！",
-          "ar": "<b><color=#16822B>شكرك</color></b> على المساعدة!"
+          "en": "Thanks for your help!",
+          "ru": "Спасибо за помощь!",
+          "pt-BR": "Valeu pela ajuda!",
+          "es-419": "¡Gracias por la ayuda!",
+          "id": "Terima kasih atas bantuannya!",
+          "tr": "Yardımın için teşekkürler!",
+          "ko": "도와줘서 고마워요!",
+          "ja": "手伝ってくれてありがとう！",
+          "de": "Danke für deine Hilfe!",
+          "fr": "Merci pour ton aide !",
+          "zh-Hans": "谢谢你的帮助！",
+          "zh-Hant": "謝謝你的幫忙！",
+          "ar": "شكرًا على مساعدتك!",
+          "hi": "मदद के लिए शुक्रिया!"
         }
       },
       "activity.raid_in": {
         "category": "activity",
         "copy": {
-          "en": "Stole <b><color=#CB3020>{loot}</color></b> from you.",
-          "ru": "Украл у тебя <b><color=#CB3020>{loot}</color></b>.",
-          "pt-BR": "Roubou <b><color=#CB3020>{loot}</color></b> de você.",
-          "es-419": "Te robó <b><color=#CB3020>{loot}</color></b>.",
-          "id": "Mencuri <b><color=#CB3020>{loot}</color></b> darimu.",
-          "tr": "Senden <b><color=#CB3020>{loot}</color></b> çaldı.",
-          "ko": "<b><color=#CB3020>{loot}</color></b>를 훔쳐 갔어요.",
-          "ja": "<b><color=#CB3020>{loot}</color></b>を盗まれた。",
-          "de": "Hat dir <b><color=#CB3020>{loot}</color></b> gestohlen.",
-          "fr": "T’a volé <b><color=#CB3020>{loot}</color></b>.",
-          "zh-Hans": "抢走了你的<b><color=#CB3020>{loot}</color></b>。",
-          "zh-Hant": "搶走了你的<b><color=#CB3020>{loot}</color></b>。",
-          "ar": "سرق منك <b><color=#CB3020>{loot}</color></b>."
+          "en": "Stole <b><color=#CB3020>{loot}</color></b> from you",
+          "ru": "Украл у тебя <b><color=#CB3020>{loot}</color></b>",
+          "pt-BR": "Roubou <b><color=#CB3020>{loot}</color></b> de você",
+          "es-419": "Te robó <b><color=#CB3020>{loot}</color></b>",
+          "id": "Mencuri <b><color=#CB3020>{loot}</color></b> darimu",
+          "tr": "Senden <b><color=#CB3020>{loot}</color></b> çaldı",
+          "ko": "<b><color=#CB3020>{loot}</color></b>를 빼앗겼어요",
+          "ja": "<b><color=#CB3020>{loot}</color></b>を奪われた",
+          "de": "Hat dir <b><color=#CB3020>{loot}</color></b> gestohlen",
+          "fr": "T’a volé <b><color=#CB3020>{loot}</color></b>",
+          "zh-Hans": "抢走了你的 <b><color=#CB3020>{loot}</color></b>",
+          "zh-Hant": "搶走了你的 <b><color=#CB3020>{loot}</color></b>",
+          "ar": "سرق منك <b><color=#CB3020>{loot}</color></b>",
+          "hi": "आपसे <b><color=#CB3020>{loot}</color></b> चुराए"
         }
       },
       "activity.raid_out": {
         "category": "activity",
         "copy": {
-          "en": "You stole <b><color=#16822B>{loot}</color></b>.",
-          "ru": "Ты украл <b><color=#16822B>{loot}</color></b>.",
-          "pt-BR": "Você roubou <b><color=#16822B>{loot}</color></b>.",
-          "es-419": "Robaste <b><color=#16822B>{loot}</color></b>.",
-          "id": "Kamu mencuri <b><color=#16822B>{loot}</color></b>.",
-          "tr": "<b><color=#16822B>{loot}</color></b> çaldın.",
-          "ko": "<b><color=#16822B>{loot}</color></b>를 훔쳤어요.",
-          "ja": "<b><color=#16822B>{loot}</color></b>を奪った。",
-          "de": "Du hast <b><color=#16822B>{loot}</color></b> gestohlen.",
-          "fr": "Tu as volé <b><color=#16822B>{loot}</color></b>.",
-          "zh-Hans": "你抢到了<b><color=#16822B>{loot}</color></b>。",
-          "zh-Hant": "你搶到了<b><color=#16822B>{loot}</color></b>。",
-          "ar": "سرقت <b><color=#16822B>{loot}</color></b>."
+          "en": "You stole <b><color=#16822B>{loot}</color></b>",
+          "ru": "Ты украл <b><color=#16822B>{loot}</color></b>",
+          "pt-BR": "Você roubou <b><color=#16822B>{loot}</color></b>",
+          "es-419": "Robaste <b><color=#16822B>{loot}</color></b>",
+          "id": "Kamu mencuri <b><color=#16822B>{loot}</color></b>",
+          "tr": "<b><color=#16822B>{loot}</color></b> çaldın",
+          "ko": "<b><color=#16822B>{loot}</color></b>를 빼앗았어요",
+          "ja": "<b><color=#16822B>{loot}</color></b>を奪った",
+          "de": "Du hast <b><color=#16822B>{loot}</color></b> gestohlen",
+          "fr": "Tu as volé <b><color=#16822B>{loot}</color></b>",
+          "zh-Hans": "你抢到了 <b><color=#16822B>{loot}</color></b>",
+          "zh-Hant": "你搶到了 <b><color=#16822B>{loot}</color></b>",
+          "ar": "سرقت <b><color=#16822B>{loot}</color></b>",
+          "hi": "आपने <b><color=#16822B>{loot}</color></b> चुराए"
         }
       },
       "activity.shield_in": {
         "category": "activity",
         "copy": {
-          "en": "Your Shield <b><color=#16822B>blocked</color></b> the attack.",
-          "ru": "Твой щит <b><color=#16822B>отразил</color></b> атаку.",
-          "pt-BR": "Seu escudo <b><color=#16822B>bloqueou</color></b> o ataque.",
-          "es-419": "Tu escudo <b><color=#16822B>bloqueó</color></b> el ataque.",
-          "id": "Perisaimu <b><color=#16822B>menahan</color></b> serangan.",
-          "tr": "Kalkanın saldırıyı <b><color=#16822B>engelledi</color></b>.",
-          "ko": "방패가 공격을 <b><color=#16822B>막았어요</color></b>.",
-          "ja": "シールドが攻撃を<b><color=#16822B>防いだ</color></b>。",
-          "de": "Dein Schild hat den Angriff <b><color=#16822B>abgewehrt</color></b>.",
-          "fr": "Ton bouclier a <b><color=#16822B>bloqué</color></b> l’attaque.",
-          "zh-Hans": "你的护盾<b><color=#16822B>挡住了</color></b>攻击。",
-          "zh-Hant": "你的護盾<b><color=#16822B>擋住了</color></b>攻擊。",
-          "ar": "<b><color=#16822B>صدّ</color></b> درعك الهجوم."
+          "en": "You <b><color=#16822B>blocked</color></b> their attack",
+          "ru": "Ты <b><color=#16822B>отразил</color></b> атаку",
+          "pt-BR": "Você <b><color=#16822B>bloqueou</color></b> o ataque",
+          "es-419": "<b><color=#16822B>Bloqueaste</color></b> su ataque",
+          "id": "Kamu <b><color=#16822B>menahan</color></b> serangannya",
+          "tr": "Saldırısını <b><color=#16822B>engelledin</color></b>",
+          "ko": "상대 공격을 <b><color=#16822B>막았어요</color></b>",
+          "ja": "相手の攻撃を<b><color=#16822B>防いだ</color></b>",
+          "de": "Du hast den Angriff <b><color=#16822B>abgewehrt</color></b>",
+          "fr": "Tu as <b><color=#16822B>bloqué</color></b> son attaque",
+          "zh-Hans": "你<b><color=#16822B>挡住了</color></b>对方的攻击",
+          "zh-Hant": "你<b><color=#16822B>擋住了</color></b>對方的攻擊",
+          "ar": "<b><color=#16822B>صدَدت</color></b> هجوم الخصم",
+          "hi": "आपने उनका हमला <b><color=#16822B>रोका</color></b>"
         }
       },
       "activity.shield_out": {
         "category": "activity",
         "copy": {
-          "en": "Their Shield <b><color=#CB3020>blocked</color></b> your attack.",
-          "ru": "Их щит <b><color=#CB3020>отразил</color></b> твою атаку.",
-          "pt-BR": "O escudo do alvo <b><color=#CB3020>bloqueou</color></b> seu ataque.",
-          "es-419": "Su escudo <b><color=#CB3020>bloqueó</color></b> tu ataque.",
-          "id": "Perisai mereka <b><color=#CB3020>menahan</color></b> seranganmu.",
-          "tr": "Kalkanları saldırını <b><color=#CB3020>engelledi</color></b>.",
-          "ko": "상대방의 방패가 공격을 <b><color=#CB3020>막았어요</color></b>.",
-          "ja": "相手のシールドに攻撃を<b><color=#CB3020>防がれた</color></b>。",
-          "de": "Der gegnerische Schild hat deinen Angriff <b><color=#CB3020>abgewehrt</color></b>.",
-          "fr": "Son bouclier a <b><color=#CB3020>bloqué</color></b> ton attaque.",
-          "zh-Hans": "对方的护盾<b><color=#CB3020>挡住了</color></b>你的攻击。",
-          "zh-Hant": "對方的護盾<b><color=#CB3020>擋住了</color></b>你的攻擊。",
-          "ar": "<b><color=#CB3020>صدّ</color></b> درعه هجومك."
+          "en": "<b><color=#CB3020>Blocked</color></b> your attack",
+          "ru": "<b><color=#CB3020>Отразил</color></b> твою атаку",
+          "pt-BR": "<b><color=#CB3020>Bloqueou</color></b> seu ataque",
+          "es-419": "<b><color=#CB3020>Bloqueó</color></b> tu ataque",
+          "id": "<b><color=#CB3020>Menahan</color></b> seranganmu",
+          "tr": "Saldırını <b><color=#CB3020>engelledi</color></b>",
+          "ko": "내 공격이 <b><color=#CB3020>막혔어요</color></b>",
+          "ja": "攻撃を<b><color=#CB3020>防がれた</color></b>",
+          "de": "Hat deinen Angriff <b><color=#CB3020>abgewehrt</color></b>",
+          "fr": "A <b><color=#CB3020>bloqué</color></b> ton attaque",
+          "zh-Hans": "<b><color=#CB3020>挡住了</color></b>你的攻击",
+          "zh-Hant": "<b><color=#CB3020>擋住了</color></b>你的攻擊",
+          "ar": "<b><color=#CB3020>صدّ</color></b> هجومك",
+          "hi": "आपका हमला <b><color=#CB3020>रोका</color></b>"
         }
       },
       "activity.hit_in": {
         "category": "activity",
         "copy": {
-          "en": "<b><color=#CB3020>Damaged</color></b> your building.<b><color=#CB3020>{levels}</color></b>",
-          "ru": "<b><color=#CB3020>Повредил</color></b> твоё здание.<b><color=#CB3020>{levels}</color></b>",
-          "pt-BR": "<b><color=#CB3020>Danificou</color></b> seu prédio.<b><color=#CB3020>{levels}</color></b>",
-          "es-419": "<b><color=#CB3020>Dañó</color></b> tu edificio.<b><color=#CB3020>{levels}</color></b>",
-          "id": "<b><color=#CB3020>Merusak</color></b> bangunanmu.<b><color=#CB3020>{levels}</color></b>",
-          "tr": "Binana <b><color=#CB3020>hasar verdi</color></b>.<b><color=#CB3020>{levels}</color></b>",
-          "ko": "내 시설이 <b><color=#CB3020>파손</color></b>됐어요.<b><color=#CB3020>{levels}</color></b>",
-          "ja": "建物が<b><color=#CB3020>壊された</color></b>。<b><color=#CB3020>{levels}</color></b>",
-          "de": "Hat dein Gebäude <b><color=#CB3020>beschädigt</color></b>.<b><color=#CB3020>{levels}</color></b>",
-          "fr": "A <b><color=#CB3020>endommagé</color></b> ton bâtiment.<b><color=#CB3020>{levels}</color></b>",
-          "zh-Hans": "你的建筑<b><color=#CB3020>受损了</color></b>。<b><color=#CB3020>{levels}</color></b>",
-          "zh-Hant": "你的建築<b><color=#CB3020>受損了</color></b>。<b><color=#CB3020>{levels}</color></b>",
-          "ar": "<b><color=#CB3020>أضرّ</color></b> بمبناك.<b><color=#CB3020>{levels}</color></b>"
+          "en": "<b><color=#CB3020>Damaged</color></b> your building<b><color=#CB3020>{levels}</color></b>",
+          "ru": "<b><color=#CB3020>Повредил</color></b> твоё здание<b><color=#CB3020>{levels}</color></b>",
+          "pt-BR": "<b><color=#CB3020>Danificou</color></b> seu prédio<b><color=#CB3020>{levels}</color></b>",
+          "es-419": "<b><color=#CB3020>Dañó</color></b> tu edificio<b><color=#CB3020>{levels}</color></b>",
+          "id": "<b><color=#CB3020>Merusak</color></b> bangunanmu<b><color=#CB3020>{levels}</color></b>",
+          "tr": "Binana <b><color=#CB3020>hasar verdi</color></b><b><color=#CB3020>{levels}</color></b>",
+          "ko": "내 건물이 <b><color=#CB3020>파손됐어요</color></b><b><color=#CB3020>{levels}</color></b>",
+          "ja": "建物が<b><color=#CB3020>壊された</color></b><b><color=#CB3020>{levels}</color></b>",
+          "de": "Hat dein Gebäude <b><color=#CB3020>beschädigt</color></b><b><color=#CB3020>{levels}</color></b>",
+          "fr": "A <b><color=#CB3020>endommagé</color></b> ton bâtiment<b><color=#CB3020>{levels}</color></b>",
+          "zh-Hans": "你的建筑<b><color=#CB3020>受损</color></b><b><color=#CB3020>{levels}</color></b>",
+          "zh-Hant": "你的建築<b><color=#CB3020>受損</color></b><b><color=#CB3020>{levels}</color></b>",
+          "ar": "<b><color=#CB3020>ألحق ضررًا</color></b> بمبناك<b><color=#CB3020>{levels}</color></b>",
+          "hi": "आपकी इमारत को <b><color=#CB3020>नुकसान पहुँचाया</color></b><b><color=#CB3020>{levels}</color></b>"
         }
       },
       "activity.hit_out": {
         "category": "activity",
         "copy": {
-          "en": "You <b><color=#16822B>damaged</color></b> their building.<b><color=#16822B>{levels}</color></b>",
-          "ru": "Ты <b><color=#16822B>повредил</color></b> их здание.<b><color=#16822B>{levels}</color></b>",
-          "pt-BR": "Você <b><color=#16822B>danificou</color></b> o prédio do alvo.<b><color=#16822B>{levels}</color></b>",
-          "es-419": "<b><color=#16822B>Dañaste</color></b> su edificio.<b><color=#16822B>{levels}</color></b>",
-          "id": "Kamu <b><color=#16822B>merusak</color></b> bangunan mereka.<b><color=#16822B>{levels}</color></b>",
-          "tr": "Binalarına <b><color=#16822B>hasar verdin</color></b>.<b><color=#16822B>{levels}</color></b>",
-          "ko": "상대방의 시설을 <b><color=#16822B>파손</color></b>했어요.<b><color=#16822B>{levels}</color></b>",
-          "ja": "相手の建物を<b><color=#16822B>壊した</color></b>。<b><color=#16822B>{levels}</color></b>",
-          "de": "Du hast ihr Gebäude <b><color=#16822B>beschädigt</color></b>.<b><color=#16822B>{levels}</color></b>",
-          "fr": "Tu as <b><color=#16822B>endommagé</color></b> son bâtiment.<b><color=#16822B>{levels}</color></b>",
-          "zh-Hans": "你<b><color=#16822B>损坏了</color></b>对方的建筑。<b><color=#16822B>{levels}</color></b>",
-          "zh-Hant": "你<b><color=#16822B>損壞了</color></b>對方的建築。<b><color=#16822B>{levels}</color></b>",
-          "ar": "<b><color=#16822B>أضررت</color></b> بمبناه.<b><color=#16822B>{levels}</color></b>"
+          "en": "You <b><color=#16822B>damaged</color></b> their building<b><color=#16822B>{levels}</color></b>",
+          "ru": "Ты <b><color=#16822B>повредил</color></b> здание соперника<b><color=#16822B>{levels}</color></b>",
+          "pt-BR": "Você <b><color=#16822B>danificou</color></b> o prédio rival<b><color=#16822B>{levels}</color></b>",
+          "es-419": "<b><color=#16822B>Dañaste</color></b> su edificio<b><color=#16822B>{levels}</color></b>",
+          "id": "Kamu <b><color=#16822B>merusak</color></b> bangunannya<b><color=#16822B>{levels}</color></b>",
+          "tr": "Binasına <b><color=#16822B>hasar verdin</color></b><b><color=#16822B>{levels}</color></b>",
+          "ko": "상대 건물을 <b><color=#16822B>파손했어요</color></b><b><color=#16822B>{levels}</color></b>",
+          "ja": "相手の建物を<b><color=#16822B>壊した</color></b><b><color=#16822B>{levels}</color></b>",
+          "de": "Du hast das gegnerische Gebäude <b><color=#16822B>beschädigt</color></b><b><color=#16822B>{levels}</color></b>",
+          "fr": "Tu as <b><color=#16822B>endommagé</color></b> son bâtiment<b><color=#16822B>{levels}</color></b>",
+          "zh-Hans": "你<b><color=#16822B>损坏了</color></b>对方的建筑<b><color=#16822B>{levels}</color></b>",
+          "zh-Hant": "你<b><color=#16822B>損壞了</color></b>對方的建築<b><color=#16822B>{levels}</color></b>",
+          "ar": "<b><color=#16822B>ألحقت ضررًا</color></b> بمبنى الخصم<b><color=#16822B>{levels}</color></b>",
+          "hi": "आपने उनकी इमारत को <b><color=#16822B>नुकसान पहुँचाया</color></b><b><color=#16822B>{levels}</color></b>"
         }
       },
       "clover.next": {
@@ -8219,55 +8561,55 @@
       "item.costume_box_bronze": {
         "category": "item",
         "copy": {
-          "en": "Bronze Costume Box",
-          "ru": "Бронзовый сундук костюмов",
-          "pt-BR": "Caixa de traje bronze",
-          "es-419": "Caja de disfraz de bronce",
-          "id": "Kotak kostum perunggu",
-          "tr": "Bronz kostüm kutusu",
-          "ko": "브론즈 코스튬 상자",
-          "ja": "ブロンズ衣装ボックス",
-          "de": "Bronze-Kostümkiste",
-          "fr": "Coffre de costume bronze",
-          "zh-Hans": "青铜装扮宝箱",
-          "zh-Hant": "青銅裝扮寶箱",
-          "ar": "صندوق أزياء برونزي"
+          "en": "Bronze World Box",
+          "ru": "БРОНЗОВЫЙ СУНДУК МИРА",
+          "pt-BR": "CAIXA DO MUNDO DE BRONZE",
+          "es-419": "CAJA DEL MUNDO DE BRONCE",
+          "id": "KOTAK DUNIA PERUNGGU",
+          "tr": "BRONZ DÜNYA KUTUSU",
+          "ko": "브론즈 월드 상자",
+          "ja": "ブロンズワールドボックス",
+          "de": "BRONZE-WELTKISTE",
+          "fr": "COFFRE DU MONDE EN BRONZE",
+          "zh-Hans": "青铜世界宝箱",
+          "zh-Hant": "青銅世界寶箱",
+          "ar": "صندوق العالم البرونزي"
         }
       },
       "item.costume_box_silver": {
         "category": "item",
         "copy": {
-          "en": "Silver Costume Box",
-          "ru": "Серебряный сундук костюмов",
-          "pt-BR": "Caixa de traje prata",
-          "es-419": "Caja de disfraz de plata",
-          "id": "Kotak kostum perak",
-          "tr": "Gümüş kostüm kutusu",
-          "ko": "실버 코스튬 상자",
-          "ja": "シルバー衣装ボックス",
-          "de": "Silber-Kostümkiste",
-          "fr": "Coffre de costume argent",
-          "zh-Hans": "白银装扮宝箱",
-          "zh-Hant": "白銀裝扮寶箱",
-          "ar": "صندوق أزياء فضي"
+          "en": "Silver World Box",
+          "ru": "СЕРЕБРЯНЫЙ СУНДУК МИРА",
+          "pt-BR": "CAIXA DO MUNDO DE PRATA",
+          "es-419": "CAJA DEL MUNDO DE PLATA",
+          "id": "KOTAK DUNIA PERAK",
+          "tr": "GÜMÜŞ DÜNYA KUTUSU",
+          "ko": "실버 월드 상자",
+          "ja": "シルバーワールドボックス",
+          "de": "SILBER-WELTKISTE",
+          "fr": "COFFRE DU MONDE EN ARGENT",
+          "zh-Hans": "白银世界宝箱",
+          "zh-Hant": "白銀世界寶箱",
+          "ar": "صندوق العالم الفضي"
         }
       },
       "item.costume_box_gold": {
         "category": "item",
         "copy": {
-          "en": "Gold Costume Box",
-          "ru": "Золотой сундук костюмов",
-          "pt-BR": "Caixa de traje ouro",
-          "es-419": "Caja de disfraz de oro",
-          "id": "Kotak kostum emas",
-          "tr": "Altın kostüm kutusu",
-          "ko": "골드 코스튬 상자",
-          "ja": "ゴールド衣装ボックス",
-          "de": "Gold-Kostümkiste",
-          "fr": "Coffre de costume or",
-          "zh-Hans": "黄金装扮宝箱",
-          "zh-Hant": "黃金裝扮寶箱",
-          "ar": "صندوق أزياء ذهبي"
+          "en": "Gold World Box",
+          "ru": "ЗОЛОТОЙ СУНДУК МИРА",
+          "pt-BR": "CAIXA DO MUNDO DE OURO",
+          "es-419": "CAJA DEL MUNDO DE ORO",
+          "id": "KOTAK DUNIA EMAS",
+          "tr": "ALTIN DÜNYA KUTUSU",
+          "ko": "골드 월드 상자",
+          "ja": "ゴールドワールドボックス",
+          "de": "GOLD-WELTKISTE",
+          "fr": "COFFRE DU MONDE EN OR",
+          "zh-Hans": "黄金世界宝箱",
+          "zh-Hant": "黃金世界寶箱",
+          "ar": "صندوق العالم الذهبي"
         }
       },
       "collection.yalla_card": {

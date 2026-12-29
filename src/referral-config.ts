@@ -1,6 +1,7 @@
 import { z } from 'zod';
-import { rewardCatalogItemSchema } from './reward-catalog.js';
+import { directStickerPackRewardSchema, rewardCatalogItemSchema, rewardCatalogTypes, stickerPackTypes } from './reward-catalog.js';
 
+export const referralRewardTypes = [...rewardCatalogTypes, ...stickerPackTypes] as const;
 export const defaultReferralBingoLines = 1;
 export const maximumReferralBingoLines = 100;
 
@@ -8,7 +9,7 @@ export const referralTierId = z.uuid().transform(id => id.toLowerCase());
 const tier = z.strictObject({
   id: referralTierId,
   requiredInvites: z.number().int().min(1).max(10000),
-  rewards: z.array(rewardCatalogItemSchema).min(1).max(10)
+  rewards: z.array(z.union([rewardCatalogItemSchema, directStickerPackRewardSchema])).min(1).max(10)
     .refine(items => new Set(items.map(item => item.rewardType)).size === items.length, 'Duplicate reward ID'),
 });
 

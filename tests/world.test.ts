@@ -1,8 +1,9 @@
-import {describe,it,expect} from 'vitest';
+import type { StickerReceipt } from '../src/sticker-service.js';
+import {describe,it,expect,vi} from 'vitest';
 import {readFileSync} from 'node:fs';
 import {randomUUID} from 'node:crypto';
 import {newSave,type Save,type Principal,progressSchema} from '../src/model.js';
-import {parseConfig,type ConfigName,type ConfigSource} from '../src/game-config.js';
+import {parseConfig,type ConfigData,type ConfigName,type ConfigSource} from '../src/game-config.js';
 import {loadWorldCatalog,worldConfigSchema,worldRewardsSchema,costumeBoxIds} from '../src/world-config.js';
 import {WorldService} from '../src/world.js';
 import {createHandler} from '../src/handler.js';
@@ -27,7 +28,7 @@ async function fixture(world=1,allReady=false,legacy=false,roll=()=>0){
  if (!legacy) {
   const rewards=live.get('world-rewards').data;
   const box={energy:0,costumePoint:0,yallaPoint:100,pool:[{itemId:'camel_hat_star_cap',weight:10000}]};
-  rewards.boxes=Object.fromEntries(costumeBoxIds.map(id=>[id,structuredClone(box)]));
+  rewards.boxes=Object.fromEntries(costumeBoxIds.filter(id=>id!=='platinum').map(id=>[id,structuredClone(box)]));
   rewards.worlds=live.get('world').data.worlds.map((entry: {id:string;order:number;enabled:boolean})=>({
    worldId:entry.id,...(entry.enabled?{boxId:costumeBoxIds[(entry.order-1)%3]}:{}),
   }));
@@ -280,8 +281,8 @@ describe('World economy and one-way progress',()=>{
   const f=await fixture();f.items.get('PROGRESS').facilityLevels=[5,5,5,5,5];
   const boxes=f.live.get('world-rewards').data.boxes;
   Object.assign(boxes.bronze,{energy:2,costumePoint:4,yallaPoint:3});
-  expect((await f.service.state(principal)).currentWorld.costumeBoxPreview).toEqual({energy:2,costumePoint:4,yallaPoint:3});
   const itemId='camel_hat_star_cap';
+  expect((await f.service.state(principal)).currentWorld.costumeBoxPreview).toEqual({energy:2,costumePoint:4,yallaPoint:3,hasCostume:true,costumeIds:[itemId],stickerPacks:[]});
   f.items.set('COSTUME',{version:1,ownedIds:[itemId],equipped:{HEAD:itemId}});
   const first=await f.service.execute(principal,'complete',await f.cmd());
   expect(first.save.wallet).toMatchObject({energy:52,yallaPoint:1003,costumePoint:4,diamond:0});
@@ -501,4 +502,86 @@ it('can draw a Platinum Sticker Pack from the Bronze Chest without changing its 
  expect(receipt.packs).toHaveLength(1);
  expect(receipt.packs[0].grade).toBe('PLATINUM');
  expect(receipt.packs[0].stickerIds).toHaveLength(16);
+});
+
+it('exposes a pack-only World Box preview and keeps the result on replay', async () => {
+ const f = await fixture();
+ f.items.get('PROGRESS').facilityLevels = [5,5,5,5,5];
+ f.live.get('sticker-catalog').data.enabled = true;
+ const pack = {rewardType:'PlatinumStickerPack',rewardAmount:1};
+ f.live.get('world-rewards').data.boxes.bronze = {
+  energy:0, costumePoint:0, yallaPoint:0, pool:[{...pack,weight:10000}],
+ };
+ const current = await f.service.state(principal);
+ expect(current.currentWorld.costumeBoxPreview).toEqual({
+  energy:0, costumePoint:0, yallaPoint:0, hasCostume:false, costumeIds:[], stickerPacks:[pack],
+ });
+ const command = await f.cmd();
+ const first = await f.service.execute(principal, 'complete', command);
+ expect(first.result).toMatchObject({boxId:'bronze',stickerPack:pack});
+ expect(first.worldState).toMatchObject({boxId:'bronze',stickerPack:pack,rewardClaimed:true});
+ const pendingKey = 'STICKER_PENDING#world-complete:dunes';
+ const pending = structuredClone(f.items.get(pendingKey));
+ expect(pending.receipt.packs).toHaveLength(1);
+ const replay = await f.service.execute(principal, 'complete', command);
+ expect(replay.result).toEqual(first.result);
+ expect(f.items.get(pendingKey)).toEqual(pending);
+});
+
+
+it.each([false, true])('grants guaranteed World Box packs and a single pool prize once (pack prize: %s)', async packPrize => {
+ const draw = vi.fn(() => 0);
+ const f = await fixture(1, false, false, draw);
+ f.items.get('PROGRESS').facilityLevels = [5,5,5,5,5];
+ f.live.get('sticker-catalog').data.enabled = true;
+ const guaranteedStickerPacks = [{rewardType:'GoldStickerPack',rewardAmount:2}];
+ const drawn = {rewardType:'PlatinumStickerPack',rewardAmount:1};
+ const box = {energy:2,costumePoint:4,yallaPoint:3,guaranteedStickerPacks,
+  pool:[packPrize ? {...drawn,weight:10000} : {itemId:'camel_hat_star_cap',weight:10000}]};
+ f.live.get('world-rewards').data.boxes.bronze = box;
+ worldRewardsSchema.parse(f.live.get('world-rewards').data);
+ const { currentWorld } = await f.service.state(principal);
+ expect(currentWorld.costumeBoxPreview).toMatchObject({
+  guaranteedStickerPacks, stickerPacks: packPrize ? [drawn] : [], hasCostume: !packPrize,
+ });
+ const command = await f.cmd();
+ const first = await f.service.execute(principal, 'complete', command);
+ expect(first.result).toMatchObject({guaranteedStickerPacks,
+  ...(packPrize ? {stickerPack:drawn} : {costumeId:'camel_hat_star_cap'})});
+ expect(first.worldState).toMatchObject({guaranteedStickerPacks});
+ const key = 'STICKER_PENDING#world-complete:dunes';
+ const receipt: StickerReceipt = structuredClone(f.items.get(key).receipt);
+ expect(receipt.packs.map(pack => pack.grade)).toEqual(packPrize ? ['GOLD','GOLD','PLATINUM'] : ['GOLD','GOLD']);
+ expect(f.items.get('WALLET')).toMatchObject({yallaPoint:1003,costumePoint:4});
+ box.guaranteedStickerPacks = [];
+ const replay = await f.service.execute(principal, 'complete', command);
+ expect(replay.result).toEqual(first.result);
+ expect(f.items.get(key).receipt).toEqual(receipt);
+ expect(draw).toHaveBeenCalledTimes(1);
+});
+
+
+it('completes a Platinum World Box with one pool draw and keeps the receipt on retry', async () => {
+ const roll = vi.fn(() => 6000);
+ const f = await fixture(1, false, false, roll);
+ f.items.get('PROGRESS').facilityLevels = [5,5,5,5,5];
+ f.live.get('sticker-catalog').data.enabled = true;
+ const rewards = f.live.get('world-rewards').data;
+ rewards.worlds.find((row: ConfigData['world-rewards']['worlds'][number]) => row.worldId === 'dunes').boxId = 'platinum';
+ expect(() => worldRewardsSchema.parse(rewards)).toThrow(/Platinum World Box rewards/);
+ const guaranteedStickerPacks = [{rewardType:'GoldStickerPack',rewardAmount:1}];
+ const stickerPack = {rewardType:'PlatinumStickerPack',rewardAmount:2};
+ rewards.boxes.platinum = {energy:5,costumePoint:4,yallaPoint:7,guaranteedStickerPacks,
+  pool:[{itemId:'camel_hat_star_cap',weight:6000},{...stickerPack,weight:4000}]};
+ worldRewardsSchema.parse(rewards);
+ const command = await f.cmd();
+ const result = await f.service.execute(principal, 'complete', command);
+ expect(result.result).toMatchObject({boxId:'platinum',guaranteedStickerPacks,stickerPack});
+ expect(result.currentWorld.costumeBoxPreview).toMatchObject({energy:5,costumePoint:4,yallaPoint:7,guaranteedStickerPacks});
+ expect(result.worldState).toMatchObject({boxId:'platinum',rewardClaimed:true});
+ const pending: StickerReceipt = f.items.get('STICKER_PENDING#world-complete:dunes').receipt;
+ expect(pending.packs.map(pack => pack.grade)).toEqual(['GOLD','PLATINUM','PLATINUM']);
+ expect(f.items.get('WALLET')).toMatchObject({yallaPoint:1007,costumePoint:4});
+ expect((await f.service.execute(principal, 'complete', command)).result).toEqual(result.result);
+ expect(roll).toHaveBeenCalledTimes(1);
 });

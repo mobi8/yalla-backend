@@ -2,7 +2,7 @@ import { nextDistanceBox, savedDistanceBoxProgress, type DistanceChestState } fr
 import { z } from 'zod';
 import { randomInt } from 'node:crypto';
 import { walletSchema, progressSchema, type Wallet, type Progress } from './model.js';
-import { defaultEnergyCapacity, defaultJourneyRates, type ConfigData, type DistanceBoxRule } from './game-config.js';
+import { defaultEnergyCapacity, defaultJourneyRates, journeyRewardWeightTotal, legacyJourneyRewardWeightTotal, type ConfigData, type DistanceBoxRule } from './game-config.js';
 import type { Outcome } from './pools.js';
 const letterTotal = z.number().int().min(0).max(2147483647);
 export const collectionSchema = z.strictObject({ schemaVersion: z.literal(1), version: z.number().int().positive(), updatedAt: z.string(),
@@ -34,11 +34,15 @@ export const multiplier = (prediction: string, actual: string, rates = defaultJo
 const SCALE = 10n ** 28n;
 export const scaled = (s: string) => { const [a, b = ''] = s.split('.'); return BigInt(a!) * SCALE + BigInt(b.padEnd(28, '0')); };
 export const decimal = (n: bigint) => `${n / SCALE}.${String(n % SCALE).padStart(28, '0')}`.replace(/\.?0+$/, '');
-export function rollJourneyReward(journey: ConfigData['journey'], roll = () => randomInt(10000)) {
+export function rollJourneyReward(journey: ConfigData['journey'], roll: (max: number) => number = randomInt) {
   if (!('rewards' in journey)) return { rewardType: journey.rewardType, rewardAmount: journey.rewardAmount };
-  let value = roll();
-  if (!Number.isInteger(value) || value < 0 || value >= 10000) throw new Error('Invalid Journey roll');
-  const { rewardType, rewardAmount } = journey.rewards.find(r => { value -= r.weight; return value < 0; })!;
+  const total = journey.rewards.reduce((sum, reward) => sum + reward.weight, 0);
+  const scale = total === legacyJourneyRewardWeightTotal
+    ? journeyRewardWeightTotal / legacyJourneyRewardWeightTotal : 1;
+  let value = roll(journeyRewardWeightTotal);
+  if (!Number.isInteger(value) || value < 0 || value >= journeyRewardWeightTotal)
+    throw new Error('Invalid Journey roll');
+  const { rewardType, rewardAmount } = journey.rewards.find(r => (value -= r.weight * scale) < 0)!;
   return { rewardType, rewardAmount };
 }
 export function grantShields(collection: Collection, amount: number, rules: ConfigData['collection']['camel']) {
@@ -73,7 +77,7 @@ export const dropJourneyPayloadBudget = 160 * 1024;
 
 export function settle(wallet: Wallet, progress: Progress, collection: Collection, actual: Outcome,
   prediction: string, energy: number, now: string, rules: ConfigData['collection'], journey: ConfigData['journey'],
-  checkpoint?: Omit<DistanceChestState, 'version'>, roll: () => number = () => randomInt(10000), welcomeEligible = false,
+  checkpoint?: Omit<DistanceChestState, 'version'>, roll: (max: number) => number = randomInt, welcomeEligible = false,
   capacity = defaultEnergyCapacity) {
   const w = structuredClone(wallet), p = structuredClone(progress), c = structuredClone(collection);
   const rates = journey.rates ?? defaultJourneyRates;

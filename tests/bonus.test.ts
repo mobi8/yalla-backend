@@ -539,7 +539,7 @@ describe('config-driven Collection and Journey',()=>{
     expect(()=>parseConfig('journey',JSON.stringify({schemaVersion:1,environment:'dev',version:'bad',data:invalid}),'dev')).toThrow();
     for(let roll=0;roll<10000;roll++) {
       const s=newSave(); s.progress.distance='295'; s.wallet.energy=50;
-      const r=settle(s.wallet,s.progress,newCollection('now'),{ball:'Ball001',color:'RED',symbol:'Y'},'BLUE',1,s.wallet.updatedAt,load('collection').data,config.data,undefined,()=>roll);
+      const r=settle(s.wallet,s.progress,newCollection('now'),{ball:'Ball001',color:'RED',symbol:'Y'},'BLUE',1,s.wallet.updatedAt,load('collection').data,config.data,undefined,()=>roll * 100);
       const award=r.journeyAward.rewards[0]!; const key=`${award.rewardType}:${award.rewardAmount}`;
       counts.set(key,(counts.get(key)??0)+1);
       expect(r.wallet.energy).toBe(50+r.reward.distanceEnergy);
