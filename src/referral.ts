@@ -48,18 +48,20 @@ export class ReferralService {
     for (let attempt = 0; attempt < 5; attempt++) {
       const config = await this.configs.load('referral-rewards');
       const previous = await this.store.get(player, receiptKey);
-      if (previous) return this.claimResult(player, config);
+      if (previous) return this.claimResult(player, config, previous);
       if (!config.data.enabled) throw new ApiError(409, 'REFERRAL_DISABLED');
       if (config.version !== configVersion) throw new ApiError(409, 'CONFIG_CHANGED');
       const tier = config.data.tiers.find(row => row.id === tierId);
       if (!tier) throw new ApiError(404, 'REFERRAL_TIER_NOT_FOUND');
       const thresholdKey = 'REFERRAL#THRESHOLD#' + tier.requiredInvites;
       if (await this.store.get(player, thresholdKey)) return this.claimResult(player, config);
-      if ((await this.store.list(player, creditPrefix, tier.requiredInvites)).length < tier.requiredInvites)
+      const credits = await this.store.list(player, creditPrefix);
+      const inviteCount = credits.length;
+      if (inviteCount < tier.requiredInvites)
         throw new ApiError(409, 'REFERRAL_TIER_NOT_REACHED');
 
       const now = new Date(this.clock()).toISOString();
-      const { items, costumes, before, wallet, writes } = await prepareCatalogRewards(player, tier.rewards,
+      const { items, costumes, bingoBoxes, before, wallet, writes } = await prepareCatalogRewards(player, tier.rewards,
         now, this.players, this.store, this.configs, this.roll, 'REFERRAL');
       const operationId = 'referral:' + tier.id;
       const frozen = await rewardStickers(this.configs, items);
@@ -68,7 +70,11 @@ export class ReferralService {
         writes.push(...prepared.writes);
         creditStickerRewards(wallet, prepared.receipt);
       }
-      const receipt = { tierId, requiredInvites: tier.requiredInvites, rewards: tier.rewards, items, costumes,
+      const invitee = inviteCount === 1 ? credits[0]?.inviteePlayerId : undefined;
+      const friend = typeof invitee === 'string'
+        ? await this.players.read(invitee).catch(() => undefined) : undefined;
+      const nickname = friend?.profile.playerId === invitee ? friend?.profile.nickname : undefined;
+      const receipt = { ...(nickname && { nickname }), tierId, requiredInvites: tier.requiredInvites, rewards: tier.rewards, items, costumes, bingoBoxes, inviteCount,
         configVersion, configHash: config.contentHash, claimedAt: now };
       try {
         await this.store.commit(player, [...writes,
@@ -86,15 +92,19 @@ export class ReferralService {
           continue;
         throw error;
       }
-      return this.claimResult(player, config);
+      return this.claimResult(player, config, receipt);
     }
     throw new ApiError(409, 'STATE_CHANGED_RETRY_SAME_REQUEST');
   }
 
-  private async claimResult(player: string, config: GameConfig<'referral-rewards'>) {
+  private async claimResult(player: string, config: GameConfig<'referral-rewards'>, receipt?: Record<string, unknown>) {
     const [state, save, collection] = await Promise.all([
       this.progress(player, config), this.players.read(player), this.store.get(player, 'COLLECTION'),
     ]);
-    return { state, save, ...(collection && { collection }) };
+    return { state, save, ...(collection && { collection }), ...(receipt && {
+      receipt: { tierId: receipt.tierId, inviteCount: receipt.inviteCount ?? receipt.requiredInvites,
+        items: receipt.items, costumes: receipt.costumes, bingoBoxes: receipt.bingoBoxes ?? [],
+        ...(typeof receipt.nickname === 'string' && { nickname: receipt.nickname }) },
+    }) };
   }
 }

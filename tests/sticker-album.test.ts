@@ -6,7 +6,7 @@ import { newSave, type Principal } from '../src/model.js';
 import { starterItems } from '../src/starter.js';
 import { stickerCatalogSchema } from '../src/sticker-catalog.js';
 import { drawRewardStickers, drawStickerPack, setDefinition, type ConfirmedStickers } from '../src/sticker-draw.js';
-import { creditStickerRewards, prepareStickerGrant, StickerService } from '../src/sticker-service.js';
+import { creditStickerRewards, prepareStickerGrant, StickerService, type StickerReceipt } from '../src/sticker-service.js';
 
 const currentDocument = () => parseConfig('sticker-catalog',
   readFileSync(new URL('../config/dev/sticker-catalog.json', import.meta.url), 'utf8'), 'dev');
@@ -358,4 +358,12 @@ it.each(['album', 'receipts'] as const)('settles a DEV-format wallet through %s 
   expect(store.get('WALLET')).toMatchObject({ energy: currentWallet.energy + expectedEnergy, version: 2,
     energyRechargeAnchor: '0', energyRechargeHighWater: String(Date.parse(end) / 1000) });
   expect(store.get('STICKER_SET#set-01')).toEqual(legacy);
+  const refundReceipt = pending.receipts.find((row: StickerReceipt) =>
+    row.seasonSettlements?.some(refund => refund.seasonId === 'december'))!;
+  expect((await service.pending(principal)).receipts).toContainEqual(refundReceipt);
+  const creditedWallet = store.get('WALLET');
+  await service.acknowledge(principal, refundReceipt.sourceId);
+  await service.acknowledge(principal, refundReceipt.sourceId);
+  expect((await service.pending(principal)).receipts).not.toContainEqual(refundReceipt);
+  expect(store.get('WALLET')).toEqual(creditedWallet);
 });

@@ -17,6 +17,7 @@ export type PaidItems = { rewardType: typeof rewardCurrencyTypes[number] | Stick
 export async function prepareCatalogRewards(player: string, configured: RewardItem[], now: string,
   players: Pick<PlayerRepository, 'read'>, store: DropStore, configs: ConfigSource, roll: (max: number) => number, errorPrefix: string) {
   const items: PaidItems = [];
+  const bingoBoxes: PaidItems[] = [];
   const add = (rewardType: PaidItems[number]['rewardType'], rewardAmount: number) => {
     if (!rewardAmount) return;
     const existing = items.find(item => item.rewardType === rewardType);
@@ -37,7 +38,11 @@ export async function prepareCatalogRewards(player: string, configured: RewardIt
       case 'BingoBox': {
         const box = (await configs.load('bingo')).data.rewards.find(reward => reward.presentationType === 'BingoBox');
         if (!box) throw new ApiError(503, errorPrefix + '_BINGO_BOX_NOT_CONFIGURED');
-        for (const item of bingoBoxItems({ ...box, rewardAmount }, () => roll(10000))) add(item.rewardType, item.rewardAmount);
+        for (let i = 0; i < rewardAmount; i++) {
+          const draw = bingoBoxItems({ ...box, rewardAmount: 1 }, () => roll(10000));
+          bingoBoxes.push(draw);
+          for (const item of draw) add(item.rewardType, item.rewardAmount);
+        }
         break;
       }
       case 'CostumeBoxBronze':
@@ -101,5 +106,5 @@ export async function prepareCatalogRewards(player: string, configured: RewardIt
   if (wallet.energy >= capacity) wallet.energyRechargeAnchor = '0';
   wallet.version++;
   wallet.updatedAt = now;
-  return { items, costumes, hasBoxes, before, wallet, writes };
+  return { items, costumes, bingoBoxes, hasBoxes, before, wallet, writes };
 }

@@ -294,6 +294,10 @@
       "sticker-album.sticker-21-08.name": {"category": "stickers", "copy": {"en": "DANCING CAMEL", "ko": "춤추는 낙타", "ar": "جمل يرقص", "ru": "Танцующий верблюд", "pt-BR": "Camelo dançante", "es-419": "Camello bailarín", "id": "Unta menari", "tr": "Dans eden deve", "ja": "踊るラクダ", "de": "Tanzendes Kamel", "fr": "Chameau danseur", "zh-Hans": "跳舞的骆驼", "zh-Hant": "跳舞的駱駝", "hi": "नाचता ऊँट"}},
       "sticker-album.sticker-21-09.name": {"category": "stickers", "copy": {"en": "PARTY TIME", "ko": "파티 타임", "ar": "وقت الحفلة", "ru": "Время вечеринки", "pt-BR": "Hora da festa", "es-419": "Hora de la fiesta", "id": "Waktunya pesta", "tr": "Parti zamanı", "ja": "パーティータイム", "de": "Partyzeit", "fr": "C’est la fête", "zh-Hans": "派对时间", "zh-Hant": "派對時間", "hi": "पार्टी का समय"}},
       "sticker-album.ui.album": {"category": "stickers", "copy": {"en": "ALBUM", "ko": "앨범", "ar": "الألبوم", "ru": "АЛЬБОМ", "pt-BR": "ÁLBUM", "es-419": "ÁLBUM", "id": "ALBUM", "tr": "ALBÜM", "ja": "アルバム", "de": "ALBUM", "fr": "ALBUM", "zh-Hans": "图鉴", "zh-Hant": "圖鑑", "hi": "एल्बम"}},
+      "sticker-album.ui.season_refund_album": {"category": "stickers", "copy": {"en": "STICKER ALBUM", "ko": "스티커 앨범", "ar": "ألبوم الملصقات", "ru": "АЛЬБОМ НАКЛЕЕК", "pt-BR": "ÁLBUM DE FIGURINHAS", "es-419": "ÁLBUM DE CALCOMANÍAS", "id": "ALBUM STIKER", "tr": "ÇIKARTMA ALBÜMÜ", "ja": "ステッカーアルバム", "de": "STICKERALBUM", "fr": "ALBUM D’AUTOCOLLANTS", "zh-Hans": "贴纸图鉴", "zh-Hant": "貼紙圖鑑", "hi": "स्टिकर एल्बम"}},
+      "sticker-album.ui.season_complete": {"category": "stickers", "copy": {"en": "SEASON COMPLETE!", "ko": "시즌 종료!", "ar": "انتهى الموسم!", "ru": "СЕЗОН ЗАВЕРШЁН!", "pt-BR": "TEMPORADA CONCLUÍDA!", "es-419": "¡TEMPORADA COMPLETADA!", "id": "MUSIM SELESAI!", "tr": "SEZON TAMAMLANDI!", "ja": "シーズン終了！", "de": "SAISON ABGESCHLOSSEN!", "fr": "SAISON TERMINÉE !", "zh-Hans": "赛季结束！", "zh-Hant": "賽季結束！", "hi": "सीज़न पूरा हुआ!"}},
+      "sticker-album.ui.season_refund_copy": {"category": "stickers", "copy": {"en": "LEFTOVER STICKERS CONVERTED TO ENERGY", "ko": "남은 스티커를 에너지로 전환", "ar": "تم تحويل الملصقات المتبقية إلى طاقة", "ru": "Оставшиеся наклейки обменены на энергию", "pt-BR": "Figurinhas restantes convertidas em energia", "es-419": "Calcomanías restantes convertidas en energía", "id": "Sisa stiker diubah menjadi energi", "tr": "Kalan çıkartmalar enerjiye dönüştürüldü", "ja": "残ったステッカーをエネルギーに変換", "de": "Übrige Sticker in Energie umgewandelt", "fr": "Autocollants restants convertis en énergie", "zh-Hans": "剩余贴纸已转为能量", "zh-Hant": "剩餘貼紙已轉為能量", "hi": "बचे हुए स्टिकर ऊर्जा में बदल गए"}},
+      "sticker-album.ui.season_refund_amount": {"category": "stickers", "copy": {"en": "{amount} {energy}", "ko": "{amount} {energy}", "ar": "{amount} {energy}", "ru": "{amount} {energy}", "pt-BR": "{amount} {energy}", "es-419": "{amount} {energy}", "id": "{amount} {energy}", "tr": "{amount} {energy}", "ja": "{amount}{energy}", "de": "{amount} {energy}", "fr": "{amount} {energy}", "zh-Hans": "{amount}{energy}", "zh-Hant": "{amount}{energy}", "hi": "{amount} {energy}"}},
       "sticker-album.ui.album_rewards": {"category": "stickers", "copy": {"en": "ALBUM REWARDS", "ko": "앨범 보상", "ar": "مكافآت الألبوم", "ru": "НАГРАДЫ АЛЬБОМА", "pt-BR": "RECOMPENSAS DO ÁLBUM", "es-419": "RECOMPENSAS DEL ÁLBUM", "id": "HADIAH ALBUM", "tr": "ALBÜM ÖDÜLLERİ", "ja": "アルバム報酬", "de": "ALBUMBELOHNUNGEN", "fr": "RÉCOMPENSES D’ALBUM", "zh-Hans": "图鉴奖励", "zh-Hant": "圖鑑獎勵", "hi": "एल्बम पुरस्कार"}},
       "sticker-album.ui.set_rewards": {"category": "stickers", "copy": {"en": "SET REWARDS", "ko": "세트 보상", "ar": "مكافآت المجموعة", "ru": "НАГРАДЫ НАБОРА", "pt-BR": "RECOMPENSAS DO CONJUNTO", "es-419": "RECOMPENSAS DEL SET", "id": "HADIAH SET", "tr": "SET ÖDÜLLERİ", "ja": "セット報酬", "de": "SET-BELOHNUNGEN", "fr": "RÉCOMPENSES DU LOT", "zh-Hans": "套组奖励", "zh-Hant": "套組獎勵", "hi": "सेट पुरस्कार"}},
       "sticker-album.ui.ends_in": {"category": "stickers", "copy": {"en": "ENDS IN: {days}D {hours}H {minutes}M", "ko": "종료까지 {days}일 {hours}시간 {minutes}분", "ar": "ينتهي خلال: {days} ي {hours} س {minutes} د", "ru": "ДО КОНЦА: {days}Д {hours}Ч {minutes}М", "pt-BR": "TERMINA EM: {days}D {hours}H {minutes}M", "es-419": "TERMINA EN: {days}D {hours}H {minutes}M", "id": "BERAKHIR: {days}H {hours}J {minutes}M", "tr": "KALAN: {days}G {hours}S {minutes}D", "ja": "終了まで {days}日 {hours}時間 {minutes}分", "de": "ENDET IN: {days}T {hours}STD {minutes}MIN", "fr": "FIN DANS : {days}J {hours}H {minutes}MIN", "zh-Hans": "距结束 {days}天 {hours}小时 {minutes}分", "zh-Hant": "距結束 {days}天 {hours}小時 {minutes}分", "hi": "समाप्ति: {days} दिन {hours} घंटे {minutes} मिनट"}},
@@ -690,6 +694,24 @@
           "zh-Hans": "重试",
           "zh-Hant": "重試",
           "ar": "إعادة المحاولة"
+        }
+      },
+      "common.collect": {
+        "category": "common",
+        "copy": {
+          "en": "COLLECT",
+          "ko": "받기",
+          "ar": "استلام",
+          "ru": "ЗАБРАТЬ",
+          "pt-BR": "COLETAR",
+          "es-419": "RECOGER",
+          "id": "AMBIL",
+          "tr": "TOPLA",
+          "ja": "受け取る",
+          "de": "EINSAMMELN",
+          "fr": "RÉCUPÉRER",
+          "zh-Hans": "领取",
+          "zh-Hant": "領取"
         }
       },
       "common.claim": {
