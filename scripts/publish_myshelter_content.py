@@ -86,7 +86,7 @@ def remote_ios_release(archive, version, *, full):
     return sorted(bundles), catalog, marker
 
 
-def publish_ios_archive(archive, store, version, expected, proof, proof_path, selected_world=None):
+def publish_ios_archive(archive, store, version, expected, proof, proof_path, selected_world=None, worlds=None):
     bundles, catalog, marker = remote_ios_release(archive, version, full=expected is None)
     with tempfile.TemporaryDirectory(prefix="ios-content-") as directory:
         temp = Path(directory)
@@ -96,6 +96,15 @@ def publish_ios_archive(archive, store, version, expected, proof, proof_path, se
                 expected = marker.read_text().strip()
         store.publish(bundles, catalog, marker, expected, temp, proof, proof_path,
                       immutable_catalog=expected is None, selected_world=selected_world)
+    if proof_path is not None and worlds is not None:
+        receipt = proof_path.with_suffix(".receipt.json")
+        pending = receipt.with_suffix(".tmp")
+        pending.write_text(json.dumps({
+            "scope": f"{store.prefix}/{marker.stem}",
+            "catalogHash": marker.read_text().strip(),
+            "worlds": worlds,
+        }, indent=2) + "\n")
+        pending.replace(receipt)
 
 
 def main():
@@ -134,7 +143,7 @@ def main():
         if bundle_prefix_for(proof, prefix) != bundle_prefix:
             parser.error("Staged content update references a different bundle path")
         publish_ios_archive(args.build_dir, store, args.catalog_version, plan["expectedHash"], proof, args.release_proof,
-                            plan.get("selectedWorld"))
+                            plan.get("selectedWorld"), plan["worlds"])
         return
     if args.release_proof:
         parser.error("--release-proof requires --publish-archive")
