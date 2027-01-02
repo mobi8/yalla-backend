@@ -2,8 +2,7 @@ import { pairKey } from './friends.js';
 import { prepareStickerGift } from './sticker-service.js';
 import { hasStartedSeason } from './sticker-season.js';
 import { costumeEnabled, costumeRemoved, costumeId, costumeSalePrices, costumeSlot, wearableSlot } from './costume-operations.js';
-import { costumeSlotPrefixes } from './costume-catalog.js';
-import { changeCostumeQuantity, costumeEquipment, costumeQuantities, costumeQuantity } from './costume-inventory.js';
+import { changeCostumeQuantity, costumeEquipment, costumeQuantities, costumeQuantity, storedCostumeEquipment } from './costume-inventory.js';
 import { activityExpiry, loadActivityPolicy } from './activity-policy.js';
 import { activityPartition } from './journey-read-keys.js';
 import { ACTIVITY_KEY, INACTIVE_AFTER_MS, OFFLINE_AFTER_MS } from './player-activity.js';
@@ -1045,17 +1044,21 @@ export class BonusService {
         const raid = (await this.configs.load('raid')).data;
         if (costumeRemoved(raid, input.itemId)) throw new ApiError(409, 'COSTUME_RETIRED');
         equipEpoch = raid.costumeRestoreEpochs?.[input.itemId];
-        const registeredSlot = costumeSlot(input.itemId);
-        if(registeredSlot ? registeredSlot !== input.slot : !input.itemId.startsWith(costumeSlotPrefixes[input.slot]))throw new ApiError(409,'COSTUME_SLOT_MISMATCH');
+        if (costumeSlot(input.itemId) !== input.slot) throw new ApiError(409,'COSTUME_SLOT_MISMATCH');
         if(!ownedIds.includes(input.itemId))throw new ApiError(409,'COSTUME_NOT_OWNED');
       }
       const now=this.now(),result={slot:input.slot,itemId:input.itemId};
-      const equipEpochs = { ...inventory?.equipEpochs };
+      const { equipped, equipEpochs } = storedCostumeEquipment(inventory);
+      equipped[input.slot] = input.itemId;
+      if (input.itemId !== null && input.slot === 'BACK') {
+        equipped.OUTFIT = null;
+        delete equipEpochs.OUTFIT;
+      }
       if (equipEpoch) equipEpochs[input.slot] = equipEpoch;
       else delete equipEpochs[input.slot];
       await this.db.commit(player,[
         {sk:'COSTUME',expectedVersion:inventory?.version,value:{...inventory,...meta(now,(inventory?.version??0)+1),
-          ownedIds,equipped:{...inventory?.equipped,[input.slot]:input.itemId},
+          ownedIds,equipped,
           ...(Object.keys(equipEpochs).length || inventory?.equipEpochs ? { equipEpochs } : {})}},
         {sk:key,value:{...meta(now),requestHash,result}},
       ]);

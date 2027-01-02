@@ -1,5 +1,10 @@
-export const costumeSlotPrefixes = { HEAD: 'camel_hat_', GLASS: 'camel_glasses_', NECK: 'camel_neck_',
-  BODY: 'camel_back_', FEET: 'camel_shoes_', TAIL: 'camel_tail_' } as const;
+export const costumeSlotPrefixes = { EYEWEAR: 'camel_glasses_', OUTFIT: 'camel_outfit_', HEAD: 'camel_hat_',
+  NECK: 'camel_neck_', SHOES: 'camel_shoes_', BACK: 'camel_back_' } as const;
+
+export const legacyOutfitIds: ReadonlySet<string> = new Set([
+  'camel_back_beach_club', 'camel_back_desert_explorer', 'camel_back_gentleman',
+  'camel_back_master_chef', 'camel_back_rock_star', 'camel_back_street_boss',
+]);
 
 export const addedCostumeIds = [
   'camel_glasses_classicshades',
@@ -77,18 +82,18 @@ export const costumeIds = [
   'camel_back_blue_crown',
   'camel_back_ivory_angel',
   'camel_back_purple_evil',
-  'camel_tail_fire',
-  'camel_tail_purple_fire',
-  'camel_tail_universe',
   ...addedCostumeIds,
 ] as const;
 
 
 // These IDs remain readable in historic inventory, receipts and backups. Never reissue them.
-export const retiredCostumeIds: ReadonlySet<string> = new Set(['camel_shoes_blue_snow', 'camel_shoes_red_snow']);
+export const retiredCostumeIds: ReadonlySet<string> = new Set([
+  'camel_shoes_blue_snow', 'camel_shoes_red_snow',
+  'camel_tail_fire', 'camel_tail_purple_fire', 'camel_tail_universe',
+]);
 
 export function costumeDisplayOrder(id: string) {
   const index = (costumeIds as readonly string[]).indexOf(id);
-  // Keep the two retired ordering positions reserved.
-  return index < 0 ? 1000 : index + (index >= 16 ? 4 : 2);
+  // Reserve the historical ordering positions for retired shoes and tails.
+  return index < 0 ? 1000 : index + (index >= 16 ? 7 : 2);
 }

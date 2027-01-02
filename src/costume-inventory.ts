@@ -1,4 +1,5 @@
 import type { Write } from './drop.js';
+import { costumeSlot, normalizeCostumeSlot } from './costume-operations.js';
 
 type Inventory = Record<string, any>;
 
@@ -10,10 +11,33 @@ export function costumeQuantities(inventory: Inventory | undefined) {
   return Object.fromEntries((inventory?.ownedIds ?? []).map((id: string) => [id, costumeQuantity(inventory, id)]));
 }
 
+export function storedCostumeEquipment(inventory: Inventory | undefined) {
+  const equipped: Record<string, string | null> = {};
+  const equipEpochs: Record<string, string> = {};
+  const entries = Object.entries<string | null>(inventory?.equipped ?? {});
+  const record = (legacySlot: string, id: string | null, slot: string) => {
+    if (id && costumeSlot(id) !== slot) return;
+    equipped[slot] = id;
+    const epoch = inventory?.equipEpochs?.[legacySlot];
+    if (epoch) equipEpochs[slot] = epoch;
+    else delete equipEpochs[slot];
+  };
+  // A canonical entry wins if both keys exist, including explicit unequips.
+  for (const [key, id] of entries) {
+    const slot = normalizeCostumeSlot(key, id);
+    if (slot && slot !== key) record(key, id, slot);
+  }
+  for (const [key, id] of entries) {
+    if (normalizeCostumeSlot(key, id) === key) record(key, id, key);
+  }
+  return { equipped, equipEpochs };
+}
+
 export function costumeEquipment(inventory: Inventory | undefined, restoreEpochs?: Record<string, string>) {
-  return Object.fromEntries(Object.entries<string | null>(inventory?.equipped ?? {}).map(([slot, id]) => {
+  const { equipped, equipEpochs } = storedCostumeEquipment(inventory);
+  return Object.fromEntries(Object.entries(equipped).map(([slot, id]) => {
     const epoch = id && restoreEpochs?.[id];
-    return [slot, epoch && inventory?.equipEpochs?.[slot] !== epoch ? null : id];
+    return [slot, epoch && equipEpochs[slot] !== epoch ? null : id];
   }));
 }
 

@@ -2118,60 +2118,6 @@
           "ar": "اللوحة الأصلية"
         }
       },
-      "costume.camel_tail_fire.name": {
-        "category": "costume",
-        "copy": {
-          "en": "Tail Fire",
-          "ru": "Огненный хвост",
-          "pt-BR": "Cauda de Fogo",
-          "es-419": "Cola de Fuego",
-          "id": "Ekor Api",
-          "tr": "Ateş Kuyruğu",
-          "ko": "불꽃 꼬리",
-          "ja": "炎のしっぽ",
-          "de": "Feuerschweif",
-          "fr": "Queue de feu",
-          "zh-Hans": "火焰尾饰",
-          "zh-Hant": "火焰尾飾",
-          "ar": "ذيل اللهب"
-        }
-      },
-      "costume.camel_tail_purple_fire.name": {
-        "category": "costume",
-        "copy": {
-          "en": "Tail Purple Fire",
-          "ru": "Лиловый огненный хвост",
-          "pt-BR": "Cauda de Fogo Roxo",
-          "es-419": "Cola de Fuego Morado",
-          "id": "Ekor Api Ungu",
-          "tr": "Mor Ateş Kuyruğu",
-          "ko": "보라 불꽃 꼬리",
-          "ja": "紫炎のしっぽ",
-          "de": "Violetter Feuerschweif",
-          "fr": "Queue de feu violet",
-          "zh-Hans": "紫焰尾饰",
-          "zh-Hant": "紫焰尾飾",
-          "ar": "ذيل اللهب الأرجواني"
-        }
-      },
-      "costume.camel_tail_universe.name": {
-        "category": "costume",
-        "copy": {
-          "en": "Tail Universe",
-          "ru": "Космический хвост",
-          "pt-BR": "Cauda Cósmica",
-          "es-419": "Cola Cósmica",
-          "id": "Ekor Kosmis",
-          "tr": "Kozmik Kuyruk",
-          "ko": "우주 꼬리",
-          "ja": "宇宙のしっぽ",
-          "de": "Kosmischer Schweif",
-          "fr": "Queue cosmique",
-          "zh-Hans": "星河尾饰",
-          "zh-Hant": "星河尾飾",
-          "ar": "ذيل المجرة"
-        }
-      },
       "costume.category.bg": {
         "category": "costume",
         "copy": {
@@ -2213,23 +2159,23 @@
         "copy": {
           "en": "Head",
           "ru": "Головные уборы",
-          "pt-BR": "Chapéus",
-          "es-419": "Sombreros",
-          "id": "Topi",
-          "tr": "Şapka",
-          "ko": "머리",
-          "ja": "頭",
-          "de": "Kopfbedeckung",
-          "fr": "Chapeaux",
-          "zh-Hans": "头部",
-          "zh-Hant": "頭部",
-          "ar": "الرأس"
+          "pt-BR": "Acessórios de cabeça",
+          "es-419": "Accesorios de cabeza",
+          "id": "Aksesori kepala",
+          "tr": "Baş aksesuarları",
+          "ko": "머리 장식",
+          "ja": "頭飾り",
+          "de": "Kopfschmuck",
+          "fr": "Accessoires de tête",
+          "zh-Hans": "头饰",
+          "zh-Hant": "頭飾",
+          "ar": "إكسسوارات الرأس"
         }
       },
-      "costume.category.glass": {
+      "costume.category.eyewear": {
         "category": "costume",
         "copy": {
-          "en": "Glasses",
+          "en": "Eyewear",
           "ru": "Очки",
           "pt-BR": "Óculos",
           "es-419": "Lentes",
@@ -2253,67 +2199,67 @@
           "es-419": "Collares",
           "id": "Kalung",
           "tr": "Kolye",
-          "ko": "목",
-          "ja": "首",
-          "de": "Hals",
+          "ko": "목걸이",
+          "ja": "ネックレス",
+          "de": "Halsketten",
           "fr": "Colliers",
-          "zh-Hans": "颈部",
-          "zh-Hant": "頸部",
-          "ar": "العنق"
+          "zh-Hans": "项链",
+          "zh-Hant": "項鍊",
+          "ar": "القلائد"
         }
       },
-      "costume.category.body": {
+      "costume.category.outfit": {
         "category": "costume",
         "copy": {
-          "en": "Body",
-          "ru": "Тело",
-          "pt-BR": "Corpo",
-          "es-419": "Cuerpo",
-          "id": "Badan",
-          "tr": "Gövde",
-          "ko": "몸",
-          "ja": "体",
-          "de": "Körper",
-          "fr": "Corps",
-          "zh-Hans": "身体",
-          "zh-Hant": "身體",
-          "ar": "الجسم"
+          "en": "Outfit",
+          "ru": "Наряд",
+          "pt-BR": "Traje",
+          "es-419": "Atuendo",
+          "id": "Pakaian",
+          "tr": "Kıyafet",
+          "ko": "의상",
+          "ja": "衣装",
+          "de": "Outfit",
+          "fr": "Tenue",
+          "zh-Hans": "服装",
+          "zh-Hant": "服裝",
+          "ar": "الزي"
         }
       },
-      "costume.category.feet": {
+      "costume.category.shoes": {
         "category": "costume",
         "copy": {
-          "en": "Feet",
+          "en": "Shoes",
           "ru": "Обувь",
           "pt-BR": "Calçados",
           "es-419": "Calzado",
           "id": "Sepatu",
           "tr": "Ayakkabı",
-          "ko": "발",
-          "ja": "足",
+          "ko": "신발",
+          "ja": "靴",
           "de": "Schuhe",
           "fr": "Chaussures",
-          "zh-Hans": "脚部",
-          "zh-Hant": "腳部",
-          "ar": "القدم"
+          "zh-Hans": "鞋子",
+          "zh-Hant": "鞋子",
+          "ar": "الأحذية"
         }
       },
-      "costume.category.tail": {
+      "costume.category.back": {
         "category": "costume",
         "copy": {
-          "en": "Tail",
-          "ru": "Хвост",
-          "pt-BR": "Cauda",
-          "es-419": "Cola",
-          "id": "Ekor",
-          "tr": "Kuyruk",
-          "ko": "꼬리",
-          "ja": "しっぽ",
-          "de": "Schweif",
-          "fr": "Queue",
-          "zh-Hans": "尾部",
-          "zh-Hant": "尾部",
-          "ar": "الذيل"
+          "en": "Back",
+          "ru": "Аксессуары на спину",
+          "pt-BR": "Acessórios de costas",
+          "es-419": "Accesorios de espalda",
+          "id": "Aksesori punggung",
+          "tr": "Sırt aksesuarları",
+          "ko": "등 장식",
+          "ja": "背中の装飾",
+          "de": "Rückenaccessoires",
+          "fr": "Accessoires de dos",
+          "zh-Hans": "背饰",
+          "zh-Hant": "背飾",
+          "ar": "إكسسوارات الظهر"
         }
       },
       "common.ok": {
@@ -7395,6 +7341,25 @@
           "ar": "صندوق العالم الفضي"
         }
       },
+      "world.costume_reward": {
+        "category": "world",
+        "copy": {
+          "en": "COSTUME REWARD",
+          "ru": "НАГРАДА-КОСТЮМ",
+          "pt-BR": "RECOMPENSA DE TRAJE",
+          "es-419": "ATUENDO DE RECOMPENSA",
+          "id": "HADIAH KOSTUM",
+          "tr": "KOSTÜM ÖDÜLÜ",
+          "ko": "코스튬 보상",
+          "ja": "コスチューム報酬",
+          "de": "KOSTÜMBELOHNUNG",
+          "fr": "COSTUME EN RÉCOMPENSE",
+          "ar": "مكافأة الزي",
+          "hi": "पोशाक इनाम",
+          "zh-Hans": "装扮奖励",
+          "zh-Hant": "裝扮獎勵"
+        }
+      },
       "world.box.platinum": {
         "category": "world",
         "copy": {
@@ -8632,6 +8597,44 @@
           "zh-Hans": "黄金世界宝箱",
           "zh-Hant": "黃金世界寶箱",
           "ar": "صندوق العالم الذهبي"
+        }
+      },
+      "collection.emblem_rewards": {
+        "category": "collection",
+        "copy": {
+          "en": "EMBLEM REWARDS",
+          "ru": "Награды за эмблемы",
+          "pt-BR": "Recompensas de emblemas",
+          "es-419": "Recompensas de emblemas",
+          "id": "Hadiah Emblem",
+          "tr": "Amblem Ödülleri",
+          "ko": "엠블럼 보상",
+          "ja": "エンブレム報酬",
+          "de": "Emblem-Belohnungen",
+          "fr": "Récompenses d’emblèmes",
+          "zh-Hans": "徽章奖励",
+          "zh-Hant": "徽章獎勵",
+          "ar": "مكافآت الشارات",
+          "hi": "चिह्न इनाम"
+        }
+      },
+      "collection.per_emblem": {
+        "category": "collection",
+        "copy": {
+          "en": "PER EMBLEM",
+          "ru": "За эмблему",
+          "pt-BR": "Por emblema",
+          "es-419": "Por emblema",
+          "id": "Per Emblem",
+          "tr": "Amblem Başına",
+          "ko": "엠블럼당",
+          "ja": "エンブレムごと",
+          "de": "Pro Emblem",
+          "fr": "Par emblème",
+          "zh-Hans": "每枚徽章",
+          "zh-Hant": "每枚徽章",
+          "ar": "لكل شارة",
+          "hi": "प्रति चिह्न"
         }
       },
       "collection.yalla_card": {

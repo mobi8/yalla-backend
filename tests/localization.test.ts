@@ -35,10 +35,13 @@ describe('localization catalog', () => {
           'activity.retry',
           'activity.shield_in',
           'activity.shield_out',
+          'collection.emblem_rewards',
+          'collection.per_emblem',
           'time.days',
           'time.hours',
           'time.minutes',
           'time.now',
+          'world.costume_reward',
         ]);
       } else {
         expect(config.languages[locale].enabled).toBe(true);

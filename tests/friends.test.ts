@@ -357,10 +357,10 @@ describe('Friend help cycle', () => {
       equipped: {HEAD: 'camel_hat_viking', GLASS: 'camel_glasses_gold'} };
     f.store.rows.set(key(owner), owner);
     const view = await f.visit();
-    expect(view.equippedCostume).toEqual(owner.equipped);
+    expect(view.equippedCostume).toEqual({HEAD: 'camel_hat_viking', EYEWEAR: 'camel_glasses_gold'});
     expect(view).not.toHaveProperty('ownedIds');
     f.store.rows.set(key(owner), { ...owner, equipped: {HEAD: null, GLASS: 'camel_glasses_ray_ban'} });
-    expect((await f.visit()).equippedCostume).toEqual({HEAD: null, GLASS: 'camel_glasses_ray_ban'});
+    expect((await f.visit()).equippedCostume).toEqual({HEAD: null, EYEWEAR: 'camel_glasses_ray_ban'});
     await expect(f.visit(c)).rejects.toMatchObject({code:'FRIEND_REQUIRED'});
   });
 

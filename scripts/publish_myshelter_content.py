@@ -346,8 +346,13 @@ class ContentStore:
                 remote = {name for name in names if name.startswith(b"myshelterremote")}
                 return names - remote - {name.split(b"_")[-1] for name in remote}
 
-            if local_bundles(catalog.read_bytes()) != local_bundles(previous[catalog][0].read_bytes()):
-                raise RuntimeError("Catalog would change non-MyShelter bundle dependencies. Keep the existing Player catalog.")
+            staged_local = local_bundles(catalog.read_bytes())
+            live_local = local_bundles(previous[catalog][0].read_bytes())
+            if staged_local != live_local:
+                added = ", ".join(name.decode() for name in sorted(staged_local - live_local)) or "(none)"
+                removed = ", ".join(name.decode() for name in sorted(live_local - staged_local)) or "(none)"
+                raise RuntimeError("Catalog would change non-MyShelter bundle dependencies. Keep the existing Player catalog."
+                                   f" Added: {added}. Removed: {removed}.")
             if any(not path.name.startswith("myshelterremote") for path in bundles):
                 raise RuntimeError("Content update contains a bundle outside the MyShelter remote groups.")
 

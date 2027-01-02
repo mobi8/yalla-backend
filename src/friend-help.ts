@@ -1,3 +1,4 @@
+import { costumeEquipment } from './costume-inventory.js';
 import { energyLimit } from './star-rules.js';
 import { loadEnergyCapacity } from './game-config.js';
 import { repairDiscountBands, repairDiscountWeight } from './friend-repair-config.js';
@@ -167,7 +168,7 @@ export class FriendHelpService {
     const target = await this.target(player, targetId);
     const [village, friend, balance, costume] = await Promise.all([this.village(target.progress), this.party(targetId),
       this.clover(player), this.store.get(playerKey(targetId, 'COSTUME'))]);
-    return { ...village, friend, equippedCostume: costume?.equipped ?? {}, ...balance };
+    return { ...village, friend, equippedCostume: costumeEquipment(costume), ...balance };
   }
 
   private async help(player: string, {targetId, requestId}: z.infer<typeof helpInput>) {

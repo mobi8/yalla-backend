@@ -1,8 +1,8 @@
 import { z } from 'zod';
-import { addedCostumeIds, costumeIds, costumeSlotPrefixes, retiredCostumeIds } from './costume-catalog.js';
+import { addedCostumeIds, costumeIds, costumeSlotPrefixes, legacyOutfitIds, retiredCostumeIds } from './costume-catalog.js';
 
-export const wearableSlot = z.enum(['HEAD', 'GLASS', 'NECK', 'BODY', 'FEET', 'TAIL']);
-export const costumeId = z.string().max(100).regex(/^camel_(?:hat|glasses|neck|back|shoes|tail)_[a-z0-9]+(?:_[a-z0-9]+)*$/);
+export const wearableSlot = z.enum(['EYEWEAR', 'OUTFIT', 'HEAD', 'NECK', 'SHOES', 'BACK']);
+export const costumeId = z.string().max(100).regex(/^camel_(?:hat|glasses|neck|outfit|back|shoes|tail)_[a-z0-9]+(?:_[a-z0-9]+)*$/);
 const newIds: ReadonlySet<string> = new Set(addedCostumeIds);
 const existingIds: ReadonlySet<string> = new Set(costumeIds);
 export const requiresCostumeRegistration = (id: string) => newIds.has(id) ||
@@ -10,6 +10,7 @@ export const requiresCostumeRegistration = (id: string) => newIds.has(id) ||
 
 export function costumeSlot(id: string) {
   if (!costumeId.safeParse(id).success) return undefined;
+  if (legacyOutfitIds.has(id)) return 'OUTFIT';
   return wearableSlot.options.find(slot => id.startsWith(costumeSlotPrefixes[slot]));
 }
 
@@ -23,9 +24,24 @@ export const costumeSettings = costumeIdentity.extend({
   rewardEnabled: z.boolean().optional(), // Accepted for existing published releases and rollback history.
   displayOrder: z.number().int().min(0).max(2147483647),
 });
-export const costumeSettingsById = z.record(costumeId, costumeSettings)
+// Older config and inventory rows recorded the artwork slot, before OUTFIT and BACK were separate.
+export function normalizeCostumeSlot(slot: string, id?: string | null) {
+  if (slot === 'BODY') return id && costumeSlot(id) === 'BACK' ? 'BACK' : 'OUTFIT';
+  if (slot === 'GLASS') return 'EYEWEAR';
+  if (slot === 'FEET') return 'SHOES';
+  return wearableSlot.options.find(value => value === slot);
+}
+
+export const costumeSettingsById = z.preprocess(input => {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) return input;
+  return Object.fromEntries(Object.entries(input).flatMap(([id, row]) => {
+    if (retiredCostumeIds.has(id) && row?.slot === 'TAIL') return [];
+    return [[id, row && typeof row === 'object' && typeof row.slot === 'string'
+      ? { ...row, slot: normalizeCostumeSlot(row.slot, id) } : row]];
+  }));
+}, z.record(costumeId, costumeSettings)
   .refine(rows => Object.entries(rows).every(([id, row]) => costumeSlot(id) === row.slot),
-    'Costume registration slot does not match its ID.');
+    'Costume registration slot does not match its ID.'));
 
 type Operations = {
   costumes?: z.infer<typeof costumeSettingsById>;
@@ -56,7 +72,7 @@ export function costumeRewardIssue(config: Operations, pool: readonly { itemId: 
   const settings: Partial<Record<string, z.infer<typeof costumeSettings>>> = config.costumes ?? {};
   return pool.find(({ itemId }) => {
     // Previously published pools are migrated separately; keep legacy releases readable.
-    if (retiredCostumeIds.has(itemId)) return false;
+    if (retiredCostumeIds.has(itemId)) return itemId.startsWith('camel_tail_');
     if (config.removedCostumeIds?.includes(itemId)) return true;
     const row = settings[itemId];
     return row ? !row.enabled : requiresCostumeRegistration(itemId);
